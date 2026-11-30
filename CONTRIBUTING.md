@@ -164,15 +164,27 @@ for an item to have no single stand-out option and to turn on separating two
 defensible answers, as long as the key is genuinely correct against its cited
 source and the reasoning is recoverable from the material.
 
-Two limits on that licence:
+Three limits on that licence:
 
 - Harder must not mean *ambiguous*. If two options are both defensible against
   the cited doc, the item is broken, not hard.
 - Harder must not mean *deeper*. Depth beyond the blueprint's cognitive level
   must be avoided — see the depth anchors in
   [`certs/ADDING-A-CERT.md`](certs/ADDING-A-CERT.md).
+- Harder must not mean *wordier*. Difficulty comes from how close the options
+  sit, never from reading load. Many candidates sit these exams in a second
+  language, and learners report bank items as more tedious to read than the
+  live exam. Write plain English: short sentences, common words, no stacked
+  modifiers ("mission-critical global payment processing workflow"), and only
+  the scenario detail the key or a distractor actually turns on. Keep each
+  option to one claim; a trailing "since…" or "so that…" justification belongs
+  in `distractorNotes` or `hintText`, not in option text. The exception is a
+  clause that _is_ the claim — a distractor whose wrong reason is what makes it
+  wrong ("…because a refusal signals harmless content") keeps it. When balancing option
+  length for the bias guards, pad a distractor with a substantive wrong detail,
+  not with extra wording.
 
-**Calibration inputs**, in priority order — all subject to the two limits
+**Calibration inputs**, in priority order — all subject to the three limits
 above and to the firewall in [`AGENTS.md`](./AGENTS.md) § The calibration firewall:
 
 1. The guide's own sample questions (primary anchor).

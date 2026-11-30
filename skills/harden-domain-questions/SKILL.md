@@ -8,8 +8,8 @@ allowed-tools: Read, Edit, Glob, Grep, WebSearch, WebFetch, AskUserQuestion, Bas
 # Harden a domain to the exam's difficulty
 
 `CONTRIBUTING.md` § Difficulty calibration owns the rule — target at least the
-live exam's difficulty and prefer somewhat above, with two limits: harder must
-not mean _ambiguous_ and must not mean _deeper_. § Writing good questions owns
+live exam's difficulty and prefer somewhat above, with three limits: harder must
+not mean _ambiguous_, _deeper_ or _wordier_. § Writing good questions owns
 the distractor mix, the facepalm rule and the key-length tell. This skill is
 the order of operations for applying those to one domain; it restates them
 only in the shorthand the procedure needs.
@@ -67,11 +67,12 @@ that touches nothing and says why is a successful pass.
    Do not touch `correct`, and do not change which fact the item tests — those
    are author-questions and evaluate-questions calls (see "Stop and ask").
 
-5. **Do not overshoot.** Re-read each edit against CONTRIBUTING's two limits,
+5. **Do not overshoot.** Re-read each edit against CONTRIBUTING's three limits,
    checking a padded distractor against the cited doc so it is wrong rather
    than a second defensible answer: two options both defensible against that
    source is _ambiguous_, not hard — back it out; a discrimination now turning
-   on a rule past the blueprint's level is _deeper_ — back that out too.
+   on a rule past the blueprint's level is _deeper_ — back that out too; an
+   edit that adds reading load rather than closeness is _wordier_ — back it out.
    A replaced distractor on a hinted item needs its `hintText` replaced too,
    or the gloss set breaks CONTRIBUTING's all-or-none hint rule.
 6. **Respect the bias guards.** Padding moves the length and position figures;

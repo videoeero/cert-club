@@ -78,7 +78,8 @@ both; this skill is the order of operations, not a second copy.
   the claim. Drop the question or bring the problem back to the user.
 - **Trimming a key for cosmetic length balance.** Forbidden:
   `CONTRIBUTING.md` says fidelity to the cited doc outranks cosmetic balance.
-  Pad distractors with equivalent qualifying clauses; if that will not close
+  Pad distractors with a substantive wrong detail rather than extra wording
+  (CONTRIBUTING: harder must not mean wordier); if that will not close
   the gap, escalate rather than trimming a key into inaccuracy.
 - **Questions that overshoot the blueprint cognitive level.** Depth problems
   are usually allocation problems — if a skill is over-provisioned, authoring
