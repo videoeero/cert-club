@@ -45,6 +45,27 @@ export function getOptionLabelForId(
   return index >= 0 ? getOptionLabel(index) : formatOptionLabel(optionId);
 }
 
+/**
+ * Formats option IDs as comma-separated display letters (e.g. "A, E") in
+ * presentation order rather than the order of `optionIds`.
+ */
+export function formatOptionLabels(
+  question: Question,
+  optionIds: readonly string[],
+): string {
+  const remaining = new Set(optionIds);
+  const labels: string[] = [];
+  for (const [index, option] of question.options.entries()) {
+    if (remaining.delete(option.id)) {
+      labels.push(getOptionLabel(index));
+    }
+  }
+  for (const unknownId of remaining) {
+    labels.push(formatOptionLabel(unknownId));
+  }
+  return labels.join(", ");
+}
+
 export function shuffleQuestionOptions(
   question: Question,
   random: RandomSource = Math.random,

@@ -10,6 +10,7 @@ import {
   calculateQuizResults,
   filterReviewQuestions,
   formatOptionLabel,
+  formatOptionLabels,
   getFailedQuizQuestions,
   getOptionLabel,
   getOptionLabelForId,
@@ -1231,6 +1232,29 @@ test("getOptionLabelForId resolves presented letter based on position in questio
 
   // Unknown ID falls back to formatOptionLabel
   assert.equal(getOptionLabelForId(q, "unknown"), "UNKNOWN");
+});
+
+test("formatOptionLabels lists labels in presentation order regardless of input order", () => {
+  const q = {
+    ...question("multi-order", "alpha", "multi", ["a", "e"]),
+    options: [
+      { id: "a", text: "Option A" },
+      { id: "b", text: "Option B" },
+      { id: "c", text: "Option C" },
+      { id: "d", text: "Option D" },
+      { id: "e", text: "Option E" },
+    ],
+  };
+
+  // Reordered so original "e" is at A and original "a" is at E.
+  const reordered = applyOptionOrder(q, ["e", "b", "c", "d", "a"]);
+
+  assert.equal(formatOptionLabels(reordered, reordered.correct), "A, E");
+  assert.equal(formatOptionLabels(reordered, ["a", "e"]), "A, E");
+  assert.equal(formatOptionLabels(reordered, ["d", "b", "c"]), "B, C, D");
+  assert.equal(formatOptionLabels(reordered, ["e", "e"]), "A");
+  assert.equal(formatOptionLabels(reordered, []), "");
+  assert.equal(formatOptionLabels(reordered, ["unknown", "a"]), "E, UNKNOWN");
 });
 
 test("shuffleQuestionOptions preserves option data while permuting array", () => {

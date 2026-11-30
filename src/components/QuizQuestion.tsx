@@ -5,8 +5,8 @@ import styles from "./QuizQuestion.module.css";
 import { buildExplainPrompt } from "../lib/claude";
 import {
   answerCountLabel,
+  formatOptionLabels,
   getOptionLabel,
-  getOptionLabelForId,
   scoreAnswer,
 } from "../lib/quiz";
 import type { Question, RevealMode } from "../types";
@@ -290,9 +290,7 @@ function AnswerFeedback({ question, isCorrect }: AnswerFeedbackProps) {
       <strong>{isCorrect ? "Correct." : "Not quite."}</strong>
       <p>
         <strong>Correct answer:</strong>{" "}
-        {question.correct
-          .map((optionId) => getOptionLabelForId(question, optionId))
-          .join(", ")}
+        {formatOptionLabels(question, question.correct)}
       </p>
       <p>{question.explanation}</p>
       <p className={styles.sourceNote}>

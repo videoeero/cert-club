@@ -10,9 +10,9 @@ import { loadCertContent } from "../lib/content";
 import {
   answerCountLabel,
   applyOptionOrder,
+  formatOptionLabels,
   getFailedQuizQuestions,
   getOptionLabel,
-  getOptionLabelForId,
   getUnusedQuizQuestions,
   scoreAnswer,
 } from "../lib/quiz";
@@ -89,15 +89,11 @@ function QuestionReview({
         <strong>{isCorrect ? "Correct" : "Incorrect"}</strong>
         {selectedOptionIds.length === 0
           ? " — no answer selected."
-          : ` — you selected ${selectedOptionIds
-              .map((optionId) => getOptionLabelForId(question, optionId))
-              .join(", ")}.`}
+          : ` — you selected ${formatOptionLabels(question, selectedOptionIds)}.`}
       </p>
       <p>
         <strong>Correct answer:</strong>{" "}
-        {question.correct
-          .map((optionId) => getOptionLabelForId(question, optionId))
-          .join(", ")}
+        {formatOptionLabels(question, question.correct)}
       </p>
       <p>{question.explanation}</p>
       <p className={styles.sourceNote}>
