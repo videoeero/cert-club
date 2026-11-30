@@ -7,23 +7,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A release gate requires both factual accuracy on a fixed 50,000-case eval suite and successful completion of the evaluation workload. A Message Batch reaches ended with some succeeded results and some errored, canceled, or expired results. The dashboard collapses these into a lower model-quality score. How should the harness preserve the distinction between answer quality and operational completion without hiding missing cases?",
+    "stem": "A release gate requires accuracy on a fixed 50,000-case eval suite and full batch completion. A Message Batch ends with some succeeded results and some errored, canceled, or expired results, which the dashboard merges into one lower score. How should the harness separate answer quality from completion without hiding missing cases?",
     "options": [
       {
         "id": "a",
-        "text": "Keep one accuracy score over submitted cases, treating missing outputs as incorrect answers, and use that score to decide whether the prompt itself regressed."
+        "text": "Keep one score over all submitted cases, count missing outputs as wrong, and judge regressions from it."
       },
       {
         "id": "b",
-        "text": "Grade returned messages, report completion and missing cases separately, and resolve the missing cases before declaring the fixed-suite release gate passed."
+        "text": "Grade returned messages, report missing cases separately, and resolve them before passing the release gate."
       },
       {
         "id": "c",
-        "text": "Discard the succeeded outputs and repeat the entire batch, treating a per-request error as evidence that the other requests have unusable model-quality results."
+        "text": "Discard succeeded outputs and rerun the batch, treating per-request errors as invalidating other results."
       },
       {
         "id": "d",
-        "text": "Grade the succeeded subset and approve when its accuracy meets the threshold, treating the terminal ended status as evidence that the workload completed successfully."
+        "text": "Grade only the succeeded subset and approve if it passes, treating the ended status as full completion."
       }
     ],
     "correct": [
@@ -47,23 +47,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An architecture team is designing an automated evaluation harness for an investment research agent. The agent calls financial market APIs to retrieve company data and generates an analytical brief assessing investment risks. The team needs to evaluate both programmatic correctness (valid ticker symbols, correct API query payloads, JSON schema conformance) and qualitative synthesis (sound reasoning, balanced tone, coherent structure). Which grader architecture should the architect recommend?",
+    "stem": "A team is building an evaluation harness for a financial research agent that calls market APIs and writes a risk brief. They must grade programmatic correctness (valid tickers, API payloads, JSON schema conformance) and qualitative synthesis (reasoning, tone, structure). Which grader architecture should they use?",
     "options": [
       {
         "id": "a",
-        "text": "Combine deterministic code-based assertions for API payload validation and schema conformance with an LLM-as-a-judge rubric for qualitative brief synthesis."
+        "text": "Use code assertions for API payloads and schema conformance, and an LLM-as-a-judge rubric for brief synthesis."
       },
       {
         "id": "b",
-        "text": "Use an LLM-as-a-judge prompt to grade all aspects of the agent run, including JSON schema validation, ticker syntax, and financial document synthesis."
+        "text": "Use one LLM-as-a-judge prompt to grade JSON schema validation, ticker syntax, API payloads, and document synthesis."
       },
       {
         "id": "c",
-        "text": "Evaluate both API execution and document synthesis exclusively using traditional n-gram metrics like ROUGE-L and BLEU against pre-written reference briefs."
+        "text": "Grade both API execution and document synthesis using only n-gram metrics like ROUGE-L and BLEU against reference briefs."
       },
       {
         "id": "d",
-        "text": "Route every evaluation run to a panel of human financial analysts for end-to-end scoring to avoid synthetic prompt biases and model variance."
+        "text": "Route every evaluation run to human financial analysts for end-to-end scoring instead of using automated graders."
       }
     ],
     "correct": [
@@ -87,23 +87,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise architect is defining CI/CD deployment gates for an autonomous customer-support agent that executes account updates across external backend systems. Because LLM sampling and multi-turn tool trajectories introduce non-determinism, single-run tests produce noisy pass/fail signals. The business requires high operational reliability and minimal workflow failures in production. Which evaluation trial design and metric should the architect mandate before approving production releases?",
+    "stem": "An architect is setting CI/CD release gates for a support agent that updates accounts across external APIs. Because sampling and multi-turn tool use are non-deterministic, single-run tests are noisy. The business requires high operational reliability and minimal production failures. Which trial design and metric should gate releases?",
     "options": [
       {
         "id": "a",
-        "text": "Run a single trial per evaluation task with temperature set to 0.0, using reduced sampling variation as a substitute for repeated-trial consistency checks."
+        "text": "Run one trial per task at temperature 0.0, using lower sampling variance instead of repeated-trial consistency checks."
       },
       {
         "id": "b",
-        "text": "Execute multiple trials per task and gate on a high pass^k score, measuring success across all k independent attempts rather than success at least once."
+        "text": "Run multiple trials per task and gate on a high pass^k score, requiring success on all k attempts."
       },
       {
         "id": "c",
-        "text": "Execute multiple trials per task and accept any task that achieves pass@k where k=5, verifying that the agent possesses the capability to solve the task."
+        "text": "Run multiple trials per task and gate on pass@k at k=5, accepting tasks solved at least once."
       },
       {
         "id": "d",
-        "text": "Run a single trial across 10,000 synthetic queries and measure global average success, using high task volume to smooth out per-task execution variance."
+        "text": "Run one trial across 10,000 synthetic queries and gate on global average success to smooth out variance."
       }
     ],
     "correct": [
@@ -127,23 +127,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A benefits assistant retrieves the correct policy clauses but sometimes invents eligibility exceptions. Employees still need useful answers when the documents do establish eligibility, and explicit uncertainty when they do not. The team has a fixed retrieval budget and needs an auditable improvement rather than simply suppressing answers. Which generation change and evaluation check best address the observed failure?",
+    "stem": "A benefits assistant retrieves the right policy clauses but sometimes invents eligibility exceptions. Employees still need answers when eligibility is stated and explicit uncertainty when it is not. With a fixed retrieval budget, the team needs an auditable fix rather than suppressing answers. Which generation and evaluation change helps most?",
     "options": [
       {
         "id": "a",
-        "text": "Restrict claims to the supplied clauses, allow an insufficient-evidence answer, and check whether each substantive claim is supported by its cited passage."
+        "text": "Restrict claims to supplied clauses, allow insufficient-evidence answers, and verify claims against cited quotes."
       },
       {
         "id": "b",
-        "text": "Retrieve more policy chunks for each query, keep the existing generation instructions, and measure whether the relevant clause appears in the expanded context."
+        "text": "Retrieve more policy chunks per query, keep current instructions, and check whether the clause appears in context."
       },
       {
         "id": "c",
-        "text": "Require a policy citation on each answer and grade whether the cited document ID exists, letting the model supplement the document with general benefits knowledge."
+        "text": "Require a policy citation, verify the cited document ID exists, and allow supplementing with general benefits knowledge."
       },
       {
         "id": "d",
-        "text": "Generate several candidate answers and prefer their shared conclusions, using agreement between candidates as the release criterion for policy correctness."
+        "text": "Generate multiple candidate answers and use agreement on shared conclusions as the criterion for policy correctness."
       }
     ],
     "correct": [
@@ -167,23 +167,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An automated judge prefers verbose support replies to concise replies that human reviewers rate more accurate. Some complex cases genuinely require longer explanations, so a universal response-length cap is unacceptable. The team can afford a small expert calibration set but not human grading on each CI run. Which change best tests and reduces the observed judge bias while retaining automated evaluation?",
+    "stem": "An automated judge prefers verbose replies over concise ones that human reviewers rate more accurate. Complex cases still need longer explanations, so a hard length cap is unacceptable. The team can afford a small expert calibration set, not human grading per CI run. Which change best reduces this bias?",
     "options": [
       {
         "id": "a",
-        "text": "Upgrade the judge model and average repeated scores with the existing rubric, accepting the change when score variance decreases on the current outputs."
+        "text": "Upgrade the judge model, average repeated scores with the same rubric, and accept once variance drops."
       },
       {
         "id": "b",
-        "text": "Divide each judge score by answer length and tune the normalization until short answers outrank long ones on the outputs flagged in the audit."
+        "text": "Divide judge scores by answer length and tune normalization until short replies outrank long ones in tests."
       },
       {
         "id": "c",
-        "text": "Define precision and task-appropriate conciseness in the rubric, have the judge reason before scoring, and validate its scores against expert labels."
+        "text": "Define precision and conciseness in the rubric, require reasoning first, and validate against expert labels."
       },
       {
         "id": "d",
-        "text": "Keep the judge unchanged but summarize responses to a common length before grading, using the summary scores as the quality gate for the original replies."
+        "text": "Keep the judge unchanged, summarize replies to a fixed length first, and gate on those summary scores."
       }
     ],
     "correct": [
@@ -207,27 +207,27 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A legal research assistant already streams responses, but first-token latency and unnecessarily long answers still frustrate attorneys. Its quality-tuned prompt includes repeated boilerplate. A faster model passes the team's citation and summary-quality tests, while answers cut off mid-explanation fail them. Which TWO changes should the team evaluate next to reduce latency while preserving the required answer content? (Select TWO.)",
+    "stem": "A legal assistant already streams responses, but first-token latency and overly long answers still frustrate users. Its prompt has repeated boilerplate. A faster model passes citation and summary tests, while truncated explanations fail them. Which TWO changes should the team evaluate to cut latency while preserving required content? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Use the faster model that passed the task-specific quality tests, then measure first-token and complete-response latency on the same workload."
+        "text": "Switch to the faster model that passed quality tests, and measure first-token and total latency."
       },
       {
         "id": "b",
-        "text": "Lower the output-token ceiling below the usual explanation length and retain the current prompt, treating truncated explanations as shorter answers."
+        "text": "Lower the max output tokens below typical explanation length while keeping the prompt, treating truncations as shorter answers."
       },
       {
         "id": "c",
-        "text": "Remove redundant prompt material and request concise explanations with the required citations, checking quality again after shortening inputs and outputs."
+        "text": "Remove redundant prompt text, ask for concise explanations with required citations, and recheck quality after shortening."
       },
       {
         "id": "d",
-        "text": "Raise sampling temperature to encourage brief, decisive wording, using its greater output diversity as the main lever for reducing generation length."
+        "text": "Raise sampling temperature for crisper wording, using higher output diversity as the main way to shorten answers."
       },
       {
         "id": "e",
-        "text": "Move each attorney's turn to Message Batches and poll for its result, using asynchronous bulk processing to keep the interactive interface responsive."
+        "text": "Move each user turn to Message Batches and poll for results to keep the interactive interface responsive."
       }
     ],
     "correct": [
@@ -252,23 +252,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A software architect is preparing to deploy a major prompt overhaul for a high-traffic production customer-support agent. Offline evaluation on historical test sets shows a 5% accuracy gain, and leadership wants confirmation that the change actually improves real user outcomes before it is declared a success. Which sequencing of evaluation methods matches Anthropic's guidance on where each method fits in the agent lifecycle?",
+    "stem": "An architect is deploying a major prompt overhaul for a high-traffic support agent. Offline evals on historical data show a 5% accuracy gain, and leadership wants proof that real user outcomes improve before declaring success. Which evaluation sequence matches Anthropic's lifecycle guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Treat the offline benchmark gain as sufficient evidence, because automated evals are fully reproducible, run on every commit, and test scenarios at scale with no user impact."
+        "text": "Treat the offline gain as sufficient proof, relying on reproducible automated evals run at scale on every commit."
       },
       {
         "id": "b",
-        "text": "Gate the change on the automated eval suite in CI, then validate it with an A/B test on live traffic once volume suffices, with production monitoring running post-launch for drift."
+        "text": "Gate the change on CI automated evals, validate with live A/B testing, and monitor production post-launch for drift."
       },
       {
         "id": "c",
-        "text": "Skip the automated suite and go straight to an A/B test against live traffic, because only real users measure the outcomes that matter, such as retention and task completion."
+        "text": "Skip automated evals and go straight to live A/B testing to measure real user retention and task completion."
       },
       {
         "id": "d",
-        "text": "Replace the automated suite with continuous manual transcript review, because reading transcripts catches the subtle quality issues that automated checks routinely miss entirely."
+        "text": "Replace automated evals with manual transcript review to catch subtle quality issues that automated checks miss."
       }
     ],
     "correct": [
@@ -292,23 +292,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An interactive account assistant exceeds its inference budget. Evaluations show that a smaller model meets quality targets on the 70% of requests involving routine lookups, but fails the target on complex policy reasoning; a larger model meets both. A classifier accurately separates these categories. Responses require fresh account state, and a replay-cache pilot finds negligible valid reuse after freshness checks. Which architecture is the best next candidate for cost evaluation while preserving complex-case quality?",
+    "stem": "An interactive account assistant exceeds its budget. A smaller model meets quality on the 70% of requests that are routine lookups but fails complex policy reasoning; a larger model passes both. A classifier separates them accurately. Responses need fresh account state, and a replay-cache pilot found negligible reuse. Which architecture should they evaluate next?",
     "options": [
       {
         "id": "a",
-        "text": "Serve both categories with the smaller model and use its good aggregate lookup accuracy as evidence that the overall quality target will hold."
+        "text": "Serve both categories with the smaller model, relying on its high lookup accuracy for overall quality."
       },
       {
         "id": "b",
-        "text": "Keep the larger model for both categories and submit turns through Message Batches, using discounted asynchronous processing to reduce spend."
+        "text": "Keep the larger model for all requests and submit turns through Message Batches for discounted bulk pricing."
       },
       {
         "id": "c",
-        "text": "Route routine lookups to the smaller model and complex policy requests to the larger model, measuring routing overhead and end-to-end quality."
+        "text": "Route routine lookups to the smaller model and complex ones to the larger model, measuring overhead and quality."
       },
       {
         "id": "d",
-        "text": "Keep the larger model behind a semantic response cache with the pilot's freshness checks, relying on cached answers to absorb routine traffic."
+        "text": "Keep the larger model behind a semantic cache with the pilot's freshness checks to absorb routine traffic."
       }
     ],
     "correct": [
@@ -332,23 +332,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An Agent SDK application has concurrent turns calling Claude and MCP tools. Gateway metrics reveal sporadic timeouts but cannot identify whether a failing turn waited on model calls or tools. The team needs a causally linked timing view without collecting user prompts or tool payloads. Which telemetry design best meets both requirements?",
+    "stem": "An Agent SDK app runs concurrent turns calling Claude and MCP tools. Gateway metrics show sporadic timeouts but not whether a turn waited on the model or tools. The team needs causally linked timing without collecting prompts or tool payloads. Which telemetry design fits best?",
     "options": [
       {
         "id": "a",
-        "text": "Collect separate timestamp logs for each model call and tool call without turn correlation, then align nearby timestamps to reconstruct the failing turn."
+        "text": "Log model and tool timestamps separately without turn IDs, then align nearby times to reconstruct failing turns."
       },
       {
         "id": "b",
-        "text": "Export complete prompt and tool-result bodies as events for each SDK turn, then reconstruct the call sequence by matching the content across events."
+        "text": "Export full prompt and tool-result bodies as events per turn, then reconstruct call sequences by matching content."
       },
       {
         "id": "c",
-        "text": "Add separate latency histograms for model and tool calls across the fleet, then attribute each timeout to whichever component has the highest percentile."
+        "text": "Add fleet-wide latency histograms for model and tool calls, blaming timeouts on whichever percentile is higher."
       },
       {
         "id": "d",
-        "text": "Enable OpenTelemetry tracing and export correlated interaction, model-call, and tool spans while keeping prompt and tool-content collection disabled."
+        "text": "Enable OpenTelemetry tracing for correlated interaction, model, and tool spans with prompt and tool content disabled."
       }
     ],
     "correct": [
@@ -372,23 +372,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An AI engineering team maintains an autonomous software development agent. During CI/CD runs on developer pull requests, the automated evaluation pipeline frequently fails because it evaluates both solved baseline coding tasks and ambitious, unsolved architectural refactoring tasks in a single test suite. As a result, engineers treat test failures as expected noise and merge code without verifying whether existing capabilities broke. How should the architect restructure the evaluation suite?",
+    "stem": "An engineering team's CI pipeline evaluates a coding agent on both solved baseline tasks and unsolved refactoring tasks in one suite. Because the suite fails often, engineers ignore failures and merge PRs without catching regressions in existing behavior. How should the architect restructure the evaluation suite?",
     "options": [
       {
         "id": "a",
-        "text": "Split the suite into a regression eval of previously solved tasks requiring near-100% pass rates to merge PRs, and an offline capability eval tracking progress on difficult tasks."
+        "text": "Split into a near-100% PR regression eval of solved tasks and an offline capability eval for hard tasks."
       },
       {
         "id": "b",
-        "text": "Weight evaluation task scores by historical pass rates so that failures on low-pass-rate tasks incur minimal penalty on the CI merge score."
+        "text": "Weight task scores by historical pass rates so failures on hard tasks barely affect the CI merge score."
       },
       {
         "id": "c",
-        "text": "Gate PR merges on pass@5 across the combined suite, verifying that the agent maintains the capability to solve tasks in at least one trial."
+        "text": "Gate PR merges on pass@5 across the combined suite, accepting tasks solved in at least one trial."
       },
       {
         "id": "d",
-        "text": "Run the full combined evaluation suite only on scheduled nightly builds, using deterministic unit tests of the agent harness for PR merge gates."
+        "text": "Run the combined suite only nightly and gate PR merges on deterministic unit tests of the harness."
       }
     ],
     "correct": [
@@ -412,23 +412,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A document-analysis gateway must screen requests against an input-token budget before paying for generation. Payloads contain system text, base64 PDFs, user messages, and client-tool definitions. Requests close to the limit are common, so the architect wants model-aware counting without treating a pre-flight measurement as a guarantee of the eventual usage. Which admission design best fits?",
+    "stem": "A document gateway must check requests against an input-token budget before paying for generation. Payloads include system text, base64 PDFs, user messages, and tool definitions. Near-limit requests are common, so the team needs model-aware counting without treating pre-flight counts as exact guarantees. Which admission design fits best?",
     "options": [
       {
         "id": "a",
-        "text": "Apply a fixed characters-per-token ratio to serialized request bodies, reserving the same margin for text, base64 documents, and tool definitions."
+        "text": "Apply a fixed characters-per-token ratio to serialized bodies, using the same margin for text, PDFs, and tools."
       },
       {
         "id": "b",
-        "text": "Send the structured inputs to the token-counting endpoint for the selected model, then apply budget headroom because the returned count is an estimate."
+        "text": "Call the token-counting endpoint with the structured inputs for that model, and add budget headroom for estimates."
       },
       {
         "id": "c",
-        "text": "Create a message with a one-token output limit, then use its reported input usage to decide whether the full generation request should be admitted."
+        "text": "Create a message with a one-token output limit and use its reported input usage for admission."
       },
       {
         "id": "d",
-        "text": "Count the user-message text with the token endpoint and reuse that number for admission, leaving system text and client-tool schemas out of the estimate."
+        "text": "Count only user-message text with the token endpoint, omitting system text and tool schemas from the estimate."
       }
     ],
     "correct": [
@@ -452,23 +452,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A wealth management firm is preparing to deploy an autonomous agent that reads untrusted third-party financial documents and executes rebalancing recommendations. The team has already layered its defences: untrusted text arrives in tool_result blocks, a lightweight classifier screens tool output, and the agent's permissions are scoped narrowly. Before launch, the risk committee asks how the team will establish that those defences actually hold. Which evaluation practice matches Anthropic's documented guidance?",
+    "stem": "A wealth firm is launching an agent that reads untrusted documents and executes rebalancing trades. Untrusted text arrives in tool_result blocks, a classifier screens tool output, and permissions are scoped narrowly. Before launch, the risk committee asks how the team will verify those defences hold. Which practice matches Anthropic's guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Red-team the workflow before deploying with documents and tool outputs that deliberately carry injection attempts, then monitor production outputs for signs of successful injection."
+        "text": "Red-team the workflow before launch with poisoned documents and tool outputs, then monitor production for injections."
       },
       {
         "id": "b",
-        "text": "Validate the screening classifier against the corpus of injection phrasings it was built from, treating a high score there as evidence that the screen generalises to unseen attacks."
+        "text": "Test the classifier on the injection phrasings it was built from, treating high scores as proof of generalization."
       },
       {
         "id": "c",
-        "text": "Record the clean red-team run performed at launch as a standing assurance, because the layered controls are structural and so cannot regress as prompts, tools and models change."
+        "text": "Treat the launch red-team run as standing assurance, since structural controls cannot regress when prompts or models change."
       },
       {
         "id": "d",
-        "text": "Exercise only the user-facing input screen during testing, since the tool_result pathway is already covered by the model's trained skepticism toward instructions inside tool results."
+        "text": "Test only the user-facing input screen, relying on the model's trained skepticism to handle tool_result instructions."
       }
     ],
     "correct": [
@@ -492,27 +492,27 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A RAG support assistant fails some questions whose correct answers exist in the approved corpus. The team must decide whether to invest in retrieval or generation changes. It has expert reference answers and can capture the exact passages supplied to Claude for each trial. Which TWO complementary checks distinguish missing evidence from an answer that misuses available evidence, rather than merely reporting an end-to-end failure? (Select TWO.)",
+    "stem": "A RAG assistant fails questions whose answers exist in the approved corpus. The team must decide whether to improve retrieval or generation. It has reference answers and can log the passages sent to Claude per trial. Which TWO checks separate missing evidence from misused evidence? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Compare the final answer with the entire approved corpus, giving credit when a supporting passage exists even if it was not supplied during that trial."
+        "text": "Check the final answer against the full corpus, giving credit whenever a supporting passage exists anywhere."
       },
       {
         "id": "b",
-        "text": "Grade final-answer correctness against the expert reference and check whether its claims follow from the passages actually supplied in the same trial."
+        "text": "Grade answer correctness against the reference and check whether claims follow from that trial's supplied passages."
       },
       {
         "id": "c",
-        "text": "Score final-answer relevance to the user query and group failures by topic, without recording whether the answering passage reached the generation step."
+        "text": "Score answer relevance to the query and group failures by topic without checking which passages reached generation."
       },
       {
         "id": "d",
-        "text": "Inspect each trial's retrieval calls and returned passages to establish whether the evidence needed for the reference answer reached the generation step."
+        "text": "Inspect each trial's retrieval calls and returned passages to see whether the needed evidence reached generation."
       },
       {
         "id": "e",
-        "text": "Track weekly retrieval-quality and answer-quality averages separately, using changes in those population averages instead of linking evidence to individual trials."
+        "text": "Track weekly retrieval and answer averages separately instead of linking supplied evidence to individual trials."
       }
     ],
     "correct": [
@@ -537,7 +537,7 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An autonomous IT remediation agent is deployed to diagnose and resolve cloud infrastructure incidents across multiple tools (restarting services, updating security groups, flushing caches). In automated CI test runs, the evaluation harness grades task success by parsing the agent's final conversational message for confirmation phrases like \"Incident resolved successfully.\" In staging, several trials passed despite the underlying service remaining unhealthy. How should the architect re-engineer the evaluation harness to prevent these false-positive passes?",
+    "stem": "An IT remediation agent resolves cloud incidents using tools to restart services, update security groups, and flush caches. The CI harness grades success by parsing the agent's final message for phrases like \"Incident resolved successfully.\" In staging, trials passed while services stayed unhealthy. How should the architect fix the harness?",
     "options": [
       {
         "id": "a",
@@ -545,11 +545,11 @@
       },
       {
         "id": "b",
-        "text": "Deploy an LLM judge to score the final explanation against incident-resolution criteria, using that account as evidence that the service recovered."
+        "text": "Use an LLM judge to score the final explanation against resolution criteria as proof of service recovery."
       },
       {
         "id": "c",
-        "text": "Deploy an LLM-as-a-judge grader to evaluate the complete multi-turn tool execution transcript and verify the logical coherence of the steps."
+        "text": "Use an LLM-as-a-judge grader to score the full multi-turn tool transcript for logical step coherence."
       },
       {
         "id": "d",
@@ -577,23 +577,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An AI engineering team grades a legal summarizing agent on four dimensions — factual accuracy, citation correctness, tone, and structure — using a single LLM-as-judge call that reads the output once and returns one combined quality score. Scores are noisy: an output with a citation error but polished prose often outscores a precise but plainly written one, and the team cannot tell from the score which dimension moved. How should the grading be restructured?",
+    "stem": "A team grades a legal summarizing agent on factual accuracy, citation correctness, tone, and structure using one LLM-as-judge call that returns a single combined score. Polished prose with a citation error often outscores precise, plain text, hiding which dimension changed. How should they restructure grading?",
     "options": [
       {
         "id": "a",
-        "text": "Raise the judge to a more capable model and keep the single combined score, so the stronger grader weighs the four dimensions more reliably in one pass."
+        "text": "Upgrade to a stronger judge model and keep one combined score so it weighs all four dimensions better."
       },
       {
         "id": "b",
-        "text": "Write a clear structured rubric per dimension and grade each dimension with its own isolated LLM-as-judge call rather than one judge scoring all four."
+        "text": "Write a clear structured rubric per dimension and grade each with an isolated LLM-as-a-judge call."
       },
       {
         "id": "c",
-        "text": "Average the combined score across five repeated judge calls on the same output, so per-call variance cancels out of the reported figure."
+        "text": "Average the combined score across five repeated judge calls on each output to cancel out per-call variance."
       },
       {
         "id": "d",
-        "text": "Replace the judge with deterministic code assertions for all four dimensions, eliminating model non-determinism from the grading path entirely."
+        "text": "Replace the LLM judge with deterministic code assertions for all four dimensions to eliminate model variance."
       }
     ],
     "correct": [
@@ -617,23 +617,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support portal receives its first generated text promptly, but buffers the entire billing explanation before displaying it. Users see a blank spinner while generation continues. The current model and complete explanation meet quality requirements, and this workflow permits showing partial drafts. Which change directly reduces the wait for useful visible text without changing model selection or answer content?",
+    "stem": "A support portal receives the first generated tokens quickly but buffers the entire billing reply before showing it. Users see a blank spinner while generation finishes. The current model and full reply meet quality needs, and partial drafts are allowed. Which change cuts wait time without altering content?",
     "options": [
       {
         "id": "a",
-        "text": "Stream the Messages API response and render text deltas as they arrive, measuring the delay before users see the first useful text."
+        "text": "Stream the Messages API response and render text deltas as they arrive, measuring time to first text."
       },
       {
         "id": "b",
-        "text": "Cache the stable prompt prefix to reduce prefill work, but retain the client's buffer until the complete explanation is available."
+        "text": "Cache the stable prompt prefix to cut prefill work while still buffering the full reply on the client."
       },
       {
         "id": "c",
-        "text": "Lower the output-token ceiling to shorten the buffering period, then display whatever explanation fits within the smaller response budget."
+        "text": "Lower the max output tokens to shorten buffering, then show whatever explanation fits within the budget."
       },
       {
         "id": "d",
-        "text": "Consume the API stream on the server but send a single completed response to the browser, keeping the existing render-on-completion behavior."
+        "text": "Consume the API stream on the server and send one completed response to the browser as before."
       }
     ],
     "correct": [
@@ -657,27 +657,27 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An AI engineering team maintains an automated customer service agent powered by Claude. Over six months of prompt tuning and few-shot calibration, the team achieved a 98% pass rate on their 200-task development test suite. However, upon enterprise-wide deployment, users experienced frequent misunderstandings, policy violations, and unexpected task failures. An audit reveals that developers repeatedly inspected failed test cases and added narrow prompt rules specifically tailored to those exact examples. Which TWO evaluation practices should the architect mandate to prevent eval overfitting and restore reliable measurement? (Select TWO.)",
+    "stem": "A customer service agent reached a 98% pass rate on its 200-task dev suite, yet production users saw frequent misunderstandings and policy violations. Developers had repeatedly inspected failed cases and added narrow prompt rules for those exact examples. Which TWO practices prevent eval overfitting and restore reliable measurement? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Maintain a quarantined, held-out evaluation test set that developers cannot view or tune prompts against during active development."
+        "text": "Maintain a held-out evaluation set that developers cannot view or tune prompts against during development."
       },
       {
         "id": "b",
-        "text": "Permanently freeze the development test set so that benchmark metrics remain strictly comparable across historical iterations."
+        "text": "Permanently freeze the development test set so benchmark scores stay comparable across iterations."
       },
       {
         "id": "c",
-        "text": "Generate paraphrases of the tuned development cases and use their pass rate as the release evidence for unseen production behavior."
+        "text": "Generate paraphrases of tuned dev cases and use their pass rate as release evidence for unseen production use."
       },
       {
         "id": "d",
-        "text": "Continuously sample and curate anonymized production failure logs to inject diverse, un-fitted scenarios into the evaluation suite."
+        "text": "Continuously curate anonymized production failure logs to add diverse, un-fitted scenarios to the eval suite."
       },
       {
         "id": "e",
-        "text": "Repeat each tuned development case with several sampling seeds and use score stability as evidence of generalization to new cases."
+        "text": "Repeat each tuned dev case with multiple seeds and use score stability as proof of generalization."
       }
     ],
     "correct": [
@@ -702,23 +702,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A loan-servicing agent escalates risky requests to officers. A sensitive trigger catches more risky cases but overloads the queue; a relaxed trigger reduces the queue but misses cases experts require reviewed. The business supplies both a maximum missed-risk rate and a review-capacity limit. How should the architect evaluate candidate triggers without optimizing one requirement away?",
+    "stem": "A loan agent escalates risky requests to officers. Sensitive triggers catch more risks but overload the queue; relaxed triggers shrink the queue but miss required reviews. The business sets both a max missed-risk rate and a review-capacity limit. How should the team evaluate triggers against both limits?",
     "options": [
       {
         "id": "a",
-        "text": "Choose the trigger with the highest overall agreement with experts, allowing the large routine-request category to determine the aggregate score."
+        "text": "Pick the trigger with top overall expert agreement, letting the large routine-request category drive the score."
       },
       {
         "id": "b",
-        "text": "Evaluate triggers on a collection of risky requests and choose the one catching the most, then estimate queue load from those same cases."
+        "text": "Test triggers on risky requests, pick the one catching the most, and estimate queue load from those cases."
       },
       {
         "id": "c",
-        "text": "Test expert-labeled cases that should and should not escalate; measure missed risks and projected review load against both acceptance limits."
+        "text": "Test labeled cases that should and should not escalate, checking missed risks and review load against both limits."
       },
       {
         "id": "d",
-        "text": "Tune the trigger until expected review volume matches officer capacity, then use that volume target as the release gate for escalation quality."
+        "text": "Tune the trigger until review volume matches officer capacity, and use that volume target as the release gate."
       }
     ],
     "correct": [
@@ -742,23 +742,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineering firm sends an unchanged, cache-eligible building-code corpus before each project's dynamic question. Within a project, requests normally start 10–20 minutes apart; the corpus remains stable for hours. The default cache repeatedly expires between requests. The firm wants better prefix reuse and first-token latency without artificial keepalive calls or delaying interactive answers. Which change should it evaluate?",
+    "stem": "A firm sends an unchanged, cache-eligible building-code corpus before each dynamic question. Requests arrive 10–20 minutes apart while the corpus stays stable for hours, so the default cache expires between turns. They want better prefix reuse and first-token latency without keepalive calls or delayed answers. What should they evaluate?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the default cache duration and move its breakpoint after each dynamic question, so each request refreshes a cache entry for the entire prompt."
+        "text": "Keep the default cache duration and move its breakpoint after each dynamic question to refresh the whole prompt."
       },
       {
         "id": "b",
-        "text": "Use the one-hour cache duration for the stable prefix and compare its higher write price with the cache reuse observed across the actual request cadence."
+        "text": "Use the one-hour cache for the stable prefix and weigh its higher write price against observed cache reuse."
       },
       {
         "id": "c",
-        "text": "Keep the default duration and send periodic prefix-only generation requests between user turns, using those calls to maintain a warm cache for the corpus."
+        "text": "Keep the default duration and send periodic prefix-only requests between turns to keep the corpus cache warm."
       },
       {
         "id": "d",
-        "text": "Queue each project's questions for a Message Batch so more requests share the corpus, exchanging immediate responses for asynchronous processing."
+        "text": "Queue project questions into a Message Batch so more requests share the corpus asynchronously."
       }
     ],
     "correct": [
@@ -782,23 +782,23 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An interactive analytics service chains four steps: schema mapping, SQL generation, business-data validation, and narrative synthesis. The existing larger model meets quality and latency targets but is expensive. A cheaper model passes the team's required quality tests for mapping and validation, but fails them for SQL and synthesis. The workflow has no latency budget for extra serial review or retry calls. Which cost-reduction candidate best preserves the demonstrated capabilities and should proceed to end-to-end validation?",
+    "stem": "An interactive analytics pipeline chains four steps: schema mapping, SQL generation, data validation, and narrative synthesis. A larger model meets quality and latency targets but is costly. A cheaper model passes mapping and validation tests but fails SQL and synthesis. There is no latency budget for extra review calls. Which candidate should be tested end-to-end?",
     "options": [
       {
         "id": "a",
-        "text": "Use the cheaper model at each stage and add few-shot SQL and narrative examples, treating those examples as sufficient evidence that the observed failures are fixed."
+        "text": "Use the cheaper model at every stage and add few-shot SQL examples, treating them as proof the failures are fixed."
       },
       {
         "id": "b",
-        "text": "Use the cheaper model at each stage and add a larger-model evaluator after SQL and synthesis, retrying deficient outputs before returning the customer report."
+        "text": "Use the cheaper model everywhere and add a larger-model evaluator after SQL and synthesis to retry weak outputs."
       },
       {
         "id": "c",
-        "text": "Keep the larger model for each stage and move the dependent stages into successive Message Batches, polling until the full customer report is ready."
+        "text": "Keep the larger model at every stage and move dependent stages into Message Batches, polling until ready."
       },
       {
         "id": "d",
-        "text": "Assign mapping and validation to the cheaper model and retain the larger model for SQL and synthesis, then verify combined quality, latency, and cost per report."
+        "text": "Route mapping and validation to the cheaper model and SQL and synthesis to the larger, then verify quality and cost."
       }
     ],
     "correct": [

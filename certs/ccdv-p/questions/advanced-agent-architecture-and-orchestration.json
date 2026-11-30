@@ -7,23 +7,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A long-running research agent on the Messages API makes dozens of fetch and file-read tool calls per session. To stay under its context limit, the team enabled server-side tool result clearing with a low trigger threshold. Context now stays small, but per-session input cost rose and cache reads dropped sharply: clearing fires on almost every turn and removes only a few thousand tokens each time. Which change best fixes the cost regression while keeping tool result clearing?",
+    "stem": "A research agent on the Messages API makes many tool calls per session. With server-side tool result clearing and a low trigger threshold, clearing fires almost every turn for only a few thousand tokens. Input cost rose and cache reads dropped. Which change best fixes this cost regression?",
     "options": [
       {
         "id": "a",
-        "text": "Disable prompt caching for these sessions, since tool result clearing makes cached prefixes stale and the cache writes are wasted on every turn."
+        "text": "Disable prompt caching for these sessions to avoid paying for invalidated cache writes."
       },
       {
         "id": "b",
-        "text": "Move the clearing into the application so it edits its own history before each request, leaving the prefix the API caches unchanged."
+        "text": "Edit history in the application before each request so the API sees an unchanged prefix."
       },
       {
         "id": "c",
-        "text": "Require each clearing pass to remove a substantial minimum of tokens with clear_at_least, so the cache invalidation is paid rarely and amortized."
+        "text": "Set clear_at_least to require each clearing pass to remove a substantial minimum of tokens."
       },
       {
         "id": "d",
-        "text": "Switch to thinking block clearing instead, since clearing thinking blocks frees comparable context while leaving the prompt cache intact."
+        "text": "Switch to thinking block clearing to free context while keeping the prompt cache intact."
       }
     ],
     "correct": [
@@ -47,23 +47,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise security agent analyzes external code contributions submitted to open-source repositories. The agent must inspect untrusted pull request patches, query public package registries, and run static analysis tools. Security policy dictates that untrusted code strings or malicious instructions embedded in pull request comments must not be able to execute unauthorized shell commands or modify local files in the root execution environment. Which orchestration pattern best enforces this boundary?",
+    "stem": "A security agent inspects untrusted pull request patches and comments, queries package registries, and runs static analysis. Malicious instructions in pull request text must not run shell commands or modify local files in the root environment. Which orchestration pattern best enforces this boundary?",
     "options": [
       {
         "id": "a",
-        "text": "Delegate untrusted code and comment inspection to a specialized read-only subagent with an isolated context window and restricted tool permissions, returning only structured diagnostic findings to the primary agent."
+        "text": "Delegate untrusted inspection to an isolated read-only subagent that returns structured findings."
       },
       {
         "id": "b",
-        "text": "Execute all inspection tasks within the primary agent session while appending a persistent system prompt instruction directing Claude to disregard any instructions contained within retrieved pull request comments or commits."
+        "text": "Run all inspection in the primary session with a system prompt rule to ignore pull request comments."
       },
       {
         "id": "c",
-        "text": "Employ peer-to-peer message passing across multiple autonomous worker agents that share a single underlying shell environment, using an external post-processing filter to intercept disallowed bash commands after execution."
+        "text": "Use peer-to-peer workers sharing one shell environment with a post-processing filter for bash commands."
       },
       {
         "id": "d",
-        "text": "Implement an Evaluator-Optimizer loop where a primary agent executes shell tools and a secondary evaluator agent inspects command outputs afterward to detect whether an exploit was executed."
+        "text": "Use an Evaluator-Optimizer loop where one agent runs shell tools and another inspects outputs for exploits."
       }
     ],
     "correct": [
@@ -87,23 +87,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An order fulfillment platform automates customer cancellation requests requiring coordination across inventory reservation, payment processing, and notification services. The team initially deployed a decentralized peer-to-peer agent architecture where each domain agent directly invoked the next agent. In production, transient payment gateway timeouts cause tasks to stall, fail silently, or initiate circular handoffs. Which architectural refactoring best restores reliable end-to-end execution?",
+    "stem": "An order cancellation system uses decentralized peer-to-peer agents for inventory, payments, and notifications, where each agent invokes the next. In production, payment timeouts cause tasks to stall, fail silently, or loop in circular handoffs. Which architectural change best restores reliable execution?",
     "options": [
       {
         "id": "a",
-        "text": "Retain the peer-to-peer delegation graph but increase the maximum conversation turn limit on each agent, allowing stalled agents additional retries before abandoning their handoffs."
+        "text": "Keep the peer-to-peer graph and increase each agent's turn limit so stalled agents can retry handoffs."
       },
       {
         "id": "b",
-        "text": "Transition to an orchestrator-workers pattern where a central orchestrator dynamically decomposes the request, delegates scoped subtasks to specialist workers, and synthesizes the results."
+        "text": "Use an orchestrator-workers pattern where one orchestrator decomposes tasks, delegates, and merges results."
       },
       {
         "id": "c",
-        "text": "Replace the specialist domain agents with a single monolithic prompt that receives all customer cancellation inputs and performs all service updates sequentially within a single conversation turn."
+        "text": "Replace the specialist agents with one monolithic prompt that performs all cancellation updates in one turn."
       },
       {
         "id": "d",
-        "text": "Have peer agents publish intermediate cancellation state to an uncoordinated shared message bus, relying on individual subscribers to determine when an order is finalized."
+        "text": "Have peer agents publish intermediate state to an uncoordinated message bus so subscribers decide completion."
       }
     ],
     "correct": [
@@ -127,27 +127,27 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An automated site reliability engineering agent responds to high-severity infrastructure alerts. The agent must gather diagnostics from distributed tracing backends, server logs, and metrics stores before synthesizing a mitigation plan. To minimize time-to-mitigation and avoid degrading model reasoning, the architecture must parallelize data collection while keeping raw telemetry dumps out of the primary reasoning loop. Which TWO design practices best achieve these goals? (Select TWO)",
+    "stem": "An SRE agent responds to infrastructure alerts by gathering traces, server logs, and metrics before planning mitigation. To cut response time and protect model reasoning, it must collect data in parallel while keeping raw telemetry out of the main reasoning loop. Which TWO design practices achieve this? (Select TWO)",
     "options": [
       {
         "id": "a",
-        "text": "Deploy specialized diagnostic collector subagents concurrently to query their respective observability backends in parallel."
+        "text": "Run specialized collector subagents concurrently to query each observability backend in parallel."
       },
       {
         "id": "b",
-        "text": "Chain diagnostic collectors sequentially in a prompt chain so that each collector appends its complete raw payload to the next query."
+        "text": "Chain collectors sequentially so each appends its complete raw payload to the next query."
       },
       {
         "id": "c",
-        "text": "Require each diagnostic subagent to filter raw telemetry and return only concise, structured diagnostic summaries to the orchestrator."
+        "text": "Have each subagent filter raw telemetry and return only concise, structured summaries to the orchestrator."
       },
       {
         "id": "d",
-        "text": "Execute all telemetry queries within the primary orchestrator session using standard bash tools so all agents share active context."
+        "text": "Run all telemetry queries inside the primary orchestrator session with bash tools to share active context."
       },
       {
         "id": "e",
-        "text": "Stream raw log entries directly into the orchestrator system prompt using dynamic variables updated at high frequency during analysis."
+        "text": "Stream raw log entries into the orchestrator system prompt using dynamic variables updated during analysis."
       }
     ],
     "correct": [
@@ -172,23 +172,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A code modernization platform automates the extraction of legacy monolithic applications into modular packages. Because codebases vary widely, the number of target packages, shared library dependencies, and interface boundaries cannot be predicted before analyzing the abstract syntax tree. The team needs an architecture where an initial analysis determines the required work packages, delegates scoped refactoring tasks to concurrent workers, and merges their outputs. Which workflow pattern best fits this requirement?",
+    "stem": "A code modernization tool splits monolithic applications into modular packages. Target package count, shared dependencies, and interfaces cannot be predicted before analyzing the syntax tree. An initial step must plan the work packages, delegate refactoring to concurrent workers, and merge outputs. Which pattern best fits?",
     "options": [
       {
         "id": "a",
-        "text": "Static sectioning parallelization where a predetermined number of worker prompts process hardcoded subdirectories independently."
+        "text": "Static sectioning where a fixed set of worker prompts processes hardcoded subdirectories."
       },
       {
         "id": "b",
-        "text": "An Evaluator-Optimizer loop that prompts a single model to rewrite the entire repository repeatedly until all unit tests pass cleanly."
+        "text": "An Evaluator-Optimizer loop that prompts one model to rewrite the repository until tests pass."
       },
       {
         "id": "c",
-        "text": "A fixed prompt chain that passes the entire codebase sequentially through extraction, dependency resolution, and test generation steps."
+        "text": "A fixed prompt chain passing the codebase sequentially through extraction, dependency, and test steps."
       },
       {
         "id": "d",
-        "text": "An Orchestrator-Workers architecture where a lead agent analyzes the code dynamically, spawns modular subtasks, and reconciles results."
+        "text": "An Orchestrator-Workers pattern where a lead agent plans dynamic subtasks and merges results."
       }
     ],
     "correct": [
@@ -212,23 +212,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "In an automated bug-fixing system based on the orchestrator-workers pattern, a lead agent delegates two concurrent tasks on a repository: Worker 1 optimizes database connection pooling in src/db.py, while Worker 2 refactors error handling across the same file. Both workers complete their tasks successfully and return valid unified diffs. However, when the system applies both diffs directly to the working branch, conflicting line edits break the build. How should the orchestrator architecture resolve this?",
+    "stem": "In an orchestrator-workers bug-fixing system, two concurrent workers edit src/db.py: one optimizes connection pooling and the other refactors error handling. Both return valid diffs, but applying both directly to the branch causes conflicting line edits that break the build. How should the orchestrator resolve this?",
     "options": [
       {
         "id": "a",
-        "text": "Instruct all worker agents to push diffs directly to the repository working branch concurrently, letting git automatic merge resolution handle conflicts."
+        "text": "Have workers push diffs directly to the working branch and let git merge handle any conflicts."
       },
       {
         "id": "b",
-        "text": "Configure workers to run at temperature zero so their generated diffs naturally align on the exact same line offsets without causing textual overlap."
+        "text": "Run workers at temperature zero so their diffs align on line offsets without textual overlap."
       },
       {
         "id": "c",
-        "text": "Collect the candidate diffs at the orchestrator and execute an explicit synthesis and reconciliation step that integrates changes and verifies tests."
+        "text": "Collect candidate diffs at the orchestrator and run a synthesis step to merge changes and verify tests."
       },
       {
         "id": "d",
-        "text": "Discard the slower worker diff automatically and re-run that worker task serially against the committed modifications of the faster worker."
+        "text": "Discard the slower worker diff and re-run that task serially against the faster worker's changes."
       }
     ],
     "correct": [
@@ -252,23 +252,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer productivity tool embeds Claude Code subagents to perform end-to-end integration test execution while an engineer interacts with the primary agent in a terminal session. The test suite takes four minutes to execute. If the primary agent runs the test tool synchronously, the interactive conversation locks up until the suite completes. Which architectural approach best maintains conversational responsiveness while managing test execution?",
+    "stem": "A developer tool uses Claude Code subagents to run a four-minute integration test suite while an engineer chats with the primary agent. Running the tests synchronously locks the conversation until they finish. Which approach best keeps the conversation responsive while managing test execution?",
     "options": [
       {
         "id": "a",
-        "text": "Execute the test runner synchronously within the main conversation turn while raising the client HTTP socket timeout to ten minutes."
+        "text": "Run the tests synchronously in the main turn and raise the client HTTP timeout to ten minutes."
       },
       {
         "id": "b",
-        "text": "Launch the test runner as an asynchronous background subagent and continue interactive dialogue, checking test status when notified."
+        "text": "Run the tests in an async background subagent, continue the chat, and check status when notified."
       },
       {
         "id": "c",
-        "text": "Partition the four-minute test suite across twenty parallel synchronous tool calls invoked within a single conversational turn."
+        "text": "Split the four-minute test suite across twenty parallel synchronous tool calls inside a single conversation turn."
       },
       {
         "id": "d",
-        "text": "Instruct the model to simulate test execution outcomes in memory based on recent git diffs rather than invoking actual shell tools."
+        "text": "Instruct the model to simulate test outcomes from recent git diffs instead of running shell tools."
       }
     ],
     "correct": [
@@ -292,23 +292,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An autonomous accounts payable agent built with the Claude Agent SDK executes supplier payments using an in-process custom MCP tool (process_supplier_payment). During execution, an external payment API returns an HTTP 503 gateway error. To allow Claude to understand the specific transient failure and decide whether to retry or escalate without crashing the agent execution loop, how should the custom tool handler report this failure?",
+    "stem": "A Claude Agent SDK payment agent calls an in-process custom MCP tool (process_supplier_payment), and the payment API returns HTTP 503. How should the tool handler report this failure so Claude can decide to retry or escalate without breaking the agent loop?",
     "options": [
       {
         "id": "a",
-        "text": "Throw an uncaught fatal exception from the tool handler function to abort the agent session immediately and prevent further tool execution."
+        "text": "Throw an uncaught exception from the handler to abort the session and stop further tool calls."
       },
       {
         "id": "b",
-        "text": "Return a standard HTTP 200 mock response payload to Claude with an empty settlement identifier so the agent loop terminates cleanly."
+        "text": "Return an HTTP 200 mock payload with an empty settlement ID so the loop ends cleanly."
       },
       {
         "id": "c",
-        "text": "Suppress the error silently inside the handler and return an empty string text block so Claude assumes the settlement succeeded."
+        "text": "Suppress the error and return an empty text block so Claude assumes the payment succeeded."
       },
       {
         "id": "d",
-        "text": "Catch the failure and return a tool result with isError: true containing a composed error message explaining the 503 status and retry guidance."
+        "text": "Return a tool result with isError: true explaining the 503 status and retry guidance."
       }
     ],
     "correct": [
@@ -332,23 +332,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A cloud infrastructure migration agent built with the Claude Agent SDK executes a multi-hour database schema conversion spanning thirty sequential steps. During step 18, the ephemeral container hosting the worker process crashes due to an out-of-memory error and is rescheduled onto a new host. To ensure the agent can resume execution from step 18 without losing conversation history or re-executing completed steps, which architectural approach should the team implement?",
+    "stem": "A Claude Agent SDK migration agent runs a thirty-step database schema conversion. At step 18, its ephemeral container crashes out of memory and reschedules on a new host. How should the team resume from step 18 without losing history or re-running earlier steps?",
     "options": [
       {
         "id": "a",
-        "text": "Configure an external SessionStore adapter (implementing append and load) backed by a shared datastore, and resume the session by ID on the new host."
+        "text": "Implement an external SessionStore adapter (append and load) on a shared store, and resume by session ID."
       },
       {
         "id": "b",
-        "text": "Set persistSession: false in the SDK client options so all state is maintained exclusively in process memory across container restarts."
+        "text": "Set persistSession: false in the SDK options to keep all state in process memory across container restarts."
       },
       {
         "id": "c",
-        "text": "Re-run the migration prompt from step 1 on the new container with a system prompt instructing Claude to skip any table that already exists."
+        "text": "Re-run the migration prompt from step 1 on the new container and instruct Claude to skip existing tables."
       },
       {
         "id": "d",
-        "text": "Maintain session history in local container disk files under ~/.claude/projects/ and rely on ephemeral container volume mounts to survive rescheduling."
+        "text": "Keep session history in local files under ~/.claude/projects/ and rely on ephemeral container mounts across rescheduling."
       }
     ],
     "correct": [
@@ -372,23 +372,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An automated refactoring agent built with the Claude Agent SDK modifies three core modules across two conversational turns using Edit and Write tools. An automated test suite run at turn 2 reveals severe type regressions. The orchestrator needs to revert all disk modifications made during turn 2 while preserving the conversation history so Claude can inspect the compiler errors and formulate a different refactoring approach. How does the Claude Agent SDK support this requirement?",
+    "stem": "A Claude Agent SDK agent modifies three modules across two turns with Edit and Write, then turn 2 tests fail with type regressions. The orchestrator must revert turn 2 file edits while keeping conversation history so Claude can see the errors and retry. How does the SDK support this?",
     "options": [
       {
         "id": "a",
-        "text": "Instruct Claude through a new user message to re-read each modified file and attempt to undo its recent string replacements in reverse order."
+        "text": "Send a user message asking Claude to re-read each modified file and undo its edits in reverse order."
       },
       {
         "id": "b",
-        "text": "Terminate the session and execute git hard reset commands via the bash tool, since the SDK does not provide native file tracking or snapshot mechanisms across turns."
+        "text": "End the session and run git reset --hard via bash because the SDK lacks native file snapshots."
       },
       {
         "id": "c",
-        "text": "Call rewindFiles() with the checkpoint user message UUID, which restores modified files and deletes created files on disk while leaving context intact."
+        "text": "Call rewindFiles() with the checkpoint UUID to restore disk files while keeping conversation context."
       },
       {
         "id": "d",
-        "text": "Call rewindFiles(), which rolls back both the files on disk and truncates all subsequent turns and compiler error messages from transcript memory."
+        "text": "Call rewindFiles() to roll back disk files and drop later turns and errors from transcript memory."
       }
     ],
     "correct": [
@@ -412,27 +412,27 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An automated IT access management agent built with the Claude Agent SDK processes corporate role changes in non-interactive headless mode. Low-risk permissions are granted automatically, but elevated database access requires manual review and sign-off by a security administrator, which can take several business days. The architecture must suspend execution without keeping cloud compute instances idling or losing conversational context. Which TWO design practices allow the agent workflow to pause and resume durably? (Select TWO)",
+    "stem": "A headless Claude Agent SDK access agent grants low-risk permissions automatically, but elevated database access requires security admin sign-off that can take days. The workflow must pause without keeping compute instances idle or losing context. Which TWO practices enable durable pause and resume? (Select TWO)",
     "options": [
       {
         "id": "a",
-        "text": "Keep the active container process running and execute a synchronous sleep loop that polls the ticketing system every five seconds."
+        "text": "Keep the container process running and execute a synchronous sleep loop polling the ticketing system every five seconds."
       },
       {
         "id": "b",
-        "text": "Register a PreToolUse hook that returns permissionDecision: \"defer\" for privileged tool calls, ending the turn with stop_reason: \"tool_deferred\"."
+        "text": "PreToolUse returns permissionDecision: \"defer\" on privileged calls, ending with stop_reason: \"tool_deferred\"."
       },
       {
         "id": "c",
-        "text": "Hardcode administrator credentials into the agent system prompt so it can bypass manual sign-off when approval requests exceed four hours."
+        "text": "Embed administrator credentials in the system prompt so the agent bypasses manual sign-off after four hours."
       },
       {
         "id": "d",
-        "text": "Resume the session by its session ID once human approval is granted, allowing the PreToolUse hook to return permissionDecision: \"allow\"."
+        "text": "Resume the session by ID after approval so the PreToolUse hook returns permissionDecision: \"allow\"."
       },
       {
         "id": "e",
-        "text": "Discard the existing session entirely and spawn a fresh ungrounded agent instance that prompts the administrator to re-enter all employee details."
+        "text": "Discard the existing session and start a new agent instance asking the admin to re-enter employee details."
       }
     ],
     "correct": [
@@ -457,23 +457,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A financial regulatory filing engine must generate quarterly compliance disclosures following a mandatory five-stage procedure: data ingestion, threshold validation, variance auditing, legal review drafting, and executive sign-off formatting. In pilot testing with an autonomous agent given tools for all five stages, the model occasionally skipped variance auditing or executed sign-off formatting before legal review. Which architectural approach best guarantees strict procedural adherence?",
+    "stem": "A compliance filing engine must follow five stages in order: ingestion, threshold validation, variance auditing, legal drafting, and sign-off formatting. With an autonomous agent given all five tools, the model sometimes skips or reorders stages. Which architecture best guarantees strict stage order?",
     "options": [
       {
         "id": "a",
-        "text": "Append emphatic instructions to the system prompt in capital letters commanding the agent never to deviate from the five-stage order."
+        "text": "Add emphatic all-caps rules to the system prompt ordering the agent never to skip stages."
       },
       {
         "id": "b",
-        "text": "Implement the process as a workflow where LLMs and tools are orchestrated through predefined code paths rather than an autonomous agent."
+        "text": "Use a workflow with predefined code paths for LLMs and tools instead of an autonomous agent."
       },
       {
         "id": "c",
-        "text": "Run three autonomous agent instances concurrently and accept the filing only if at least two instances executed identical tool sequences."
+        "text": "Run three autonomous agents in parallel and accept the filing only if two match sequences."
       },
       {
         "id": "d",
-        "text": "Lower model sampling temperature to zero while adding ten synthetic few-shot demonstrations showing successful sequential tool runs."
+        "text": "Set sampling temperature to zero and add ten few-shot examples of sequential tool runs."
       }
     ],
     "correct": [
@@ -497,23 +497,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineering organization deploys four parallel worker agents to generate integration test suites across independent services in a shared repository. All workers execute concurrently in isolated workspaces. During execution, Worker 1 generates a shared mock authentication helper in tests/common/auth.py. Workers 2, 3, and 4 do not receive this update and each author incompatible, duplicate mock helpers in their respective workspaces. What state coordination mechanism best prevents this duplication?",
+    "stem": "Four parallel worker agents generate integration tests for independent services in isolated workspaces of a shared repository. Worker 1 creates a mock auth helper in tests/common/auth.py, but the others miss it and write incompatible duplicates. Which coordination mechanism best prevents this duplication?",
     "options": [
       {
         "id": "a",
-        "text": "Have the orchestrator maintain a centralized artifact registry and synchronization protocol to register and broadcast shared utilities."
+        "text": "Have the orchestrator run a central artifact registry and sync protocol for shared utilities."
       },
       {
         "id": "b",
-        "text": "Grant worker processes unconstrained concurrent write access to the same shared directory without locking or file synchronization controls."
+        "text": "Give workers concurrent write access to one shared directory without locking or sync controls."
       },
       {
         "id": "c",
-        "text": "Serialize all worker execution so that each test suite is generated strictly one after another over an extended sequential pipeline."
+        "text": "Run all workers sequentially so each test suite is generated one after another in a pipeline."
       },
       {
         "id": "d",
-        "text": "Instruct workers via system prompts to use bash grep commands to search other workers' private virtual machine filesystems every turn."
+        "text": "Instruct workers via prompts to use bash grep to search other workers' private VM filesystems."
       }
     ],
     "correct": [
@@ -537,23 +537,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An enterprise IT helpdesk system handles requests across four distinct categories: password resets, software license provisioning, network VPN diagnostics, and hardware replacement requests. A pilot implementation used a single monolithic agent with twenty tools covering all four categories. In production, the agent frequently selects incorrect tools, experiences high input token latency, and costs $0.12 per turn on simple password resets. Which architecture best resolves these operational issues?",
+    "stem": "An IT helpdesk handles four request types: password resets, license provisioning, VPN diagnostics, and hardware replacement. A single agent with twenty tools often picks the wrong tool, has high latency, and costs $0.12 per turn on simple password resets. Which architecture best fixes this?",
     "options": [
       {
         "id": "a",
-        "text": "Consolidate the twenty tool definitions into a single generic bash execution tool and let the model author bash scripts for all requests."
+        "text": "Merge all twenty tools into one generic bash tool and let the model write scripts for every request."
       },
       {
         "id": "b",
-        "text": "Invoke all four specialist category models in parallel on every user ticket and use a consensus voting mechanism to pick the best response."
+        "text": "Run all four category models in parallel on each ticket and use consensus voting to pick a response."
       },
       {
         "id": "c",
-        "text": "Implement a classification router that directs user requests to lightweight, specialized handlers equipped only with category-specific tools."
+        "text": "Use a classification router to send requests to handlers with only category-specific tools."
       },
       {
         "id": "d",
-        "text": "Retain the monolithic agent prompt while increasing model thinking budget to maximum so the model evaluates all twenty tool schemas thoroughly."
+        "text": "Keep the single agent prompt and maximize the thinking budget so it evaluates all twenty tool schemas."
       }
     ],
     "correct": [
@@ -577,27 +577,27 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering team is building automated verification pipelines for a financial clearing platform. Pipeline 1 must review pull requests across three distinct, orthogonal dimensions: security compliance, database migration safety, and API backward compatibility. Pipeline 2 must validate complex cryptographic signing algorithms where single model runs exhibit unpredictable stochastic oversights. Which TWO architectural pairings correctly map parallelization patterns to these requirements? (Select TWO)",
+    "stem": "A clearing platform needs two verification pipelines. Pipeline 1 reviews pull requests across three independent areas: security, database migrations, and API compatibility. Pipeline 2 checks cryptographic signing algorithms where single runs miss subtle flaws. Which TWO pattern pairings fit these pipelines? (Select TWO)",
     "options": [
       {
         "id": "a",
-        "text": "Pipeline 1 should use Sectioning to evaluate security, database, and API dimensions concurrently with specialized prompts and aggregate findings."
+        "text": "Pipeline 1 uses Sectioning to check security, database, and API dimensions concurrently and aggregate findings."
       },
       {
         "id": "b",
-        "text": "Pipeline 1 should use Voting by running three identical general-purpose prompts and discarding any security finding not flagged by all three."
+        "text": "Pipeline 1 uses Voting with three identical general prompts, discarding findings not flagged by all three."
       },
       {
         "id": "c",
-        "text": "Pipeline 2 should use Sectioning by slicing the cryptographic algorithm into three isolated code snippets reviewed without cross-context."
+        "text": "Pipeline 2 uses Sectioning by splitting the cryptographic algorithm into three isolated snippets without cross-context."
       },
       {
         "id": "d",
-        "text": "Pipeline 2 should use Voting with diverse prompts or seeds across multiple runs to detect subtle vulnerabilities through pooled observations."
+        "text": "Pipeline 2 uses Voting with varied prompts or seeds across runs to catch subtle flaws via pooled results."
       },
       {
         "id": "e",
-        "text": "Both pipelines should be implemented as an autonomous unconstrained agent loop to let the model decide whether parallelization is required."
+        "text": "Both pipelines use an unconstrained autonomous agent loop so the model decides whether to parallelize."
       }
     ],
     "correct": [
@@ -622,23 +622,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A software team deploys an Evaluator-Optimizer loop to automatically modernize legacy code into idiomatic modern syntax. In initial testing, the generator and evaluator agents enter an infinite loop: the evaluator continuously suggests minor stylistic rearrangements (such as variable renames and comment rewording) without improving code functionality, burning through the token budget. Which architectural control best stabilizes this workflow?",
+    "stem": "A team uses an Evaluator-Optimizer loop to modernize legacy code. The generator and evaluator enter an infinite loop where the evaluator keeps suggesting minor style tweaks without improving functionality, burning tokens. Which architectural control best stabilizes this workflow?",
     "options": [
       {
         "id": "a",
-        "text": "Remove the evaluator agent and instruct the generator agent to evaluate its own code quality internally before emitting final tokens."
+        "text": "Remove the evaluator and instruct the generator to check its own code quality before emitting output."
       },
       {
         "id": "b",
-        "text": "Define objective evaluation criteria with deterministic test execution and enforce a strict maximum iteration bound on the loop."
+        "text": "Set objective criteria with deterministic tests and enforce a strict maximum iteration limit."
       },
       {
         "id": "c",
-        "text": "Raise the sampling temperature of the evaluator model to 1.0 to encourage more diverse and creative code critique suggestions."
+        "text": "Raise the evaluator's sampling temperature to 1.0 to encourage more varied code critique suggestions."
       },
       {
         "id": "d",
-        "text": "Switch the evaluator agent to an autonomous agent loop with web search tools so it can search public forums for styling debates."
+        "text": "Give the evaluator an autonomous loop with web search tools to check public style debates."
       }
     ],
     "correct": [
@@ -662,23 +662,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A customer flight-booking assistant was deployed as an open-ended autonomous agent loop that sequentially searches flights, evaluates seat availability, queries hotel options, and prices rental cars. In production, 95th-percentile response latency exceeds 50 seconds and per-request costs escalate rapidly because the agent averages 16 serial tool turns, re-transmitting the accumulated conversation history on each turn. Which architectural refactoring best mitigates this latency and cost compounding?",
+    "stem": "A flight-booking assistant runs as an open-ended agent loop that sequentially checks flights, seats, hotels, and rental cars. Latency exceeds 50 seconds and costs surge because it averages 16 serial turns, resending growing history each turn. Which change best fixes this?",
     "options": [
       {
         "id": "a",
-        "text": "Decompose the itinerary search into parallel subtasks executed concurrently via sectioning, then synthesize the results in a single step."
+        "text": "Split the itinerary search into parallel subtasks via sectioning, then merge results in one step."
       },
       {
         "id": "b",
-        "text": "Retain the 16-turn serial agent loop but truncate tool schemas by removing argument descriptions to trim input token transmission."
+        "text": "Keep the 16-turn serial loop and strip argument descriptions from tool schemas to cut input tokens."
       },
       {
         "id": "c",
-        "text": "Instruct the model via system prompt to skip intermediate flight validations and select the first available flight without tool verification."
+        "text": "Instruct the model to skip intermediate flight checks and pick the first available flight unverified."
       },
       {
         "id": "d",
-        "text": "Enable streaming output on all API calls so the client UI renders token chunks progressively while keeping the 16 serial steps unchanged."
+        "text": "Enable streaming on all API calls so the UI renders tokens early while keeping the 16 serial turns."
       }
     ],
     "correct": [
@@ -702,23 +702,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A customer support agent on the Messages API has prompt caching enabled to reduce costs across long conversations. The engineering team configures the application to inject dynamic per-request metadata—including the current UTC millisecond timestamp, a unique request identifier, and the active container ID—at the very beginning of the system prompt parameter on every turn. In production, metrics show that prompt cache read hit rates are 0%. What causes this issue?",
+    "stem": "A support agent on the Messages API enables prompt caching for long chats. The app injects per-request metadata—UTC millisecond timestamp, request ID, and container ID—at the very start of the system prompt on every turn. Cache read hit rate is 0%. Why?",
     "options": [
       {
         "id": "a",
-        "text": "The Messages API disables prompt caching automatically whenever conversations exceed five conversational turns."
+        "text": "The Messages API automatically disables prompt caching after conversations exceed five turns."
       },
       {
         "id": "b",
-        "text": "Prompt caching requires that the system prompt be omitted entirely in favor of an initial user message containing instructions."
+        "text": "Prompt caching requires omitting the system prompt and putting instructions in an initial user message."
       },
       {
         "id": "c",
-        "text": "Modifying content at the start of the system prompt changes the prefix, invalidating the cached prompt prefix for all turns."
+        "text": "Changing text at the start of the system prompt alters the prefix and invalidates the cache."
       },
       {
         "id": "d",
-        "text": "Cache breakpoints cannot be applied to system prompts and are valid only when placed on tool result blocks in user turns."
+        "text": "Cache breakpoints do not work on system prompts and only apply to tool result blocks."
       }
     ],
     "correct": [
@@ -742,23 +742,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A complex diagnostic agent assists engineers with database performance tuning over sessions that often reach 35 turns. To stay within the context window limit, the team configured a sliding window that retains only the 8 most recent conversation turns. Users report that after turn 12, the agent repeatedly asks for the database version and hardware specs that were provided in turn 1, and re-suggests indexing strategies that were already tested and rejected in turns 4 through 6. Which memory architecture best fixes this degradation?",
+    "stem": "A database tuning agent runs 35-turn sessions using an 8-turn sliding window to stay under the context limit. After turn 12, it re-asks for the database version given in turn 1 and re-suggests index ideas rejected in turns 4–6. Which memory design best fixes this?",
     "options": [
       {
         "id": "a",
-        "text": "Enlarge the sliding window buffer from 8 turns to 10 turns to capture earlier conversation turns without altering the truncation mechanism."
+        "text": "Expand the sliding window from 8 to 10 turns without changing how older turns are dropped."
       },
       {
         "id": "b",
-        "text": "Implement structured summarization checkpoints that distill settled facts and ruled-out hypotheses into a persistent context block."
+        "text": "Use structured compaction checkpoints to store settled facts and ruled-out ideas persistently."
       },
       {
         "id": "c",
-        "text": "Prompt the user at turn 8 to paste their original database version and hardware specifications into the chat before proceeding further."
+        "text": "Ask the user at turn 8 to re-paste their database version and hardware specs into chat."
       },
       {
         "id": "d",
-        "text": "Eliminate conversation history entirely and convert each turn into a stateless single-turn prompt containing only the current user message."
+        "text": "Drop conversation history and send each turn as a stateless single-turn user prompt."
       }
     ],
     "correct": [
@@ -782,27 +782,27 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An orchestration system fans out a code review task to 16 parallel subagents simultaneously. All 16 subagents share an identical 35,000-token system prompt containing coding standards, security rules, and architectural guidelines. The developers configure a cache breakpoint on the system prompt and issue all 16 API requests concurrently. Telemetry indicates that 15 of the 16 requests incurred full cache creation (write) token charges rather than cache read hits. Which TWO architectural adjustments ensure the parallel subagents benefit from prompt cache reads? (Select TWO)",
+    "stem": "An orchestrator fans out a code review to 16 parallel subagents sharing an identical 35,000-token system prompt with a cache breakpoint. When all 16 requests fire at once, 15 pay full cache write charges instead of cache reads. Which TWO changes fix this? (Select TWO)",
     "options": [
       {
         "id": "a",
-        "text": "Prepend a unique per-worker random identifier to the system prompt of each subagent to prevent concurrent cache read conflicts."
+        "text": "Prepend a unique worker ID to each subagent's system prompt to avoid cache read conflicts."
       },
       {
         "id": "b",
-        "text": "Issue a single warm-up priming request with the shared system prompt before fanning out the 16 parallel subagent review requests."
+        "text": "Send one priming request with the shared system prompt before fanning out all 16 workers."
       },
       {
         "id": "c",
-        "text": "Delay the concurrent fan-out until the first subagent request has completed or begun streaming its initial response."
+        "text": "Delay the parallel fan-out until the first subagent finishes or starts streaming its response."
       },
       {
         "id": "d",
-        "text": "Remove the cache breakpoint from the system prompt and place it exclusively on the final line of each individual diff payload."
+        "text": "Move the cache breakpoint off the system prompt onto the end of each worker's diff payload."
       },
       {
         "id": "e",
-        "text": "Reduce the size of the shared system prompt below 1,024 tokens so that the platform exempts the prompt from cache creation costs."
+        "text": "Shrink the shared system prompt under 1,024 tokens so the platform skips cache creation charges."
       }
     ],
     "correct": [
@@ -827,23 +827,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A multi-turn architectural reasoning agent utilizes Claude's extended thinking capabilities to synthesize complex distributed system designs. Over an extended 18-turn session, accumulated thinking blocks from previous reasoning turns consume over 45,000 tokens of context, reducing the token capacity available for incoming tool results. The team wants to reclaim this context in ongoing turns without altering client-side message structures or losing Claude's visible text responses. Which built-in platform capability addresses this need?",
+    "stem": "A design agent uses extended thinking over 18-turn sessions. Old thinking blocks accumulate over 45,000 tokens, crowding out incoming tool results. The team wants to reclaim this space during ongoing turns without editing client messages or losing Claude's visible text. Which built-in feature does this?",
     "options": [
       {
         "id": "a",
-        "text": "Enable server-side thinking block clearing so the API automatically strips thinking blocks from prior turns in subsequent requests."
+        "text": "Enable server-side thinking block clearing so the API removes prior-turn thinking blocks."
       },
       {
         "id": "b",
-        "text": "Set the thinking token budget to zero on subsequent turns, which instructs the model to delete historical thinking blocks from memory."
+        "text": "Set the thinking budget to zero on later turns to delete historical thinking blocks."
       },
       {
         "id": "c",
-        "text": "Configure client-side interceptors to strip user prompt turns while leaving all assistant thinking blocks intact in the message array."
+        "text": "Use client interceptors to strip user turns while keeping assistant thinking blocks intact."
       },
       {
         "id": "d",
-        "text": "Disable streaming response mode so that thinking blocks are omitted from the conversation history generated by the Messages API."
+        "text": "Disable streaming mode so thinking blocks are omitted from Messages API conversation history."
       }
     ],
     "correct": [
@@ -867,23 +867,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An internal operations agent on the Messages API aggregates tools from seven internal services and now exposes about 240 tools. The definitions alone consume roughly 60,000 input tokens per request before any work begins. Traces show Claude increasingly calling a near-duplicate tool from the wrong service, and the catalog keeps growing as teams onboard. Four tools appear in most sessions; the rest are used rarely. The agent depends on prompt caching of its tool and system prefix to keep long sessions affordable. Which change best addresses both the token overhead and the selection errors?",
+    "stem": "An operations agent exposes 240 tools (~60,000 tokens per request), and Claude often picks a near-duplicate from the wrong service. Four tools are used in most sessions; the rest are rare. The agent relies on prompt caching of its tool and system prefix. Which change best fixes both issues?",
     "options": [
       {
         "id": "a",
-        "text": "Have the application embed each user turn, pick the 15 closest tool definitions by similarity, and send just that subset in the tools array on each request."
+        "text": "Embed each user turn in the app and send only the 15 closest tool definitions in the tools array."
       },
       {
         "id": "b",
-        "text": "Enable server-side compaction with a low trigger so the tool definitions are summarized together with older turns as the context nears its limit."
+        "text": "Enable server-side compaction with a low trigger so tool definitions are summarized with older turns."
       },
       {
         "id": "c",
-        "text": "Mark every tool, including the four common ones and the search tool, with defer_loading so the starting context holds no tool definitions at all."
+        "text": "Set defer_loading on all tools, including the four common ones and search tool, so context starts empty."
       },
       {
         "id": "d",
-        "text": "Add the tool search tool, defer loading of the rarely used tools while keeping the four common ones loaded, and still send the full catalog each request."
+        "text": "Add the tool search tool, defer rare tools, keep the four common ones loaded, and send the full catalog."
       }
     ],
     "correct": [
@@ -907,27 +907,27 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A software-migration agent on the Messages API works on one repository across dozens of separate sessions over several weeks, and the team will move it to a newer Claude model partway through. Compaction keeps each session inside its context window, but each new session begins by re-exploring the codebase, and twice it re-implemented a feature an earlier session had abandoned after failed tests. The team wants every session to resume from where the previous one stopped. Which TWO design choices best achieve this? (Select TWO)",
+    "stem": "A migration agent works on one repo across dozens of sessions over weeks and will switch to a newer Claude model partway through. Compaction keeps sessions within context, but each new session re-explores the repo and twice rebuilt an abandoned feature. Which TWO choices let sessions resume cleanly? (Select TWO)",
     "options": [
       {
         "id": "a",
-        "text": "Enable the memory tool and rely on Anthropic to persist the /memories directory server-side between sessions, so no storage handler is needed in the app."
+        "text": "Enable the memory tool and rely on Anthropic to persist /memories server-side without an app handler."
       },
       {
         "id": "b",
-        "text": "Prepend the previous session's full transcript to the first message of each new session so Claude sees every earlier decision and test result directly."
+        "text": "Prepend the entire prior session transcript to the first message of every new session for full history."
       },
       {
         "id": "c",
-        "text": "Add the memory tool with a handler that maps /memories onto a durable per-repository store, validates paths, and serves that store to later sessions."
+        "text": "Add the memory tool with a handler mapping /memories to a validated, durable per-repository store."
       },
       {
         "id": "d",
-        "text": "Let Claude write memory notes ad hoc as it works and mark a feature done in its progress log once the code is written, keeping session overhead low."
+        "text": "Let Claude write ad hoc memory notes and mark features done in a progress log as soon as code is written."
       },
       {
         "id": "e",
-        "text": "Have an initializer session create a progress log and feature checklist, then open each session by reading them and close it by recording what was verified."
+        "text": "Use an initializer session for a progress log and checklist, read at start and updated after tests."
       }
     ],
     "correct": [
@@ -952,23 +952,23 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A release supervisor built on Claude Managed Agents delegates to two predefined subagents: a researcher with read-only GitHub MCP tools and a deployer whose MCP toolset includes a production deploy tool. To cut approval noise, the team set that toolset's permission policy to auto. Change-management policy requires a person to approve each production deploy. A post-incident review finds a deploy ran unreviewed after a support engineer's chat request, relayed into a user.message, asked for it. Which change best restores the required approval flow?",
+    "stem": "A Managed Agents supervisor delegates to a deployer subagent whose MCP toolset includes a production deploy tool with policy auto. Policy requires human approval per deploy, yet a deploy ran unreviewed after a relayed chat request in user.message. Which change best restores the required approval flow?",
     "options": [
       {
         "id": "a",
-        "text": "Keep auto on the deploy tool, since the server treats every deploy call as high-risk or indeterminate, and audit evaluated_permission on each event afterward."
+        "text": "Keep auto on the deploy tool and audit evaluated_permission on each event after execution."
       },
       {
         "id": "b",
-        "text": "Override the deploy tool's policy to always_ask, update the agent, start new sessions, and answer each paused deploy call with a user.tool_confirmation."
+        "text": "Override deploy to always_ask, start new sessions, and answer pauses with user.tool_confirmation."
       },
       {
         "id": "c",
-        "text": "Reimplement deploy as a custom tool with an always_ask permission policy, so the approval request is raised by the application instead of the server."
+        "text": "Reimplement deploy as a custom tool with always_ask so the app handles approval instead of the server."
       },
       {
         "id": "d",
-        "text": "Add a supervisor system prompt rule to confirm with a human before delegating any deployment, leaving the deployer's toolset policy as it is today."
+        "text": "Add a supervisor prompt rule to confirm with a human before delegating, keeping the deployer policy."
       }
     ],
     "correct": [

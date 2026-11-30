@@ -7,23 +7,23 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform team's service runs Claude Code non-interactively with claude -p for each incoming job. Claude Code tracing is enabled and exports to the same OpenTelemetry backend as the service. In the backend, every Claude Code interaction appears as its own root trace, so engineers cannot follow a slow job from the service's request span into the model calls and tool executions it caused. Which change links them?",
+    "stem": "A service runs Claude Code non-interactively with claude -p for each job, exporting OpenTelemetry traces to the same backend. Every Claude Code run appears as a separate root trace instead of a child of the service's request span. Which change links them?",
     "options": [
       {
         "id": "a",
-        "text": "Pass the service's active W3C trace context into the subprocess environment as TRACEPARENT, which non-interactive sessions read as their parent."
+        "text": "Pass the service's active W3C trace context into the subprocess environment as TRACEPARENT."
       },
       {
         "id": "b",
-        "text": "Set CLAUDE_CODE_PROPAGATE_TRACEPARENT so Claude Code forwards trace context on its outbound model requests through the service's proxy."
+        "text": "Set CLAUDE_CODE_PROPAGATE_TRACEPARENT to forward trace context on outbound model requests."
       },
       {
         "id": "c",
-        "text": "Enable OTEL_LOG_TOOL_DETAILS so spans carry tool inputs and commands, letting engineers correlate each job's spans by matching their content."
+        "text": "Enable OTEL_LOG_TOOL_DETAILS to record tool inputs and commands on spans for content-based correlation."
       },
       {
         "id": "d",
-        "text": "Lower the span export interval so Claude Code flushes its spans before the service closes its request span and the backend finalizes it."
+        "text": "Lower the span export interval so Claude Code flushes spans before the service closes its request span."
       }
     ],
     "correct": [
@@ -47,23 +47,23 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform team deploys Claude Code across an enterprise engineering organization using a managed settings file that sets OTEL_EXPORTER_OTLP_ENDPOINT to route telemetry to a central collector. An engineer attempts to redirect event streams by configuring OTEL_EXPORTER_OTLP_LOGS_ENDPOINT in their personal ~/.claude/settings.json file to point to a local logging proxy. What happens when the engineer starts Claude Code?",
+    "stem": "A platform team uses managed settings to set OTEL_EXPORTER_OTLP_ENDPOINT for a central collector. An engineer sets OTEL_EXPORTER_OTLP_LOGS_ENDPOINT in ~/.claude/settings.json to point to a local logging proxy. What happens when the engineer starts Claude Code?",
     "options": [
       {
         "id": "a",
-        "text": "Claude Code prioritizes the user-level settings file for log signals and routes log events to the local proxy while sending metrics to the managed endpoint."
+        "text": "Claude Code prioritizes user settings for logs, routing log events to the local proxy and metrics to the managed endpoint."
       },
       {
         "id": "b",
-        "text": "Claude Code removes the user-configured per-signal endpoint variable at startup and exports both metrics and logs exclusively to the collector defined in managed settings."
+        "text": "Claude Code strips the user's per-signal endpoint variable at startup and exports all signals to the managed collector."
       },
       {
         "id": "c",
-        "text": "Claude Code detects the conflicting collector endpoint definitions during initialization and terminates with a configuration validation error until the local settings file is amended."
+        "text": "Claude Code detects conflicting collector endpoints at startup and exits with a configuration error until local settings are fixed."
       },
       {
         "id": "d",
-        "text": "Claude Code merges the endpoints by sending a duplicate stream of all event log records to the local proxy while maintaining the primary managed export."
+        "text": "Claude Code sends a duplicate stream of log records to the local proxy while keeping the primary managed export."
       }
     ],
     "correct": [
@@ -87,23 +87,23 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer building a customer support agent with the Claude Agent SDK in TypeScript wants to inspect telemetry events in real time. In the agent configuration, they set CLAUDE_CODE_ENABLE_TELEMETRY to 1 and set OTEL_LOGS_EXPORTER to console. When executing queries against the agent, the application fails to receive assistant message chunks and throws JSON stream parsing exceptions. Why does this exporter selection break the SDK?",
+    "stem": "A developer building a TypeScript agent with the Claude Agent SDK sets CLAUDE_CODE_ENABLE_TELEMETRY=1 and OTEL_LOGS_EXPORTER=console to inspect telemetry locally. Running queries fails to return assistant message chunks and throws JSON stream parsing errors. Why does this exporter break the SDK?",
     "options": [
       {
         "id": "a",
-        "text": "The console exporter requires dedicated synchronous file descriptors that block the Node.js asynchronous event loop during active streaming model generation."
+        "text": "The console exporter uses synchronous file descriptors that block the Node.js event loop during streaming."
       },
       {
         "id": "b",
-        "text": "The Agent SDK requires OTLP protobuf formatting and rejects text-based telemetry formatting across all exporter channels."
+        "text": "The Agent SDK requires OTLP protobuf formatting and rejects text-based telemetry across all exporters."
       },
       {
         "id": "c",
-        "text": "The console exporter writes telemetry output directly to standard output, which the Agent SDK uses as its inter-process communication channel."
+        "text": "The console exporter writes telemetry to stdout, which the Agent SDK uses as its IPC message channel."
       },
       {
         "id": "d",
-        "text": "The underlying Claude Code CLI process disables the console exporter whenever child process mode is invoked by an external wrapper."
+        "text": "The Claude Code CLI disables the console exporter whenever an external wrapper runs it as a child process."
       }
     ],
     "correct": [
@@ -127,27 +127,27 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise healthcare organization configures OpenTelemetry export in the Claude Console to send API traces to their central observability vendor. The organization has an active HIPAA data-handling agreement with Anthropic. Administrators configure an OpenTelemetry destination with the content mode explicitly set to Full content. Which TWO statements accurately describe how trace payloads and content limits are handled for this organization?",
+    "stem": "A healthcare organization with an active HIPAA data-handling agreement with Anthropic configures OpenTelemetry export in the Claude Console. They set an API trace destination's content mode to Full content. Which TWO statements describe how trace payloads and content limits behave?",
     "options": [
       {
         "id": "a",
-        "text": "The API destination exports metadata only, overriding the Full content setting due to the active HIPAA data-handling agreement."
+        "text": "The API destination exports metadata only, overriding Full content because of the active HIPAA agreement."
       },
       {
         "id": "b",
-        "text": "Spans that exceed payload limits prioritize retaining system instructions and earliest conversation turns while truncating recent tool outputs."
+        "text": "Spans exceeding payload limits keep system instructions and earliest turns while truncating recent tool outputs."
       },
       {
         "id": "c",
-        "text": "SDK client spans sent from customer infrastructure are automatically blocked from exporting prompt content by the central API destination policy."
+        "text": "SDK client spans from customer infrastructure are blocked from exporting prompt content by the central API policy."
       },
       {
         "id": "d",
-        "text": "Under standard Full content mode without data restrictions, request spans that exceed the default 0.75 MB limit drop system prompts and earliest messages first."
+        "text": "Without data restrictions, Full content request spans over 0.75 MB drop system prompts and earliest messages first."
       },
       {
         "id": "e",
-        "text": "The API destination buffers uncompressed conversation payloads up to 4 MB per trace before applying lossy compaction to tool result blocks."
+        "text": "The API destination buffers uncompressed conversation payloads up to 4 MB per trace before compacting tool results."
       }
     ],
     "correct": [
@@ -172,7 +172,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An analytics engineering team ingests Claude Code metrics and spans into a central observability lakehouse formatted around OpenTelemetry GenAI semantic conventions. When comparing token metrics, engineers observe that input token counts exported by Claude Code are substantially lower than billing records for identical sessions. How must the team calculate gen_ai.usage.input_tokens from Claude Code telemetry to align with the semantic conventions?",
+    "stem": "An analytics team ingests Claude Code telemetry into a lakehouse using OpenTelemetry GenAI semantic conventions. They find that Claude Code's exported input token counts are much lower than billing records for the same sessions. How must they calculate gen_ai.usage.input_tokens from Claude Code telemetry?",
     "options": [
       {
         "id": "a",
@@ -212,7 +212,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A site reliability engineering team monitors an automated triage service powered by Claude Code. The team configures alerts on HTTP error codes and claude_code.api_error log events. During a security audit, several sensitive prompts are declined by the model, but no alerts trigger and the HTTP status remains 200. How should the team configure alerting to capture model refusals?",
+    "stem": "An SRE team monitors a Claude Code triage service by alerting on HTTP errors and claude_code.api_error log events. During an audit, the model declines several sensitive prompts, yet no alerts fire and HTTP status remains 200. How should the team alert on model refusals?",
     "options": [
       {
         "id": "a",
@@ -252,7 +252,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform team enables both Anthropic SDK tracing and Claude API tracing to achieve full client and server visibility into their Messages API calls. An automated pipeline aggregates token usage from all emitted OpenTelemetry spans. The resulting dashboard shows daily token consumption at approximately double the volume reported on the official Claude Console invoice. What is the root cause of this discrepancy?",
+    "stem": "A platform team enables both Anthropic SDK tracing and Claude API tracing for Messages API calls. A pipeline sums token usage from all emitted OpenTelemetry spans, reporting roughly double the daily token volume shown on the Claude Console invoice. What causes this discrepancy?",
     "options": [
       {
         "id": "a",
@@ -292,11 +292,11 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A security and finance team must establish an automated accounting system to attribute monthly Claude API costs across workspaces, track usage by individual API key, and detect anomalous spending from potential key compromise. Some internal services disable OpenTelemetry trace sampling to reduce tracing vendor costs. Which mechanism provides complete, authoritative usage data for this requirement?",
+    "stem": "A security and finance team needs to attribute monthly Claude API costs by workspace, track usage per API key, and detect anomalous spending. Some services disable OpenTelemetry trace sampling to cut costs. Which mechanism provides complete, authoritative usage data?",
     "options": [
       {
         "id": "a",
-        "text": "Stream OTLP metrics to an internal collector with trace sampling rates forced to 100 percent via collector proxy rules."
+        "text": "Stream OTLP metrics to an internal collector with trace sampling forced to 100% via collector proxy rules."
       },
       {
         "id": "b",
@@ -332,7 +332,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform team deploys Claude Code across 500 developer machines exporting OpenTelemetry metrics to a central Prometheus time-series database. Within days, Prometheus experiences severe memory pressure and query degradation caused by high-cardinality label churn on session and user identifiers. Which TWO environment variables should the platform team configure in managed settings to control this cardinality explosion?",
+    "stem": "A platform team deploys Claude Code across 500 developer machines exporting OpenTelemetry metrics to Prometheus. Within days, Prometheus suffers memory pressure and slow queries from high-cardinality session and user labels. Which TWO environment variables in managed settings curb this cardinality?",
     "options": [
       {
         "id": "a",
@@ -377,7 +377,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An operations dashboard monitors Claude Code log events to detect client failures. SREs notice that alert rules trigger whenever a claude_code.api_error event is emitted. However, review reveals that some sessions continue making successful requests and complete their tasks, while other sessions stall completely. How should the team refine their event analysis to distinguish recovered sessions from stalled sessions?",
+    "stem": "An operations dashboard alerts whenever a claude_code.api_error event is emitted. However, some sessions recover and finish their tasks after an error, while others stall completely. How should the team refine their analysis to separate recovered sessions from stalled ones?",
     "options": [
       {
         "id": "a",
@@ -417,7 +417,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise routes all outbound LLM traffic through an internal AI security gateway by setting ANTHROPIC_BASE_URL to https://ai-gateway.internal.corp/v1. The gateway is instrumented with OpenTelemetry and expects W3C trace context on inbound requests. However, spans emitted by Claude Code and spans emitted by the gateway appear as disconnected root traces in Jaeger. Which configuration enables end-to-end trace correlation?",
+    "stem": "An enterprise routes outbound LLM traffic through an internal AI gateway by setting ANTHROPIC_BASE_URL to https://ai-gateway.internal.corp/v1. The OpenTelemetry-instrumented gateway expects W3C trace context on inbound requests, yet Claude Code and gateway spans appear as separate root traces. What enables end-to-end correlation?",
     "options": [
       {
         "id": "a",
@@ -457,7 +457,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A company operates complex, asynchronous multi-agent workflows using Claude Managed Agents. The application spawns multiple concurrent execution threads, and webhook callbacks from external systems trigger subsequent agent turns from distinct HTTP root requests. In an OpenTelemetry backend, an engineer must query all spans associated with a single thread, as well as all spans across the entire multi-threaded session. Which attribute pair should be used?",
+    "stem": "A company runs asynchronous multi-agent workflows on Claude Managed Agents. Workflows spawn concurrent threads, and external webhooks trigger later turns from separate HTTP root requests. In an OpenTelemetry backend, an engineer needs to query spans for one thread and for the entire session. Which attribute pair should they use?",
     "options": [
       {
         "id": "a",
@@ -497,7 +497,7 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering team deploys long-running coding agents that use automatic context compaction to manage conversation context windows. SREs tracking token consumption via OpenTelemetry spans notice that their token aggregation queries undercount total token consumption during compaction turns when compared directly with billing invoices. Why do standard OpenTelemetry GenAI usage attributes omit these compaction tokens?",
+    "stem": "An engineering team runs long-lived coding agents with automatic context compaction. SREs summing OpenTelemetry span token attributes find that queries undercount total tokens on compaction turns compared to billing invoices. Why do standard OpenTelemetry GenAI usage attributes omit compaction tokens?",
     "options": [
       {
         "id": "a",
@@ -509,7 +509,7 @@
       },
       {
         "id": "c",
-        "text": "The standard gen_ai.usage.* attributes exclude compaction tokens, which are reported under separate anthropic.usage.compaction.* attributes."
+        "text": "The standard gen_ai.usage.* attributes exclude compaction tokens, which use separate anthropic.usage.compaction.* attributes."
       },
       {
         "id": "d",
@@ -537,23 +537,23 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A document-summarization service calls the Messages API and reports an availability SLO of 99.5%, computed as responses without a 4xx or 5xx status over all requests. The SLO has been green for a quarter, yet support tickets about summaries that stop mid-sentence and about requests Claude declined to answer have tripled. The SRE lead wants a quality SLI whose good-event definition catches these failures without penalizing the service's multi-step tool loop, which includes server tools such as web fetch. Which definition fits?",
+    "stem": "A summarization service on the Messages API reports 99.5% availability (non-4xx/5xx responses). The SLO stays green, yet tickets for mid-sentence cutoffs and declined requests have tripled. The SRE lead needs a quality SLI that catches these failures without penalizing multi-step server-tool loops. Which definition fits?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the HTTP-based availability SLI as the only SLO and chart refusals and truncations on a separate non-alerting dashboard, since both reflect user input rather than service health."
+        "text": "Keep the HTTP availability SLI as the sole SLO and track refusals and truncations on a non-alerting dashboard."
       },
       {
         "id": "b",
-        "text": "Count every response as good unless its stop_reason is refusal, max_tokens, or pause_turn, so each step of the loop is scored and truncated or stalled steps are caught."
+        "text": "Score every loop response as good unless its stop_reason is refusal, max_tokens, or pause_turn."
       },
       {
         "id": "c",
-        "text": "Count a response as good when its output_tokens exceed a minimum length floor, so empty refusals and blank answers fail while substantive multi-paragraph summaries still pass."
+        "text": "Count a response as good when output_tokens exceeds a minimum floor to filter out empty refusals."
       },
       {
         "id": "d",
-        "text": "Count a final response as good when it returns 2xx with a natural stop such as end_turn; refusal and max_tokens stops count as bad, and tool_use steps are not judged alone."
+        "text": "Count 2xx final responses as good on end_turn; mark refusal and max_tokens bad, not tool_use steps."
       }
     ],
     "correct": [
@@ -577,23 +577,23 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A claims-triage service pins a current-generation dateless model ID. An online grader scores a 2% random sample of production responses against a fixed rubric and compares the daily mean with a baseline captured at launch. This week the score fell outside its control band, while the deploy log shows no prompt, tool, retrieval, or request-parameter change and API error rates are flat. An engineer argues that Anthropic must have updated the model behind the ID. Which assessment matches Anthropic's model versioning documentation?",
+    "stem": "A service pins a current-generation dateless model ID. An online grader on a 2% production sample drops outside its launch baseline, despite unchanged prompts, tools, parameters, and flat API error rates. An engineer suspects Anthropic updated the model behind the ID. Which assessment matches the model versioning docs?",
     "options": [
       {
         "id": "a",
-        "text": "The dateless ID is an evergreen pointer that tracks the latest snapshot of its model family, so the team should switch to a dated snapshot ID to freeze behavior."
+        "text": "The dateless ID tracks the latest family snapshot; switch to a dated snapshot ID to freeze behavior."
       },
       {
         "id": "b",
-        "text": "The ID's weights are fixed, but serving infrastructure such as safety classifiers and sampling logic can change, so a shift on an unchanged ID is plausible and worth tracking."
+        "text": "Model weights are fixed, but serving infrastructure like safety classifiers and sampling logic can change."
       },
       {
         "id": "c",
-        "text": "Anthropic ships improved weights under an existing ID only after notice on the deprecations page, so checking that page will confirm whether a weight update caused the drop."
+        "text": "Anthropic updates weights under an existing ID only after deprecations-page notice; check that page to confirm."
       },
       {
         "id": "d",
-        "text": "Behavior under a fixed model ID is deterministic, so a score shift with no client-side change points to grader noise, and the team should recalibrate the grader first."
+        "text": "A fixed model ID is deterministic, so a shift without client changes points to grader noise; recalibrate it first."
       }
     ],
     "correct": [
@@ -617,27 +617,27 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A legal-drafting service on the Messages API exports SDK and API spans, head-sampling 5% of traces uniformly in the application's sampler. After a configuration release, complaints about unusable drafts doubled for one enterprise tenant, yet every trace the team opens shows HTTP 200. The team wants to surface and quantify a systemic cause across the sampled population rather than by reading traces one at a time. Which TWO analyses fit? (Select TWO.)",
+    "stem": "A Messages API service exports SDK and API spans with 5% uniform head-sampling. After a release, complaints about unusable drafts doubled for one tenant, though sampled traces show HTTP 200. How can the team quantify a systemic cause across the sampled population? Which TWO analyses fit?",
     "options": [
       {
         "id": "a",
-        "text": "Build the failure cohort from spans that carry error.type, since that attribute records each response that failed to give the user a usable answer."
+        "text": "Build the failure cohort from spans carrying error.type to capture every response that returned unusable drafts."
       },
       {
         "id": "b",
-        "text": "Turn off the sampled flag in traceparent for healthy tenants, so the API keeps emitting their span metadata while content capture focuses on the affected tenant."
+        "text": "Clear the traceparent sampled flag for healthy tenants so the API exports their metadata without full content."
       },
       {
         "id": "c",
-        "text": "Group the tenant's anthropic.messages.create spans by anthropic.message.stop_reason and compare the share of each value with other tenants in the same sample."
+        "text": "Group anthropic.messages.create spans by anthropic.message.stop_reason and compare shares across tenants."
       },
       {
         "id": "d",
-        "text": "Treat token sums from the sampled spans, scaled by the sampling rate, as the tenant's billed usage, since API spans carry the tokens the organization is billed for."
+        "text": "Scale token sums from sampled API spans by the sampling rate to compute the tenant's authoritative billed usage."
       },
       {
         "id": "e",
-        "text": "Segment the tenant's spans by gen_ai.response.model against gen_ai.request.model to find requests another model served, then compare outcomes by serving model."
+        "text": "Segment tenant spans by gen_ai.response.model versus gen_ai.request.model to compare outcomes by model."
       }
     ],
     "correct": [
@@ -662,23 +662,23 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support agent on the Messages API runs multi-turn conversations with prompt caching, under an organization-wide zero data retention arrangement. After a release, usage.cache_read_input_tokens sits near zero on most later turns. To limit what is stored, an engineer attaches the diagnostics object only to a turn whose predecessor came back with low cache reads, passing that predecessor's response id. Every diagnosed turn returns a cache_miss_reason of previous_message_not_found. All workers share one workspace, and turns are seconds apart. What does this indicate?",
+    "stem": "A Messages API agent uses prompt caching under zero data retention. After a release, cache_read_input_tokens drops near zero on later turns. An engineer attaches diagnostics only to turns after a low-cache response, passing its ID, and gets previous_message_not_found. Workers share one workspace, with seconds between turns. What does this indicate?",
     "options": [
       {
         "id": "a",
-        "text": "The predecessor turns carried no diagnostics object, so no fingerprint was stored to compare against; this is not evidence of a change, and diagnostics belongs on every turn."
+        "text": "Predecessor turns lacked diagnostics, so no fingerprint was stored; send diagnostics on every turn."
       },
       {
         "id": "b",
-        "text": "The release altered the start of the prompt so deeply that no stored fingerprint matches any longer, which places the divergence in the system prompt or tool definitions."
+        "text": "The release changed the system prompt or tool definitions so deeply that no stored fingerprint matches."
       },
       {
         "id": "c",
-        "text": "The zero data retention arrangement blocks fingerprint storage, so lookups by previous_message_id cannot resolve and only the usage fields can be relied on for diagnosis."
+        "text": "Zero data retention blocks fingerprint storage, so previous_message_id lookups fail and only usage fields work."
       },
       {
         "id": "d",
-        "text": "The comparison was still running when each response was serialized, so every result is inconclusive and the engineer should simply read the diagnostics on the next turn."
+        "text": "The comparison was still running at response serialization, so read diagnostics on the next turn instead."
       }
     ],
     "correct": [

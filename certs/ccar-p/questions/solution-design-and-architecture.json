@@ -7,12 +7,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An invoice service uses Claude to extract fields from varied PDF layouts. Every invoice then needs vendor-master validation before posting to the accounting API. Extraction already meets the quality target; the remaining requirement is that posting be unreachable when validation fails, with little additional model work. Which design best fits?",
+    "stem": "An invoice service extracts fields from varied PDF layouts using Claude. Every invoice needs vendor-master validation before posting to the accounting API. Extraction meets quality targets. Posting must be unreachable if validation fails, with minimal extra model work. Which design best fits?",
     "options": [
-      {"id": "a", "text": "Give an agent extraction, validation, and posting tools, and instruct it to invoke them in that order while retaining their results in its conversation."},
-      {"id": "b", "text": "Use a fixed extraction workflow with a programmatic validation gate; invoke the posting API from application code after that gate passes."},
-      {"id": "c", "text": "Ask an orchestrator to assign extraction, validation, and posting to specialist workers, then synthesize their reports into an invoice audit record."},
-      {"id": "d", "text": "Add a second model to review the extracted fields and vendor policy, then let the extraction model decide whether the invoice is ready to post."}
+      {"id": "a", "text": "Give an agent extraction, validation, and posting tools, instructing it to run them in sequence."},
+      {"id": "b", "text": "Use a fixed extraction workflow with a code validation gate and call the posting API from code."},
+      {"id": "c", "text": "Have an orchestrator assign extraction, validation, and posting to specialist workers and combine reports."},
+      {"id": "d", "text": "Have a second model review fields and vendor policy, then let the extraction model decide when to post."}
     ],
     "correct": ["b"],
     "explanation": "The workflow can accommodate varied input layouts without giving the model control over posting. Anthropic distinguishes predefined workflow paths from agent-directed tool use and describes programmatic gates between prompt-chain steps. Here application code can enforce the known validation prerequisite, while another planning or judging call adds no necessary capability.",
@@ -33,12 +33,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support service handles routine account questions and complex troubleshooting. Evaluations show that a lightweight model meets the routine quality target, a larger model is needed for troubleshooting, and an inexpensive intake classifier reliably distinguishes the two. The team wants to reduce routine-query cost without making those users wait for a larger-model call. Which design should it deploy?",
+    "stem": "A support service handles routine questions and complex troubleshooting. A lightweight model suffices for routine queries, a larger model for troubleshooting, and a cheap intake classifier separates them reliably. The team wants lower routine-query cost without larger-model latency for routine users. Which design should it deploy?",
     "options": [
-      {"id": "a", "text": "Generate a lightweight-model answer first, then have the larger model assess whether escalation is needed before releasing each response."},
-      {"id": "b", "text": "Send each inquiry to both models concurrently and have a selector choose the better response once both candidates have completed."},
-      {"id": "c", "text": "Classify each inquiry at intake and dispatch it to the validated model and prompt for that category, escalating uncertain classifications."},
-      {"id": "d", "text": "Send each inquiry to the larger model with category-specific prompts, keeping routing inside that call to avoid a separate intake step."}
+      {"id": "a", "text": "Generate a lightweight-model answer first, then have the larger model check whether escalation is needed before replying."},
+      {"id": "b", "text": "Send each inquiry to both models in parallel and use a selector to pick the better completed response."},
+      {"id": "c", "text": "Classify each inquiry at intake and route it to that category's validated model, escalating uncertain cases."},
+      {"id": "d", "text": "Send every inquiry to the larger model with category-specific prompts, handling routing inside that single call."}
     ],
     "correct": ["c"],
     "explanation": "Routing is appropriate when distinct categories benefit from specialized treatment and classification is accurate. The measured classifier and model evaluations establish those conditions here. Routing routine inquiries directly to their validated lightweight path avoids a larger-model invocation on that path; the alternative designs retain one.",
@@ -59,12 +59,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A pull-request review service must check security, architectural conventions, and test coverage. Each focused reviewer meets its quality target without seeing the others' findings; a combined prompt misses issues. Load tests put each focused call below 20 seconds, but the serial chain exceeds the 30-second CI budget. With a budget of three review calls per pull request, which design should the team validate next?",
+    "stem": "A pull-request review service checks security, architecture, and test coverage. Each focused reviewer meets quality targets independently, while a combined prompt misses issues. Each call takes under 20 seconds, but a serial chain exceeds the 30-second CI budget. With a three-call budget per PR, which design should the team test next?",
     "options": [
-      {"id": "a", "text": "Run the three focused reviewers concurrently on the pull request and aggregate their findings in code after the calls complete."},
-      {"id": "b", "text": "Run three general-purpose reviewers concurrently on the pull request and retain findings that appear in a majority of their reports."},
-      {"id": "c", "text": "Use one call to select the riskiest review dimension and spend the two remaining calls investigating that dimension in more detail."},
-      {"id": "d", "text": "Keep the focused reviewers in a chain, passing each review's findings forward so later reviewers can avoid reporting duplicates."}
+      {"id": "a", "text": "Run the three focused reviewers concurrently on the PR and merge their findings in code."},
+      {"id": "b", "text": "Run three general reviewers concurrently on the PR and keep majority-reported findings."},
+      {"id": "c", "text": "Use one call to pick the riskiest area and spend two calls investigating it deeper."},
+      {"id": "d", "text": "Keep the focused reviewers in a serial chain, passing prior findings forward to skip duplicates."}
     ],
     "correct": ["a"],
     "explanation": "Sectioning runs independent subtasks in parallel and aggregates their outputs. It preserves the three validated specialist checks while removing their unnecessary serial dependency. The scenario's measurements justify testing this architecture against the CI budget; parallelism itself is not a vendor guarantee of a 30-second completion time.",
@@ -85,12 +85,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A repository migration can touch an API client, its callers, generated bindings, and tests in different combinations. Repository analysis is needed to discover the affected components. The team wants specialist workers to make changes concurrently where safe, while one component owns the migration plan and reconciles their results. Which design best satisfies those requirements?",
+    "stem": "A repository migration touches an API client, callers, generated bindings, and tests in varying combinations. Repository analysis is needed to find affected components. The team wants specialist workers editing concurrently where safe, with one component owning the plan and reconciling results. Which design fits best?",
     "options": [
-      {"id": "a", "text": "Partition each repository by directory up front, run the same migration worker on each partition, and concatenate the resulting change reports."},
-      {"id": "b", "text": "Run several complete migration attempts independently, evaluate each finished patch, and select the attempt with the best test results."},
-      {"id": "c", "text": "Use a single adaptive coding agent to explore the repository and perform each required edit itself, retaining the investigation in one session."},
-      {"id": "d", "text": "Have an orchestrator discover affected components, delegate scoped edits with dependencies made explicit, and reconcile the workers' results."}
+      {"id": "a", "text": "Split each repository by directory up front, run the same worker per partition, and concatenate change reports."},
+      {"id": "b", "text": "Run several full migration attempts independently, evaluate each patch, and pick the one with the best tests."},
+      {"id": "c", "text": "Use one adaptive coding agent to explore the repository and apply every required edit in a single session."},
+      {"id": "d", "text": "Have an orchestrator find affected parts, delegate scoped edits with dependencies, and reconcile results."}
     ],
     "correct": ["d"],
     "explanation": "Orchestrator-workers dynamically decomposes an input, delegates work, and synthesizes results. Unlike fixed sectioning, the subtasks can depend on the repository analysis. That supports the requested central ownership and specialist execution; dependencies still need coordination rather than assuming that every edit can run concurrently.",
@@ -111,12 +111,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A legal drafting service produces usable clauses but often misses corporate style requirements that depend on the deal. Tests show that a model can identify those defects against the firm's rubric, and targeted revisions improve the same draft. The service must preserve already approved wording while resolving the outstanding defects, stopping or escalating after a bounded number of attempts. Which workflow fits best?",
+    "stem": "A legal drafting service misses deal-specific corporate style rules. A model can spot those defects against the firm's rubric, and targeted edits improve the draft. The service must keep approved wording while fixing defects, stopping or escalating after bounded attempts. Which workflow fits best?",
     "options": [
-      {"id": "a", "text": "Alternate rubric-based evaluation and targeted revision of the current draft, retaining approved wording and stopping at acceptance or the attempt limit."},
-      {"id": "b", "text": "Generate independent complete drafts in parallel and use agreement among their phrasings to select the clause most representative of the candidates."},
-      {"id": "c", "text": "Classify each deal into a contract category and produce a fresh draft from that category's template whenever the reviewer finds a style defect."},
-      {"id": "d", "text": "Split the rubric among specialist writers, let each independently rewrite the whole clause, and select one finished rewrite for legal review."}
+      {"id": "a", "text": "Alternate rubric evaluation and targeted edits on the current draft, keeping approved text until accepted or capped."},
+      {"id": "b", "text": "Generate full drafts in parallel and use agreement across candidates to select the most representative clause."},
+      {"id": "c", "text": "Classify each deal by contract type and regenerate a fresh draft from its template whenever a defect appears."},
+      {"id": "d", "text": "Split the rubric across specialist writers, have each rewrite the full clause, and pick one finished rewrite."}
     ],
     "correct": ["a"],
     "explanation": "Evaluator-optimizer fits when evaluation criteria are clear, the evaluator can provide useful feedback, and iterative refinement measurably improves outputs. The current draft and its targeted feedback remain the basis of revision here. The attempt limit bounds the process; it does not guarantee that a draft will satisfy the rubric.",
@@ -137,12 +137,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An operations agent restarts services and closes resolved incidents. Its API wrapper logs execution errors for operators but returns the requested action's description to Claude. After a restart fails, Claude sometimes closes the incident as resolved. The team wants the agent to recover from actual failures without repeating successful remediation steps. Which change addresses the faulty feedback loop?",
+    "stem": "An operations agent restarts services and closes resolved incidents. Its API wrapper logs errors for operators but returns only the requested action's description to Claude. After failed restarts, Claude sometimes closes incidents as resolved. The team wants recovery from real failures without repeating completed steps. Which change fixes this feedback loop?",
     "options": [
-      {"id": "a", "text": "Add a second model that reviews the planned remediation and the action descriptions before allowing the first model to close the incident."},
-      {"id": "b", "text": "Have the wrapper retry a failed action several times and return the original action description once its retry policy has finished."},
-      {"id": "c", "text": "Return the operation's observed outcome and error details to Claude, and use a subsequent health check as evidence before closing the incident."},
-      {"id": "d", "text": "Restart the agent from the original incident description after a wrapper error, retaining the detailed execution logs in the operator dashboard."}
+      {"id": "a", "text": "Add a second model to review planned actions and descriptions before allowing the first model to close incidents."},
+      {"id": "b", "text": "Have the wrapper retry failed actions several times and return the original action description after retries finish."},
+      {"id": "c", "text": "Return actual operation outcomes and errors to Claude, then run a health check before closing the incident."},
+      {"id": "d", "text": "Restart the agent from the original incident after a wrapper error, keeping execution logs in the operator dashboard."}
     ],
     "correct": ["c"],
     "explanation": "Anthropic emphasizes ground truth from tool results or code execution at each step so an agent can assess progress. An action description states intent, not outcome. Returning the actual failure and then checking service health gives this agent evidence on which to adapt or escalate without discarding completed work.",
@@ -163,12 +163,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research coordinator must preserve the user's detailed assumptions while several independent investigations read long filings and database results. Most raw investigation output is irrelevant after the findings are extracted. The team wants to keep those raw outputs out of the coordinator's conversation rather than repeatedly summarizing its user discussion. Which approach best fits?",
+    "stem": "A research coordinator must preserve detailed user assumptions while independent investigations read long filings and database results. Most raw output is unneeded once findings are extracted. The team wants to keep raw outputs out of the coordinator's context without repeatedly summarizing user assumptions. Which approach fits best?",
     "options": [
-      {"id": "a", "text": "Keep investigation in the coordinator and compact its full conversation after each source, retaining the latest summary as the next turn's context."},
-      {"id": "b", "text": "Delegate each investigation to a focused subagent with its own context and return findings with source references to the coordinator."},
-      {"id": "c", "text": "Keep investigation in the coordinator and cache its growing prompt prefix, so repeated user assumptions and source text are reused across calls."},
-      {"id": "d", "text": "Store progress notes outside the coordinator and reload them after a context reset, keeping the raw investigation calls in its conversation until then."}
+      {"id": "a", "text": "Keep investigations in the coordinator and compact its full conversation after each source into a running summary."},
+      {"id": "b", "text": "Delegate each investigation to an isolated subagent that returns only findings and source references."},
+      {"id": "c", "text": "Keep investigations in the coordinator and cache its growing prefix of user assumptions and source text."},
+      {"id": "d", "text": "Save external notes for context resets, keeping raw investigation outputs in the coordinator until reset."}
     ],
     "correct": ["b"],
     "explanation": "Sub-agent architectures separate detailed exploration from high-level synthesis: workers use clean contexts and return distilled findings. Compaction and persistent notes are also valid context-management techniques, but they do not keep the raw investigation traffic out of the coordinator as requested. Prompt caching changes reuse cost and processing time, not which text occupies the context.",
@@ -189,12 +189,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An insurer must summarize 100,000 transcripts released at 11 PM before a 7 AM reporting cutoff. Missing reports are not acceptable. A capacity-tested standard Messages API queue can finish with retry headroom under the contracted limits, but a cheaper Message Batches prototype usually finishes much earlier. Which production decision respects the deadline without treating typical batch timing as a guarantee?",
+    "stem": "An insurer must summarize 100,000 transcripts released at 11 PM before a 7 AM cutoff, with no missing reports. A capacity-tested standard Messages API queue finishes with retry headroom under contracted limits, while a cheaper Message Batches prototype usually finishes earlier. Which choice respects the deadline without relying on typical batch speed?",
     "options": [
-      {"id": "a", "text": "Use the capacity-tested standard queue with deadline monitoring and retry headroom; keep the batch discount out of the deadline commitment."},
-      {"id": "b", "text": "Submit several smaller Message Batches at 11 PM and use the prototype's observed turnaround as the production completion commitment."},
-      {"id": "c", "text": "Submit one Message Batch at 11 PM and poll frequently, treating a completed batch status as confirmation that each transcript has a summary."},
-      {"id": "d", "text": "Submit a Message Batch at 11 PM and resubmit expired requests when its processing window ends, using the retry to complete the morning report."}
+      {"id": "a", "text": "Use the tested standard queue with deadline monitoring and retry headroom, leaving batch out of the SLA."},
+      {"id": "b", "text": "Submit smaller Message Batches at 11 PM and use the prototype's turnaround as the production SLA."},
+      {"id": "c", "text": "Submit one Message Batch at 11 PM, poll frequently, and treat an ended batch as confirming all summaries succeeded."},
+      {"id": "d", "text": "Submit one Message Batch at 11 PM and resubmit expired requests after its processing window ends."}
     ],
     "correct": ["a"],
     "explanation": "The documented batch window is not an eight-hour completion guarantee. Results become available when processing ends or after 24 hours, and requests can expire without being processed. The scenario supplies a capacity-tested standard path with retry headroom, so that is the defensible basis for the deadline. It still needs operational monitoring; neither API choice alone guarantees success.",
@@ -215,12 +215,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An internal HR assistant answers questions from a maintained policy corpus. A retrieval-augmented single-call prototype meets the agreed accuracy and latency targets on representative questions. The next release adds more users but no new actions or multi-step research requirements. The team wants a maintainable production architecture and evidence before accepting extra inference cost. What should the architect recommend?",
+    "stem": "An HR assistant answers questions from a policy corpus. A retrieval-augmented single-call prototype meets accuracy and latency targets. The next release adds users but no new actions or multi-step research. The team wants a maintainable design and evidence before adding inference cost. What should the architect recommend?",
     "options": [
-      {"id": "a", "text": "Add an evaluator-optimizer loop to each answer before rollout, using a second model to review the retrieved evidence and request revisions."},
-      {"id": "b", "text": "Keep the validated retrieval-plus-generation path, monitor its failure modes, and add orchestration if evaluations establish a need."},
-      {"id": "c", "text": "Introduce a planning agent that decides which policy sources to search for each question and hands the collected evidence to a writing agent."},
-      {"id": "d", "text": "Deploy several independent answer generators and a voting stage so that each policy answer is selected from multiple candidate responses."}
+      {"id": "a", "text": "Add an evaluator-optimizer loop using a second model to review retrieved evidence and request revisions."},
+      {"id": "b", "text": "Keep the tested single-call retrieval path, monitor failures, and add orchestration only if needed."},
+      {"id": "c", "text": "Add a planning agent to choose policy sources per question and pass collected evidence to a writer agent."},
+      {"id": "d", "text": "Run multiple independent answer generators with a voting stage to select each policy answer from candidates."}
     ],
     "correct": ["b"],
     "explanation": "Anthropic recommends the simplest solution that works and increasing complexity when it demonstrably improves outcomes. Single LLM calls augmented with retrieval and examples can be sufficient. The tested path already meets this release's requirements, so increased user volume alone does not establish a need for additional model orchestration.",
@@ -243,11 +243,11 @@
     "status": "reviewed",
     "stem": "A database operations agent confuses similarly named cluster tools and repeatedly submits an invalid region identifier after a tool rejects it. The team wants to improve selection and recovery without adding another model call before each operation. Which TWO changes address the observed failures? (Select TWO.)",
     "options": [
-      {"id": "a", "text": "Preserve the brief tool specifications and add a planning-model call that selects the cluster operation and formats its arguments before execution."},
-      {"id": "b", "text": "Clarify the tools' distinct purposes, parameter meanings, and valid input examples in the definitions supplied to the agent."},
-      {"id": "c", "text": "Expose the same operations through one generic command tool, moving the operation and region conventions into a separate reference manual."},
-      {"id": "d", "text": "Return an actionable validation error identifying the rejected argument and explaining how to supply a valid region."},
-      {"id": "e", "text": "Have the wrapper retry rejected requests unchanged and keep the detailed validation diagnostics in operator logs rather than model-visible results."}
+      {"id": "a", "text": "Keep the brief tool specs and add a planning-model call to pick the operation and format arguments."},
+      {"id": "b", "text": "Clarify each tool's purpose, parameter meanings, and valid input examples in its definition."},
+      {"id": "c", "text": "Combine all operations into one generic command tool and move operation and region rules into a separate manual."},
+      {"id": "d", "text": "Return a validation error naming the rejected argument and showing how to pass a valid region."},
+      {"id": "e", "text": "Have the wrapper retry rejected calls unchanged and log validation diagnostics only for operators."}
     ],
     "correct": ["b", "d"],
     "explanation": "Anthropic recommends explicit tool descriptions, unambiguous input parameters, and error responses that explain actionable improvements. Distinct descriptions address selection confusion, while a meaningful validation response gives the agent information needed to repair the region argument. Both improve the existing tool interface rather than adding a planning stage.",
@@ -270,11 +270,11 @@
     "status": "reviewed",
     "stem": "An operations agent may investigate unfamiliar incidents, but repeated unsuccessful diagnostics have kept it running indefinitely. Routine read-only work should remain autonomous; production-changing actions require the on-call engineer's approval, after which the agent should continue without restarting the investigation. Which TWO controls satisfy those requirements? (Select TWO.)",
     "options": [
-      {"id": "a", "text": "Enforce a maximum iteration count in the runner and return the unresolved investigation for escalation when the limit is reached."},
-      {"id": "b", "text": "Limit tool requests per minute and use exponential backoff during failures, leaving the agent to decide when its investigation is complete."},
-      {"id": "c", "text": "Pause at a runner-enforced approval checkpoint before production-changing tools execute, allowing read-only diagnostics to continue autonomously."},
-      {"id": "d", "text": "Give the agent read-only tools and automatically end its run whenever it proposes a change, requiring an engineer to restart the investigation."},
-      {"id": "e", "text": "Have a second model review proposed changes against the incident runbook and execute those it judges appropriate without an engineer checkpoint."}
+      {"id": "a", "text": "Enforce a maximum iteration count in the runner and escalate unresolved investigations at the limit."},
+      {"id": "b", "text": "Rate-limit tool calls with exponential backoff on failures, letting the agent decide when to stop."},
+      {"id": "c", "text": "Pause at a runner approval checkpoint before production writes, letting read-only diagnostics run autonomously."},
+      {"id": "d", "text": "Give only read-only tools and end the run when a change is proposed, forcing an engineer to restart."},
+      {"id": "e", "text": "Have a second model review proposed changes against the runbook and run approved ones without an engineer."}
     ],
     "correct": ["a", "c"],
     "explanation": "Anthropic describes maximum-iteration stopping conditions for control and human-feedback checkpoints during agent execution. A runner-enforced limit bounds the investigation even if the model keeps requesting diagnostics. A separate approval checkpoint meets this organization's requirement for human authorization without removing autonomous read-only work.",
@@ -295,12 +295,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An intake service receives narrative-only, table-only, and mixed insurance claims. Validated specialist paths classify narrative intent and extract table fields for arithmetic checks in code. The input parser already identifies which sections are present. Mixed claims need both results, but neither analysis depends on the other. Which composition avoids unnecessary work and serial waiting while retaining the validated paths?",
+    "stem": "An intake service receives narrative-only, table-only, and mixed claims. Validated specialist paths classify narrative intent and extract table fields for code checks. An existing parser identifies which sections are present. Mixed claims need both independent analyses. Which design avoids extra work and serial waiting while keeping both paths?",
     "options": [
-      {"id": "a", "text": "Dispatch the sections that are present to their specialist paths, run both paths concurrently for mixed claims, and merge their results in code."},
-      {"id": "b", "text": "Route each claim to one specialist based on its dominant content type, asking that specialist to include the secondary content in its analysis."},
-      {"id": "c", "text": "Run both specialist paths on each incoming claim and have each return an empty result when the content it handles is absent from the input."},
-      {"id": "d", "text": "Process narrative content before table content for mixed claims, passing the narrative result into table extraction as additional context."}
+      {"id": "a", "text": "Route present sections to their specialist paths, run both concurrently for mixed claims, and merge in code."},
+      {"id": "b", "text": "Route each claim to one specialist by dominant type, asking it to analyze any secondary content as well."},
+      {"id": "c", "text": "Run both specialist paths on every claim and have each return an empty result when its section is missing."},
+      {"id": "d", "text": "Process narrative before table content on mixed claims, passing narrative results into table extraction."}
     ],
     "correct": ["a"],
     "explanation": "Routing selects relevant paths, while sectioning runs independent subtasks concurrently. Anthropic explicitly permits combining patterns to fit the use case. Here the existing parser supplies dispatch information, so an additional model classifier is unnecessary. This composition avoids a serial dependency without claiming a specific latency SLA from the pattern alone.",
@@ -323,10 +323,10 @@
     "status": "reviewed",
     "stem": "A code-security team finds that different review prompts catch different genuine vulnerabilities. It can afford several reviews of the same patch. A candidate reported by one reviewer must remain available for triage, while creating an emergency blocker should require stronger corroboration. Which architecture supports both goals?",
     "options": [
-      {"id": "a", "text": "Partition the patch among reviewers, give each a disjoint set of files, and merge their reports before deciding which findings should block release."},
-      {"id": "b", "text": "Review the same patch with diverse prompts, retain the union of candidate findings, and apply a separate corroboration threshold for emergency blockers."},
-      {"id": "c", "text": "Review the same patch with diverse prompts, discard findings below the blocker quorum, and use the remaining set for both triage and release decisions."},
-      {"id": "d", "text": "Chain the review prompts, asking each reviewer to refine the previous report into a replacement report that becomes the input to the next reviewer."}
+      {"id": "a", "text": "Split the patch into disjoint file sets across reviewers and merge their reports before blocker decisions."},
+      {"id": "b", "text": "Review the same patch with diverse prompts, keep all candidates, and apply a blocker corroboration threshold."},
+      {"id": "c", "text": "Review the same patch with diverse prompts and drop findings below blocker quorum for triage and release."},
+      {"id": "d", "text": "Chain the review prompts so each reviewer refines the prior report into a replacement for the next stage."}
     ],
     "correct": ["b"],
     "explanation": "Parallel voting obtains diverse outputs on the same task; Anthropic describes vulnerability reviews and thresholds that balance false positives and negatives. Retaining candidates separately from the blocker threshold meets the two different requirements. A higher quorum can suppress real minority findings, so consensus must not be described as simultaneously maximizing recall and eliminating false positives.",
@@ -349,10 +349,10 @@
     "status": "reviewed",
     "stem": "A procurement assistant must combine contract analysis, inventory findings, and purchasing policy into one recommendation. Specialists need lengthy, largely independent investigations. The integration component should see their conclusions and supporting references, not their search transcripts, and should own the final synthesis. Which architecture best preserves that boundary?",
     "options": [
-      {"id": "a", "text": "Use a chain of specialist prompts in one conversation, retaining each investigation's tool output so the final specialist can write the recommendation."},
-      {"id": "b", "text": "Have peers investigate independently and exchange their full working transcripts, then ask the last available peer to assemble the recommendation."},
-      {"id": "c", "text": "Have a lead agent delegate focused investigations into separate contexts and synthesize returned findings and references into the recommendation."},
-      {"id": "d", "text": "Keep one investigating agent, periodically compact its transcript, and use its compacted working history as the basis for the final recommendation."}
+      {"id": "a", "text": "Chain specialist prompts in one conversation, keeping all tool outputs so the final step writes the recommendation."},
+      {"id": "b", "text": "Have peers investigate independently, exchange full working transcripts, and let the last peer write the recommendation."},
+      {"id": "c", "text": "Have a lead agent delegate investigations in separate contexts and synthesize returned findings and references."},
+      {"id": "d", "text": "Use one investigating agent, periodically compact its transcript, and base the recommendation on that compacted history."}
     ],
     "correct": ["c"],
     "explanation": "The documented sub-agent architecture separates detailed investigation from synthesis: focused workers use clean context windows and return distilled summaries to a lead agent. That directly matches the requested information boundary. Central coordination alone does not make model decisions deterministic or guarantee bounded execution; those are separate control requirements.",
@@ -373,12 +373,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A SQL-generation service produces plausible queries that sometimes reference missing columns or fail in the target database dialect. A read-only test environment with the target schema is available. Before presenting a query, the team needs evidence about its behavior in that environment and actionable feedback for repair, not just agreement that the SQL looks reasonable. Which design best fits?",
+    "stem": "A SQL service generates plausible queries that sometimes use missing columns or fail the target dialect. A read-only test database with the target schema exists. Before showing a query, the team needs execution evidence and actionable repair feedback, not just SQL plausibility. Which design fits best?",
     "options": [
-      {"id": "a", "text": "Have a second model review each query against schema documentation and return a correctness score with suggested textual improvements."},
-      {"id": "b", "text": "Generate several candidate queries independently and present the query whose structure most closely matches the other candidates."},
-      {"id": "c", "text": "Retrieve a previously approved query for a similar question, then ask Claude to adapt its columns and joins to the current request."},
-      {"id": "d", "text": "Validate and test the query in the read-only target environment, returning concrete failures to Claude for bounded repair attempts."}
+      {"id": "a", "text": "Have a second model review each query against schema docs and return a score with text suggestions."},
+      {"id": "b", "text": "Generate several candidate queries independently and show the one whose structure matches the others most closely."},
+      {"id": "c", "text": "Retrieve an approved query for a similar question and ask Claude to adapt its columns and joins."},
+      {"id": "d", "text": "Run the query in the read-only test database and return concrete failures to Claude for bounded repair."}
     ],
     "correct": ["d"],
     "explanation": "Anthropic recommends grounding agent progress in environmental feedback and describes coding agents iterating using automated test results. Applied here, the supplied database test environment can expose the missing-column and dialect failures directly. Passing those checks is evidence for the tested behavior, not proof that the query answers the business question correctly.",
@@ -399,12 +399,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A modernization project is converting 200 stored procedures into services. Some procedures share transaction boundaries and temporary tables; others are independent. A prototype assigning one worker per procedure produced incompatible service contracts. The team still wants parallel specialist work but needs cross-procedure decisions settled before implementation. Which decomposition should it use?",
+    "stem": "A project is converting 200 stored procedures into services. Some share transactions and temporary tables; others are independent. One worker per procedure produced incompatible contracts. The team wants parallel specialist work with cross-procedure decisions settled before coding. Which decomposition fits best?",
     "options": [
-      {"id": "a", "text": "Have a coordinator analyze shared dependencies and settle contracts, then delegate compatible work units and integrate their results against that plan."},
-      {"id": "b", "text": "Keep one worker per procedure, give each the full procedure catalog, and have each infer the service contracts it needs before producing its implementation."},
-      {"id": "c", "text": "Divide the procedures into equal-sized worker assignments by name and reconcile incompatible service contracts after the implementations are complete."},
-      {"id": "d", "text": "Run several independent end-to-end modernization plans with their own implementations and choose the result with the fewest integration failures."}
+      {"id": "a", "text": "Have a coordinator analyze dependencies, settle contracts, delegate compatible units, and integrate results."},
+      {"id": "b", "text": "Keep one worker per procedure with the full catalog, letting each infer its needed service contracts before coding."},
+      {"id": "c", "text": "Split procedures into equal worker batches by name and reconcile incompatible contracts after coding finishes."},
+      {"id": "d", "text": "Run several independent end-to-end migration plans and pick the implementation with the fewest integration failures."}
     ],
     "correct": ["a"],
     "explanation": "Orchestrator-workers supports input-dependent decomposition, delegation, and synthesis. Here dependency analysis determines useful work units rather than procedure count alone. Settling shared contracts before delegation addresses the prototype's failure while retaining parallel work where appropriate. The post does not prescribe a global DAG or a specific migration algorithm; those would be additional implementation choices.",
@@ -425,23 +425,23 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An architect is designing an enterprise legal discovery agent on the Claude Agent SDK that analyzes thousands of litigation documents over an 8-hour execution window. The agent runs on spot cloud compute instances that may terminate with short notice, and a replacement worker starts in a fresh container. If an instance shuts down, the agent must resume without re-processing previously completed documents or re-incurring hundreds of dollars in API token costs. Which state management pattern should the architect implement?",
+    "stem": "A legal discovery agent on the Claude Agent SDK analyzes thousands of documents over an 8-hour run on spot instances. Instances may terminate abruptly, with a replacement starting in a fresh container. The agent must resume without reprocessing finished documents or repeating API token costs. Which state pattern should it use?",
     "options": [
       {
         "id": "a",
-        "text": "Rely on the SDK's default session files written to local disk, having the replacement worker pick up the most recent session with the continue option."
+        "text": "Rely on default local SDK session files and have the replacement worker resume using the continue option."
       },
       {
         "id": "b",
-        "text": "Mirror session transcripts to a shared backend through a session-store adapter, and checkpoint per-document completion outside the instance for the replacement host."
+        "text": "Mirror transcripts via a shared session-store adapter and checkpoint completed documents off-instance."
       },
       {
         "id": "c",
-        "text": "Maintain cumulative document progress in a multi-turn conversation thread using prompt caching, relying on cache lifetime to preserve state across instance restarts."
+        "text": "Track cumulative progress in a multi-turn thread with prompt caching, relying on cache lifetime across restarts."
       },
       {
         "id": "d",
-        "text": "Accumulate document analyses in the container's local scratch storage and batch-upload the completed archive to durable cloud storage at the end of the 8-hour window."
+        "text": "Buffer document analyses in local container scratch storage and upload the archive at the end of the 8-hour run."
       }
     ],
     "correct": [
@@ -465,12 +465,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An HR assistant answers staffing questions by resolving an employee, reading their team, and retrieving that team's current assignment. Each step needs an identifier returned by the previous step. Traces show the same sequence on most questions. Existing authorization must remain in force, and answers need live data rather than a periodic snapshot. Which tool redesign best reduces model round trips?",
+    "stem": "An HR assistant resolves an employee, reads their team, and fetches that team's assignment. Each step needs an ID from the previous step, and traces show this sequence on most queries. Existing authorization must hold, and answers need live data, not snapshots. Which tool redesign reduces round trips?",
     "options": [
-      {"id": "a", "text": "Keep the three tools and ask Claude to issue their calls concurrently, using employee names in place of identifiers until prior results arrive."},
-      {"id": "b", "text": "Keep the three tools and improve their descriptions with a worked example of the sequence, so Claude can plan the required calls more reliably."},
-      {"id": "c", "text": "Expose a staffing-context tool that performs the linked lookups behind the existing authorization checks and returns the relevant combined result."},
-      {"id": "d", "text": "Build a cached directory of employees, teams, and assignments and include each employee's joined record in the prompt instead of using live tools."}
+      {"id": "a", "text": "Keep all three tools and instruct Claude to call them concurrently, passing employee names instead of IDs."},
+      {"id": "b", "text": "Keep all three tools and add a worked sequence example to their descriptions for better call planning."},
+      {"id": "c", "text": "Add one staffing-context tool running the linked lookups under existing auth to return combined data."},
+      {"id": "d", "text": "Build a cached employee-team-assignment directory and inject each joined record into the prompt instead of live tools."}
     ],
     "correct": ["c"],
     "explanation": "Anthropic recommends tools that target high-impact workflows and consolidate frequently chained operations behind a coherent interface. Its customer-context example combines related lookups in one tool. The application still performs the necessary authorized data access, but the model no longer needs a separate round trip for each intermediate identifier.",
@@ -491,12 +491,12 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A diagnostic assistant repeatedly sends the same large troubleshooting manual, then a changing customer question. Traces show substantial repeated prompt-processing time, and the UI waits for the full answer before displaying it. The validated model and complete manual must be retained. The team wants to improve time to the first visible response and then re-measure its latency target. Which change best addresses both observed delays?",
+    "stem": "A diagnostic assistant sends the same large manual followed by a changing customer question. Traces show heavy repeated prompt processing, and the UI waits for the full answer before displaying text. The validated model and full manual must stay. Which change improves time to first visible output before re-measuring latency?",
     "options": [
-      {"id": "a", "text": "Move to a faster model and shorten generated explanations, retaining the complete manual and returning each answer when generation finishes."},
-      {"id": "b", "text": "Retrieve a small subset of manual sections for each question and stream the answer, replacing full-manual context with the retrieved excerpts."},
-      {"id": "c", "text": "Stream answers from the existing model while placing the changing customer question before the manual and caching at the end of the manual."},
-      {"id": "d", "text": "Cache the unchanged manual prefix before the customer question and stream the existing model's response incrementally to the UI."}
+      {"id": "a", "text": "Switch to a faster model and shorten explanations, keeping the full manual and returning complete answers."},
+      {"id": "b", "text": "Retrieve a small subset of manual sections per question and stream the answer instead of sending the full manual."},
+      {"id": "c", "text": "Stream from the existing model, placing the changing question before the manual and caching after the manual."},
+      {"id": "d", "text": "Cache the static manual prefix before the question and stream the existing model's response to the UI."}
     ],
     "correct": ["d"],
     "explanation": "Prompt caching can reduce repeated processing when the prefix is unchanged. The companion [Streaming messages documentation](https://platform.claude.com/docs/en/build-with-claude/streaming) describes SSE delivery of generated output incrementally, avoiding a wait for the complete answer before display. These address the two measured delays while preserving the model and manual. Cache misses and other latency components remain, so the target must be re-measured rather than promised.",
@@ -517,13 +517,13 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A bank has two workloads. Checkout fraud checks need a complete decision within two seconds; a fast model meets the quality threshold in testing, but peak-load latency is not yet validated. Historical audit analysis is delay-tolerant, can retry incomplete work, and prioritizes token cost. Which TWO architecture decisions are appropriate? (Select TWO.)",
+    "stem": "A bank has two workloads. Checkout fraud checks need a full decision within two seconds; a fast model passes quality tests, but peak latency is untested. Historical audit analysis tolerates delays, can retry failures, and prioritizes token cost. Which TWO architecture choices fit? (Select TWO.)",
     "options": [
-      {"id": "a", "text": "Send checkout checks through small Message Batches and poll aggressively, using typical short batch turnaround as the two-second deadline basis."},
-      {"id": "b", "text": "Use the validated fast model on the direct Messages path for checkout, then load-test end-to-end latency and define a deadline fallback before release."},
-      {"id": "c", "text": "Use streaming for checkout and consider the latency requirement met when the first token arrives, even if the completed fraud decision is still pending."},
-      {"id": "d", "text": "Use Message Batches for historical analysis, respecting request and byte limits and reconciling failed or expired requests before declaring the audit complete."},
-      {"id": "e", "text": "Use a rate-controlled direct Messages queue for historical analysis to obtain the batch token discount while retaining per-request completion control."}
+      {"id": "a", "text": "Send checkout checks in small Message Batches and poll aggressively, using typical turnaround for the two-second SLA."},
+      {"id": "b", "text": "Use the fast model on direct Messages for checkout, load-test end-to-end latency, and add a deadline fallback."},
+      {"id": "c", "text": "Use streaming for checkout and count the latency target met at the first token before the full decision arrives."},
+      {"id": "d", "text": "Use Message Batches for historical analysis, honoring size limits and reconciling failed or expired items."},
+      {"id": "e", "text": "Use a rate-limited direct Messages queue for historical analysis to get the batch discount with per-request control."}
     ],
     "correct": ["b", "d"],
     "explanation": "The batch documentation distinguishes asynchronous, discounted work from requests needing immediate responses and requires handling per-request result types and limits. [Reducing latency, Choose the right model](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency#1-choose-the-right-model) treats model choice as one latency factor, not a deadline guarantee. Here the tested fast model is a candidate for the direct checkout path, with load validation still required. Delay-tolerant historical work can instead use batch pricing and explicit recovery.",
@@ -544,13 +544,13 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Code coordinator delegates independent database and application-log investigations. Workers currently inherit broad tool access, and their verbose final reports refill the coordinator with logs. The team wants worker specialization and a compact synthesis context, while preserving access to evidence if a finding is challenged. Which TWO changes best fit? (Select TWO.)",
+    "stem": "A Claude Code coordinator delegates database and application-log investigations. Workers inherit broad tools, and verbose reports refill the coordinator with logs. The team wants specialized workers and a compact coordinator context, while keeping evidence accessible if challenged. Which TWO changes fit? (Select TWO.)",
     "options": [
-      {"id": "a", "text": "Launch both investigations as forks of the coordinator so they inherit its full history and tool definitions, avoiding explicit task-context handoffs."},
-      {"id": "b", "text": "Define focused non-fork subagents with the task context they need and tool access restricted to their respective diagnostic responsibilities."},
-      {"id": "c", "text": "Keep the broad worker definitions and prepend a prompt telling each worker to prefer its specialty's tools when deciding what to investigate."},
-      {"id": "d", "text": "Keep verbose worker return messages and compact the coordinator after each result, using its summary to recover the important investigation evidence."},
-      {"id": "e", "text": "Ask workers to return findings, uncertainties, and evidence references; keep detailed investigation transcripts outside the coordinator's working context."}
+      {"id": "a", "text": "Launch both investigations as coordinator forks so they inherit full history and tool definitions without handoffs."},
+      {"id": "b", "text": "Define focused non-fork subagents with needed task context and tools restricted to each diagnostic role."},
+      {"id": "c", "text": "Keep broad worker definitions and prompt each worker to prefer its specialty's tools during investigations."},
+      {"id": "d", "text": "Keep verbose worker reports and compact the coordinator after each result to recover key evidence from summaries."},
+      {"id": "e", "text": "Have workers return findings, uncertainties, and evidence references, keeping full transcripts outside the coordinator."}
     ],
     "correct": ["b", "e"],
     "explanation": "The subagent documentation recommends focused agents, limited tool access, and isolating exploration in separate contexts that return summaries. Non-fork workers can use their own definitions rather than inheriting the coordinator's full history and tools. Concise findings with references preserve the synthesis boundary while allowing targeted evidence follow-up instead of copying raw logs into the coordinator.",

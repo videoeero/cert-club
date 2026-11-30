@@ -7,23 +7,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "After a model version migration, users of a support assistant report a rise in answers that contain no help at all. The on-call engineer finds HTTP 4xx and 5xx rates, latency, and retry counts at baseline, and the alert on API error rate never fired. Which next step most directly isolates the failure?",
+    "stem": "After a model migration, support assistant users report more unhelpful answers. HTTP 4xx/5xx rates, latency, and retry counts remain at baseline, and the API error-rate alert never fired. Which next step most directly isolates the failure?",
     "options": [
       {
         "id": "a",
-        "text": "Roll back the prompt change that shipped alongside the migration, since an unchanged error rate rules out the model and points to the prompt."
+        "text": "Roll back the prompt change shipped with the migration to revert non-model updates."
       },
       {
         "id": "b",
-        "text": "Inspect SDK retry logs for suppressed 529 overloaded errors, since the SDK retries transient failures before the dashboard ever counts them."
+        "text": "Inspect SDK retry logs for suppressed 529 overloaded errors hidden by client retries."
       },
       {
         "id": "c",
-        "text": "Raise max_tokens on the affected route, since answers with no content and no error usually mean the responses hit the output token limit."
+        "text": "Raise max_tokens on the affected route to prevent responses from truncating silently."
       },
       {
         "id": "d",
-        "text": "Group recent responses by stop_reason and look for refusals, which arrive as normal HTTP 200 responses that error-rate monitoring does not count."
+        "text": "Group recent responses by stop_reason to check for refusals returned as HTTP 200."
       }
     ],
     "correct": [
@@ -47,23 +47,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An autonomous data-extraction agent intermittently fails in production with JSON decoding exceptions while attempting to parse tool call arguments from the Messages API. The HTTP status code of the response is 200, but inspection of the response object reveals that the input JSON string in the final content block terminates abruptly mid-sentence. How should the agent orchestrator handle this response to restore successful tool execution?",
+    "stem": "A data-extraction agent intermittently fails with JSON decoding errors when parsing tool call arguments from the Messages API. The response returns HTTP 200, but the input JSON string in the final content block ends mid-sentence. How should the orchestrator handle this response to restore tool execution?",
     "options": [
       {
         "id": "a",
-        "text": "Check if the response stop_reason is max_tokens, verify the final content block is an incomplete tool_use block, and resend the request with an increased max_tokens value."
+        "text": "Check for stop_reason max_tokens and an incomplete tool_use block, then resend with a higher max_tokens."
       },
       {
         "id": "b",
-        "text": "Check if the response stop_reason is stop_sequence, identify the custom delimiter that triggered early termination, and strip conflicting formatting tokens from the system prompt."
+        "text": "Check for stop_reason stop_sequence, find the matching delimiter, and strip conflicting tokens from the system prompt."
       },
       {
         "id": "c",
-        "text": "Treat the response as an invalid_request_error, discard the conversation history from the active session, and initiate a fresh conversation turn with simplified tool parameter schemas."
+        "text": "Treat it as an invalid_request_error, clear the session history, and start a new turn with simpler tool schemas."
       },
       {
         "id": "d",
-        "text": "Append a tool_result block containing a syntax error notification to the conversation history, and call the Messages API again to prompt the model to correct its malformed tool call."
+        "text": "Append a tool_result noting the syntax error and call the Messages API again to retry the tool call."
       }
     ],
     "correct": [
@@ -87,23 +87,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineer building an agentic research loop notices that immediately following certain tool executions, the next call to the Messages API returns a response containing zero content blocks, consuming 2–3 output tokens, with stop_reason set to end_turn. Telemetry confirms the tool returned valid data and no API errors occurred. What message formatting mistake in the conversation history causes this behavior?",
+    "stem": "In an agent loop, after certain tool calls, the next Messages API response has zero content blocks, uses 2–3 output tokens, and sets stop_reason to end_turn. Telemetry confirms valid tool data and no API errors. What message formatting mistake in the conversation history causes this?",
     "options": [
       {
         "id": "a",
-        "text": "Passing the tool execution output inside a system message block instead of enclosing it within a user message turn structured with a tool_result content block."
+        "text": "Passing tool output inside a system message instead of a user message with a tool_result block."
       },
       {
         "id": "b",
-        "text": "Placing an extra text content block immediately after the tool_result content block inside the same user message turn, establishing a pattern that prompts turn closure."
+        "text": "Placing a text content block immediately after the tool_result block in the same user message."
       },
       {
         "id": "c",
-        "text": "Setting the is_error flag to false on successful tool executions, which causes the API pipeline to treat the subsequent assistant turn as already satisfied."
+        "text": "Setting is_error to false on successful tool calls, causing the API to treat the assistant turn as complete."
       },
       {
         "id": "d",
-        "text": "Omitting the tool_use_id attribute from the tool_result block, leading the server to silently complete the conversation turn rather than rejecting the payload."
+        "text": "Omitting the tool_use_id attribute from the tool_result block, leading the server to end the turn silently."
       }
     ],
     "correct": [
@@ -127,23 +127,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "In an order management agent, Claude generates a valid tool call to query an internal inventory microservice. When the runtime executes the request, the inventory microservice returns an HTTP 503 Service Unavailable error. How should the agent orchestrator propagate this failure back to the Messages API so the agent can respond gracefully?",
+    "stem": "An order agent generates a valid tool call to an inventory service, which returns HTTP 503 Service Unavailable at runtime. How should the orchestrator report this failure back to the Messages API so the agent can respond gracefully?",
     "options": [
       {
         "id": "a",
-        "text": "Abort the active agent loop immediately and raise an application exception, because client tool execution failures invalidate the conversational state."
+        "text": "Abort the agent loop and raise an exception to clear the invalid conversational state."
       },
       {
         "id": "b",
-        "text": "Retry the previous Messages API call with identical messages and tools, expecting the model to select an alternative tool without injecting error context."
+        "text": "Retry the previous Messages API call unchanged so the model selects an alternative tool."
       },
       {
         "id": "c",
-        "text": "Construct a user message containing a tool_result block that pairs with the tool_use_id, sets is_error to true, and provides an informative error description."
+        "text": "Return a user tool_result block matching tool_use_id with is_error true and an error message."
       },
       {
         "id": "d",
-        "text": "Send an assistant message containing a simulated error message, then prompt the user directly to supply replacement parameters for the failing tool."
+        "text": "Send an assistant message with a simulated error and ask the user for new parameters."
       }
     ],
     "correct": [
@@ -167,23 +167,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An interactive customer service application consumes Claude responses via the streaming Messages API over Server-Sent Events (SSE). During sudden traffic surges, client sessions occasionally freeze mid-generation after receiving partial text tokens, while the client HTTP layer reports an initial HTTP 200 OK status. How should the client-side streaming parser detect and handle these runtime failures?",
+    "stem": "A customer service app streams Claude responses over Server-Sent Events (SSE). During traffic surges, sessions sometimes freeze mid-generation after partial tokens while the HTTP layer reports 200 OK. How should the client streaming parser detect and handle these failures?",
     "options": [
       {
         "id": "a",
-        "text": "Register a listener for SSE events of type error, extract the nested error type and message payload from the event data, and trigger recovery logic."
+        "text": "Listen for SSE error events, read the nested error type and message, and run recovery logic."
       },
       {
         "id": "b",
-        "text": "Rely on standard HTTP response status code interceptors, because backend streaming infrastructure resets the connection status to HTTP 529 on failure."
+        "text": "Rely on HTTP status code interceptors for backend connection resets to HTTP 529 mid-stream."
       },
       {
         "id": "c",
-        "text": "Monitor the content_block_delta index counter and assume an infrastructure crash whenever the delta sequence increments by more than one integer."
+        "text": "Monitor the content_block_delta index and treat any jump over one as a server crash."
       },
       {
         "id": "d",
-        "text": "Buffer the entire SSE stream in memory and verify the presence of a message_stop event before rendering any text chunks in the client interface."
+        "text": "Buffer the SSE stream in memory and require a message_stop event before rendering text."
       }
     ],
     "correct": [
@@ -207,27 +207,27 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An automated research service executes multi-turn queries against the Messages API using server tools such as web search. During an extensive multi-step query, the API returns an HTTP 200 OK response with partial assistant text, but the turn abruptly halts before producing a final answer, returning stop_reason set to pause_turn. Which TWO statements accurately describe the operational cause of this condition and the protocol required to resume generation? (Select TWO.)",
+    "stem": "A research service calls the Messages API with server tools such as web search. During a long query, the API returns HTTP 200 with partial text and stop_reason set to pause_turn before finishing. Which TWO statements describe the cause and how to resume generation? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "The pause_turn condition occurs when a client-side custom tool execution exceeds the configured local socket timeout threshold."
+        "text": "A client-side custom tool execution exceeded the configured local socket timeout threshold."
       },
       {
         "id": "b",
-        "text": "The stop reason indicates that the server-side sampling loop reached its iteration limit while executing server tools."
+        "text": "The server-side sampling loop reached its iteration limit while executing server tools."
       },
       {
         "id": "c",
-        "text": "To resume, the client must append the response content unchanged as an assistant message and re-send the request with no trailing user message."
+        "text": "Append the response content unchanged as an assistant message and resend with no user message."
       },
       {
         "id": "d",
-        "text": "The client application must inject a synthetic user message containing a simulated tool_result block before resubmitting the request."
+        "text": "Inject a synthetic user message containing a simulated tool_result block before resubmitting."
       },
       {
         "id": "e",
-        "text": "The condition signifies that the organization workspace has reached its concurrent active session ceiling and requires token backoff."
+        "text": "The organization workspace reached its concurrent session limit and requires token backoff."
       }
     ],
     "correct": [
@@ -252,23 +252,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A software development team uses Claude Code to refactor an enterprise application. During a long debugging session, the CLI suddenly halts and displays the error message: \"Autocompact is thrashing: the context refilled to the limit...\". The engineer notes that automatic compaction previously succeeded earlier in the session. What underlying operational condition causes this error, and how should the engineer recover?",
+    "stem": "During a long Claude Code debugging session, the CLI halts with \"Autocompact is thrashing: the context refilled to the limit...\". Automatic compaction succeeded earlier in the session. What causes this error, and how should the engineer recover?",
     "options": [
       {
         "id": "a",
-        "text": "An MCP server exceeded its token quota; restart the session with safe mode enabled to deactivate all custom external integrations."
+        "text": "An MCP server exceeded its token quota; restart in safe mode to disable external integrations."
       },
       {
         "id": "b",
-        "text": "A tool output or file read refilled the context window immediately after compaction; read files in chunks or run compact with a focused topic."
+        "text": "A tool or file read refilled context after compaction; read in chunks or run focused compact."
       },
       {
         "id": "c",
-        "text": "The local JavaScript heap memory exceeded 2.5 GB; run the hidden heapdump command to purge active memory references from the heap."
+        "text": "Local JavaScript heap exceeded 2.5 GB; run the hidden heapdump command to purge active references."
       },
       {
         "id": "d",
-        "text": "The session hit the organization monthly spend cap; wait for the monthly billing cycle reset or request a tier upgrade in the console."
+        "text": "The organization hit its monthly spend cap; wait for the billing reset or request a tier upgrade."
       }
     ],
     "correct": [
@@ -292,23 +292,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An enterprise batch pipeline suddenly fails across all worker nodes with HTTP 429 rate_limit_error responses. The on-call engineer notices that automated exponential backoff retries fail continuously over an extended period. What header inspection and diagnostic step allows the engineer to determine whether the incident is caused by transient token concurrency limits or by reaching the usage tier monthly spend cap?",
+    "stem": "A batch pipeline fails across all workers with HTTP 429 rate_limit_error responses, and exponential backoff retries keep failing. Which header check distinguishes transient token concurrency limits from reaching the usage tier monthly spend cap?",
     "options": [
       {
         "id": "a",
-        "text": "Check the anthropic-ratelimit-tier header; if it displays custom, the organization has exceeded its hard daily concurrency quota."
+        "text": "Check anthropic-ratelimit-tier; a custom value means the organization exceeded its daily concurrency quota."
       },
       {
         "id": "b",
-        "text": "Inspect the x-api-key-status response header; if it reads throttled, the request rate exceeded the provisioned token bucket capacity."
+        "text": "Check x-api-key-status; a throttled value means request rates exceeded the token bucket capacity."
       },
       {
         "id": "c",
-        "text": "Verify the content-length header value; empty error payloads signify transient rate limits, whereas structured JSON indicates spend exhaustion."
+        "text": "Check content-length; empty error payloads mean transient rate limits, while JSON indicates spend exhaustion."
       },
       {
         "id": "d",
-        "text": "Inspect the retry-after header; its absence indicates the tier spend cap has been reached, whereas transient limits provide a retry delay."
+        "text": "Check retry-after; its absence indicates the tier spend cap, while transient limits include a retry delay."
       }
     ],
     "correct": [
@@ -332,23 +332,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "During a peak traffic event, an API gateway routing requests to Claude observes widespread HTTP 529 overloaded_error responses. When hundreds of distributed worker pods retry using standard deterministic exponential backoff (e.g., 1s, 2s, 4s, 8s), backend metrics reveal severe recurring traffic spikes at synchronized intervals, prolonging the outage. What modification to the client retry strategy resolves this synchronization problem?",
+    "stem": "During peak traffic, an API gateway receives widespread HTTP 529 overloaded_error responses from Claude. When worker pods retry with deterministic exponential backoff (1s, 2s, 4s, 8s), metrics show recurring synchronized traffic spikes. What change to the retry strategy resolves this?",
     "options": [
       {
         "id": "a",
-        "text": "Incorporate randomized jitter into the backoff calculation to decorrelate retry timestamps across worker pods and prevent thundering herd spikes."
+        "text": "Add randomized jitter to exponential backoff to decorrelate worker retries and prevent thundering herds."
       },
       {
         "id": "b",
-        "text": "Switch from exponential backoff to a constant 500ms polling interval, ensuring requests arrive steadily without clustering into discrete bursts."
+        "text": "Replace exponential backoff with constant 500ms polling intervals across all distributed worker pods."
       },
       {
         "id": "c",
-        "text": "Immediately redirect all failing traffic to an alternative organization workspace, bypassing the overloaded cluster's rate limiting counters."
+        "text": "Route failing traffic to another workspace to bypass the overloaded cluster's rate counters."
       },
       {
         "id": "d",
-        "text": "Strip all system prompts and tool declarations from retried requests to reduce payload size and bypass backend overload admission controllers."
+        "text": "Strip system prompts and tool schemas from retries to shrink payloads and pass overload filters."
       }
     ],
     "correct": [
@@ -372,23 +372,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineering team updates their automated testing pipeline from an older Claude generation to a newer model generation. Immediately following deployment, all API requests configuring forced tool use (tool_choice set to any or an explicit tool name) fail with an HTTP 400 invalid_request_error. How should the incident responders update the request configuration to resolve this error on newer model families?",
+    "stem": "A team upgrades their testing pipeline to a newer Claude model generation. All requests using forced tool use (tool_choice set to any or a tool name) now fail with HTTP 400 invalid_request_error. How should responders update the request configuration?",
     "options": [
       {
         "id": "a",
-        "text": "Increase the request max_tokens parameter to allow the model sufficient token budget to output tool selection metadata."
+        "text": "Increase max_tokens to give the model enough output budget for tool selection metadata."
       },
       {
         "id": "b",
-        "text": "Set tool_choice to auto and enable strict tool use on the tool definitions to enforce precise schema adherence without forced choice."
+        "text": "Set tool_choice to auto and enable strict tool use on the tool definitions."
       },
       {
         "id": "c",
-        "text": "Move the tool choice directive into the user message turn as an explicit natural language instruction rather than an API parameter."
+        "text": "Move the tool choice directive into the user message as a natural language instruction."
       },
       {
         "id": "d",
-        "text": "Add an empty assistant prefill turn specifying the desired tool call name to steer the model toward using the specified function."
+        "text": "Add an assistant prefill turn naming the desired tool to steer the model call."
       }
     ],
     "correct": [
@@ -412,27 +412,27 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "Following a production incident where an automated deployment agent misinterpreted a bash tool output and prematurely executed an irreversible database migration, the site reliability team retrieves the full OpenTelemetry trace of the failing agent session. Which TWO engineering practices extract the maximum value from this incident trace to establish a reliable learning loop? (Select TWO.)",
+    "stem": "After a deployment agent misread bash output and ran an irreversible database migration, the team pulls the session's OpenTelemetry trace. Which TWO practices best turn this incident trace into a reliable learning loop? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Extract the exact conversational history and tool outputs from the failing turn into a deterministic regression test case for the evaluation suite."
+        "text": "Convert the failing turn's history and tool outputs into a deterministic regression test case."
       },
       {
         "id": "b",
-        "text": "Clear all cached prompt prefix blocks across the agent deployment to ensure subsequent sessions re-parse tool schemas from scratch."
+        "text": "Clear cached prompt prefixes across the deployment so sessions re-parse tool schemas from scratch."
       },
       {
         "id": "c",
-        "text": "Implement code-based assertion grading on the agent tool invocation outputs to verify that dangerous migrations require human confirmation."
+        "text": "Add code-based grading on tool outputs to verify dangerous migrations require human approval."
       },
       {
         "id": "d",
-        "text": "Replace the dynamic tool calling interface with static few-shot examples embedded directly in every user prompt across all environments."
+        "text": "Replace dynamic tool calling with static few-shot examples embedded in every user prompt."
       },
       {
         "id": "e",
-        "text": "Downgrade the production agent to use basic single-turn completions without tools to eliminate model decision-making risks entirely."
+        "text": "Downgrade the agent to single-turn completions without tools to remove model decision risks."
       }
     ],
     "correct": [
@@ -457,23 +457,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An on-call engineer investigates an incident where an agent application reports that customer queries are timing out after 45 seconds. The central monitoring dashboard shows that HTTP error metrics for the Claude Messages API endpoint report zero 504 Gateway Timeout or 500 timeout_error events. What diagnostic conclusion should the engineer draw, and what component requires investigation?",
+    "stem": "An agent application reports customer query timeouts after 45 seconds. Monitoring for the Claude Messages API shows zero HTTP 504 or 500 timeout_error events. What should the engineer conclude and investigate next?",
     "options": [
       {
         "id": "a",
-        "text": "The Claude Messages API encountered an internal network partition; check the Anthropic public status page for global region outages."
+        "text": "The Messages API hit a network partition; check the Anthropic status page for regional outages."
       },
       {
         "id": "b",
-        "text": "The client SDK silently absorbed the 504 gateway timeout during automatic retries; inspect the client process memory logs for retry counters."
+        "text": "The SDK hid 504 timeouts during automatic retries; inspect client memory logs for retry counts."
       },
       {
         "id": "c",
-        "text": "The timeout originated locally within client-side tool execution rather than the model API; inspect latency telemetry for external tool calls."
+        "text": "The timeout occurred in client-side tool execution; inspect latency telemetry for external tool calls."
       },
       {
         "id": "d",
-        "text": "The request exceeded the maximum allowed payload size of 128 MB; verify network egress logs for dropped TCP packets during transmission."
+        "text": "The request exceeded the 128 MB payload limit; check network egress logs for dropped TCP packets."
       }
     ],
     "correct": [
@@ -497,23 +497,23 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research product runs a lead agent that spawns parallel subagents to search, then synthesizes their findings into a report. Users report that final reports omit specific figures they expected, and rerunning the same query with identical prompts does not reliably reproduce the omission. Full production traces of failing sessions show that every subagent's search calls succeeded and that each subagent's final output lists the missing figures verbatim; the lead agent's report, built from those outputs passed back through its conversation history, does not. Where does the failure originate, and which change best addresses it?",
+    "stem": "A lead agent spawns parallel search subagents and synthesizes their findings into a report. Final reports sometimes drop expected figures, and identical reruns do not reliably reproduce this. Traces show every search call succeeded and each subagent output lists the figures verbatim, while the lead agent's report omits them. Where is the loss, and what fixes it?",
     "options": [
       {
         "id": "a",
-        "text": "The search tool returned truncated pages under load; add retry logic and checkpoints around the search tool so subagents receive full documents before summarizing."
+        "text": "The search tool truncated pages under load; add retries and checkpoints so subagents receive full documents."
       },
       {
         "id": "b",
-        "text": "The lead agent's context fills as findings accumulate; have it summarize completed phases into memory and spawn a fresh lead agent with a clean context to write the report."
+        "text": "The lead agent's context filled; have it summarize phases to memory and spawn a fresh lead agent."
       },
       {
         "id": "c",
-        "text": "The loss happens in the hand-off to the lead agent; have subagents store their work in an external artifact store and pass lightweight references back."
+        "text": "The hand-off to the lead agent; have subagents write to an external artifact store and pass references."
       },
       {
         "id": "d",
-        "text": "Output varies between runs, so rerun failing sessions with identical prompts until the omission reproduces locally, then debug the lead agent's prompt from there."
+        "text": "Run-to-run variance; rerun failing prompts locally until the omission reproduces, then debug the lead prompt."
       }
     ],
     "correct": [
@@ -537,27 +537,27 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A contract-summarization service shipped a prompt revision that had passed its offline eval suite. Within two days, faithfulness complaints spiked; the on-call engineer rolled the prompt back and complaint volume returned to baseline. The postmortem names two gaps: the suite contained no cases resembling the contracts that failed, and user complaints were the team’s only post-launch signal of the regression. Which TWO follow-up actions most directly close these gaps? (Select TWO.)",
+    "stem": "A contract-summarization service shipped a prompt that passed its offline eval suite, then faithfulness complaints spiked until rollback. The postmortem cites two gaps: the suite lacked cases like the failing contracts, and complaints were the only post-launch signal. Which TWO actions directly close these gaps? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Raise the pass threshold the offline suite applies to prompt releases, so that a stricter bar on its existing tasks rejects revisions like the one that failed."
+        "text": "Raise the offline suite's pass threshold so a stricter bar on existing tasks rejects faulty revisions."
       },
       {
         "id": "b",
-        "text": "Make thumbs-down volume the primary release-health alert, since user feedback arrives with real examples and tends to correlate with product goals."
+        "text": "Make thumbs-down volume the primary release alert to capture real examples tied to product goals."
       },
       {
         "id": "c",
-        "text": "Turn the complaint conversations into test cases in the suite that gates prompt changes, prioritized by user impact so the suite reflects actual usage."
+        "text": "Turn complaint conversations into eval test cases prioritized by user impact to match actual usage."
       },
       {
         "id": "d",
-        "text": "Graduate the suite's high-pass-rate tasks into a regression suite that runs continuously after launch, so drift on those tasks is caught before users notice it."
+        "text": "Graduate high-pass tasks into a continuous post-launch regression suite to catch drift early."
       },
       {
         "id": "e",
-        "text": "Add production monitoring of live traffic, so post-launch drift and unanticipated failures surface without relying on sparse, self-selected complaints."
+        "text": "Add live traffic monitoring so post-launch drift surfaces without relying on sparse user complaints."
       }
     ],
     "correct": [

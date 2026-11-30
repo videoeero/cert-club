@@ -7,23 +7,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A document-review service fans out 40 parallel Messages API requests per document. Each request shares an identical 30,000-token prefix of instructions plus the document, marked with cache_control. Usage data shows nearly every request in a fan-out reporting a large cache_creation_input_tokens value and zero cache_read_input_tokens, so the shared prefix is written over and over. Which change most reduces cost?",
+    "stem": "A document-review service fans out 40 parallel Messages API requests per document. Each request shares a 30,000-token prefix marked with cache_control. Usage logs show high cache_creation_input_tokens and zero cache_read_input_tokens on nearly every request, rewriting the prefix repeatedly. Which change most reduces cost?",
     "options": [
       {
         "id": "a",
-        "text": "Switch the shared prefix to the 1-hour cache duration, since the 5-minute entry is expiring before the parallel requests can read it."
+        "text": "Switch the shared prefix to the 1-hour cache duration to avoid 5-minute expiry."
       },
       {
         "id": "b",
-        "text": "Pad the shared prefix past the model's minimum cacheable length, since a prefix below that minimum is processed without any caching."
+        "text": "Pad the shared prefix above the model's minimum cacheable token length threshold."
       },
       {
         "id": "c",
-        "text": "Send one request first and dispatch the other 39 only after its response starts, since a cache entry is not readable before then."
+        "text": "Send one request first, then dispatch the other 39 after its response starts."
       },
       {
         "id": "d",
-        "text": "Move the cache breakpoint to the last user message of each request, so that each request caches its full input rather than the prefix."
+        "text": "Move the cache breakpoint to the last user message to cache the full input."
       }
     ],
     "correct": [
@@ -47,23 +47,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A financial analytics platform processes 60,000 regulatory filing documents every night. Each document requires multi-page entity extraction that must finish before market opening eight hours later. Real-time Messages API calls frequently encounter rate limits and incur substantial token expenses. The team needs an architectural change that cuts standard token costs in half without provisioning custom throughput. Which solution meets these requirements?",
+    "stem": "A platform processes 60,000 regulatory filings nightly, extracting entities from each document within an 8-hour window. Real-time Messages API calls frequently hit rate limits and incur high token costs. The team wants to cut token costs by 50% without provisioning custom throughput. Which solution meets these requirements?",
     "options": [
       {
         "id": "a",
-        "text": "Enable prompt caching across all real-time requests and set an aggressive exponential backoff retry loop with jitter across API worker processes."
+        "text": "Enable prompt caching across real-time requests and add exponential backoff retries with jitter."
       },
       {
         "id": "b",
-        "text": "Submit the extraction requests asynchronously using the Message Batches API, retrieving the aggregated JSON results when processing completes."
+        "text": "Submit the extraction requests asynchronously through the Message Batches API for batch output."
       },
       {
         "id": "c",
-        "text": "Deploy client-side token compaction to truncate document inputs down to fifty percent of their original length before dispatching real-time calls."
+        "text": "Truncate document inputs client-side to 50% of their original length before sending real-time calls."
       },
       {
         "id": "d",
-        "text": "Stream the document requests concurrently over Server-Sent Events connections while adjusting the client worker pool concurrency limits downward."
+        "text": "Stream document requests concurrently over Server-Sent Events while lowering worker pool concurrency."
       }
     ],
     "correct": [
@@ -87,27 +87,27 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A quality engineering team executes a nightly evaluation suite containing 80,000 test cases using the Message Batches API. Every item in the batch shares an identical 18,000-token prompt prefix containing testing rubrics, schema definitions, and few-shot examples, followed by a unique test input. Which two configuration choices should the team implement to maximize cost efficiency and cache hit rates for this batch? (Select TWO.)",
+    "stem": "A team runs 80,000 nightly evaluation cases through the Message Batches API. Every request shares an identical 18,000-token prefix of rubrics, schemas, and examples before a unique test input. Which two configuration choices maximize cost efficiency and cache hit rates? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Pre-warm the prompt cache across worker regions by issuing a standalone batch item with max_tokens set to zero ten minutes prior to submitting the batch."
+        "text": "Pre-warm the cache across regions with a standalone batch item setting max_tokens to zero."
       },
       {
         "id": "b",
-        "text": "Specify an explicit cache_control block with a one-hour cache duration on the shared prefix across all request objects inside the batch."
+        "text": "Add a cache_control block with a 1-hour duration on the shared prefix in each request."
       },
       {
         "id": "c",
-        "text": "Enable Server-Sent Events streaming on each batched request parameter to allow intermediate tokens to enter the cache before completion."
+        "text": "Enable Server-Sent Events streaming on each batched request to cache intermediate tokens."
       },
       {
         "id": "d",
-        "text": "Ensure the cache_control definition on the shared prefix is byte-identical across all requests in the batch so batch and cache discounts stack."
+        "text": "Keep the shared prefix and cache_control block byte-identical across all batch requests."
       },
       {
         "id": "e",
-        "text": "Divide the evaluation suite into 80,000 separate single-item batches submitted consecutively to guarantee serial cache creation ordering."
+        "text": "Split the suite into 80,000 single-item batches submitted sequentially for serial caching."
       }
     ],
     "correct": [
@@ -132,23 +132,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise customer-support platform handles 300,000 incoming support tickets daily. Analysis shows that 80% of tickets are straightforward status or policy inquiries, 15% require multi-step tool execution with account verification, and 5% involve nuanced dispute resolution and legal policy interpretation. The team currently routes all tickets to Claude Opus 4.6, creating unsustainable monthly API spend. Which architectural routing strategy optimizes cost while preserving resolution quality?",
+    "stem": "A support platform handles 300,000 tickets daily: 80% are simple status or policy questions, 15% need multi-step tool use, and 5% involve complex disputes. Routing every ticket to Claude Opus 4.6 causes excessive spend. Which routing strategy lowers cost while preserving resolution quality?",
     "options": [
       {
         "id": "a",
-        "text": "Route all initial requests to Claude Haiku for intent classification and simple queries, delegate verified tool tasks to Sonnet, and escalate complex disputes to Opus."
+        "text": "Route classification and simple queries to Haiku, tool tasks to Sonnet, and disputes to Opus."
       },
       {
         "id": "b",
-        "text": "Maintain Opus for all incoming tickets while capping max_tokens at sixty-four tokens for status inquiries and enabling prompt caching across all user conversation endpoints."
+        "text": "Keep Opus for all tickets, cap max_tokens at 64 on simple queries, and use prompt caching."
       },
       {
         "id": "c",
-        "text": "Run Claude Haiku and Claude Opus in parallel for every ticket, comparing outputs via an external embedding model and discarding the higher-cost response."
+        "text": "Run Haiku and Opus in parallel per ticket, compare outputs with embeddings, and discard one."
       },
       {
         "id": "d",
-        "text": "Downscale all tickets permanently to Claude Haiku while setting thinking effort to high, relying on extended thinking to resolve complex legal disputes."
+        "text": "Move all tickets permanently to Haiku with high thinking effort for complex legal disputes."
       }
     ],
     "correct": [
@@ -172,23 +172,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Users of an interactive coding copilot report frustrating UI freezing while waiting for Claude to generate complete code explanations. Network profiling shows that the server backend waits for the Messages API call to complete entirely before returning the full JSON response payload to the web client, resulting in a Time to First Token (TTFT) exceeding four seconds. Which architectural adjustment most effectively reduces perceived latency for end users?",
+    "stem": "Users of a coding copilot see UI freezes while waiting for code explanations. Profiling shows the backend waits for the entire Messages API call to finish before returning JSON to the client, causing Time to First Token over four seconds. Which change best reduces perceived latency?",
     "options": [
       {
         "id": "a",
-        "text": "Switch the client connection from HTTP to WebSocket transport while retaining synchronous non-streaming Messages API calls on the backend worker."
+        "text": "Switch client transport to WebSockets while keeping non-streaming API calls on the backend."
       },
       {
         "id": "b",
-        "text": "Pre-warm prompt cache entries on the backend ten seconds prior to each user keystroke to eliminate initial input processing delays."
+        "text": "Pre-warm prompt cache entries on the backend before each user keystroke to cut input delay."
       },
       {
         "id": "c",
-        "text": "Enable Server-Sent Events streaming in the API request and forward content_block_delta events to the client as they arrive."
+        "text": "Enable Server-Sent Events streaming and forward content_block_delta events to the client."
       },
       {
         "id": "d",
-        "text": "Lower the max_tokens parameter to sixty-four tokens so that generation terminates earlier and returns the full JSON response faster."
+        "text": "Lower max_tokens to 64 so generation finishes earlier and returns the full JSON response faster."
       }
     ],
     "correct": [
@@ -212,27 +212,27 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineering team operates an in-line code completion assistant with a strict p95 latency budget of 600 milliseconds. Observability traces reveal that latency is dominated by autoregressive output token generation rather than input prompt evaluation, with Claude occasionally generating expansive explanatory paragraphs instead of single-line code completions. Which two measures should the team combine to reliably constrain response latency? (Select TWO.)",
+    "stem": "An inline code completion assistant has a 600-millisecond p95 latency budget. Traces show latency is dominated by output token generation because Claude sometimes writes long explanations instead of single-line code. Which two measures reliably constrain response latency? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Explicitly instruct the model in the prompt to return only the completion code without conversational commentary or markdown wrappers."
+        "text": "Instruct the model to return only code without commentary or markdown wrappers."
       },
       {
         "id": "b",
-        "text": "Place an explicit cache_control breakpoint on the incoming user code snippet to accelerate output token generation speed during completion."
+        "text": "Add a cache_control breakpoint on the user code snippet to speed up output generation."
       },
       {
         "id": "c",
-        "text": "Set a conservative max_tokens parameter value configured to allow only the maximum expected snippet length for valid code completions."
+        "text": "Set a low max_tokens value matching the maximum expected code snippet length."
       },
       {
         "id": "d",
-        "text": "Route all completion requests through the Message Batches API to benefit from optimized batch generation pipeline acceleration."
+        "text": "Route completion requests through the Message Batches API for faster batch generation."
       },
       {
         "id": "e",
-        "text": "Increase the temperature parameter to 1.0 to encourage the model to select higher-probability termination tokens more rapidly."
+        "text": "Raise temperature to 1.0 so the model selects stop tokens much more rapidly."
       }
     ],
     "correct": [
@@ -257,23 +257,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A client application streams Messages API responses to execute local tools as soon as Claude decides to invoke them. When Claude generates a tool call, the client must reconstruct the function name and argument payload from the Server-Sent Events stream. Which sequence of event types and content block payloads must the client process to accurately assemble the complete tool call?",
+    "stem": "A client streams Messages API responses to run local tools as soon as Claude invokes them. To call a tool, the client must reconstruct the function name and arguments from the Server-Sent Events stream. Which event sequence and payload types assemble the complete tool call?",
     "options": [
       {
         "id": "a",
-        "text": "A message_start event specifying the tool name, followed by message_delta events carrying partial JSON argument string chunks, ending with message_stop."
+        "text": "A message_start with the tool name, message_delta events with partial JSON chunks, then message_stop."
       },
       {
         "id": "b",
-        "text": "A content_block_start event with type tool_use, followed by content_block_delta events containing input_json_delta string chunks, ending with content_block_stop."
+        "text": "content_block_start with type tool_use, content_block_delta with input_json_delta, then content_block_stop."
       },
       {
         "id": "c",
-        "text": "A content_block_start event specifying the tool name, followed by a single content_block_delta event carrying the complete parsed argument dictionary."
+        "text": "content_block_start with the tool name, then one content_block_delta carrying the parsed argument dictionary."
       },
       {
         "id": "d",
-        "text": "A content_block_start event with type tool_use, followed by content_block_delta events containing text_delta string chunks, ending with content_block_stop."
+        "text": "content_block_start with type tool_use, content_block_delta with text_delta chunks, then content_block_stop."
       }
     ],
     "correct": [
@@ -297,23 +297,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A conversational customer-service bot appends a new user message and assistant reply on every turn. To establish a cache breakpoint, the developer places cache_control on the most recent user message. However, an observability audit reveals that every turn generates a new cache write and zero cache reads, despite identical system instructions and tool definitions. Further inspection shows that the system prompt injects the current server timestamp at the very beginning of the prompt. Why does prompt caching fail on every turn?",
+    "stem": "A chat bot places cache_control on the latest user message each turn. Despite identical instructions and tool definitions, every turn records a new cache write and zero cache reads. Inspection shows the system prompt prepends the current server timestamp at the start. Why does caching fail?",
     "options": [
       {
         "id": "a",
-        "text": "The automatic lookback mechanism halts because cache breakpoints on user messages are restricted to a maximum lookback distance of five content blocks."
+        "text": "Automatic lookback stops because breakpoints on user messages only check five prior blocks."
       },
       {
         "id": "b",
-        "text": "Writing a cache breakpoint on a user message invalidates all prior system prompt cache entries and forces the API to discard previously cached tool schemas."
+        "text": "Placing a breakpoint on a user message invalidates prior system prompt and tool cache entries."
       },
       {
         "id": "c",
-        "text": "Modifying content at the start of the prompt changes the cumulative prefix hash, preventing the twenty-block lookback from matching any prior cache writes."
+        "text": "Changing opening content alters the cumulative prefix hash, so the twenty-block lookback misses."
       },
       {
         "id": "d",
-        "text": "The system requires manual cache eviction via an API header before a subsequent request can match previously written conversational message turn prefixes."
+        "text": "The API requires manual cache eviction headers before requests can match earlier turn prefixes."
       }
     ],
     "correct": [
@@ -337,23 +337,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An API gateway microservice performs real-time semantic query classification and sentiment categorization on incoming chat messages before routing them to domain-specific agent workers. The microservice operates under a strict p95 latency budget of 250 milliseconds. Which model and parameter configuration provides the lowest latency and cost while reliably classifying incoming queries?",
+    "stem": "An API gateway performs real-time intent and sentiment classification on chat messages before routing them to workers, under a 250-millisecond p95 latency budget. Which model and configuration gives the lowest latency and cost while reliably classifying queries?",
     "options": [
       {
         "id": "a",
-        "text": "Claude Opus using default thinking effort, with streaming enabled over Server-Sent Events to capture intermediate classification tokens."
+        "text": "Claude Opus with default thinking effort and SSE streaming for classification tokens."
       },
       {
         "id": "b",
-        "text": "Claude Sonnet with high thinking effort, paired with prompt caching on the classification taxonomy to bypass input token evaluation."
+        "text": "Claude Sonnet with high thinking effort and prompt caching on the classification taxonomy."
       },
       {
         "id": "c",
-        "text": "Claude Haiku with high thinking effort and a sixty-four-token max_tokens ceiling, allowing deep chain-of-thought analysis prior to routing."
+        "text": "Claude Haiku with high thinking effort and a 64-token max_tokens limit for deeper reasoning."
       },
       {
         "id": "d",
-        "text": "Claude Haiku configured with low thinking effort via output_config and a small max_tokens limit, paired with concise prompt instructions."
+        "text": "Claude Haiku with low thinking via output_config, a small max_tokens limit, and concise prompts."
       }
     ],
     "correct": [
@@ -377,23 +377,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research agent has a latency target of 8 seconds per user query. After the team enabled streaming, time-to-first-token fell below one second, but end-to-end query latency barely moved. Traces show a typical turn in which Claude returns four tool_use blocks in a single response: independent, read-only lookups against separate internal APIs, each taking about 1.8 seconds. The harness executes them one after another and then sends the results back. Which change most reduces total query latency?",
+    "stem": "A research agent targets 8-second query latency. Streaming cut time-to-first-token below one second, but total latency barely moved. Traces show Claude returning four independent, read-only tool_use blocks in one response, each taking 1.8 seconds, which the harness runs sequentially. Which change most reduces total latency?",
     "options": [
       {
         "id": "a",
-        "text": "Set disable_parallel_tool_use to true inside tool_choice, so each response carries one smaller tool call that the harness can dispatch sooner."
+        "text": "Set disable_parallel_tool_use to true in tool_choice so Claude emits one tool call per turn."
       },
       {
         "id": "b",
-        "text": "Add a cache breakpoint after the tool definitions and system prompt, so each follow-up request skips reprocessing the shared prefix."
+        "text": "Add a cache breakpoint after tool definitions and system prompt to skip prefix reprocessing."
       },
       {
         "id": "c",
-        "text": "Return each tool_result in its own user message as soon as that lookup finishes, so Claude can begin reasoning on the early results."
+        "text": "Return each tool_result in its own user message immediately as each lookup finishes."
       },
       {
         "id": "d",
-        "text": "Run the four lookups concurrently in the harness, then return every tool_result together in the next user message, matched by tool_use_id."
+        "text": "Run the four lookups in parallel, returning all tool_result blocks together by tool_use_id."
       }
     ],
     "correct": [
@@ -417,23 +417,23 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support platform runs a model cascade: each conversation starts on a lower-cost model, and a router escalates any turn its classifier scores as complex to a larger model, then drops back for the next turn. Every conversation carries a 20,000-token cached prefix of policies and tools. Finance reports that input spend per conversation rose 40% after the cascade launched. With cache diagnostics enabled on every turn, turns following an escalation or a drop-back report cache_miss_reason type model_changed and near-zero cache_read_input_tokens. Which change addresses the cause?",
+    "stem": "A support platform routes each turn between a small and large model based on complexity, while sharing a 20,000-token cached prefix. After launch, input spend rose 40%. Turns after a model switch report cache_miss_reason type model_changed and near-zero cache_read_input_tokens. Which change fixes the cause?",
     "options": [
       {
         "id": "a",
-        "text": "Make the routing decision per conversation rather than per turn, keeping each conversation on one model so its cached prefix stays readable."
+        "text": "Route once per conversation instead of per turn, keeping each conversation on one model."
       },
       {
         "id": "b",
-        "text": "Switch the shared prefix to the 1-hour cache duration, because escalated turns take long enough that the 5-minute cache entries are expiring."
+        "text": "Switch the shared prefix to the 1-hour cache TTL to prevent 5-minute entry expiration."
       },
       {
         "id": "c",
-        "text": "Move per-turn values out of the system prompt and into the user message, since a changing system prompt invalidates the cached prefix."
+        "text": "Move dynamic per-turn values out of the system prompt and into the user message."
       },
       {
         "id": "d",
-        "text": "Pass as previous_message_id the last response served by the same model, so the comparison and the cache read target a matching entry."
+        "text": "Pass the last same-model response ID as previous_message_id to target a matching entry."
       }
     ],
     "correct": [

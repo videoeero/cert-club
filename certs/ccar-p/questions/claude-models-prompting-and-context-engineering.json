@@ -7,23 +7,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A contract service sends independent requests containing a session timestamp, a complete corporate policy, and a different contract. It uses automatic prompt caching, but sees cache writes without reads even when requests arrive seconds apart. The full policy must remain available, and no conversation history is carried between requests. Which change enables policy reuse without changing the information available to Claude?",
+    "stem": "A contract service sends independent requests containing a timestamp, a full corporate policy, and a contract. Requests arrive seconds apart with automatic prompt caching, yet every request writes to the cache without reads. All inputs must remain. Which change enables policy reuse?",
     "options": [
       {
         "id": "a",
-        "text": "Move the policy ahead of the timestamp and contract, retaining automatic caching on the varying final block to discover the stable policy."
+        "text": "Move the policy first and keep automatic caching on the changing final block to discover it."
       },
       {
         "id": "b",
-        "text": "Keep the existing block order and add an explicit breakpoint at the policy's end, separating its cache entry from the changing contract."
+        "text": "Keep the current block order and place an explicit cache breakpoint at the end of the policy."
       },
       {
         "id": "c",
-        "text": "Move the policy before the timestamp and contract, and explicitly mark the policy's final block so requests write and reuse that stable prefix."
+        "text": "Move the policy first and place an explicit cache breakpoint on the policy's final block."
       },
       {
         "id": "d",
-        "text": "Keep automatic caching and the existing block order, but select a longer cache lifetime so entries remain available across more requests."
+        "text": "Keep automatic caching and the current block order, but increase the cache lifetime setting."
       }
     ],
     "correct": ["c"],
@@ -45,23 +45,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A financial service is pinned to Claude Sonnet 4.5 during a validation freeze. Tests show that balance summaries meet their latency and quality targets with thinking disabled, while portfolio stress tests need extended thinking to meet the accuracy gate. Requests are independent, and a router already identifies the two classes. Which configuration best preserves both measured outcomes without adding model calls?",
+    "stem": "A service pinned to Claude Sonnet 4.5 routes independent requests into two classes: balance summaries and portfolio stress tests. Tests show balance summaries pass latency and quality targets with thinking disabled, while stress tests need extended thinking for accuracy. Which configuration preserves both outcomes in one call?",
     "options": [
       {
         "id": "a",
-        "text": "Disable thinking for balance summaries; give stress tests a validated manual thinking budget with an output limit that leaves room for the answer."
+        "text": "Disable thinking for balance summaries; give stress tests a manual thinking budget and output room for answers."
       },
       {
         "id": "b",
-        "text": "Use the validated stress-test thinking budget for both classes, but stream balance responses so the interface can display the final answer sooner."
+        "text": "Use the stress-test thinking budget for both classes, and stream balance replies so answers appear sooner."
       },
       {
         "id": "c",
-        "text": "Use a shared small thinking budget for both classes, increasing the final answer allowance for stress tests to accommodate their extra complexity."
+        "text": "Use one small thinking budget for both classes, and raise only the final-answer allowance for stress tests."
       },
       {
         "id": "d",
-        "text": "Disable thinking for both classes and ask stress tests to reason within their final report, preserving the balance endpoint's existing configuration."
+        "text": "Disable thinking for both classes and prompt stress tests to include step-by-step reasoning in their report."
       }
     ],
     "correct": ["a"],
@@ -83,23 +83,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support platform evaluates two models under production-like load. Haiku 4.5 meets the quality and latency gates for routine classification, which accounts for 80% of traffic, but misses the billing-dispute accuracy gate. Sonnet 5 passes the dispute gate; using it for all traffic exceeds the budget. Classification and dispute queues are identified before inference. Which deployment best fits this evidence?",
+    "stem": "A support platform tests two models. Haiku 4.5 meets quality and latency targets for routine classification (80% of traffic) but fails billing disputes. Sonnet 5 passes disputes, but using it for all traffic exceeds the budget. Queues are known before inference. Which deployment fits this evidence?",
     "options": [
       {
         "id": "a",
-        "text": "Standardize on Sonnet 5 and reduce its effort across both queues, relying on the previously passing dispute results to justify the cheaper setting."
+        "text": "Run Sonnet 5 on both queues at lower effort, relying on the earlier passing dispute results."
       },
       {
         "id": "b",
-        "text": "Use the evaluated Haiku configuration for classification and the evaluated Sonnet configuration for disputes, then monitor each queue's gates."
+        "text": "Route classification to the tested Haiku setup and disputes to the tested Sonnet setup."
       },
       {
         "id": "c",
-        "text": "Start both queues on Haiku and retry disputes on Sonnet when Haiku reports low confidence, reducing how often the more expensive model is used."
+        "text": "Send both queues to Haiku first, and retry disputes on Sonnet when Haiku reports low confidence."
       },
       {
         "id": "d",
-        "text": "Standardize on Haiku and add a second Haiku critique call for disputes, treating the extra review as a substitute for Sonnet's measured accuracy."
+        "text": "Run Haiku on both queues and add a second Haiku critique call for billing disputes."
       }
     ],
     "correct": ["b"],
@@ -121,23 +121,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An insurance prompt interleaves adjuster instructions, a policy record, worked examples, and a live repair estimate as unlabeled text. Claude produces valid output but sometimes treats an example as the live claim. The team must retain the examples and full policy in a single call. Which template change most directly addresses this failure?",
+    "stem": "An insurance prompt mixes unlabeled adjuster instructions, a policy record, examples, and a live repair estimate. Claude sometimes treats an example as the live claim. The examples and full policy must stay in one call. Which change directly fixes this?",
     "options": [
       {
         "id": "a",
-        "text": "Delimit instructions, policy context, examples, and the live estimate with descriptive XML tags, and refer to those sections explicitly in the task."
+        "text": "Wrap instructions, policy, examples, and the live estimate in descriptive XML tags and reference them."
       },
       {
         "id": "b",
-        "text": "Constrain the answer with a JSON Schema containing separate policy and estimate fields, while preserving the existing unlabeled input template."
+        "text": "Enforce a JSON Schema with separate policy and estimate output fields on the existing unlabeled prompt."
       },
       {
         "id": "c",
-        "text": "Add contrasting worked examples showing the correct treatment of policy and estimate values, while preserving their current placement in the text."
+        "text": "Add contrasting examples of policy and estimate handling while keeping their current unlabeled placement."
       },
       {
         "id": "d",
-        "text": "Move the adjuster role into the system prompt and instruct Claude to prioritize the latest claim, while leaving the source sections interleaved."
+        "text": "Move the adjuster role to the system prompt and tell Claude to prioritize the latest claim."
       }
     ],
     "correct": ["a"],
@@ -159,23 +159,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A financial research assistant should explain published investment concepts but refer requests for personalized recommendations to an adviser. Its application prompt says to avoid discussing investments, causing refusals on approved educational queries. The business wants to restore those explanations without changing the referral boundary. Which prompt revision should be evaluated first?",
+    "stem": "A financial assistant must explain general investment concepts but refer personalized advice requests to an adviser. Its prompt says to avoid discussing investments, causing refusals on educational questions. The referral rule must stay intact. Which prompt revision should be tested first?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the broad restriction and prepend each request with the research department's role and the user's entitlement to access the assistant."
+        "text": "Keep the broad restriction and prepend the research department role and user access entitlement."
       },
       {
         "id": "b",
-        "text": "Keep the broad restriction and add successful educational answers as demonstrations, leaving Claude to infer when examples override the rule."
+        "text": "Keep the broad restriction and add educational answer examples so Claude infers when to override it."
       },
       {
         "id": "c",
-        "text": "Replace the investment restriction with a general instruction to be helpful, retaining an adviser disclaimer at the end of generated answers."
+        "text": "Replace the restriction with a general instruction to be helpful and append an adviser disclaimer."
       },
       {
         "id": "d",
-        "text": "Replace the broad restriction with explicit allowed educational behavior and referral criteria, illustrated by contrasting boundary examples."
+        "text": "Replace the ban with clear educational scope, referral rules, and contrasting boundary examples."
       }
     ],
     "correct": ["d"],
@@ -197,23 +197,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support classifier correctly handles routine defects but misses cases where a minor-sounding defect creates a safety risk. Its instruction already states the escalation criterion. The prompt has room for four reviewed examples, and evaluation data shows that both wording and product type vary. Which few-shot set best targets the error without teaching a spurious shortcut?",
+    "stem": "A support classifier handles routine defects but misses minor-sounding defects that pose a safety risk. The prompt already states the escalation rule and has room for four examples. Evaluation data shows varying wording and product types. Which four-example set best fixes this?",
     "options": [
       {
         "id": "a",
-        "text": "Use diverse examples on both sides of the risk boundary, including similar-sounding defects with different labels, clearly separated from live input."
+        "text": "Use diverse examples on both sides of the risk boundary, including similar defects with opposite labels."
       },
       {
         "id": "b",
-        "text": "Use the four most frequent routine defects, preserving production class proportions so the examples reflect what the classifier most often receives."
+        "text": "Use the four most frequent routine defects to match the class proportions seen in production traffic."
       },
       {
         "id": "c",
-        "text": "Use four missed safety cases from the same product family, keeping wording consistent so Claude can learn the escalation pattern from repeated terms."
+        "text": "Use four missed safety cases from one product family with uniform wording to highlight repeated terms."
       },
       {
         "id": "d",
-        "text": "Use four paraphrases of the most informative safety case, holding its label and product constant to reinforce the consequence of missing that case."
+        "text": "Use four paraphrases of one key safety case, keeping its label and product fixed to reinforce it."
       }
     ],
     "correct": ["a"],
@@ -235,23 +235,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A diagnostic-log extractor migrates to Claude Sonnet 4.6 and receives HTTP 400 errors because requests end with an assistant opening brace. The consumer requires a JSON response body matching a supported schema without string enum or const constraints, not tool-call arguments. It already handles refusals and output truncation separately. Which migration restores the supported path with generation-time format enforcement?",
+    "stem": "A log extractor migrating to Claude Sonnet 4.6 gets HTTP 400 errors because requests end with an assistant opening brace. The consumer needs a JSON response matching a schema (no string enum or const), not tool arguments, and already handles refusals and truncation. Which migration enforces the schema?",
     "options": [
       {
         "id": "a",
-        "text": "Remove the partial assistant turn and specify the schema in the system prompt, retrying completed responses that fail a local schema validator."
+        "text": "Remove the partial assistant turn, put the schema in the system prompt, and retry invalid responses."
       },
       {
         "id": "b",
-        "text": "Remove the partial assistant turn and supply the schema through JSON structured outputs, consuming the completed response's text content block."
+        "text": "Remove the partial assistant turn, enable JSON structured outputs with the schema, and read the text block."
       },
       {
         "id": "c",
-        "text": "Remove the partial assistant turn and define a strict extraction tool, keeping the existing consumer pointed at the response's text content block."
+        "text": "Remove the partial assistant turn, define a strict extraction tool, and read the response text block."
       },
       {
         "id": "d",
-        "text": "Replace the partial assistant turn with a complete JSON example earlier in the conversation, using that example to establish the response format."
+        "text": "Replace the partial assistant turn with an earlier complete JSON example to set the response format."
       }
     ],
     "correct": ["b"],
@@ -273,23 +273,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A compliance checker uses Claude Opus 5. Evaluation shows that adaptive thinking at a tested effort level improves its multistep rule analysis. The integration must produce a schema-constrained findings object in one model call, with no scratchpad field or string enum or const constraints. Refusals and truncated responses go to an existing exception handler. Which design meets both the reasoning and output requirements?",
+    "stem": "A compliance checker on Claude Opus 5 improves rule analysis with adaptive thinking at a tested effort level. It must return a schema-constrained JSON object in one call, without a scratchpad field or string enum or const constraints. Refusals and truncation go to an exception handler. Which design fits?",
     "options": [
       {
         "id": "a",
-        "text": "Use the tested thinking configuration for a free-form analysis call, then pass that analysis to a separate structured-output call for serialization."
+        "text": "Run one call with adaptive thinking for analysis, then serialize it in a second structured-output call."
       },
       {
         "id": "b",
-        "text": "Use the tested thinking configuration and describe the JSON schema in the prompt, removing non-JSON material from the text block before parsing."
+        "text": "Use the tested thinking setting, describe the JSON schema in the prompt, and strip non-JSON text."
       },
       {
         "id": "c",
-        "text": "Use the tested adaptive thinking configuration with JSON structured outputs, and parse the final text block rather than concatenating thinking blocks."
+        "text": "Combine the tested thinking setting with JSON structured outputs, and parse only the text block."
       },
       {
         "id": "d",
-        "text": "Use JSON structured outputs with thinking disabled, and ask the model to resolve the rule dependencies while directly filling the findings fields."
+        "text": "Use JSON structured outputs with thinking disabled, and prompt Claude to resolve rules while filling fields."
       }
     ],
     "correct": ["c"],
@@ -311,23 +311,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A contract reviewer can fit the complete agreement package in context, but misses liability exceptions in middle schedules. Legal reviewers require the original wording and cross-schedule relationships to remain available in the same analysis call. The next release is limited to prompt changes; retrieval and multi-call workflows are not available. Which adjustment best targets the failure within those constraints?",
+    "stem": "A contract reviewer fits the full agreement in context but misses liability exceptions in middle schedules. Reviewers require the original wording and cross-schedule links in one call. Only prompt changes are allowed; retrieval and multi-call flows are unavailable. Which prompt change best addresses this?",
     "options": [
       {
         "id": "a",
-        "text": "Replace each schedule with a concise summary before analysis, keeping its title and cross-reference list so the prompt devotes less space to source text."
+        "text": "Replace each schedule with a short summary, title, and cross-reference list to shorten the prompt."
       },
       {
         "id": "b",
-        "text": "Place the question and output instructions first, followed by the complete tagged documents, so the model reads the task before it encounters evidence."
+        "text": "Place the question and output instructions first, followed by the complete tagged agreement documents."
       },
       {
         "id": "c",
-        "text": "Move schedules containing liability keywords to the top and remove the remaining schedules, focusing the analysis on passages with explicit topic matches."
+        "text": "Move schedules with liability keywords to the top and drop the remaining schedules from the prompt."
       },
       {
         "id": "d",
-        "text": "Place the complete tagged documents first and the question last, asking Claude to identify relevant quoted clauses before synthesizing the liability answer."
+        "text": "Put tagged documents first and the question last, asking Claude to quote clauses before answering."
       }
     ],
     "correct": ["d"],
@@ -353,19 +353,19 @@
     "options": [
       {
         "id": "a",
-        "text": "Count the structured input for the selected model, treat the result as an estimate, and leave headroom for count differences and the planned response."
+        "text": "Count the structured input for the target model, treat it as an estimate, and leave response headroom."
       },
       {
         "id": "b",
-        "text": "Count the structured input for the selected model and admit requests up to the exact remaining capacity after subtracting the planned response allowance."
+        "text": "Count the structured input for the target model and admit requests up to the exact remaining capacity."
       },
       {
         "id": "c",
-        "text": "Count the conversation text for the selected model and reuse that value across tool configurations, retaining a response allowance before admission."
+        "text": "Count the conversation text for the target model, reuse it across tool setups, and reserve response room."
       },
       {
         "id": "d",
-        "text": "Use usage reported by the preceding generated response to budget the next request, retaining a response allowance and summarizing after a limit error."
+        "text": "Budget from the prior response's reported usage, reserve response room, and summarize after a limit error."
       }
     ],
     "correct": ["a"],
@@ -387,23 +387,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support service has verified identical cacheable prefixes and an explicit breakpoint on its catalog. Daytime requests seconds apart get cache hits, but off-peak requests spaced about fifteen minutes apart get new writes with the default lifetime. Off-peak interactive latency matters more than the higher cache-write rate, and synthetic keep-alive calls are prohibited. Which change best preserves reuse across these gaps?",
+    "stem": "A support service has identical cacheable prefixes and an explicit breakpoint on its catalog. Daytime requests get cache hits, while off-peak requests 15 minutes apart get new writes under the default lifetime. Latency matters more than write cost, and synthetic keep-alive calls are banned. Which change preserves reuse?",
     "options": [
       {
         "id": "a",
-        "text": "Retain the default lifetime and switch to automatic caching at the request level, so the last cacheable block is selected without manual maintenance."
+        "text": "Keep the default lifetime and switch to request-level automatic caching on the last cacheable block."
       },
       {
         "id": "b",
-        "text": "Select the one-hour lifetime for the catalog prefix, accepting its higher write price to keep entries reusable across the observed off-peak gaps."
+        "text": "Set the one-hour cache lifetime on the catalog prefix, accepting the higher cache-write price."
       },
       {
         "id": "c",
-        "text": "Retain the default lifetime and add breakpoints inside the catalog, giving requests several shorter cached prefixes to search when the final one misses."
+        "text": "Keep the default lifetime and add more breakpoints inside the catalog for shorter fallback prefixes."
       },
       {
         "id": "d",
-        "text": "Retain the default lifetime and issue scheduled requests using the catalog between customer inquiries, refreshing the prefix before each expected expiry."
+        "text": "Keep the default lifetime and send scheduled catalog requests between inquiries to refresh the prefix."
       }
     ],
     "correct": ["b"],
@@ -425,27 +425,27 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A development agent on the direct Claude API uses identical tools and a cache-eligible architecture guide across new sessions. Each session then grows through short, append-only turns within the cache lifetime and lookback window. The team wants to reuse the shared guide when a session starts and reuse prior history as that session grows. Which two measures together support both forms of reuse? (Select TWO.)",
+    "stem": "A Claude API agent uses identical tools and a cacheable guide across sessions. Sessions grow via short, append-only turns within the cache lifetime and lookback window. The team wants to reuse the guide across new sessions and reuse prior turns as each grows. Which two measures work together? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Use automatic caching alone at the end of each request, relying on its lookback to create a shared-guide entry behind different sessions' first messages."
+        "text": "Use automatic caching alone at the request end so lookback caches the guide behind first messages."
       },
       {
         "id": "b",
-        "text": "Put the shared guide after the stable tool definitions and mark its endpoint explicitly, before session-specific content changes the reusable prefix."
+        "text": "Place the shared guide after tool definitions with an explicit breakpoint before session content."
       },
       {
         "id": "c",
-        "text": "Place the session identifier before the shared guide and mark the guide's endpoint explicitly, keeping separate cache entries for the different sessions."
+        "text": "Place the session ID before the shared guide and mark the guide's endpoint with an explicit breakpoint."
       },
       {
         "id": "d",
-        "text": "Keep earlier turns unchanged and enable automatic caching for the growing history, letting its moving endpoint reuse entries written by earlier turns."
+        "text": "Keep prior turns unchanged and enable automatic caching so its moving endpoint reuses earlier turns."
       },
       {
         "id": "e",
-        "text": "Use an explicit breakpoint on the shared guide alone and omit history breakpoints, letting subsequent history remain uncached to keep cache writes smaller."
+        "text": "Mark only the shared guide with an explicit breakpoint and leave all growing session history uncached."
       }
     ],
     "correct": ["b", "d"],
@@ -467,23 +467,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An email ingestion service needs extracted records in a fixed JSON response body. Its supported schema requires fields and types but has no string enum or const constraints. A deterministic application layer owns database writes and checks business rules after extraction; Claude must not execute the write. Prompt-only responses sometimes omit required fields. Refusals and truncation already take an exception path. Which approach enforces the response schema while preserving that separation of responsibilities?",
+    "stem": "An email service needs extracted JSON records matching a schema (no string enum or const). A deterministic application layer checks business rules and writes to the database; Claude must not write. Prompt-only responses sometimes omit fields, and refusals or truncation hit an exception path. Which approach enforces the schema?",
     "options": [
       {
         "id": "a",
-        "text": "Define a strict database-insert tool and execute its schema-valid arguments immediately, using tool-input validation in place of the application checks."
+        "text": "Define a strict database-insert tool and execute its valid arguments directly without application checks."
       },
       {
         "id": "b",
-        "text": "Keep extraction in the response body, add representative JSON examples, and retry local schema failures before applying the existing business checks."
+        "text": "Keep text extraction, add JSON examples, and retry local schema failures before running business checks."
       },
       {
         "id": "c",
-        "text": "Constrain the JSON response to the record schema and let matching fields bypass the existing checks, because schema-valid records are ready to insert."
+        "text": "Constrain the JSON response to the schema and skip business checks on schema-valid records."
       },
       {
         "id": "d",
-        "text": "Use JSON structured outputs for the record schema, then apply the existing business checks before the application decides whether to write the record."
+        "text": "Use JSON structured outputs for the schema, then run business checks before the application writes."
       }
     ],
     "correct": ["d"],
@@ -505,23 +505,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An outage-remediation agent runs for hours, repeatedly filling context with diagnostic results. After context resets it retries failed remedies because raw logs do not record why operators rejected them. The agent needs conversational continuity plus a record of failed attempts, verified facts, and operator constraints that can be reloaded after later resets. Which context strategy best meets both needs?",
+    "stem": "An outage agent runs for hours, filling context with diagnostics. After resets, it retries failed fixes because raw logs omit why operators rejected them. It needs conversational continuity plus a durable record of failed attempts, verified facts, and constraints to reload after resets. Which strategy fits?",
     "options": [
       {
         "id": "a",
-        "text": "Clear old tool results while retaining conversational messages, then keep the original logs searchable for diagnostics that need to be reconstructed later."
+        "text": "Clear old tool results while keeping messages, and keep raw logs searchable for later reconstruction."
       },
       {
         "id": "b",
-        "text": "Compact the conversation into a rolling summary and make that summary the authoritative incident record, replacing its predecessor after each reset."
+        "text": "Compact the conversation into one rolling summary that replaces prior summaries as the incident record."
       },
       {
         "id": "c",
-        "text": "Compact the conversation for continuity and maintain durable incident notes outside context, reloading constraints and failed attempts when work resumes."
+        "text": "Compact the conversation for continuity and keep external notes on constraints and failed attempts."
       },
       {
         "id": "d",
-        "text": "Delegate each diagnostic branch to a fresh subagent and return concise findings, retaining the coordinator conversation as the record of earlier decisions."
+        "text": "Run each diagnostic branch in a subagent and keep earlier decisions only in the coordinator context."
       }
     ],
     "correct": ["c"],
@@ -543,23 +543,23 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A legal assistant receives plain-text agreements and generates narrative findings for human review. Reviewers need clickable links to the actual cited passages; prompted bracketed references sometimes contain invented locations. Document integrity and legal correctness are checked separately. The team wants source locations supplied by the API without building a custom reference-matching service. Which design best fits?",
+    "stem": "A legal assistant generates narrative findings from plain-text agreements for human review. Reviewers need clickable links to cited passages, as prompted references sometimes invent locations. Integrity and legal accuracy are checked separately, and the team will not build a custom matching service. Which design fits?",
     "options": [
       {
         "id": "a",
-        "text": "Request a JSON response with required quote and character-offset fields, using the enforced field types to establish where each finding came from."
+        "text": "Require quote and character-offset fields in a JSON schema to establish where each finding came from."
       },
       {
         "id": "b",
-        "text": "Assign source paragraphs stable identifiers and include citation-format examples, rendering the model's returned identifiers as links into the documents."
+        "text": "Give source paragraphs stable IDs, add citation examples, and link the IDs returned by Claude."
       },
       {
         "id": "c",
-        "text": "Request verbatim quotes and search the agreements for each returned string, adding a service to resolve repeated passages before creating review links."
+        "text": "Request verbatim quotes and build a search service to locate them and resolve repeated passages."
       },
       {
         "id": "d",
-        "text": "Enable native citations on the document blocks and render their cited text and character locations, retaining human review of the legal interpretations."
+        "text": "Enable native document citations, render their character locations, and keep human review of findings."
       }
     ],
     "correct": ["d"],
@@ -581,27 +581,27 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Code organization has grown its base instructions with lengthy migration, deployment, and review runbooks. Most tasks need none of these procedures, but core coding invariants should remain present from the start of regular sessions. The team wants less baseline context without deleting procedures or preloading specialist subagents. Which two changes fit these requirements? (Select TWO.)",
+    "stem": "A Claude Code repo has long migration, deployment, and review runbooks in its base instructions. Most tasks do not need them, but core coding invariants must load at session start. The team wants smaller baseline context without deleting runbooks or preloading subagents. Which two changes fit? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Retain the complete runbooks in the base instructions and rely on prompt caching to lower repeated processing cost without changing what is loaded."
+        "text": "Keep the full runbooks in base instructions and rely on prompt caching to lower repeated cost."
       },
       {
         "id": "b",
-        "text": "Move specialized procedures into descriptively named Skills, making their full instructions available when invoked instead of loading each body at startup."
+        "text": "Move specialized procedures into named Skills so their bodies load only when invoked."
       },
       {
         "id": "c",
-        "text": "Move both coding invariants and specialized procedures into Skills, relying on task relevance to decide which rules enter each regular session."
+        "text": "Move both coding invariants and procedures into Skills so task relevance loads each rule."
       },
       {
         "id": "d",
-        "text": "Retain concise project-wide coding invariants in CLAUDE.md, separating continuously applicable rules from procedures that should load when used."
+        "text": "Keep concise project-wide coding invariants in CLAUDE.md so they load in every session."
       },
       {
         "id": "e",
-        "text": "Split the runbooks into smaller referenced files and import them all from CLAUDE.md, preserving full initial coverage while modularizing maintenance."
+        "text": "Split runbooks into smaller files and import them all from CLAUDE.md for modular maintenance."
       }
     ],
     "correct": ["b", "d"],

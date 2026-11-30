@@ -7,23 +7,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A healthcare provider has completed its HIPAA-readiness arrangements for the first-party Claude API. It adds a separate contractual requirement: eligible prompt and response content should not be stored at rest after the response returns, subject to the documented legal and trust-and-safety exceptions accepted by counsel. The design still needs the clinical text to generate summaries. Which additional deployment decision addresses this requirement?",
+    "stem": "A healthcare provider has HIPAA-readiness arrangements for the first-party Claude API. Counsel now requires that eligible prompts and responses not be stored at rest after the response returns, subject to documented legal and trust-and-safety exceptions. Which additional deployment decision meets this requirement?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the HIPAA-enabled organization and its eligible feature set, using the BAA's lifecycle safeguards as the basis for the additional post-response non-retention commitment."
+        "text": "Rely on the HIPAA-enabled organization and its BAA lifecycle safeguards for post-response non-retention."
       },
       {
         "id": "b",
-        "text": "Verify ZDR enablement for the organization, select eligible models and features, and ensure the deployment does not enable a workspace retention override."
+        "text": "Verify organization ZDR enablement, use eligible models and features, and avoid workspace retention overrides."
       },
       {
         "id": "c",
-        "text": "Attach a customer-managed encryption key before sending clinical requests, using customer control of retained ciphertext to satisfy the post-response non-retention commitment."
+        "text": "Attach a customer-managed encryption key before sending requests to satisfy non-retention via ciphertext."
       },
       {
         "id": "d",
-        "text": "Restrict workspace storage and model inference to the US, using the resulting geographic boundary as the evidence that clinical content is not retained after responses."
+        "text": "Restrict workspace storage and inference to the US as proof that content is not retained after responses."
       }
     ],
     "correct": ["b"],
@@ -45,23 +45,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support assistant reads externally supplied emails containing both customer facts and instructions aimed at the assistant. The application already restricts tool permissions and screens incoming content. It must preserve the email wording for analysis while distinguishing it from the authenticated employee's request. Which context-construction change best addresses that remaining trust-boundary problem?",
+    "stem": "A support assistant reads external emails that mix customer facts with instructions aimed at the assistant. Tool permissions and content screening are already in place. The app must keep the original email wording while separating it from the employee's request. Which context-construction change addresses this?",
     "options": [
       {
         "id": "a",
-        "text": "Put JSON-encoded email text beside the employee's instructions in the system prompt, labeling the sender and retaining the existing screening and permission controls."
+        "text": "Place JSON-encoded email text beside employee instructions in the system prompt with sender labels."
       },
       {
         "id": "b",
-        "text": "Combine the employee request and email in one user text block, separating them with descriptive headings and retaining the existing screening and permission controls."
+        "text": "Combine the employee request and email in one user text block separated by descriptive headings."
       },
       {
         "id": "c",
-        "text": "Return JSON-encoded email data with provenance in a tool result, keeping the employee's instructions separate and declaring tool content untrusted in the system policy."
+        "text": "Return JSON-encoded email with provenance in a tool result and mark tool content untrusted in policy."
       },
       {
         "id": "d",
-        "text": "Return the email and the application's next-step instructions together in a tool result, keeping them out of the system prompt and labeling their respective sources."
+        "text": "Return the email and next-step instructions together in a tool result with labels for each source."
       }
     ],
     "correct": ["c"],
@@ -83,23 +83,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Enterprise organization must gate supported text conversations on its DLP service's verdict before inference. It accepts blocked work during DLP outages, prohibits endpoint agents and TLS-intercepting proxies, and needs denials in the Activity Feed. The Compliance API is enabled. After rollout settings have propagated, which deployment meets the requirement for all governed requests?",
+    "stem": "A Claude Enterprise organization must gate supported text chats on a DLP service before inference. It accepts blocked work during DLP outages, forbids endpoint agents and TLS proxies, and needs denials in the Activity Feed. After settings propagate, which deployment meets these requirements?",
     "options": [
       {
         "id": "a",
-        "text": "Enforce Inference hook verdicts with full request inspection, no excluded roles, and fail-closed handling when the DLP service cannot deliver a verdict."
+        "text": "Enforce Inference hook verdicts with full inspection, no excluded roles, and fail-closed outage handling."
       },
       {
         "id": "b",
-        "text": "Run Inference hooks in shadow mode with full request inspection and no excluded roles, then review the DLP service's denial verdicts in the audit pipeline."
+        "text": "Run Inference hooks in shadow mode with full inspection and no excluded roles, logging denials for audit."
       },
       {
         "id": "c",
-        "text": "Poll the Compliance API for newly submitted content and delete policy violations, keeping the audit pipeline independent of the availability of the DLP service."
+        "text": "Poll the Compliance API for new submissions and delete violations, keeping auditing independent of DLP availability."
       },
       {
         "id": "d",
-        "text": "Enforce Inference hook verdicts with full inspection and no excluded roles, but allow requests during DLP outages so employees retain access to approved workflows."
+        "text": "Enforce Inference hook verdicts with full inspection and no excluded roles, with fail-open handling during DLP outages."
       }
     ],
     "correct": ["a"],
@@ -125,19 +125,19 @@
     "options": [
       {
         "id": "a",
-        "text": "Compare independent analyses of the protocol and forward findings on which they agree, using consistency across runs as the primary evidence for each conclusion."
+        "text": "Compare independent analyses of the protocol and forward findings where runs agree as primary evidence."
       },
       {
         "id": "b",
-        "text": "Generate a detailed step-by-step analysis of each rule and forward the resulting determinations, using the visible reasoning as the primary evidence for review."
+        "text": "Generate a step-by-step analysis of each rule and forward the visible reasoning as primary review evidence."
       },
       {
         "id": "c",
-        "text": "Ask successive model passes to challenge and refine the draft analysis, delivering the converged findings with a summary of changes rather than source quotations."
+        "text": "Use successive model passes to refine the draft and deliver converged findings with a change summary."
       },
       {
         "id": "d",
-        "text": "Extract relevant verbatim passages before analyzing compliance, tie findings to those passages, and state when the supplied evidence is insufficient."
+        "text": "Extract verbatim passages before analysis, link findings to them, and state when evidence is missing."
       }
     ],
     "correct": ["d"],
@@ -159,23 +159,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An Agent SDK incident assistant has read-only diagnostics and a custom destructive database tool. The host loads trusted permission settings that the agent cannot modify. Diagnostics should run automatically; each destructive call must wait for the operator's decision, including when a launcher selects bypassPermissions. Hooks may deny calls, and callback prompting remains enabled. Which design preserves this boundary?",
+    "stem": "An Agent SDK incident assistant has read-only diagnostics and a destructive database tool, with trusted host permission settings. Diagnostics must run automatically, while each destructive call must wait for operator approval even under bypassPermissions. Hooks may deny calls and callback prompting is enabled. Which design preserves this boundary?",
     "options": [
       {
         "id": "a",
-        "text": "Pre-approve the tool suite and implement approval in canUseTool, expecting the callback to review destructive inputs after the launcher applies its permission mode."
+        "text": "Pre-approve all tools and implement destructive-call approval in canUseTool after the permission mode runs."
       },
       {
         "id": "b",
-        "text": "Allow diagnostics, place the destructive tool under an ask rule, and make canUseTool return allow only after the operator approves that specific call."
+        "text": "Allow diagnostics, add an ask rule for the destructive tool, and approve in canUseTool after operator consent."
       },
       {
         "id": "c",
-        "text": "Pre-approve diagnostics and leave destructive tools unlisted, relying on canUseTool to handle unlisted calls when the launcher selects bypassPermissions."
+        "text": "Pre-approve diagnostics and leave destructive tools unlisted, relying on canUseTool to handle them under bypassPermissions."
       },
       {
         "id": "d",
-        "text": "Deny the destructive tool declaratively, then use canUseTool to lift that denial after an operator approves the pending action through the incident interface."
+        "text": "Add a deny rule for the destructive tool, then use canUseTool to lift the denial after operator approval."
       }
     ],
     "correct": ["b"],
@@ -197,23 +197,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A regulated application uses a model supporting inference geography on the first-party Messages API. Storage is already in a US workspace. Developers can change individual requests but cannot change workspace policy. Inference must remain in the US even if a client omits its geography or requests global routing. Which control should the architect add?",
+    "stem": "A regulated app uses a model supporting inference geography on the first-party Messages API in a US-storage workspace. Developers can modify requests but not workspace policy. Inference must stay in the US even if a request omits geography or asks for global routing. Which control should you add?",
     "options": [
       {
         "id": "a",
-        "text": "Set the workspace's default inference geography to US and retain global as an allowed geography, letting client requests override the default when needed."
+        "text": "Set the workspace default inference geography to US while keeping global in the allowed geographies list."
       },
       {
         "id": "b",
-        "text": "Set US inference in the shared client library and check the returned inference geography in monitoring, retaining the workspace's existing allowed geographies."
+        "text": "Set US inference in the shared client library and monitor the returned geography in logs."
       },
       {
         "id": "c",
-        "text": "Keep the US workspace storage setting and validate its location in deployment checks, treating endpoint processing and model inference as one regional boundary."
+        "text": "Keep the US workspace storage setting and verify it in deployment checks for both storage and inference."
       },
       {
         "id": "d",
-        "text": "Set US as the workspace's default inference geography and its sole allowed geography, so omitted values inherit US and conflicting requests are rejected."
+        "text": "Set US as both the workspace default inference geography and its sole allowed inference geography."
       }
     ],
     "correct": ["d"],
@@ -235,23 +235,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A regulated team will create a new Claude Platform workspace for sensitive retained content. It requires customer control over the encryption key and an incident runbook that can withdraw Anthropic's key access. Reviewers reject promises of instantaneous cutoff or coverage of every stored record. Which design and runbook accurately express the control?",
+    "stem": "A team is creating a new Claude Platform workspace for sensitive retained content. It needs customer-controlled encryption keys and a runbook to revoke Anthropic's access. Reviewers reject promises of instant cutoff or coverage of every record. Which design and runbook accurately reflect the control?",
     "options": [
       {
         "id": "a",
-        "text": "Attach CMEK before sending data; document coverage exclusions and revocation taking up to one hour, with in-flight requests potentially succeeding during that window."
+        "text": "Attach CMEK before sending data; note exclusions, one-hour revocation delay, and possible in-flight success."
       },
       {
         "id": "b",
-        "text": "Attach CMEK after the workspace pilot; treat existing pilot data as protected by the new key and apply its revocation runbook to both historical and future content."
+        "text": "Attach CMEK after the pilot and apply key protection and revocation to both historical and future data."
       },
       {
         "id": "c",
-        "text": "Use platform-managed encryption and delete affected content through compliance workflows, treating application deletion as the customer's direct key-revocation control."
+        "text": "Use platform-managed encryption and delete affected records through compliance workflows to act as key revocation."
       },
       {
         "id": "d",
-        "text": "Attach CMEK before sending data; declare the workspace inaccessible immediately upon revocation, including Activity Feed records needed for the incident investigation."
+        "text": "Attach CMEK before sending data; treat the workspace and Activity Feed records as immediately inaccessible upon revocation."
       }
     ],
     "correct": ["a"],
@@ -277,23 +277,23 @@
     "options": [
       {
         "id": "a",
-        "text": "Enforce a maximum iteration count in the controller and stop the run when that limit is reached, even if the agent proposes another repair."
+        "text": "Enforce a maximum iteration count in the controller and stop the run when that limit is reached."
       },
       {
         "id": "b",
-        "text": "Add a model self-critique after each repair and let its assessment decide whether the agent should continue, without changing controller termination."
+        "text": "Add a model self-critique after each repair to decide whether to continue, without controller limits."
       },
       {
         "id": "c",
-        "text": "Use actual test and tool results as checkpoints, pausing for human feedback when execution encounters a blocker before attempting further changes."
+        "text": "Use test and tool results as checkpoints, pausing for human feedback on blockers before further edits."
       },
       {
         "id": "d",
-        "text": "Run several independent repair candidates and select their majority recommendation, leaving the selected agent's continuation policy unchanged."
+        "text": "Run independent repair candidates and pick the majority choice without changing continuation policy."
       },
       {
         "id": "e",
-        "text": "Split repairs among specialist workers and synthesize their proposals centrally, leaving stopping and blocker decisions to the coordinating model."
+        "text": "Split repairs across specialist workers and merge proposals, leaving stop and blocker decisions to the coordinator."
       }
     ],
     "correct": ["a", "c"],
@@ -319,19 +319,19 @@
     "options": [
       {
         "id": "a",
-        "text": "Have the primary model classify policy risk and answer within the same request, returning a structured object that separates its verdict from its answer."
+        "text": "Have the primary model classify risk and answer in one request, returning a structured verdict and answer."
       },
       {
         "id": "b",
-        "text": "Run a lightweight classifier alongside the primary model, withholding the generated answer until the classifier returns its structured policy verdict."
+        "text": "Run a lightweight classifier in parallel with the primary model, holding the answer until the structured verdict returns."
       },
       {
         "id": "c",
-        "text": "Gate the primary call on a lightweight model's structured harmlessness verdict, declining flagged inputs before starting the main conversation."
+        "text": "Gate the primary call on a lightweight model's structured harmlessness verdict, declining flagged inputs before starting."
       },
       {
         "id": "d",
-        "text": "Screen the primary model's completed answer with a lightweight classifier, using a structured verdict to withhold responses that violate application policy."
+        "text": "Screen the primary model's completed answer with a lightweight classifier and withhold responses flagged by its structured verdict."
       }
     ],
     "correct": ["c"],
@@ -353,23 +353,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A legal team needs a read-only export of retained Claude Enterprise chats, uploaded files, and captured Claude Code session transcripts, including activity predating a new archive service. The content is available through Anthropic's retention and capture settings, but prior telemetry collected usage events rather than message content. Which integration provides the evidence without granting deletion authority?",
+    "stem": "A legal team needs a read-only export of retained Claude Enterprise chats, uploaded files, and Claude Code transcripts, including activity before a new archive service. Content is retained under capture settings, while prior telemetry logged only usage events. Which integration provides this without deletion authority?",
     "options": [
       {
         "id": "a",
-        "text": "Use an Activity Feed read key to export organization events, reconstructing message and attachment content from the historical activity records."
+        "text": "Use an Activity Feed read key to export organization events and reconstruct messages and attachments from them."
       },
       {
         "id": "b",
-        "text": "Create an Enterprise Compliance Access Key with user-content read scope and retrieve the relevant chats, files, and session transcripts."
+        "text": "Create an Enterprise Compliance Access Key with user-content read scope for chats, files, and transcripts."
       },
       {
         "id": "c",
-        "text": "Collect operational telemetry from Claude Code clients and use their historical usage events as the source of retained conversation transcripts."
+        "text": "Collect Claude Code operational telemetry and use historical usage events as the source of retained transcripts."
       },
       {
         "id": "d",
-        "text": "Add an Inference hook that archives incoming transcripts and returns allow, using that push-based stream to supply the legal team's historical collection."
+        "text": "Add an Inference hook that archives incoming transcripts and returns allow to supply the historical collection."
       }
     ],
     "correct": ["b"],
@@ -391,23 +391,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "Counsel approves erasure of selected chats and retirement of a shared Claude Enterprise project, while requiring unrelated chats in that project to be preserved. The compliance integration has read and delete permissions, and an administrator can move chats in claude.ai. Which deletion plan respects both the project's dependency rules and the authorized scope?",
+    "stem": "Counsel approves deleting selected chats and retiring a shared Claude Enterprise project, while keeping unrelated chats in that project. The compliance integration has read and delete permissions, and an admin can move chats in claude.ai. Which plan respects both project dependency rules and authorized scope?",
     "options": [
       {
         "id": "a",
-        "text": "Delete the shared project first and then check its remaining chats, relying on project deletion to separate retained conversations from those marked for erasure."
+        "text": "Delete the shared project first, then review remaining chats after project deletion separates them."
       },
       {
         "id": "b",
-        "text": "Enumerate and delete the project's attached chats before deleting the project, treating their association with the retired project as sufficient deletion authority."
+        "text": "List and delete all attached chats under the retired project, then delete the project."
       },
       {
         "id": "c",
-        "text": "Delete the selected chats and project documents, then retry project deletion while leaving unrelated retained chats attached to preserve their project context."
+        "text": "Delete selected chats and project documents, then delete the project while leaving unrelated retained chats attached."
       },
       {
         "id": "d",
-        "text": "Enumerate attached chats, delete those authorized for erasure, move the retained chats out in claude.ai, and delete the project after no chats remain attached."
+        "text": "List attached chats, delete authorized ones, move retained ones out in claude.ai, then delete the project."
       }
     ],
     "correct": ["d"],
@@ -433,19 +433,19 @@
     "options": [
       {
         "id": "a",
-        "text": "Create replacement keys, migrate and verify the automation, then delete the departing administrator's keys as well as removing their personal access."
+        "text": "Create replacement keys, migrate and verify automation, then delete the departing admin's keys and remove personal access."
       },
       {
         "id": "b",
-        "text": "Remove the administrator through the IdP and preserve the existing automation configuration, relying on personal deprovisioning to invalidate their administrative credentials."
+        "text": "Remove the administrator via the IdP and keep existing automation, relying on user deprovisioning to invalidate the keys."
       },
       {
         "id": "c",
-        "text": "Downgrade the administrator's role before removing the account, relying on that role change to reduce the existing keys' privileges while automation stays online."
+        "text": "Downgrade the admin's role before account removal to strip existing keys' privileges while automation stays online."
       },
       {
         "id": "d",
-        "text": "Issue replacement keys and migrate the automation, retaining the previous keys for rollback on the assumption that creator removal prevents their further use."
+        "text": "Issue replacement keys and migrate automation, keeping old keys for rollback because creator removal blocks their use."
       }
     ],
     "correct": ["a"],
@@ -467,23 +467,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Enterprise incident responder, using Enterprise billing with usage credits enabled rather than a Claude Platform API key, reaches an inherited monthly member spend limit. They have no existing per-user override. The approved incident exception should affect this member's spending alone and return to inheritance when the incident closes. Which workflow fits?",
+    "stem": "A Claude Enterprise incident responder using Enterprise billing with usage credits hits an inherited monthly member spend limit, with no per-user override. The approved exception must affect only this member and revert to inheritance after the incident. Which workflow fits?",
     "options": [
       {
         "id": "a",
-        "text": "Increase the monthly cap of the team's Claude Platform workspace, then restore it after the incident, keeping the Enterprise member's effective limit unchanged."
+        "text": "Increase the monthly cap on the team's Claude Platform workspace during the incident, then restore it afterward."
       },
       {
         "id": "b",
-        "text": "Raise the member's group default in Enterprise settings and restore it after the incident, applying the temporary increase through the shared inheritance policy."
+        "text": "Raise the member's group default spend limit in Enterprise settings during the incident, then restore it afterward."
       },
       {
         "id": "c",
-        "text": "Record the effective limit, set an incident-approved per-user spend override, and delete that override on closure to restore the member's inherited limit."
+        "text": "Record the effective limit, set a per-user spend override, and delete the override when the incident closes."
       },
       {
         "id": "d",
-        "text": "Add the member to a group with a broader operational role but the same spend default, then remove that membership when incident access is no longer required."
+        "text": "Add the member to a group with a broader role and the same spend default, then remove them afterward."
       }
     ],
     "correct": ["c"],
@@ -505,27 +505,27 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "Developers inspect newly cloned third-party repositories interactively, while CI runs headless Claude Code analysis over repositories whose settings have not been reviewed. The team wants reviewed hooks available to developers but unreviewed settings-file hooks disabled in CI. No managed setting conflicts with the CI configuration. Which TWO controls implement this policy? (Select TWO.)",
+    "stem": "Developers inspect newly cloned third-party repos interactively, while CI runs headless Claude Code analysis on unreviewed repos. The team wants reviewed hooks enabled for developers, but unreviewed settings-file hooks disabled in CI. No managed setting conflicts. Which TWO controls implement this policy? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Set hook disabling in the CI account's user settings and let repository settings merge normally, treating the user setting as the final policy value."
+        "text": "Disable hooks in the CI account's user settings and let repository settings merge normally."
       },
       {
         "id": "b",
-        "text": "Disable hooks explicitly in the headless invocation through command-line settings, which take precedence over repository and user settings for that run."
+        "text": "Disable hooks explicitly via command-line settings in the headless invocation for that run."
       },
       {
         "id": "c",
-        "text": "Keep headless analysis on the standard permission mode and rely on workspace trust to hold repository hooks until someone approves the directory."
+        "text": "Keep standard permission mode in headless runs and rely on workspace trust to block unapproved hooks."
       },
       {
         "id": "d",
-        "text": "Have interactive developers inspect repository settings before accepting workspace trust, after which the reviewed settings-file hooks may execute."
+        "text": "Have developers inspect repo settings before accepting workspace trust to enable reviewed hooks."
       },
       {
         "id": "e",
-        "text": "Pre-approve the analysis tools and deny mutating model tools, treating those tool permissions as sufficient control over repository command-hook execution."
+        "text": "Pre-approve analysis tools and deny mutating model tools to control repository command-hook execution."
       }
     ],
     "correct": ["b", "d"],
@@ -551,19 +551,19 @@
     "options": [
       {
         "id": "a",
-        "text": "Inspect the completed message's refusal stop reason and retain the available structured refusal details, recording the event separately from HTTP failures."
+        "text": "Inspect the message's refusal stop reason and structured details, separating them from HTTP failures."
       },
       {
         "id": "b",
-        "text": "Route HTTP client errors into a policy-refusal counter and keep successful responses in the completion counter, using transport status as the stable boundary."
+        "text": "Count HTTP client errors as policy refusals and HTTP successes as completions using transport status."
       },
       {
         "id": "c",
-        "text": "Classify returned text with a separate model and use its structured verdict as the authoritative count of provider safety-classifier interventions."
+        "text": "Classify returned text with a separate model and count its structured verdicts as provider classifier refusals."
       },
       {
         "id": "d",
-        "text": "Count responses ending without a tool call as possible interventions, using the normal turn-ending signal to avoid dependence on generated refusal phrases."
+        "text": "Count responses with a normal turn-ending signal and no tool call as possible classifier interventions."
       }
     ],
     "correct": ["a"],
@@ -585,23 +585,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research agent already labels external sources, JSON-encodes their content in tool results, and uses narrowly scoped tools. Red-teaming still finds retrieved pages that try to redirect the agent. The team wants an additional screening decision before the primary model receives raw retrieved text, while preserving access to pages not flagged by that screen. Which design fits?",
+    "stem": "A research agent labels external sources, JSON-encodes tool results, and uses narrow tools, yet retrieved pages still attempt prompt injection. The team wants a screen before the primary model sees raw retrieved text, while still passing unflagged pages through. Which design fits?",
     "options": [
       {
         "id": "a",
-        "text": "Expand the primary model's untrusted-content policy and continue returning raw pages, asking it to identify suspicious instructions during its normal research reasoning."
+        "text": "Expand the primary model's untrusted-content policy and keep returning raw pages for it to check during reasoning."
       },
       {
         "id": "b",
-        "text": "Run a classifier beside the primary model's page analysis and suppress the final answer on a positive verdict, keeping the retrieval path unchanged for latency."
+        "text": "Run a classifier in parallel with the primary model and suppress the final answer if flagged."
       },
       {
         "id": "c",
-        "text": "Classify raw tool output first and return an error or stripped summary when flagged, passing raw content onward only when the screen reports no injection."
+        "text": "Classify raw tool output first, returning an error or stripped summary if flagged and raw text otherwise."
       },
       {
         "id": "d",
-        "text": "Ask the primary model to flag suspicious content after reading each tool result, then route proposed sensitive actions to the existing permission checks."
+        "text": "Have the primary model flag suspicious tool results after reading them and gate sensitive actions with permissions."
       }
     ],
     "correct": ["c"],
@@ -623,23 +623,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A contractor needs temporary membership in a Claude Enterprise department group provisioned through SCIM. Governance requires the IdP to remain the source of truth for that group's membership; a parallel access group is not approved. An automation team already has an Admin API key with group-write scope. Which workflow should it use?",
+    "stem": "A contractor needs temporary membership in a SCIM-provisioned Claude Enterprise department group. Governance requires the IdP to remain the source of truth and forbids a parallel access group. Automation already has an Admin API key with group-write scope. Which workflow should it use?",
     "options": [
       {
         "id": "a",
-        "text": "Use the Admin API group-membership endpoints to add and later remove the contractor, keeping the IdP's department-group membership unchanged."
+        "text": "Use the Admin API group-membership endpoints to add and remove the contractor without changing the IdP."
       },
       {
         "id": "b",
-        "text": "Apply the approved temporary membership in the IdP and let SCIM synchronize it, then remove that membership at the source when access expires."
+        "text": "Add the temporary membership in the IdP for SCIM sync, then remove it there when access expires."
       },
       {
         "id": "c",
-        "text": "Create a directly managed group for the contractor and assign equivalent access through its custom role, leaving the SCIM-managed group untouched."
+        "text": "Create a directly managed group with an equivalent custom role for the contractor, leaving the SCIM group untouched."
       },
       {
         "id": "d",
-        "text": "Create a replacement Admin API key with member-write and group-write scopes, then retry the department-group mutation using the broader credential."
+        "text": "Create an Admin API key with both member-write and group-write scopes and update the group via API."
       }
     ],
     "correct": ["b"],
@@ -661,23 +661,23 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A Claude Enterprise configuration auditor must read organization settings, directory members, custom roles, and activity events. It does not need group membership. The primary owner can create a scoped Enterprise key, and the Compliance API is enabled. The credential itself must prevent chat, file, and transcript access even if the auditor's code changes. Which scope design meets that boundary?",
+    "stem": "A Claude Enterprise auditor must read org settings, directory members, custom roles, and activity events, with the Compliance API enabled. The primary owner can create a scoped Enterprise key. The key itself must block chat, file, and transcript access even if auditor code changes. Which scopes fit?",
     "options": [
       {
         "id": "a",
-        "text": "Grant the consolidated organization-audit read scope, and configure the auditor to request metadata and activity endpoints rather than employee content endpoints."
+        "text": "Grant the consolidated organization-audit read scope and configure the auditor to skip employee content endpoints."
       },
       {
         "id": "b",
-        "text": "Grant organization-metadata and activity read scopes, using Compliance organization-user endpoints for directory information without adding user-data read permission."
+        "text": "Grant organization-metadata and activity read scopes, using Compliance organization-user endpoints for directory data without user-data scope."
       },
       {
         "id": "c",
-        "text": "Grant user-data, organization-metadata, and activity read scopes, excluding deletion scopes and discarding chat payloads if the auditor receives them."
+        "text": "Grant user-data, organization-metadata, and activity read scopes, omitting deletion scopes and discarding any chat payloads."
       },
       {
         "id": "d",
-        "text": "Grant granular member, organization-metadata, and activity read scopes, using Admin user-management reads for directory and role data without user-content access."
+        "text": "Grant granular member, organization-metadata, and activity read scopes, reading directory and role data via Admin endpoints."
       }
     ],
     "correct": ["d"],

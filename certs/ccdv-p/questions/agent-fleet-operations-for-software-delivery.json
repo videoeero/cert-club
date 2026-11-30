@@ -7,23 +7,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineer fans a large refactor out to eight subagents, each defined with worktree isolation so that their edits cannot collide. Fleet logs show every subagent's test run failing at startup with missing database credentials and API keys. The same test command passes in the main checkout, where those values come from a gitignored .env file. What is the most likely cause and fix?",
+    "stem": "An engineer runs a refactor across eight subagents with worktree isolation. Every subagent's test run fails at startup with missing database credentials and API keys. The same command passes in the main checkout, where a gitignored .env file provides them. What is the cause and fix?",
     "options": [
       {
         "id": "a",
-        "text": "Each worktree is a fresh checkout without untracked files, so list the env files in a .worktreeinclude file to copy them into new worktrees."
+        "text": "Each worktree is a fresh checkout without untracked files; list .env in .worktreeinclude to copy it."
       },
       {
         "id": "b",
-        "text": "Worktree isolation blocks any read from the main checkout, so add a permission rule letting the subagents read the main checkout's .env file."
+        "text": "Isolation blocks reads from the main checkout; add a permission rule allowing subagents to read its .env."
       },
       {
         "id": "c",
-        "text": "Subagent worktrees branch from the default branch rather than HEAD, so set the base ref to head so that the worktrees include the env files."
+        "text": "Worktrees branch from the default branch instead of HEAD; set the base ref to HEAD to include .env."
       },
       {
         "id": "d",
-        "text": "Isolation refuses test commands whose working directory resolves to the main checkout, so run the tests from a PostToolUse hook instead."
+        "text": "Isolation refuses tests targeting the main checkout; run the test suite from a PostToolUse hook instead."
       }
     ],
     "correct": [
@@ -47,7 +47,7 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform team designs a custom subagent named database-migrator stored in .claude/agents/database-migrator.md to execute unattended schema transformations across multiple repositories in parallel. The team requires that this subagent runs in an isolated git worktree, cannot execute arbitrary shell commands through the Bash tool, and halts if it exceeds 20 agentic turns. Which TWO frontmatter configurations must be included in the subagent definition file to enforce these requirements?",
+    "stem": "A team defines a custom subagent in .claude/agents/database-migrator.md to run schema changes across repositories in parallel. The subagent must run in an isolated git worktree, have no access to the Bash tool, and stop after 20 turns. Which TWO frontmatter settings enforce these requirements?",
     "options": [
       {
         "id": "a",
@@ -92,23 +92,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "To reduce review noise, a platform team commits a REVIEW.md file at the repository root that sets a cap of five Nit comments and explicitly instructs Claude to ignore all files under src/generated/. When developers run the local /code-review slash command in their terminal sessions prior to pushing pull requests, they discover that generated files are still being evaluated and dozens of styling nits are reported. What explains this discrepancy?",
+    "stem": "A team commits a root REVIEW.md file that caps Nit comments at five and tells Claude to ignore src/generated/. When developers run the local /code-review command before pushing, generated files are still reviewed and dozens of nits appear. What explains this?",
     "options": [
       {
         "id": "a",
-        "text": "The local /code-review command runs in plan mode, which ignores path exclusion patterns unless defined in a local settings file."
+        "text": "The local /code-review command runs in plan mode and ignores path exclusions unless set in local settings."
       },
       {
         "id": "b",
-        "text": "Subdirectory path exclusions in REVIEW.md require glob syntax with leading asterisks, so plain path prefixes are bypassed by local reviews."
+        "text": "Directory exclusions in REVIEW.md require leading-asterisk globs, so local reviews bypass plain path prefixes."
       },
       {
         "id": "c",
-        "text": "The local /code-review command reads CLAUDE.md files and ignores REVIEW.md, whereas the pull request Code Review service reads both files."
+        "text": "Local /code-review reads CLAUDE.md and ignores REVIEW.md, while the PR Code Review service reads both."
       },
       {
         "id": "d",
-        "text": "REVIEW.md is loaded when developers pass the --service-rules flag to Claude Code, defaulting to standard lint guidelines otherwise."
+        "text": "Claude Code loads REVIEW.md only when passed --service-rules, falling back to default lint rules otherwise."
       }
     ],
     "correct": [
@@ -132,23 +132,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An organization configures Code Review for GitHub pull requests and commits a root REVIEW.md that redefines finding severity, excludes vendored directories, and caps Nit feedback. On open pull requests, developers notice that Code Review continues to post uncapped styling nits and reports issues in vendored files. The pull requests target the default branch, which currently has no GitHub branch protection rules or rulesets enabled. What is the root cause of this behavior?",
+    "stem": "A team enables Code Review on GitHub and commits a root REVIEW.md that lowers finding severity, excludes vendored directories, and caps Nit comments. On open PRs targeting an unprotected default branch with no rulesets, Code Review still posts uncapped nits and flags vendored files. What is the cause?",
     "options": [
       {
         "id": "a",
-        "text": "Code Review suspends automated check runs on unprotected branches to prevent unverified pull requests from triggering billable agentic analysis."
+        "text": "Code Review skips automated check runs on unprotected branches to stop unverified PRs from triggering billable analysis."
       },
       {
         "id": "b",
-        "text": "Unprotected branches prevent the GitHub App from acquiring repository read tokens, which forces the review step into degraded simulation."
+        "text": "Unprotected branches block the GitHub App from getting repository read tokens, forcing reviews into degraded mode."
       },
       {
         "id": "c",
-        "text": "Review customizations require an enterprise ruleset that enforces signed commits before any inline PR comments can be generated."
+        "text": "Review customizations require an enterprise ruleset enforcing signed commits before inline PR comments can run."
       },
       {
         "id": "d",
-        "text": "Code Review honors severity reductions, path exclusions, and nit caps only when reading REVIEW.md from a protected default or base branch."
+        "text": "Code Review honors severity drops, exclusions, and nit caps only from a protected default or base branch."
       }
     ],
     "correct": [
@@ -172,27 +172,27 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering director evaluates GitHub Code Review for inclusion in their team's pull request gating strategy. The director wants to ensure that automated reviews minimize false-positive comments and do not inadvertently block emergency hotfix merges when unexpected warnings are generated. Which TWO operational characteristics accurately describe how the Code Review pipeline operates?",
+    "stem": "An engineering director evaluates GitHub Code Review for pull request gating. The director wants automated reviews to minimize false positives and avoid blocking emergency hotfix merges on warnings. Which TWO statements describe how the Code Review pipeline operates?",
     "options": [
       {
         "id": "a",
-        "text": "Code Review automatically posts a blocking Changes Requested review whenever a finding is classified as Important."
+        "text": "Code Review automatically posts a blocking Changes Requested review for any Important finding."
       },
       {
         "id": "b",
-        "text": "Code Review executes a verification stage that cross-checks candidate findings against source code to discard false positives."
+        "text": "Code Review verifies candidate findings against the source code to discard false positives."
       },
       {
         "id": "c",
-        "text": "Code Review executes unit tests and type checks within an ephemeral container before submitting inline pull request comments."
+        "text": "Code Review runs unit tests and type checks in an ephemeral container before posting inline PR comments."
       },
       {
         "id": "d",
-        "text": "Code Review never approves or blocks a pull request, submitting only comments and check runs so human teams decide merges."
+        "text": "Code Review never approves or blocks a pull request, submitting only comments and check runs."
       },
       {
         "id": "e",
-        "text": "Code Review blocks pull request merges unless an author replies to every inline Nit comment with an explicit confirmation."
+        "text": "Code Review blocks PR merges unless an author replies to every inline Nit comment with confirmation."
       }
     ],
     "correct": [
@@ -217,7 +217,7 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A DevOps team configures a GitHub Actions workflow to run Claude Code non-interactively on scheduled nightly runs to identify dependency vulnerabilities and apply minor patch updates. During execution, some runs hang indefinitely until the CI runner times out, while other runs fail when attempting to prompt for tool confirmations. Which command configuration properly enables non-interactive execution, pre-approves necessary tools, and prevents the session from blocking on interactive prompts?",
+    "stem": "A team runs Claude Code nightly in GitHub Actions to patch dependency vulnerabilities. Some runs hang until the runner times out, while others fail when prompting for tool confirmations. Which command enables non-interactive execution, pre-approves needed tools, and prevents blocking on prompts?",
     "options": [
       {
         "id": "a",
@@ -257,23 +257,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering organization deploys an event-driven agent fleet that automatically inspects customer bug reports and attempts to reproduce them across code checkouts. To protect against runaway costs caused by recursive subagent delegations or complex debugging loops during unattended overnight runs, the team needs to enforce a strict per-session monetary ceiling. Which Claude Code CLI option establishes this financial guardrail, and what occurs when the threshold is reached?",
+    "stem": "A team runs an unattended agent fleet that reproduces customer bug reports across checkouts. To prevent runaway costs from recursive subagents or debugging loops, the team needs a strict per-session spending limit. Which CLI flag sets this limit, and what happens when it is reached?",
     "options": [
       {
         "id": "a",
-        "text": "Pass --cost-ceiling; upon reaching the limit, Claude Code pauses tool execution and switches to a local open-weight model."
+        "text": "Pass --cost-ceiling; at the limit, Claude Code pauses tools and switches to a local open-weight model."
       },
       {
         "id": "b",
-        "text": "Pass --max-tokens; upon reaching the limit, Claude Code discards conversation context and generates an ungrounded summary."
+        "text": "Pass --max-tokens; at the limit, Claude Code drops conversation context and writes an ungrounded summary."
       },
       {
         "id": "c",
-        "text": "Pass --budget-limit; upon reaching the limit, Claude Code alerts an administrator via webhook while allowing active subagents to finish."
+        "text": "Pass --budget-limit; at the limit, Claude Code webhooks an admin while active subagents finish."
       },
       {
         "id": "d",
-        "text": "Pass --max-budget-usd; upon reaching the limit, spawning new subagents fails and active background subagents are halted."
+        "text": "Pass --max-budget-usd; at the limit, new subagent spawns fail and active background subagents stop."
       }
     ],
     "correct": [
@@ -297,23 +297,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An infrastructure team wants to build an automated incident triage bridge that ingests alerting webhooks from their monitoring system and posts them directly into an existing Claude Code session. The team wants Claude to analyze the alert context, query diagnostic logs, and report findings without having to spawn a fresh, cold cloud instance for every notification. What architectural capability of Claude Code supports this pattern?",
+    "stem": "An infrastructure team wants an incident triage bridge that pushes monitoring webhooks directly into an existing Claude Code session. Claude should analyze each alert, check logs, and report findings without spawning a cold cloud instance per alert. Which Claude Code feature supports this?",
     "options": [
       {
         "id": "a",
-        "text": "A PostToolUse hook script configured to poll an external webhook URL on an interval between tool invocations."
+        "text": "A PostToolUse hook script that polls an external webhook URL on an interval between tool calls."
       },
       {
         "id": "b",
-        "text": "Channels installed as MCP server plugins that push external events and webhooks into an active running session."
+        "text": "Channels installed as MCP server plugins that push events and webhooks into an active session."
       },
       {
         "id": "c",
-        "text": "A custom subagent configured with background: true and persistent polling loops inside its system prompt."
+        "text": "A custom subagent using background: true with persistent polling loops in its system prompt."
       },
       {
         "id": "d",
-        "text": "An Agent SDK script executing with --dangerously-load-development-channels to bypass terminal event queues."
+        "text": "An Agent SDK script running with --dangerously-load-development-channels to bypass terminal queues."
       }
     ],
     "correct": [
@@ -337,7 +337,7 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A release engineering team integrates Claude Code into an automated release pipeline. The script invokes Claude Code non-interactively using -p to parse merged pull requests, generate a categorized changelog, and emit machine-readable output that downstream deployment tools can validate and ingest without scraping raw CLI text. Which TWO CLI flags should the team specify to produce validated, structured JSON output?",
+    "stem": "A release pipeline invokes Claude Code with -p to parse merged PRs, build a changelog, and emit machine-readable output for downstream tools without scraping raw text. Which TWO CLI flags produce validated, structured JSON output?",
     "options": [
       {
         "id": "a",
@@ -382,7 +382,7 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise security team discovers that some developers are adding permissive Bash and filesystem allow rules to their personal settings files and running Claude Code with bypassPermissions mode enabled. The administrators need to enforce a fleet-wide policy that completely disables bypassPermissions mode and forces Claude Code to ignore any permission allow rules defined in user, project, or local settings files. Which managed settings configuration accomplishes this requirement?",
+    "stem": "A security team finds developers adding permissive allow rules in personal settings and running Claude Code in bypassPermissions mode. Administrators must disable bypassPermissions mode fleet-wide and ignore allow rules in user, project, and local settings. Which managed settings configuration does this?",
     "options": [
       {
         "id": "a",
@@ -390,15 +390,15 @@
       },
       {
         "id": "b",
-        "text": "Configure permissions.mode to 'locked' and enable permissions.enforceManagedRulesOnly in .claude/settings.json at the repo root."
+        "text": "Set permissions.mode to 'locked' and enable permissions.enforceManagedRulesOnly in .claude/settings.json at the repo root."
       },
       {
         "id": "c",
-        "text": "Deploy a managed-settings.json file with permissions.disableBypassPermissionsMode set to 'disable' and allowManagedPermissionRulesOnly set to true."
+        "text": "In managed-settings.json, set permissions.disableBypassPermissionsMode to 'disable' and allowManagedPermissionRulesOnly to true."
       },
       {
         "id": "d",
-        "text": "Set security.enforcePolicy to 'strict' in ~/.claude.json and deploy an MDM script that removes .claude/settings.local.json files."
+        "text": "Set security.enforcePolicy to 'strict' in ~/.claude.json and deploy an MDM script to remove .claude/settings.local.json files."
       }
     ],
     "correct": [
@@ -422,23 +422,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A platform engineer packages Claude Code into a standard Docker base image to run automated unattended refactoring tasks across code repositories. When the container executes claude -p --dangerously-skip-permissions, Claude Code immediately aborts execution with an error stating that the flag cannot be used with root/sudo privileges for security reasons. What is the vendor-documented resolution for running unattended sessions with skipped permissions in a container?",
+    "stem": "A platform engineer runs claude -p --dangerously-skip-permissions inside a Docker container for unattended refactoring. Claude Code aborts immediately, stating that the flag cannot run with root or sudo privileges. What is the documented fix for running unattended skipped-permission sessions in a container?",
     "options": [
       {
         "id": "a",
-        "text": "Set the environment variable CLAUDE_ALLOW_ROOT_BYPASS=true in the Dockerfile to suppress the privilege check."
+        "text": "Set CLAUDE_ALLOW_ROOT_BYPASS=true in the Dockerfile to suppress the root privilege check."
       },
       {
         "id": "b",
-        "text": "Configure the container to run Claude Code as a non-root user, such as using a standard dev container configuration."
+        "text": "Configure the container to run Claude Code as a non-root user, such as a dev container."
       },
       {
         "id": "c",
-        "text": "Pass the --privileged flag to the docker run invocation so the container runtime grants nested namespace isolation."
+        "text": "Pass --privileged to docker run so the container runtime provides nested namespace isolation."
       },
       {
         "id": "d",
-        "text": "Add root to the allowedUsers list in the project's .claude/settings.json file to authorize administrative execution."
+        "text": "Add root to allowedUsers in .claude/settings.json to authorize administrative execution."
       }
     ],
     "correct": [
@@ -462,23 +462,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "Agent-authored pull requests now outnumber what a platform team's human reviewers can read. The team enabled Code Review on its busiest repositories and, for six weeks, compared its findings with human reviewer verdicts without letting it affect merges. Important findings matched confirmed bugs closely, most Nits were dismissed, and a few reviews timed out. The team now wants Important findings to hold a merge while Nits stay advisory and engineers keep the final merge decision. What should the team do?",
+    "stem": "A team enabled Code Review on its repositories and compared its findings with human verdicts. Important findings matched real bugs, most Nits were dismissed, and a few reviews timed out. The team now wants Important findings to hold merges while Nits stay advisory and engineers keep final merge control. What should it do?",
     "options": [
       {
         "id": "a",
-        "text": "Mark the Claude Code Review check run as a required status check in branch protection, so a review reporting an Important finding holds the merge until it is fixed."
+        "text": "Mark the Claude Code Review check run as a required status check in branch protection so Important findings block merges."
       },
       {
         "id": "b",
-        "text": "Turn on the branch protection rule requiring conversation resolution, so an open finding thread holds the merge until the author pushes a fix or resolves the thread."
+        "text": "Turn on the branch protection rule requiring conversation resolution so any open finding thread blocks the merge."
       },
       {
         "id": "c",
-        "text": "Run a CI job that reads the check run's severity line and fails when the Important count is above zero, treating a missing line as no verdict, and require that job."
+        "text": "Require a CI job that reads the severity line, fails on Important > 0, and treats a missing line as no verdict."
       },
       {
         "id": "d",
-        "text": "Raise the repository to the Deep review level with reviews after every push, so the check run concludes as a failure once the verification step confirms a bug."
+        "text": "Set the repository to Deep review after every push so the check run fails when verification confirms a bug."
       }
     ],
     "correct": [
@@ -502,27 +502,27 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A security team deploys managed-settings.json with an allowedMcpServers list of approved servers written as serverName entries (github, jira), plus allowManagedPermissionRulesOnly: true. A quarterly audit finds developers running unvetted stdio MCP servers: some added extra allowedMcpServers entries to their own ~/.claude/settings.json, and one registered an unvetted local server under the name github. The team wants to keep an approved catalog that developers add servers from themselves. Which TWO changes close both gaps? Select TWO.",
+    "stem": "A security team deploys managed-settings.json with allowedMcpServers serverName entries (github, jira) and allowManagedPermissionRulesOnly: true. An audit finds developers running unvetted stdio MCP servers by adding allowedMcpServers entries in ~/.claude/settings.json or naming a local server github. Which TWO changes close both gaps while keeping a self-serve catalog?",
     "options": [
       {
         "id": "a",
-        "text": "Set allowManagedMcpServersOnly to true alongside the managed allowlist, since the permission-rules lock does not enforce the MCP allowlist."
+        "text": "Set allowManagedMcpServersOnly to true alongside the managed allowlist in managed-settings.json."
       },
       {
         "id": "b",
-        "text": "Move the allowlist into the repository's committed .claude/settings.json so that it travels with every checkout and applies to all sessions."
+        "text": "Move the allowedMcpServers list into each repository's committed .claude/settings.json file."
       },
       {
         "id": "c",
-        "text": "Add strictKnownMarketplaces to managed settings so that developers can install MCP servers only from the approved plugin marketplace."
+        "text": "Add strictKnownMarketplaces to managed settings to restrict MCP servers to approved plugins."
       },
       {
         "id": "d",
-        "text": "Replace the serverName entries with serverCommand and serverUrl entries, so a match depends on what actually runs instead of a label."
+        "text": "Replace serverName entries with serverCommand and serverUrl entries to match what actually runs."
       },
       {
         "id": "e",
-        "text": "Add a managed deniedMcpServers list naming each unvetted server label found in the audit, since a denylist match overrides allowlists."
+        "text": "Add a managed deniedMcpServers list naming each unvetted server label found in the audit."
       }
     ],
     "correct": [
@@ -547,23 +547,23 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A platform team runs a nightly cloud scheduled task, formerly a routine, that upgrades dependencies, runs the test suite and opens a draft pull request. It uses the Default cloud environment. The team's alerting watches the task's History and pages on-call only when a run's row ends with Error. For a week no row has shown an error, yet no pull requests appeared; the run transcripts show package installs from the company's private registry failing with 403 responses. Which change best fixes both the failure and the escalation gap?",
+    "stem": "A nightly cloud scheduled task upgrades dependencies and opens a draft PR using the Default cloud environment. Alerting pages on-call only when a History row ends with Error. For a week no row showed Error, yet no PRs appeared; transcripts show 403 failures from the private package registry. What fixes both issues?",
     "options": [
       {
         "id": "a",
-        "text": "Add the private registry to the task as a connector, since connector traffic is routed through Anthropic's servers without an Allowed domains entry, and keep paging on Error rows."
+        "text": "Add the private registry as a task connector to bypass Allowed domains, and keep paging on History Error rows."
       },
       {
         "id": "b",
-        "text": "Allow the registry host in the task's cloud environment, and have each run post its outcome, a PR link or a blocker, to a team channel through a connector, alerting when none arrives."
+        "text": "Allow the registry host in the cloud environment, and post each run's outcome via a connector, alerting on silence."
       },
       {
         "id": "c",
-        "text": "Allow the registry host in the task's cloud environment; after that, a later blocked request makes the run end as Error, so the existing History-based paging becomes reliable."
+        "text": "Allow the registry host in the cloud environment, then keep History paging because later blocked requests end runs as Error."
       },
       {
         "id": "d",
-        "text": "Move the job to a /loop task in a long-lived terminal session on a network that reaches the registry, so blocked installs surface as interactive errors that on-call will see."
+        "text": "Move the job to a /loop task in a live terminal on the private network so blocked installs surface as interactive errors."
       }
     ],
     "correct": [

@@ -7,23 +7,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A nightly job submits its whole workload to the Messages API in the first few seconds after midnight. The organization's usage view shows the job well under its ITPM and OTPM limits for the model, yet many early requests fail with a 429 rate_limit_error, and the job only completes once retries spread the traffic out. The team plans to request higher rate limits. What should they do instead?",
+    "stem": "A nightly job sends its full workload to the Messages API seconds after midnight. Usage stays well below ITPM and OTPM limits, yet early requests fail with 429 rate_limit_error until retries spread traffic out. The team plans to request higher rate limits. What should they do instead?",
     "options": [
       {
         "id": "a",
-        "text": "Raise the SDK's automatic retry count so the early 429s are absorbed, since the job already completes once its retries spread the traffic out."
+        "text": "Raise the SDK's automatic retry count to absorb early 429 errors without changing the send schedule."
       },
       {
         "id": "b",
-        "text": "Start the job at a low rate and spread requests evenly, raising throughput gradually, since a sudden burst can hit a limit set below the rate limit."
+        "text": "Start the job at a low rate, space requests evenly, and raise throughput gradually."
       },
       {
         "id": "c",
-        "text": "Treat the 429s as the tier's monthly spend cap and pause the job until access resumes, since those responses also arrive while under rate limits."
+        "text": "Treat the 429 errors as a monthly spend cap and pause the job until access resumes."
       },
       {
         "id": "d",
-        "text": "Split the workload across two API keys in the same organization, so that each key carries half of the burst against its own per-minute limits."
+        "text": "Split the workload across two API keys in the same organization to halve each key's burst."
       }
     ],
     "correct": [
@@ -47,23 +47,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A mission-critical payment processing workflow calls the Messages API synchronously. During peak global traffic events, several requests fail with HTTP status code 529 and error type overloaded_error. The integration client currently uses fixed 500-millisecond retries up to five times, which rapidly exhausts attempts and compounds load on the upstream service. How should the engineering team reconfigure the retry strategy to handle these errors reliably?",
+    "stem": "A payment workflow calls the Messages API synchronously. During peak traffic, requests fail with HTTP 529 overloaded_error. The client currently uses up to five fixed 500-millisecond retries, which exhausts attempts and adds load. How should the team reconfigure the retry strategy to handle these errors?",
     "options": [
       {
         "id": "a",
-        "text": "Configure the client to drop synchronous retries and immediately fail over to the Files API endpoint, which operates on separate infrastructure and bypasses platform load."
+        "text": "Drop synchronous retries and fail over immediately to the Files API endpoint, which runs on separate infrastructure."
       },
       {
         "id": "b",
-        "text": "Replace the fixed delay with immediate back-to-back retries while increasing max_retries to twenty, ensuring the request succeeds as soon as capacity frees up."
+        "text": "Replace the fixed delay with immediate back-to-back retries and increase max_retries to twenty until capacity frees up."
       },
       {
         "id": "c",
-        "text": "Adopt exponential backoff with full jitter and honor the retry-after response header when present, pausing subsequent retries until the specified duration elapses."
+        "text": "Use exponential backoff with full jitter and honor the retry-after response header before sending the next retry."
       },
       {
         "id": "d",
-        "text": "Catch the 529 error code and retransmit the exact request payload using an alternate API key within the same organization to escape the model concurrency throttle."
+        "text": "Catch the 529 error and resend the same payload using another API key in the same organization."
       }
     ],
     "correct": [
@@ -87,23 +87,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An interactive customer support web portal consumes Claude completions via the streaming Messages API using Server-Sent Events (SSE). During a multi-turn session, the server returns an initial HTTP 200 OK status line with headers, but an internal infrastructure timeout occurs halfway through token generation. The frontend interface hangs indefinitely because standard HTTP status code error handlers are not triggered. How must the frontend client detect and recover from this failure?",
+    "stem": "A support portal streams Claude responses over Server-Sent Events (SSE). The server returns HTTP 200 OK headers, then hits an internal timeout mid-generation. The frontend hangs because HTTP status error handlers never fire. How must the frontend client detect and recover from this failure?",
     "options": [
       {
         "id": "a",
-        "text": "Parse incoming SSE stream messages for an error event block and trigger fallback recovery logic when an error event is received after the HTTP 200 response."
+        "text": "Parse incoming SSE messages for an error event block and trigger fallback recovery."
       },
       {
         "id": "b",
-        "text": "Rely on the browser's native EventSource reconnection logic to issue an HTTP HEAD request and check whether the endpoint status has changed to an HTTP 504."
+        "text": "Use browser EventSource reconnection to send an HTTP HEAD request checking for HTTP 504."
       },
       {
         "id": "c",
-        "text": "Inspect the content-type response header on every received data chunk to verify it has not dynamically transitioned from text/event-stream to application/json."
+        "text": "Check each chunk's content-type header for a switch from text/event-stream to application/json."
       },
       {
         "id": "d",
-        "text": "Close the connection and fail over only when an empty data chunk arrives without a message_delta stop_reason, treating missing stop reasons as network drops."
+        "text": "Fail over when an empty data chunk arrives without a message_delta stop_reason."
       }
     ],
     "correct": [
@@ -127,23 +127,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An automated medical triage assistant routes urgent user inquiries to Claude Opus. During a regional cloud outage, calls to the primary model fail repeatedly with consecutive HTTP 504 gateway timeouts. The engineering team wants to implement an automated circuit breaker pattern that prevents request pileups, protects the user experience, and automatically restores normal operations when the primary model recovers. Which architecture accomplishes this?",
+    "stem": "A medical triage assistant routes urgent queries to Claude Opus. During a regional outage, calls fail repeatedly with HTTP 504 gateway timeouts. The team wants a circuit breaker that prevents request pileups, protects user experience, and restores normal routing when Opus recovers. Which design accomplishes this?",
     "options": [
       {
         "id": "a",
-        "text": "Keep retrying requests against the primary model endpoint while caching failure payloads in local memory until the gateway returns an HTTP 200 status code."
+        "text": "Keep retrying the primary model while caching failed payloads in memory until the gateway returns HTTP 200."
       },
       {
         "id": "b",
-        "text": "Route failed requests to an asynchronous webhook that resubmits them once an external monitor confirms that Claude Opus latency drops below one second."
+        "text": "Send failed requests to an async webhook that resubmits them once Opus latency drops below one second."
       },
       {
         "id": "c",
-        "text": "Buffer inbound requests in an in-memory queue while executing back-to-back synchronous health checks against the primary endpoint on every incoming turn."
+        "text": "Queue inbound requests in memory while running synchronous health checks against the primary model on every turn."
       },
       {
         "id": "d",
-        "text": "Open the circuit breaker upon consecutive failure thresholds to route traffic to Claude Sonnet, while probing the primary model asynchronously before closing."
+        "text": "Open the circuit after consecutive failures to route to Claude Sonnet, while probing Opus asynchronously."
       }
     ],
     "correct": [
@@ -167,23 +167,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A legal document analysis platform submits large contract bundles containing hundreds of pages of text to the Messages API using synchronous non-streaming requests. Occasionally, requests that require extensive reasoning and generation time fail with an HTTP 504 status code and error type timeout_error after reaching the server's connection time limit. What is the recommended architectural remedy to avoid these timeout errors?",
+    "stem": "A legal platform sends large contract bundles to the Messages API using synchronous non-streaming requests. Requests needing long reasoning and generation sometimes fail with HTTP 504 timeout_error at the server connection limit. What is the recommended fix to avoid these timeouts?",
     "options": [
       {
         "id": "a",
-        "text": "Split the prompt across multiple simultaneous non-streaming connections and concatenate their completions inside a client-side aggregation proxy."
+        "text": "Split the prompt across parallel non-streaming connections and combine their completions in a proxy."
       },
       {
         "id": "b",
-        "text": "Append a custom keep-alive header to the HTTP request payload and reduce the socket read timeout to twenty seconds on the client network interface."
+        "text": "Add a custom keep-alive HTTP header and lower the client's socket read timeout to twenty seconds."
       },
       {
         "id": "c",
-        "text": "Increase the max_tokens parameter to its upper ceiling so the server allocates a dedicated processing thread with an extended gateway connection window."
+        "text": "Raise max_tokens to its ceiling so the server allocates a dedicated thread with a longer timeout."
       },
       {
         "id": "d",
-        "text": "Switch to the streaming Messages API or Message Batches API, since streaming transmits tokens incrementally before server connection time limits expire."
+        "text": "Switch to the streaming Messages API or the asynchronous Message Batches API for long requests."
       }
     ],
     "correct": [
@@ -207,27 +207,27 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A financial trading platform runs a distributed fleet of worker agents communicating with the Messages API. During market opening volatility, the workers experience bursts of HTTP 429 rate_limit_error and HTTP 529 overloaded_error responses. Which TWO client-side design patterns should the engineering team implement to maximize overall throughput and prevent thundering herd retry storms? (Select TWO.)",
+    "stem": "A trading platform runs a fleet of worker agents calling the Messages API. During market volatility, workers hit bursts of HTTP 429 rate_limit_error and 529 overloaded_error. Which TWO client-side patterns maximize throughput and prevent thundering herd retry storms? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Dispatch retries immediately with zero backoff while rotating through a pool of distinct user-agent strings to bypass edge rate limit counters."
+        "text": "Retry immediately with zero backoff while rotating user-agent strings to bypass edge rate limits."
       },
       {
         "id": "b",
-        "text": "Incorporate full random jitter into the exponential backoff calculation to desynchronize retry timing across the distributed fleet of worker agents."
+        "text": "Add full random jitter to exponential backoff to desynchronize retries across the worker fleet."
       },
       {
         "id": "c",
-        "text": "Override default client behavior to retry HTTP 400 invalid_request_error responses automatically up to ten times before recording an operational failure."
+        "text": "Retry HTTP 400 invalid_request_error responses automatically up to ten times before logging a failure."
       },
       {
         "id": "d",
-        "text": "Inspect response headers and pause retries for the duration indicated by the retry-after header when that header is present in the API error response."
+        "text": "Honor the retry-after response header and pause retries for the specified duration when present."
       },
       {
         "id": "e",
-        "text": "Buffer throttled requests in local client threads and replay them concurrently in parallel batches immediately after receiving any HTTP 200 response."
+        "text": "Buffer throttled requests locally and replay them concurrently in batches after any HTTP 200."
       }
     ],
     "correct": [
@@ -252,23 +252,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An internal enterprise assistant operates under a tier rate limit of 1,000,000 input tokens per minute (ITPM). The service sends requests where each call includes a static 150,000-token product documentation catalog followed by a short 100-token user query. During peak usage, the application processes 20 requests in a single minute (representing 3,002,000 total input tokens). The team expects to hit 429 rate limit errors, but all 20 requests succeed without throttling. What explains this outcome?",
+    "stem": "An enterprise assistant has a 1,000,000 input tokens per minute (ITPM) limit. Each call sends a static 150,000-token catalog plus a 100-token query. At peak, 20 requests run in one minute (3,002,000 total input tokens), yet all succeed with no 429 errors. What explains this?",
     "options": [
       {
         "id": "a",
-        "text": "The API dynamically shifts excess input tokens above the minute threshold into the next minute's quota window whenever overall concurrency remains low."
+        "text": "The API shifts excess input tokens into the next minute's quota window when concurrency stays low."
       },
       {
         "id": "b",
-        "text": "Static documentation payloads are automatically compressed by the edge gateway, reducing raw input tokens by seventy percent before limit evaluation."
+        "text": "Static payloads are compressed by the edge gateway, cutting raw input tokens by seventy percent."
       },
       {
         "id": "c",
-        "text": "Default ITPM limits count only uncached input tokens and cache creation tokens; cached tokens read from prompt caching do not count against the ITPM quota."
+        "text": "ITPM counts only uncached and cache-creation tokens, excluding cached prompt-cache reads."
       },
       {
         "id": "d",
-        "text": "The organization's usage tier calculates ITPM as a rolling six-hour moving average rather than enforcing per-minute request boundaries at runtime."
+        "text": "The usage tier evaluates ITPM as a rolling six-hour average instead of per-minute boundaries."
       }
     ],
     "correct": [
@@ -292,23 +292,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer deploys a summarization pipeline using the Messages API. To ensure comprehensive responses are never cut off unexpectedly, the developer configures max_tokens to 8192 across all requests, even though average completions only generate roughly 500 tokens. A teammate warns that setting max_tokens so high will prematurely exhaust the organization's output tokens per minute (OTPM) rate limit. How does the Claude API evaluate OTPM against max_tokens?",
+    "stem": "A summarization pipeline sets max_tokens to 8192 on every Messages API call so responses are never cut off, though average outputs are ~500 tokens. A teammate warns this high max_tokens will exhaust the OTPM rate limit early. How does the API evaluate OTPM against max_tokens?",
     "options": [
       {
         "id": "a",
-        "text": "The API pre-allocates the full max_tokens quota at the moment of request dispatch, locking those tokens against the OTPM limit until generation completes."
+        "text": "It pre-allocates the full max_tokens quota at request dispatch until generation completes."
       },
       {
         "id": "b",
-        "text": "The API evaluates OTPM in real time as tokens are produced, counting only actual generated tokens; max_tokens does not factor into OTPM calculations."
+        "text": "It counts only actual generated tokens in real time; max_tokens is excluded from OTPM."
       },
       {
         "id": "c",
-        "text": "The API charges fifty percent of max_tokens against OTPM upfront, reconciling the remainder against actual generated output tokens when the request ends."
+        "text": "It charges half of max_tokens upfront and reconciles against generated tokens at completion."
       },
       {
         "id": "d",
-        "text": "The API counts max_tokens against OTPM for synchronous requests, but counts only generated tokens when client connections use streaming Server-Sent Events."
+        "text": "It counts max_tokens for synchronous calls, but counts only generated tokens for SSE streams."
       }
     ],
     "correct": [
@@ -332,23 +332,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An organization shares a single Anthropic account across several development teams. Recently, an automated testing suite run by an experimental research team generated massive bursts of requests, exhausting the organization's Tier 4 ITPM limits and starving a customer-facing production pipeline of tokens. How should the account administrator isolate and protect the production pipeline from unconstrained experimental traffic?",
+    "stem": "Several teams share one Anthropic account. A research team's test suite recently generated request bursts that exhausted Tier 4 ITPM limits and starved a production pipeline. How should the administrator isolate and protect the production pipeline from this experimental traffic?",
     "options": [
       {
         "id": "a",
-        "text": "Issue separate API keys for each developer and rely on client SDK configuration to restrict individual connection pools to ten requests per minute."
+        "text": "Issue separate API keys per developer and cap SDK connection pools at ten requests per minute."
       },
       {
         "id": "b",
-        "text": "Provision separate virtual private clouds (VPCs) on AWS and configure egress security group filters that drop TCP packets exceeding bandwidth limits."
+        "text": "Provision separate AWS VPCs and configure egress security groups to drop excess TCP packets."
       },
       {
         "id": "c",
-        "text": "Enforce distinct HTTP user-agent header values across services and request Anthropic support to apply backend routing tags to the development key."
+        "text": "Set distinct User-Agent headers per service and ask Anthropic support for backend routing tags."
       },
       {
         "id": "d",
-        "text": "Organize teams into separate Workspaces and set lower per-minute token and request limits on the research Workspace via the Console or Rate Limits API."
+        "text": "Split teams into Workspaces and set lower per-minute limits on the research Workspace."
       }
     ],
     "correct": [
@@ -372,23 +372,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A product team processes historical support logs by running sentiment and entity extraction across 80,000 customer transcripts every weekend. The jobs do not require real-time streaming or low-latency turnarounds, but the team's cloud budget is tight and the synchronous pipeline risks hitting daytime interactive rate limits. Which architecture should the team implement to satisfy these cost and throughput constraints?",
+    "stem": "A team runs sentiment and entity extraction on 80,000 support transcripts every weekend. Low latency is not needed, but the budget is tight and synchronous calls risk hitting interactive rate limits. Which architecture meets these cost and throughput constraints?",
     "options": [
       {
         "id": "a",
-        "text": "Route transcripts through the Token Counting API to compress document payloads before submitting them to synchronous Messages endpoints at night."
+        "text": "Pass transcripts through the Token Counting API to compress them before synchronous Messages calls."
       },
       {
         "id": "b",
-        "text": "Submit transcripts to the Message Batches API, which processes requests asynchronously at fifty percent of standard prices with separate rate limits."
+        "text": "Use the Message Batches API for async processing at half price with separate rate limits."
       },
       {
         "id": "c",
-        "text": "Establish a WebSocket connection pool that dispatches single-turn requests sequentially with fixed one-second delays between successive message blocks."
+        "text": "Use a WebSocket pool sending single-turn requests sequentially with fixed one-second delays."
       },
       {
         "id": "d",
-        "text": "Configure prompt caching with ephemeral breakpoints on each transcript and execute parallel synchronous requests across multiple regional gateways."
+        "text": "Add ephemeral prompt caching on each transcript and run parallel synchronous calls across regions."
       }
     ],
     "correct": [
@@ -416,23 +416,23 @@
     "options": [
       {
         "id": "a",
-        "text": "Individual requests within a batch are processed independently, so a validation error on one message does not halt processing for other messages."
+        "text": "Requests in a batch run independently, so one validation error does not halt other messages."
       },
       {
         "id": "b",
-        "text": "A single message batch accepts up to one million individual requests provided the total JSON payload remains under five gigabytes in compressed size."
+        "text": "A batch accepts up to one million requests if the compressed JSON payload stays under five gigabytes."
       },
       {
         "id": "c",
-        "text": "A message batch is constrained to either 100,000 message requests or 256 MB in size, and batches expire if processing is not completed within 24 hours."
+        "text": "A batch is capped at 100,000 requests or 256 MB, and expires if unfinished after 24 hours."
       },
       {
         "id": "d",
-        "text": "Setting max_tokens to zero is required on the first batched request to pre-warm the prompt cache across subsequent batched message executions."
+        "text": "Setting max_tokens to zero on the first request is required to pre-warm the batch prompt cache."
       },
       {
         "id": "e",
-        "text": "Downloadable batch completion results are permanently purged from Claude Console workspace storage exactly twenty-four hours after batch creation."
+        "text": "Batch completion results are purged from workspace storage 24 hours after batch creation."
       }
     ],
     "correct": [
@@ -457,23 +457,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A platform engineering team needs to expose an internal ticketing system to automated developer agents running on remote workstations and in continuous integration (CI) runners. The team evaluates the Model Context Protocol (MCP) standard transports to determine how to deploy the server securely across the corporate network. Which transport should the team select?",
+    "stem": "A platform team needs to expose an internal ticketing system to agents on remote workstations and CI runners. They evaluate Model Context Protocol (MCP) standard transports for corporate network deployment. Which transport should they select?",
     "options": [
       {
         "id": "a",
-        "text": "Streamable HTTP, because the server operates as an independent network service handling multiple concurrent client connections over HTTP POST."
+        "text": "Streamable HTTP, for an independent server handling concurrent client HTTP POST calls."
       },
       {
         "id": "b",
-        "text": "stdio, because standard stream redirection over secure shell (SSH) tunnels is the mandatory transport binding for all multi-client network deployments."
+        "text": "stdio, using standard stream redirection over SSH tunnels for multi-client network servers."
       },
       {
         "id": "c",
-        "text": "WebSocket, because bidirectional socket streams are the default transport binding specified by the MCP core protocol for remote tool invocation."
+        "text": "WebSocket, using bidirectional socket streams as the default MCP binding for remote tools."
       },
       {
         "id": "d",
-        "text": "gRPC, because binary protocol buffers provide the required transport framing for streaming MCP tool definitions across distributed cluster nodes."
+        "text": "gRPC, using binary protocol buffers to stream MCP tool definitions across cluster nodes."
       }
     ],
     "correct": [
@@ -497,23 +497,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An integration architect audits a third-party MCP connector written against an older specification revision. The connector exposes two separate HTTP paths: a GET /sse endpoint that opens a persistent Server-Sent Events stream, and a POST /messages endpoint that accepts client JSON-RPC commands. What architectural migration is required to bring this connector into compliance with the current MCP specification?",
+    "stem": "An architect audits a legacy MCP connector with two HTTP paths: GET /sse for a persistent Server-Sent Events stream, and POST /messages for client JSON-RPC commands. What migration is required to align this connector with the current MCP specification?",
     "options": [
       {
         "id": "a",
-        "text": "Consolidate the two endpoints into a single bidirectional WebSocket endpoint that multiplexes JSON-RPC commands and streaming responses on a shared TCP socket."
+        "text": "Merge both paths into one WebSocket endpoint multiplexing JSON-RPC commands and streaming responses."
       },
       {
         "id": "b",
-        "text": "Keep the GET /sse endpoint for authentication handshakes while modifying POST /messages to return chunked multipart MIME attachments for binary payloads."
+        "text": "Keep GET /sse for auth handshakes and update POST /messages to return multipart MIME attachments."
       },
       {
         "id": "c",
-        "text": "Migrate from the deprecated HTTP+SSE transport to Streamable HTTP, exposing a single endpoint where clients send POST requests and receive JSON or SSE streams."
+        "text": "Replace HTTP+SSE with Streamable HTTP on one endpoint accepting POST and returning JSON or SSE."
       },
       {
         "id": "d",
-        "text": "Retain the dual-endpoint structure but replace SSE message framing with raw newline-delimited JSON streaming over persistent HTTP/2 connection tunnels."
+        "text": "Keep both endpoints and replace SSE framing with newline-delimited JSON over HTTP/2 tunnels."
       }
     ],
     "correct": [
@@ -537,23 +537,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineer builds a custom MCP server providing tools for querying a PostgreSQL database. During execution of a query tool, the database engine returns a SQL syntax error because the model provided an invalid column name. How should the MCP server format its JSON-RPC response to inform the model and client about this execution failure?",
+    "stem": "An engineer builds an MCP server for PostgreSQL queries. During a tool call, the database returns a SQL syntax error from an invalid column name. How should the MCP server format its JSON-RPC response to report this failure?",
     "options": [
       {
         "id": "a",
-        "text": "Return a standard JSON-RPC protocol error response with code -32602 (Invalid params) containing the SQL syntax error message inside the data object."
+        "text": "Return a JSON-RPC protocol error (-32602 Invalid params) with the SQL error inside the data object."
       },
       {
         "id": "b",
-        "text": "Return a JSON-RPC result object containing content with the error description and isError set to true, allowing the language model to self-correct."
+        "text": "Return a JSON-RPC result object with the error details in content and isError set to true."
       },
       {
         "id": "c",
-        "text": "Close the underlying transport stream immediately and emit a stderr diagnostic log line that prompts the client to reinitialize the MCP session."
+        "text": "Close the transport stream immediately and log to stderr so the client reinitializes the session."
       },
       {
         "id": "d",
-        "text": "Return an empty result object with HTTP status code 422 Unprocessable Entity on the Streamable HTTP transport to force an automatic client retry."
+        "text": "Return an empty result with HTTP 422 Unprocessable Entity on Streamable HTTP to trigger a retry."
       }
     ],
     "correct": [
@@ -577,23 +577,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A software engineering team configures twelve internal MCP servers in Claude Code, exposing over eighty specialized tools across multiple repositories. Developers notice that despite the large number of tools, session startup remains instantaneous and initial context window consumption is minimal. What mechanism in Claude Code is responsible for this context efficiency?",
+    "stem": "A team configures twelve internal MCP servers in Claude Code with over eighty tools. Despite the tool count, session startup is instant and initial context usage stays minimal. What mechanism in Claude Code provides this context efficiency?",
     "options": [
       {
         "id": "a",
-        "text": "Claude Code runs a local embedding model that prunes ninety percent of tool description text before passing schemas to the language model context."
+        "text": "A local embedding model prunes ninety percent of tool description text before loading schemas."
       },
       {
         "id": "b",
-        "text": "Claude Code establishes WebSocket connections to all twelve servers but disables schema transmission until an explicit /tools refresh command is run."
+        "text": "WebSocket connections open to all servers, but schemas stay unloaded until /tools refresh runs."
       },
       {
         "id": "c",
-        "text": "Claude Code converts tool schemas into compressed binary protocol buffers and transmits them over standard Unix domain sockets to save token space."
+        "text": "Tool schemas convert to compressed binary protocol buffers sent over Unix domain sockets."
       },
       {
         "id": "d",
-        "text": "Tool search is enabled by default, deferring full tool schemas until needed and loading only tool names and server instructions at session start."
+        "text": "Tool search is on by default, deferring full schemas and loading only names at startup."
       }
     ],
     "correct": [
@@ -617,23 +617,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An automated site reliability engineering (SRE) agent uses Claude Code with tool search enabled. The agent connects to an MCP server providing two core metric-querying tools that must be invoked on virtually every turn. To avoid the additional latency and token overhead of an explicit tool search step on every turn, the engineering team wants these specific tools to be permanently visible in context. What configuration achieves this?",
+    "stem": "An SRE agent uses Claude Code with tool search enabled and connects to an MCP server with two core metric tools called on nearly every turn. To avoid repeated tool-search latency and token overhead, the team wants those tools always in context. What configuration achieves this?",
     "options": [
       {
         "id": "a",
-        "text": "Configure alwaysLoad to true in the server's entry within .mcp.json so its tool definitions load upfront into context at session start."
+        "text": "Set alwaysLoad to true in the server's .mcp.json entry so its tools load upfront at startup."
       },
       {
         "id": "b",
-        "text": "Assign the tools an priority: high parameter in their inputSchema to force upfront loading while keeping the rest of the server deferred."
+        "text": "Set priority: high in each tool's inputSchema to force upfront loading for those tools."
       },
       {
         "id": "c",
-        "text": "Prefix the server's name with core_ in the project configuration file to trigger Claude Code's built-in priority tool reservation logic."
+        "text": "Prefix the server name with core_ in the config file to trigger priority tool reservation."
       },
       {
         "id": "d",
-        "text": "Set the environment variable MCP_DEFER_ALL=false in the shell profile to globally disable tool schema deferral across all installed servers."
+        "text": "Set MCP_DEFER_ALL=false in the shell profile to disable tool deferral across all servers."
       }
     ],
     "correct": [
@@ -657,23 +657,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An operations team monitors a fleet of autonomous agents connected via Streamable HTTP to an MCP server that exposes server configuration files as resources. When an operator updates a configuration file on the server, connected agents must receive real-time notifications of the change without repeatedly polling the resources/read endpoint. Which MCP protocol mechanism delivers these change notifications over Streamable HTTP?",
+    "stem": "Agents connect via Streamable HTTP to an MCP server exposing configuration files as resources. When an operator updates a file, agents must receive real-time change notifications without polling resources/read. Which MCP mechanism delivers these notifications over Streamable HTTP?",
     "options": [
       {
         "id": "a",
-        "text": "The server initiates a new HTTP POST connection to a webhook listener registered by the client during the initial initialize handshake."
+        "text": "The server opens a new HTTP POST to a webhook registered during the initialize handshake."
       },
       {
         "id": "b",
-        "text": "The client establishes a separate persistent Server-Sent Events stream by sending an HTTP GET request to a dedicated events endpoint."
+        "text": "The client opens a separate persistent SSE stream with an HTTP GET to a dedicated events path."
       },
       {
         "id": "c",
-        "text": "Long-lived notifications for resource updates and list changes are delivered on the response stream of a subscriptions/listen request."
+        "text": "Resource updates and list changes arrive on a subscriptions/listen response stream."
       },
       {
         "id": "d",
-        "text": "The server sends an HTTP 304 Not Modified status code on the next scheduled client poll to signal that cached resources are invalidated."
+        "text": "The server returns HTTP 304 Not Modified on the next poll to invalidate cached resources."
       }
     ],
     "correct": [
@@ -742,23 +742,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A legal research platform uses Claude to synthesize complex multi-jurisdictional contracts. Attorneys require that every factual statement generated by the model be directly verifiable against the underlying document text, with exact character-level provenance surfaced in the user interface to eliminate hallucinations. Which native Claude feature should the platform implement to achieve this verification standard?",
+    "stem": "A legal platform uses Claude to summarize contracts. Attorneys require every factual claim to be verifiable against the source text, with character-level provenance shown in the UI to prevent hallucinations. Which native Claude feature provides this verification?",
     "options": [
       {
         "id": "a",
-        "text": "Enable prompt caching with checksum verification so that document tokens are immutably locked and mirrored in response telemetry headers."
+        "text": "Enable prompt caching with checksums so document tokens lock and mirror in telemetry headers."
       },
       {
         "id": "b",
-        "text": "Parse model reasoning tokens from extended thinking blocks to reconstruct which internal attention heads contributed to each claim."
+        "text": "Parse extended thinking blocks to reconstruct which attention heads supported each claim."
       },
       {
         "id": "c",
-        "text": "Instruct the model in the system prompt to append synthetic footnote indices corresponding to an external BM25 keyword index."
+        "text": "Instruct the system prompt to append footnote indices tied to an external BM25 index."
       },
       {
         "id": "d",
-        "text": "Use the Citations API to receive cited text blocks with exact character locations and document indices alongside the generated response."
+        "text": "Use the Citations API to get cited text with character locations and document indices."
       }
     ],
     "correct": [
@@ -782,23 +782,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer builds a retrieval-augmented generation (RAG) assistant that queries a knowledge base of technical manuals. The application retrieves relevant documentation snippets dynamically and passes them to Claude in each turn. The team wants Claude to cite these external search results naturally in its prose and return structured source attribution without requiring complex regex parsing. Which feature should the application use?",
+    "stem": "A RAG assistant retrieves technical manual snippets dynamically and passes them to Claude on each turn. The team wants Claude to cite those search results naturally in prose and return structured source attribution without regex parsing. Which feature should the application use?",
     "options": [
       {
         "id": "a",
-        "text": "Embed documents as tool execution result payloads with isError set to false and rely on tool call IDs as citation references."
+        "text": "Pass documents as tool results with isError set to false and cite by tool call ID."
       },
       {
         "id": "b",
-        "text": "Supply retrieved snippets via the search results feature, allowing Claude to return natural citations attributed to source items."
+        "text": "Supply snippets via the search results feature for natural, attributed citations."
       },
       {
         "id": "c",
-        "text": "Convert retrieved documentation into JSON schema definitions and inject them as strict structured output constraints."
+        "text": "Convert retrieved snippets into JSON schemas and enforce them as structured outputs."
       },
       {
         "id": "d",
-        "text": "Write document chunks to temporary cloud storage buckets and reference their signed URLs in the request metadata block."
+        "text": "Write chunks to cloud storage buckets and pass their signed URLs in request metadata."
       }
     ],
     "correct": [
@@ -822,23 +822,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A customer support RAG system retrieves software troubleshooting guides. Users submit queries containing exact error codes (such as ERR_SYS_4091_FATAL) as well as broad conceptual descriptions (such as 'database disconnects during overnight backup'). The engineering team discovers that pure dense vector search frequently fails to retrieve the correct guide for exact error codes, while pure BM25 lexical search misses conceptual queries. How should the team resolve this retrieval gap?",
+    "stem": "A support RAG system retrieves troubleshooting guides for both exact error codes (ERR_SYS_4091_FATAL) and broad descriptions ('database disconnects during overnight backup'). Pure dense vector search misses exact codes, while pure BM25 lexical search misses conceptual queries. How should the team fix this?",
     "options": [
       {
         "id": "a",
-        "text": "Implement hybrid search combining dense vector embeddings for semantic recall with sparse lexical search like BM25 for exact token matches."
+        "text": "Use hybrid search combining dense vector embeddings with sparse lexical search like BM25."
       },
       {
         "id": "b",
-        "text": "Increase dense vector dimensions to 4096 and rely on cosine similarity thresholds to force dense embeddings to isolate exact alphanumeric strings."
+        "text": "Increase dense vector dimensions to 4096 with cosine thresholds to match exact alphanumeric strings."
       },
       {
         "id": "c",
-        "text": "Prepend an exhaustive static synonym glossary of all internal error codes into the system prompt to guide standard vector retrieval algorithms."
+        "text": "Prepend a static glossary of all internal error codes into the system prompt to guide vector search."
       },
       {
         "id": "d",
-        "text": "Apply hypothetical document embeddings (HyDE) to generate synthetic troubleshooting prose before computing dense vector similarity scores."
+        "text": "Use hypothetical document embeddings (HyDE) to generate synthetic prose before vector matching."
       }
     ],
     "correct": [
@@ -862,23 +862,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise RAG architecture indexes millions of product policy articles. A single-stage dense vector search retrieves the top 100 candidate chunks to maximize recall. However, injecting all 100 chunks into Claude's prompt increases latency and cost, while truncating naively to the top 5 chunks frequently excludes the most relevant policy exceptions. What two-stage retrieval design optimizes both precision and cost?",
+    "stem": "A RAG system indexes millions of policy articles. Single-stage vector search pulls the top 100 chunks for recall, but passing all 100 raises latency and cost, while taking the top 5 drops key policy exceptions. What two-stage design optimizes precision and cost?",
     "options": [
       {
         "id": "a",
-        "text": "Group candidate chunks into clusters using k-means and prune clusters whose centroid distance exceeds the median similarity threshold."
+        "text": "Cluster candidate chunks with k-means and drop clusters past the median centroid distance."
       },
       {
         "id": "b",
-        "text": "Concatenate the candidate chunks into an in-memory document and execute binary search over chunk boundaries using token count heuristics."
+        "text": "Concatenate candidate chunks in memory and run binary search using token count heuristics."
       },
       {
         "id": "c",
-        "text": "Prompt a lightweight language model to summarize candidate chunks into a single condensed abstract before passing the abstract to Claude."
+        "text": "Have a small language model summarize all candidate chunks into one abstract for Claude."
       },
       {
         "id": "d",
-        "text": "Use the first-stage retriever to gather candidates, then apply a cross-encoder reranker to score relevance and select the top five chunks."
+        "text": "Retrieve candidates first, then use a cross-encoder reranker to select the top five chunks."
       }
     ],
     "correct": [
@@ -902,23 +902,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A customer support RAG system splits long engineering manuals into 300-token chunks. A chunk describing a critical configuration rule reads: 'Set the connection timeout parameter to 30 seconds.' Because the parent section header ('PostgreSQL Primary Cluster Settings') was separated into an earlier chunk, retrieval for queries like 'PostgreSQL timeout' fails to surface this rule. What retrieval architecture technique resolves this chunk context loss?",
+    "stem": "A RAG system splits manuals into 300-token chunks. One chunk says: 'Set the connection timeout parameter to 30 seconds.' Because its parent header ('PostgreSQL Primary Cluster Settings') landed in an earlier chunk, queries for 'PostgreSQL timeout' miss this rule. Which technique fixes this context loss?",
     "options": [
       {
         "id": "a",
-        "text": "Increase the fixed chunk size to 5000 tokens across all documents so that section headers remain adjacent to all indexed text chunks."
+        "text": "Raise the chunk size to 5000 tokens so section headers stay inside every indexed chunk."
       },
       {
         "id": "b",
-        "text": "Run a post-retrieval fuzzy regex filter across candidate chunks to dynamically inject inferred database names into prompt context."
+        "text": "Run a post-retrieval fuzzy regex filter to inject inferred database names into the prompt."
       },
       {
         "id": "c",
-        "text": "Generate chunk-specific explanatory context using an LLM and prepend it to each chunk before generating embeddings and building indexes."
+        "text": "Prepend LLM-generated explanatory context to each chunk before embedding and indexing."
       },
       {
         "id": "d",
-        "text": "Attach section header metadata tags to chunks and filter retrieval results using strict equality filters against query keyword tokens."
+        "text": "Attach section header metadata tags and filter results by exact keyword token equality."
       }
     ],
     "correct": [
@@ -987,23 +987,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support assistant runs on the Claude API. Its requests reference uploaded PDFs through the Files API, enable the web search tool, and set the beta fallbacks parameter so refused requests retry on another model. For resilience, the team adds a failover path that sends the identical request body to Claude in Amazon Bedrock when the Claude API returns sustained 5xx errors. In a failover drill, every redirected request is rejected as invalid instead of being served. What should the team change?",
+    "stem": "A support assistant calls the Claude API with Files API PDFs, the web search tool, and the beta fallbacks parameter for refusal retries. During sustained 5xx errors, a failover path sends the identical request body to Claude in Amazon Bedrock, where every request is rejected as invalid. What should the team change?",
     "options": [
       {
         "id": "a",
-        "text": "Send the failover traffic to Microsoft Foundry deployments hosted on Azure instead, since Foundry follows the Claude API lifecycle and so tracks its feature set."
+        "text": "Fail over to Microsoft Foundry on Azure instead, where deployments follow the Claude API lifecycle."
       },
       {
         "id": "b",
-        "text": "Wrap the redirected requests in exponential backoff with jitter, since Bedrock is likely rejecting the sudden surge of failover traffic until its quota catches up."
+        "text": "Wrap redirected requests in exponential backoff with jitter until Bedrock quota absorbs the surge."
       },
       {
         "id": "c",
-        "text": "Give the failover path its own request profile: inline the documents instead of Files API references, drop server-side tools, and run the refusal retry client-side."
+        "text": "Use a Bedrock-specific profile: inline PDFs, drop server tools, and retry refusals client-side."
       },
       {
         "id": "d",
-        "text": "Point the failover at Bedrock's regional endpoint instead of the global one, since global routing spreads requests across regions lacking the beta features in use."
+        "text": "Route failover to Bedrock's regional endpoint instead of the global one to access beta features."
       }
     ],
     "correct": [
@@ -1027,23 +1027,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team runs four services on one Claude model ID and plans to adopt a newer model generation. In staging, swapping the ID alone returned 400 errors on requests that set sampling parameters and produced longer, differently structured responses elsewhere. Prompt text lives in each service's code, and the model ID comes from one shared environment variable. Leadership wants any regression after launch to be caught early and reversed within minutes. Which plan fits these requirements?",
+    "stem": "Four services share one Claude model ID via an environment variable, with prompts in code. Staging a newer model ID caused 400 errors on sampling parameters and changed response length and structure. Leadership wants regressions caught early and reversed within minutes. Which plan fits these requirements?",
     "options": [
       {
         "id": "a",
-        "text": "Version each prompt together with the model ID it was evaluated on, gate the new pair on the eval suite, then shift traffic in stages with the old pinned pair ready for rollback."
+        "text": "Pair each prompt with its model ID, gate on evals, and roll out in stages for fast rollback."
       },
       {
         "id": "b",
-        "text": "Set every service to the model family's dateless ID, which tracks the newest snapshot released in that family, so later upgrades need no deploy and rollback is a config revert."
+        "text": "Use the model family's dateless ID so updates roll forward automatically and config reverts roll back."
       },
       {
         "id": "c",
-        "text": "Strip the sampling parameters, flip the shared ID for the four services in one deploy, and alert on error rates so the variable can be reverted within minutes if they climb."
+        "text": "Strip sampling parameters, flip the shared ID in one deploy, and alert on error rates to revert fast."
       },
       {
         "id": "d",
-        "text": "Defer the switch until the current model is announced as deprecated, then move all traffic at once inside the notice window, since a pinned ID behaves the same until then."
+        "text": "Wait until the current model is deprecated, then switch all traffic together during the notice window."
       }
     ],
     "correct": [
@@ -1067,23 +1067,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An internal engineering assistant answers questions about a fast-moving monorepo using an embedding index rebuilt nightly. Developers report answers that cite functions renamed earlier the same day, while a short set of team conventions is needed on almost every request. Responses taking tens of seconds are acceptable. The team is choosing between rebuilding the index faster and changing how context reaches the model. Which design best addresses the failure?",
+    "stem": "An internal assistant answers monorepo questions from a nightly embedding index. Answers cite functions renamed earlier that day, while short team conventions are needed on nearly every request. Latency of tens of seconds is acceptable. Which design best fixes this?",
     "options": [
       {
         "id": "a",
-        "text": "Rebuild the embedding index hourly and raise the number of chunks retrieved per query, so fresher and broader context reaches the model before every answer it gives."
+        "text": "Rebuild the embedding index hourly and retrieve more chunks per query for fresher, broader context."
       },
       {
         "id": "b",
-        "text": "Load the conventions up front and give the agent search and file-read tools to pull current code at runtime, accepting slower answers than pre-computed retrieval."
+        "text": "Load conventions up front and give the agent search and read tools to fetch current code."
       },
       {
         "id": "c",
-        "text": "Place the whole repository in the model's long context window on each request, since a large enough window lets the model find current definitions without retrieval."
+        "text": "Place the whole repository in the long context window on every request instead of using retrieval."
       },
       {
         "id": "d",
-        "text": "Load the conventions up front and add contextual embeddings plus a reranking step to the nightly index, accepting some added latency per query for more relevant chunks."
+        "text": "Load conventions up front and add contextual embeddings plus reranking to the nightly index."
       }
     ],
     "correct": [
@@ -1107,23 +1107,23 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A due-diligence assistant answers analyst questions over data rooms of roughly 80,000 tokens passed in context. Audits find that when a data room lacks a figure, the assistant still states one fluently, and analysts cannot tell those answers apart from grounded ones. Product wants a visible low-confidence flag on answers that deserve scrutiny, without fine-tuning or building a second retrieval system. Which approach should the team implement?",
+    "stem": "A due-diligence assistant answers questions over 80,000-token data rooms in context. When a figure is missing, it still states one fluently. Product wants a visible low-confidence flag on suspect answers without fine-tuning or adding another retrieval system. Which approach should the team use?",
     "options": [
       {
         "id": "a",
-        "text": "Permit an explicit 'I don't know' answer, have Claude extract supporting quotes before answering, and flag answers whose repeated runs disagree with each other."
+        "text": "Allow 'I don't know', require supporting quotes first, and flag when repeated runs disagree."
       },
       {
         "id": "b",
-        "text": "Ask the model to append a self-rated confidence score from one to ten to each answer, and show the flag whenever that score falls below a calibrated threshold value."
+        "text": "Ask Claude for a 1-to-10 confidence score and show the flag whenever it falls below a threshold."
       },
       {
         "id": "c",
-        "text": "Let the model fill missing figures from its general knowledge but label them as estimates, so analysts can see which numbers came from outside the data room's files."
+        "text": "Let Claude fill missing figures from general knowledge while labeling those numbers as estimates."
       },
       {
         "id": "d",
-        "text": "Remove sampling randomness so the same question always yields the same answer, and treat that stable answer as high confidence since it no longer varies between runs."
+        "text": "Remove sampling randomness for deterministic outputs and treat stable answers as high confidence."
       }
     ],
     "correct": [

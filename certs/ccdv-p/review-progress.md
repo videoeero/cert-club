@@ -21,7 +21,7 @@ Recorded 2026-11-18. The guide is publicly accessible without login, the bluepri
 
 1. **No skill weights**: The guide names 2–4 skills per domain but weights only domains; the manifest declares no `skills`. Authors manually balance items across named blueprint skills.
 2. **Samples cover three of eight domains**: Domains 1, 3, 4, 6, and 8 have no vendor sample. Cognitive depth is anchored by the candidate profile (§ 3, Intended Audience) and the style of the three samples.
-3. **No calibration set**: Depth is anchored strictly by the three guide samples and candidate profile. No third-party practice set is recorded.
+3. **Calibration set (assessment only)**: No set was used while authoring. Purcell's free CCDV-P set was read afterwards for assessment only; its parameters are recorded under § Calibration principles.
 4. **Generic-ops gravity**: Observability (D3), incident response (D4), and fleet operations (D8) risk generic vendor-neutral SRE trivia. Every question must strictly key on facts documented by Anthropic.
 5. **Named external frameworks**: Domain 7 names OWASP Top 10 for LLM Applications and NIST AI RMF with its GenAI Profile; `genai.owasp.org` and `nist.gov` / `nvlpubs.nist.gov` are citable for framework claims only.
 6. **New guide host, version 1.0**: The guide is published on `cc.sj-cdn.net` under Anthropic's instructor path (v1.0, Initial publication, November 2026).
@@ -105,7 +105,16 @@ Guide § 7 provides three sample questions with answer keys and rationales, serv
 ## Calibration principles and deliberate headroom
 
 - **Cognitive anchor**: Anchored to the three official samples across Domains 2, 5, and 7 and the Candidate Profile (§ 3, Intended Audience) for unrepresented domains (D1, D3, D4, D6, D8).
-- **Calibration firewall**: No third-party practice question banks or exam-passer recollections were used. All question stems and distractors were authored cold from public documentation.
+- **Calibration firewall**: No third-party practice question banks or exam-passer recollections were used while authoring. All question stems and distractors were authored cold from public documentation.
+- **Calibration set, read 2026-11-30 (assessment only, after authoring)**: Matthew Purcell, "CCDV-P Full Practice Exam Question Set". It is free to read, carries CC BY-NC 4.0 (not citable here, licence-incompatible) and cites no sources. Parameters only:
+  - 70 items in 10 scenario blocks. Each block opens with a shared preamble of about 100 words, followed by 5–9 items.
+  - About 91% single-select with 4 options; the rest are choose-two-of-five.
+  - Per-item stems of about 60–110 words, mostly plain declarative sentences carrying concrete figures.
+  - Options of about 10–25 words, each a single action with no trailing justification.
+  - Distractors are mostly generic anti-patterns: a prompt-only fix, dropping the capability, adding resources, shifting the burden to the user, or after-the-fact review.
+  - Most items can be solved by elimination, and few turn on product-specific facts. Treat it as a floor, below this bank on knowledge depth.
+- **Aggregate experiential signal (2026-11-30)**: Learners, and the maintainer after passing the other Claude certs, report that this bank's items are more complex and more tedious to read than the live exams, especially for non-native English readers, and that the Purcell set sits closer to the live exam in reading load. The signal is about *wording*, not difficulty. Before the 2026-11-30 readability pass, bank options ran about 20–30 words, often with a "since…/so that…" tail added during length-bias padding. Standing direction: in a readability pass, cut option length toward 12–18 words and stems toward about 40–50 words of plain English (aligned with CCAR-P), keeping each item's tested fact, key, and closeness of options unchanged. See `CONTRIBUTING.md` § Difficulty calibration ("Harder must not mean wordier"). That pass must run in a session with no calibration set in context.
+- **Readability pass, 2026-11-30 (done)**: 135 of 140 items rewritten with no calibration set in context. Stem median went from 64 to 43 words (max 95 to 57), and option median from 20 to 15 words (max 33 to 22). Ids, keys, sources, difficulty and status are unchanged. A follow-up fix restored the key-longest share to about 25% of single-select items, after the shortening had left it near zero. The same standing rule as CCAR-P applies: keep each length rank at roughly a quarter.
 - **Scenario shape**: Stems establish an authentic architectural or operational failure state, concrete metrics, and engineering constraints. Distractors represent genuine engineering anti-patterns or adjacent mechanisms rather than implausible distractors or keyword gimmicks.
 - **Deliberate headroom**: Questions consistently test production trade-offs, failure recovery, and architectural boundaries at or above sample difficulty.
 

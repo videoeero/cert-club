@@ -47,23 +47,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A build-artifact inventory agent uses the Agent SDK. Its MCP server exposes listing tools and a delete_artifact tool, but deletion is outside this agent's role. Developers have listed the read tools in allowedTools and assumed deletion is now unavailable. A trace still shows deletion proposals awaiting approval. The server is shared with legitimate cleanup jobs. Which change removes the unwanted capability from this agent without changing the shared server?",
+    "stem": "An inventory agent using the Agent SDK shares an MCP server with cleanup jobs. The server exposes listing tools and delete_artifact. Developers listed the read tools in allowedTools, yet traces still show deletion calls awaiting approval. Which change removes deletion from this agent without changing the server?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the read-tool allow rules and use a non-interactive permission mode to reject deletion requests that would require approval."
+        "text": "Keep allow rules and use a non-interactive permission mode to reject approval-needed deletions."
       },
       {
         "id": "b",
-        "text": "Deny the deletion tool by its full bare tool name in this agent's configuration so its definition is removed from model context."
+        "text": "Configure a bare-name deny rule for delete_artifact in this agent's configuration."
       },
       {
         "id": "c",
-        "text": "Keep the read-tool allow rules and add a permission callback that denies each proposed deletion before the server receives it."
+        "text": "Keep the read-tool allow rules and add a permission callback that denies deletion calls."
       },
       {
         "id": "d",
-        "text": "Defer the deletion tool's definition behind tool search, retaining it in the catalog in case future inventory requests need it."
+        "text": "Defer the deletion tool behind tool search while keeping it in the agent's catalog."
       }
     ],
     "correct": [
@@ -87,23 +87,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform exposes 95 microservice tools. Cached requests are cheaper, but the model still confuses similar operations and reads 50,000 tokens of definitions. Requests often span several services, so routing each request to one service would lose required capabilities. The team can accept an extra discovery step. Which design best reduces active schema volume while retaining cross-service reach?",
+    "stem": "A platform exposes 95 tools (50,000 tokens of definitions). Prompt caching lowers cost, but the model still confuses similar tools. Tasks often span multiple services, and an extra discovery step is acceptable. Which design reduces active schema size while keeping cross-service access?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the complete tool catalog loaded, cache its stable prefix, and improve descriptions to distinguish similar operations."
+        "text": "Keep the full tool catalog loaded, cache its prefix, and rewrite tool descriptions."
       },
       {
         "id": "b",
-        "text": "Route each request to a service-specific agent with a small toolset, and keep the request inside that service for its duration."
+        "text": "Route each request to one service-specific agent with a small, fixed toolset."
       },
       {
         "id": "c",
-        "text": "Keep common tools loaded and defer the remaining catalog behind tool search, loading relevant definitions as work crosses services."
+        "text": "Keep common tools loaded and defer the remaining catalog behind tool search."
       },
       {
         "id": "d",
-        "text": "Expose a generic service dispatcher and include the complete endpoint and argument catalog in its description for model selection."
+        "text": "Expose one generic dispatcher whose description lists every endpoint and argument."
       }
     ],
     "correct": [
@@ -127,23 +127,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A local financial-data MCP server uses Streamable HTTP, binds to loopback, and authenticates its approved desktop client. A browser-based attack test sends requests with an untrusted Origin after DNS rebinding. The team must retain the HTTP integration. Which change addresses the missing transport control without treating authentication or local binding as substitutes?",
+    "stem": "A local MCP server uses Streamable HTTP, binds to loopback, and authenticates its desktop client. A DNS-rebinding test sends browser requests with an untrusted Origin. The team must keep HTTP. Which change adds the missing transport control?",
     "options": [
       {
         "id": "a",
-        "text": "Validate incoming Origin headers and reject present invalid origins with HTTP 403, retaining loopback binding and authentication."
+        "text": "Validate incoming Origin headers and reject invalid origins with HTTP 403."
       },
       {
         "id": "b",
-        "text": "Rotate the client's authentication credentials more frequently and retain the existing acceptance policy for incoming Origin headers."
+        "text": "Rotate client credentials more often while keeping the current Origin header policy."
       },
       {
         "id": "c",
-        "text": "Enforce Origin checks on tool execution requests, but exempt discovery and resource requests because they do not modify financial data."
+        "text": "Check Origin headers on tool calls, but exempt discovery and resource requests."
       },
       {
         "id": "d",
-        "text": "Reject requests to non-loopback addresses and rely on that destination check to distinguish approved clients from browser-based callers."
+        "text": "Reject non-loopback requests to separate approved clients from browser callers."
       }
     ],
     "correct": [
@@ -167,23 +167,23 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A filing-extraction pipeline uses Claude Sonnet 5 without manual extended thinking. Its request includes lookup and record_filing_entity tools, but this stage requires a call to record_filing_entity rather than a lookup or conversational answer. The supported input schema uses required string and number fields, with no enum, const, or value-range constraints. Refused or truncated responses are handled separately. Which design enforces the intended operation and field structure for a completed tool call?",
+    "stem": "A pipeline uses Claude Sonnet 5 without manual extended thinking and provides lookup and record_filing_entity tools. This stage requires calling record_filing_entity with required string and number fields. Refusals and truncations are handled separately. Which design enforces both the tool choice and field structure?",
     "options": [
       {
         "id": "a",
-        "text": "Use strict schemas for the provided tools with automatic tool choice, and instruct the model to prefer the recording operation."
+        "text": "Enable strict schemas with automatic tool choice, and prompt the model to prefer record_filing_entity."
       },
       {
         "id": "b",
-        "text": "Request a schema-constrained JSON response without tool use, then have the application dispatch that response to the recording service."
+        "text": "Request schema-constrained JSON without tools, then dispatch that output to the recording service."
       },
       {
         "id": "c",
-        "text": "Require a tool call from the registered set and use strict schemas, allowing the model to choose the operation from the filing content."
+        "text": "Require any registered tool with strict schemas, letting the model pick the tool from input."
       },
       {
         "id": "d",
-        "text": "Force record_filing_entity with tool_choice and enable strict: true on its definition to constrain the generated arguments to its schema."
+        "text": "Force record_filing_entity via tool_choice and set strict: true on its tool definition."
       }
     ],
     "correct": [
@@ -207,23 +207,23 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An inventory agent's application already rejects reservations unless a fresh stock check has succeeded. Separately, its tool runner accepts at most one proposed call per model turn; Claude currently emits stock-check and reservation calls together. Both tools should remain available, and conversational answers should remain possible. Which request policy satisfies that narrower turn-shape contract?",
+    "stem": "An inventory app rejects reservations without a prior stock check. Its tool runner accepts at most one tool call per turn, but Claude emits stock-check and reservation calls together. Both tools and text-only replies must stay available. Which request policy fits?",
     "options": [
       {
         "id": "a",
-        "text": "Allow parallel proposals but execute their tool calls sequentially in the application before returning results to Claude."
+        "text": "Allow parallel tool proposals, then execute them sequentially in the app before returning results."
       },
       {
         "id": "b",
-        "text": "Use automatic tool choice with disable_parallel_tool_use: true, while retaining the application's reservation prerequisite check."
+        "text": "Use automatic tool choice with disable_parallel_tool_use: true, keeping the app's check."
       },
       {
         "id": "c",
-        "text": "Force the stock-check tool on each request and let the existing reservation prerequisite check decide whether its result is fresh."
+        "text": "Force the stock-check tool each turn and let the app check whether its result is fresh."
       },
       {
         "id": "d",
-        "text": "Retain automatic parallel tool choice and describe the runner's one-call limit in the system prompt and both tool descriptions."
+        "text": "Keep automatic parallel tool choice and state the one-call limit in the system prompt."
       }
     ],
     "correct": [
@@ -247,23 +247,23 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A Messages API client successfully receives a SQL tool call, but executing the read-only query times out. The application has recorded the failure in its trace and exhausted its permitted backend retries. Claude should now decide whether to narrow the query or explain the failure, with the original call accounted for in conversation history. Which response design fits?",
+    "stem": "A Messages API client receives a SQL tool call, but the read-only query times out after all backend retries. The failure is logged. Claude should decide whether to narrow the query or explain the timeout, with the call closed in history. Which response fits?",
     "options": [
       {
         "id": "a",
-        "text": "Retry the original model request as an API transport failure, leaving the timed-out tool call out of the next conversation."
+        "text": "Retry the original model request as a transport failure, omitting the timed-out tool call."
       },
       {
         "id": "b",
-        "text": "Return a successful empty-row tool result and keep the timeout details in traces so downstream processing retains its normal shape."
+        "text": "Return an empty-row tool result and keep timeout details only in application traces."
       },
       {
         "id": "c",
-        "text": "Return a matching tool_result with is_error: true and a timeout explanation, preserving the distinction between failure and empty data."
+        "text": "Return a matching tool_result with is_error: true and a timeout explanation."
       },
       {
         "id": "d",
-        "text": "Append a user message describing the timeout instead of a tool result, allowing the model to read the failure in natural language."
+        "text": "Append a plain user message explaining the timeout instead of a tool result."
       }
     ],
     "correct": [
@@ -287,23 +287,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A policy RAG system retrieves 400-token chunks. A reimbursement clause is repeatedly missed because its division and employee grade appear elsewhere in the manual, not in the indexed chunk. The generation prompt has a strict size budget, and the retriever must identify the right clause before fetching larger parent sections. Which indexing change best addresses the observed failure?",
+    "stem": "A RAG system indexes 400-token chunks. A reimbursement clause is missed because its division and employee grade appear elsewhere in the manual. The prompt has a strict size budget, and retrieval must find the clause before fetching parent sections. Which indexing change fixes this?",
     "options": [
       {
         "id": "a",
-        "text": "Prepend concise chunk-specific context derived from the full document before creating both embeddings and lexical index entries."
+        "text": "Prepend chunk-specific context from the manual before embedding and lexical indexing."
       },
       {
         "id": "b",
-        "text": "Index a generic summary of each manual alongside its chunks, using the same summary text to represent each clause's applicability."
+        "text": "Index a shared manual summary with chunks to represent each clause's applicability."
       },
       {
         "id": "c",
-        "text": "Keep the existing chunk index and attach a larger parent section after retrieval so the generator can resolve each clause's scope."
+        "text": "Keep the index and attach larger parent sections after retrieval to resolve scope."
       },
       {
         "id": "d",
-        "text": "Keep the existing chunk index and increase the retrieved chunk count until distant division and grade headings reach the generator."
+        "text": "Keep the index and retrieve more chunks so distant headings reach the generator."
       }
     ],
     "correct": [
@@ -327,23 +327,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A field engineering knowledge base contains narrative troubleshooting procedures and exact hardware identifiers such as PN-7740-X. Queries often combine both. Vector search performs well on procedures but misses exact part numbers. The team can afford an extra ranking stage but cannot increase the final context budget. Which pipeline best addresses both query signals while selecting a limited set of relevant chunks?",
+    "stem": "A knowledge base has troubleshooting guides and exact part numbers like PN-7740-X. Queries combine both. Vector search finds guides well but misses part numbers. An extra ranking stage is affordable, but the final context budget is fixed. Which pipeline handles both signals?",
     "options": [
       {
         "id": "a",
-        "text": "Use dense embeddings with a larger final top-k, relying on the generation model to find exact identifiers in the additional context."
+        "text": "Use dense embeddings with a larger top-k so the model finds part numbers in extra context."
       },
       {
         "id": "b",
-        "text": "Use contextual BM25 with reranking, replacing the semantic retriever so exact hardware identifiers determine the candidate pool."
+        "text": "Replace vector search with contextual BM25 and reranking so part numbers drive candidates."
       },
       {
         "id": "c",
-        "text": "Deploy an intent classification model ahead of the retriever to route queries exclusively to either vector search or BM25."
+        "text": "Add an intent classifier before retrieval to route queries to vector search or BM25."
       },
       {
         "id": "d",
-        "text": "Combine contextual embeddings with contextual BM25 using rank fusion, and pass the top candidate chunks through a reranker."
+        "text": "Fuse contextual embeddings and contextual BM25, then pass top candidates through a reranker."
       }
     ],
     "correct": [
@@ -367,23 +367,23 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Two new MCP integrations target revision 2026-07-28. For A, the host launches and owns a local repository-inspection subprocess; policy prohibits opening a listening socket. For B, an independently operated Kubernetes service must accept requests from many remote clients without those clients launching server processes. Which transport pairing fits both lifecycle and connectivity constraints?",
+    "stem": "Two new MCP integrations target revision 2026-07-28. Host A launches a local subprocess and cannot open a listening socket. Service B runs independently on Kubernetes and serves many remote clients without per-client server launches. Which transport pairing fits both?",
     "options": [
       {
         "id": "a",
-        "text": "Use loopback Streamable HTTP for A to retain an HTTP interface, and network Streamable HTTP for B to share the remote service."
+        "text": "Use loopback Streamable HTTP for A, and network Streamable HTTP for B."
       },
       {
         "id": "b",
-        "text": "Use stdio over the host-owned subprocess streams for A, and Streamable HTTP to reach the independently operated service for B."
+        "text": "Use stdio for A's subprocess, and Streamable HTTP for B's shared service."
       },
       {
         "id": "c",
-        "text": "Use stdio over the host-owned subprocess streams for A, and the deprecated HTTP+SSE transport for B as the default for new clients."
+        "text": "Use stdio for A's subprocess, and deprecated HTTP+SSE as the default for B."
       },
       {
         "id": "d",
-        "text": "Use stdio for A and launch a separate remote server subprocess through SSH for each B client rather than sharing its service endpoint."
+        "text": "Use stdio for A, and launch remote subprocesses over SSH for each B client."
       }
     ],
     "correct": [
@@ -407,27 +407,27 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A legacy MCP host remains pinned to revision 2025-06-18 while its replacement is built. It launches a repository-analysis server that needs project paths and requests occasional model completions. The architect must distinguish advisory coordination from enforced isolation and retain host control over model access during migration. Which two design decisions fit those boundaries? (Select TWO.)",
+    "stem": "A legacy MCP host on revision 2025-06-18 launches a repo-analysis server that needs project paths and occasional model completions. The architect must separate advisory coordination from enforced isolation and keep host control over model access. Which two decisions fit? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Advertise the project directory through Roots and rely on that declaration instead of OS permissions to contain server file access."
+        "text": "Declare project directories via Roots and rely on that instead of OS permissions for isolation."
       },
       {
         "id": "b",
-        "text": "Use Roots to communicate intended project scope, with OS permissions or sandboxing separately enforcing filesystem isolation."
+        "text": "Use Roots to state intended project scope while enforcing filesystem isolation with OS permissions."
       },
       {
         "id": "c",
-        "text": "Keep model credentials in the host but automatically honor the server's model preferences and completion requests after connection approval."
+        "text": "Keep credentials in the host, but auto-approve the server's model preferences and completions."
       },
       {
         "id": "d",
-        "text": "Mediate Sampling through the host's client, retaining approval, model-selection and usage controls rather than giving the server model access."
+        "text": "Mediate Sampling in the host client to keep approval, model-selection, and usage controls."
       },
       {
         "id": "e",
-        "text": "Expose a project resource URI and treat client permission to read it as enforcement of the server process's filesystem permissions."
+        "text": "Expose a project resource URI and treat client read permission as server filesystem enforcement."
       }
     ],
     "correct": [
@@ -452,27 +452,27 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A Messages API assistant turn contains parallel calls to two independent client-side read tools and no pending server-tool calls. Both client-tool executions have completed, and the UI also has a new user clarification to send. The client must preserve the tool-call relationships without inserting an extra conversational turn between calls and results. Which two assembly decisions produce a valid continuation? (Select TWO.)",
+    "stem": "A Messages API assistant turn has two parallel client-tool calls and no pending server-tool calls. Both tools finish, and the UI also has a new user clarification to send. The client must keep tool-call pairing without extra turns. Which two decisions produce a valid continuation? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Return both results together in the immediately following user message, matching each result to its originating tool_use_id."
+        "text": "Return both results in the next user message, matching each to its tool_use_id."
       },
       {
         "id": "b",
-        "text": "Return each result in its own user turn and request a model continuation between them so the faster tool can influence the response."
+        "text": "Send each result in its own user turn with a model call in between."
       },
       {
         "id": "c",
-        "text": "Place the clarification after the tool_result blocks in that user message, keeping the results first in its content array."
+        "text": "Place the clarification after the tool_result blocks in that user message's content array."
       },
       {
         "id": "d",
-        "text": "Put the new clarification before the result blocks in the same user message so the latest user intent has priority over tool data."
+        "text": "Put the clarification before the result blocks so user intent precedes tool data."
       },
       {
         "id": "e",
-        "text": "Combine both outputs into one result for the first call and describe the second call's outcome inside that result's text content."
+        "text": "Combine both outputs into the first tool_result and describe the second result in text."
       }
     ],
     "correct": [
@@ -497,23 +497,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A service agent has a stable policy prefix and frequently used tools that already cache well. It now needs occasional access to a large, pre-registered catalog of specialist tools. The team wants a small initial model context without rewriting the stable prefix whenever a specialist tool is discovered. Which integration design fits?",
+    "stem": "A service agent has a cached policy prefix and common tools. It now needs occasional access to many specialist tools. The team wants a small initial context without invalidating the cached prefix when a specialist tool is discovered. Which design fits?",
     "options": [
       {
         "id": "a",
-        "text": "Load a small toolset initially, then rewrite its non-deferred top-level definitions whenever the application identifies a specialist operation."
+        "text": "Load a small toolset, then rewrite top-level definitions whenever a specialist tool is needed."
       },
       {
         "id": "b",
-        "text": "Load the complete specialist catalog from the start and cache its definitions, treating reduced cache-read cost as reduced active context."
+        "text": "Load and cache the full specialist catalog upfront, treating cache hits as reduced context."
       },
       {
         "id": "c",
-        "text": "Defer specialist definitions behind tool search so discovered tools enter the conversation through tool references, leaving the cached prefix unchanged."
+        "text": "Defer specialist tools behind tool search so discovered tools load via tool references."
       },
       {
         "id": "d",
-        "text": "Start a fresh specialist-only conversation for each discovered tool and resend the policy prefix there, discarding the ongoing task history."
+        "text": "Start a new conversation per specialist tool, resending the policy prefix and dropping history."
       }
     ],
     "correct": [
@@ -541,19 +541,19 @@
     "options": [
       {
         "id": "a",
-        "text": "Compact the conversation into a summary at the threshold, replacing the original search calls and arguments with a narrative of the investigation."
+        "text": "Compact the conversation into a summary, replacing search calls and arguments with narrative."
       },
       {
         "id": "b",
-        "text": "Clear older tool-result contents at a threshold, retain recent results, and leave tool-input clearing disabled to preserve original calls and arguments."
+        "text": "Clear older tool results at the threshold, keeping recent results and all tool inputs."
       },
       {
         "id": "c",
-        "text": "Clear both old tool inputs and results at the threshold, relying on a persistent copy outside model context to reconstruct the investigation later."
+        "text": "Clear both old inputs and results at the threshold, reconstructing them from external logs."
       },
       {
         "id": "d",
-        "text": "Cache the accumulated tool history and keep it in each request, using cache hits rather than clearing to reduce the model's occupied context."
+        "text": "Cache the full tool history in each request so cache hits reduce occupied context."
       }
     ],
     "correct": [
@@ -577,23 +577,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An analyst agent fetches thousands of transactions, filters them, computes totals, and then looks up merchants for the remaining records. Each request needs different filters and conditional follow-up calls. The team wants to retain the existing reusable tools and avoid a new backend endpoint for each analysis while reducing model round trips and raw JSON in model context. Which design best fits?",
+    "stem": "An analyst agent fetches thousands of transactions, filters them, totals amounts, and looks up remaining merchants. Each query uses different filters. The team wants to keep existing tools, avoid per-analysis backend endpoints, and cut round trips and raw JSON in context. Which design fits?",
     "options": [
       {
         "id": "a",
-        "text": "Keep a conventional model-mediated loop and cache its transaction results, letting Claude inspect each full result before choosing the next tool."
+        "text": "Keep a model-mediated loop and cache results, letting Claude inspect each output between calls."
       },
       {
         "id": "b",
-        "text": "Create a dedicated backend aggregation endpoint for each analysis pattern, maintaining its filters and merchant lookup conditions in application code."
+        "text": "Build a dedicated backend aggregation endpoint for each analysis pattern and its lookup rules."
       },
       {
         "id": "c",
-        "text": "Issue transaction and merchant lookup calls together before inspecting the transaction results, then send their raw outputs to one synthesis turn."
+        "text": "Call transaction and merchant tools in parallel upfront, then send raw outputs for synthesis."
       },
       {
         "id": "d",
-        "text": "Let Claude write code that calls the existing tools programmatically, filters intermediate results, and returns the computed summary to model context."
+        "text": "Let Claude write code calling existing tools, filtering data, and returning only summaries."
       }
     ],
     "correct": [
@@ -617,23 +617,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A real-time coding assistant uses Claude to generate a large configuration file through a file_writer tool. Standard tool streaming buffers each parameter value before emitting it, delaying the large file-content parameter. The team enables eager_input_streaming: true to receive fragments sooner. What input-handling design must the client use before executing the file-writing call?",
+    "stem": "A coding assistant generates large config files with a file_writer tool. Standard streaming buffers each parameter before emitting it, delaying output. The team enables eager_input_streaming: true to receive fragments sooner. How must the client handle input before running file_writer?",
     "options": [
       {
         "id": "a",
-        "text": "The client receives tool input fragments immediately without server-side JSON validation, requiring client code to accumulate fragments and guard against partial JSON."
+        "text": "Accumulate fragments without server validation and guard against partial JSON on completion."
       },
       {
         "id": "b",
-        "text": "Treat content_block_stop as proof that the accumulated input is valid, then pass it directly to the file writer without guarding JSON parsing."
+        "text": "Treat content_block_stop as proof of valid JSON and pass accumulated input straight to file_writer."
       },
       {
         "id": "c",
-        "text": "Execute the file writer when the first fragment parses successfully, then treat later fragments as additional calls that extend the initial file."
+        "text": "Run file_writer on the first valid JSON fragment and treat later fragments as file appends."
       },
       {
         "id": "d",
-        "text": "Parse each input_json_delta as an independent JSON object and merge the objects, discarding fragments that do not parse on their own."
+        "text": "Parse each input_json_delta as a standalone JSON object and merge them, dropping unparseable chunks."
       }
     ],
     "correct": [
@@ -657,23 +657,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team has three integration contracts: (1) embed Claude Code's existing agent loop and file tools in a local Python application; (2) keep an existing application's custom tool-loop state machine as the owner of each model invocation; and (3) have Anthropic operate an agent loop and cloud sandbox for document audits. Which combination matches the required ownership boundaries?",
+    "stem": "A team has three needs: (1) embed Claude Code's loop and file tools in a local Python app; (2) keep an app's custom tool-loop state machine owning model calls; and (3) have Anthropic host the loop and sandbox for audits. Which combination fits?",
     "options": [
       {
         "id": "a",
-        "text": "Use the Agent SDK for the local application and custom state machine, then Managed Agents for hosted audits, standardizing the first two on its built-in loop."
+        "text": "Use the Agent SDK for both the local app and custom loop, and Managed Agents for hosted audits."
       },
       {
         "id": "b",
-        "text": "Use the Agent SDK for the local application, direct Messages API calls for the existing state machine, and Managed Agents with a managed sandbox for hosted audits."
+        "text": "Use the Agent SDK locally, Messages API for the custom loop, and Managed Agents for audits."
       },
       {
         "id": "c",
-        "text": "Use direct Messages API calls for the local application and custom state machine, then Managed Agents for hosted audits, implementing local file tools and the loop anew."
+        "text": "Use direct Messages API calls for the local app and custom loop, and Managed Agents for audits."
       },
       {
         "id": "d",
-        "text": "Use the Agent SDK for the local application, direct Messages API calls for the existing state machine, and deploy another Agent SDK process for the document audits."
+        "text": "Use the Agent SDK locally, Messages API for the custom loop, and another Agent SDK host for audits."
       }
     ],
     "correct": [
@@ -697,23 +697,23 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An MCP server offers a repeatable incident-review procedure. A user should explicitly launch the procedure from a menu; the host then attaches selected incident records, and the model may request diagnostic operations. The procedure itself should not be an action the model autonomously chooses. Which interface design best follows MCP's intended interaction models?",
+    "stem": "An MCP server offers an incident-review procedure. A user must launch it from a menu; the host attaches incident records, and the model requests diagnostics. The model should not choose the procedure itself. Which design fits MCP's interaction models?",
     "options": [
       {
         "id": "a",
-        "text": "Expose the procedure as a tool with instructions to seek confirmation, attach records as resources, and expose diagnostics as tools."
+        "text": "Expose the procedure as a confirmation-gated tool, records as resources, and diagnostics as tools."
       },
       {
         "id": "b",
-        "text": "Expose the procedure as a resource the host attaches on startup, attach incident records as resources, and expose diagnostics as tools."
+        "text": "Expose the procedure as a startup resource, incident records as resources, and diagnostics as tools."
       },
       {
         "id": "c",
-        "text": "Expose the procedure as a user-selected prompt, attach incident records as application-selected resources, and expose diagnostics as tools."
+        "text": "Expose the procedure as a user prompt, records as host resources, and diagnostics as tools."
       },
       {
         "id": "d",
-        "text": "Expose the procedure as a user-selected prompt, attach records as resources, and encode diagnostic operations as additional prompt templates."
+        "text": "Expose the procedure as a user prompt, records as resources, and diagnostics as prompt templates."
       }
     ],
     "correct": [
@@ -737,23 +737,23 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An MCP host caches several telemetry resources whose URIs remain stable while their contents change. Polling each resource every five seconds creates avoidable traffic. Under revision 2026-07-28, the host needs change-driven cache invalidation followed by a fresh read when a watched resource changes. Which design fits without treating catalog changes as content changes?",
+    "stem": "An MCP host caches telemetry resources whose URIs stay fixed while contents change. Polling every five seconds wastes traffic. Under revision 2026-07-28, the host needs change-driven cache invalidation and a fresh read on updates. Which design fits?",
     "options": [
       {
         "id": "a",
-        "text": "Subscribe to resource-list changes and reread the cached resources when the server reports additions or removals from the resource catalog."
+        "text": "Subscribe to resource-list changes and reread cached resources when the catalog changes."
       },
       {
         "id": "b",
-        "text": "Subscribe to the watched resource URIs, use resource-updated notifications to invalidate their cached contents, and read those resources again."
+        "text": "Subscribe to watched URIs, invalidate cache on update notifications, and reread them."
       },
       {
         "id": "c",
-        "text": "Subscribe to the watched resource URIs and replace cached content directly from each resource-updated notification without a follow-up read."
+        "text": "Subscribe to watched URIs and replace cached content directly from update notifications."
       },
       {
         "id": "d",
-        "text": "Subscribe to resource-list changes and preserve cached content while each resource URI remains present in the unchanged resource catalog."
+        "text": "Subscribe to resource-list changes and keep cached content while each URI stays listed."
       }
     ],
     "correct": [
@@ -777,23 +777,23 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An MCP server accepts a well-formed call to a known customer-lookup tool. The downstream CRM cannot find the supplied customer ID, and the lookup contract treats that outcome as a tool failure. The model should be able to correct the identifier without reconnecting to the server. Which error boundary should the adapter use?",
+    "stem": "An MCP server receives a valid call to a known customer-lookup tool, but the CRM cannot find the customer ID. The contract treats this as a tool failure, and the model should retry without reconnecting. Which error boundary fits?",
     "options": [
       {
         "id": "a",
-        "text": "Return a top-level JSON-RPC request error, classifying the unsuccessful CRM lookup in the same category as an unknown MCP tool."
+        "text": "Return a top-level JSON-RPC request error, matching how an unknown MCP tool is reported."
       },
       {
         "id": "b",
-        "text": "Return a transport-level failure and let the client's reconnection policy retry the same lookup once the MCP connection is restored."
+        "text": "Return a transport failure so the client's reconnection policy retries after reconnecting."
       },
       {
         "id": "c",
-        "text": "Return a successful tool result containing an empty customer object, keeping the tool's failure flag unset to preserve the success path."
+        "text": "Return a successful tool result with an empty customer object and leave failure unset."
       },
       {
         "id": "d",
-        "text": "Return a JSON-RPC result containing isError: true and a description of the failed lookup so the host can pass the failure to the model."
+        "text": "Return a JSON-RPC result with isError: true and details so the model can recover."
       }
     ],
     "correct": [
@@ -817,23 +817,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Contextual Retrieval job processes 10,000 contracts averaging 25,000 tokens each: 250 million source-document tokens before repeated per-chunk requests. Each contract produces many chunk-context requests that must retain the full contract for interpretation. Requests for one contract can run within the cache lifetime. Which layout and schedule best reuse that repeated input without changing what the contextualizer sees?",
+    "stem": "A Contextual Retrieval job processes 10,000 contracts (25,000 tokens each). Each contract generates many chunk-context requests that all need the full contract and can run within the cache lifetime. Which prompt layout and schedule best reuse the repeated input?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the contract before the varying chunk, cache the contract prefix, and begin sibling chunk requests after the first response starts."
+        "text": "Put the contract before the chunk, cache it, and start siblings after the first response begins."
       },
       {
         "id": "b",
-        "text": "Keep the varying chunk before the contract, mark the end of the contract for caching, and group requests by contract to maximize reuse."
+        "text": "Put the chunk before the contract, mark the end of the contract, and group requests by contract."
       },
       {
         "id": "c",
-        "text": "Keep the contract before the chunk and mark the end of each varying chunk for caching, relying on lookback to cache the contract itself."
+        "text": "Put the contract before the chunk and cache after the chunk, relying on lookback to cache the contract."
       },
       {
         "id": "d",
-        "text": "Keep the contract before the varying chunk and cache the contract prefix, launching every chunk request before the first response begins."
+        "text": "Put the contract before the chunk, cache it, and launch all chunk requests before the first response."
       }
     ],
     "correct": [
@@ -857,23 +857,23 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A stable 150,000-token runbook library fits the selected model's context window with room for instructions, questions and answers. Queries combine procedures across many sections. A cached full-context prototype already meets the team's measured accuracy, latency and cost targets. The team has little capacity to operate additional infrastructure and no near-term corpus growth requirement. Which production recommendation is best supported?",
+    "stem": "A stable 150,000-token runbook library fits in the context window. Queries span many sections. A cached full-context prototype already meets accuracy, latency, and cost targets. The team has little ops capacity and no near-term growth. Which production plan fits?",
     "options": [
       {
         "id": "a",
-        "text": "Build a hybrid RAG pipeline now and retire the prototype, using the smaller retrieved context as sufficient evidence of better end-to-end performance."
+        "text": "Build a hybrid RAG pipeline now, treating smaller retrieved context as proof of better quality."
       },
       {
         "id": "b",
-        "text": "Build hierarchical retrieval and reranking before release to prepare for a larger corpus, even though current capacity and performance targets are met."
+        "text": "Build hierarchical retrieval and reranking now for future growth, even though targets are met."
       },
       {
         "id": "c",
-        "text": "Deploy the validated cached full-context design, monitor its targets, and revisit retrieval if corpus size or measured requirements make it necessary."
+        "text": "Ship the cached full-context design, monitor targets, and add retrieval if size or needs change."
       },
       {
         "id": "d",
-        "text": "Replace the library with a cached concise summary before release, using the smaller input footprint as sufficient evidence that operational details are retained."
+        "text": "Replace the library with a cached summary now, treating smaller input as proof details remain."
       }
     ],
     "correct": [
@@ -897,27 +897,27 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A host temporarily supports existing MCP Sampling integrations under revision 2026-07-28 while planning migration from this deprecated feature. A third-party server requests nested completions and supplies model preferences. The host must retain control over what reaches the model and constrain usage rather than trusting server self-regulation. Which two controls belong at the host boundary? (Select TWO.)",
+    "stem": "A host temporarily supports deprecated MCP Sampling under revision 2026-07-28 during migration. A third-party server requests nested completions and sends model preferences. The host must control what reaches the model and limit usage without trusting the server. Which two controls belong at the host? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Let the server select the model from its preferred list and enforce its own request budget, with host usage reports reviewed afterward."
+        "text": "Let the server pick its preferred model and budget, reviewing host usage reports afterward."
       },
       {
         "id": "b",
-        "text": "Provide client-side review that lets users inspect, edit or deny sampling prompts before they are sent to the model."
+        "text": "Provide client-side UI so users can inspect, edit, or deny sampling prompts before model calls."
       },
       {
         "id": "c",
-        "text": "Approve the server once at installation and rely on its prompt filter to reject sensitive content before each nested completion."
+        "text": "Approve the server at install time and rely on its prompt filter before each completion."
       },
       {
         "id": "d",
-        "text": "Apply client-side usage limits and make the final model selection in the host, treating server model preferences as advisory."
+        "text": "Enforce client-side usage limits and final model selection, treating server preferences as advisory."
       },
       {
         "id": "e",
-        "text": "Review generated responses before returning them to the server, using that check in place of reviewing prompts before model invocation."
+        "text": "Review model responses before returning them to the server instead of checking outgoing prompts."
       }
     ],
     "correct": [
@@ -942,27 +942,27 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research service uses explicit prompt-cache breakpoints. Its 12 tool definitions and 5,000-token system policy are identical across cases; each case has a different conversation that grows through tool calls and results. Requests remain within the cache lifetime, and each turn adds fewer than 20 blocks. The design needs a reusable tools-plus-policy entry across cases and incremental history reuse within a case. Which two placements meet those goals within the four-breakpoint limit? (Select TWO.)",
+    "stem": "A service uses explicit cache breakpoints. Twelve tools and a 5,000-token system policy stay identical across cases; each case's conversation grows within the cache lifetime and adds under 20 blocks per turn. The design needs cross-case prefix reuse and per-case history reuse within four breakpoints. Which two placements fit? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Place a breakpoint at the end of the stable system policy, caching the preceding tools and the policy as one shared prefix."
+        "text": "Place a breakpoint at the end of the system policy to cache tools and policy together."
       },
       {
         "id": "b",
-        "text": "Place a breakpoint at the end of the tool definitions and treat it as also covering the system policy that follows them."
+        "text": "Place a breakpoint at the end of the tools and treat it as covering the following policy."
       },
       {
         "id": "c",
-        "text": "Place a breakpoint on each of the 12 tool definitions so changes to individual tools leave the subsequent policy cache intact."
+        "text": "Place a breakpoint on each of the 12 tools so tool edits keep the policy cache intact."
       },
       {
         "id": "d",
-        "text": "Move a breakpoint to the final eligible message block as the case progresses, allowing later turns to reuse prior history writes."
+        "text": "Move a breakpoint to the last eligible message block each turn to reuse prior history."
       },
       {
         "id": "e",
-        "text": "Keep a breakpoint on the first user message of each case instead of moving it forward, so accumulating history is cached implicitly."
+        "text": "Keep a breakpoint on the first user message so growing history is cached implicitly."
       }
     ],
     "correct": [

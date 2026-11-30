@@ -7,23 +7,23 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A release gate for an invoice-extraction prompt sends every eval case to an LLM grader, which compares the extracted JSON with a golden record and returns pass or fail. The suite has grown to thousands of cases. Gate runs are slow and costly, and repeated runs on an unchanged prompt occasionally flip verdicts on cases where an amount or date is plainly right or wrong. Which redesign best fits Anthropic's grading guidance?",
+    "stem": "A release gate sends thousands of invoice-extraction eval cases to an LLM grader that compares extracted JSON against a golden record and returns pass or fail. Runs are slow and costly, and verdicts sometimes flip on clear amount or date checks. Which redesign best fits Anthropic's grading guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Replace the LLM grader with human review of a sample each release, since human grading is the highest-quality method for release decisions."
+        "text": "Replace the LLM grader with human review of a sample for each release."
       },
       {
         "id": "b",
-        "text": "Grade fields that have exact golden values with code-based comparison, and keep the LLM grader only for fields that need judgment."
+        "text": "Grade exact golden fields with code and keep LLM grading for judgment fields."
       },
       {
         "id": "c",
-        "text": "Shrink the suite to a few hundred hand-picked high-signal cases, so that each LLM-graded verdict can be checked before the gate decides."
+        "text": "Cut the suite to a few hundred key cases and review each LLM verdict."
       },
       {
         "id": "d",
-        "text": "Have the grader return a 1-5 score for each record and gate on the mean, since a numeric scale is less noisy than a pass or fail verdict."
+        "text": "Have the grader return a 1-5 score per record and gate on the mean."
       }
     ],
     "correct": [
@@ -47,7 +47,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineering team is bootstrapping an evaluation suite for an automated customer support agent. Because production data with verified human labels is scarce, they prompt Claude to generate 1,000 synthetic customer conversations and expected resolution actions. After optimizing prompts against this synthetic suite, the agent achieves a 98% pass rate, yet production deployments immediately suffer an influx of customer escalations. What is the primary methodological flaw in this evaluation design?",
+    "stem": "A team bootstraps an eval suite for a customer support agent because labeled production data is scarce. They prompt Claude to generate 1,000 synthetic conversations and expected actions. The agent scores 98% on this suite, yet production escalations spike. What is the primary flaw in this evaluation design?",
     "options": [
       {
         "id": "a",
@@ -59,7 +59,7 @@
       },
       {
         "id": "c",
-        "text": "Model-generated test cases share the generator's inductive biases and fail to capture real-world edge distributions."
+        "text": "Model-generated test cases share the generator's inductive biases and fail to capture real edge distributions."
       },
       {
         "id": "d",
@@ -87,11 +87,11 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An autonomous coding agent runs a benchmark of 50 multi-step software maintenance tasks. During prompt regression testing, the team runs each task once (k=1) and records whether the final repository tests pass. They observe that small prompt modifications produce pass rate swings of up to 15% between identical test runs, making it difficult to determine whether a change represents a genuine capability improvement. Which evaluation redesign best isolates true prompt performance from stochastic variance?",
+    "stem": "A coding agent runs 50 multi-step maintenance tasks once per task (k=1), scoring whether final repository tests pass. Small prompt edits cause pass-rate swings up to 15% between identical runs, hiding real improvements. Which evaluation redesign best separates true prompt performance from stochastic variance?",
     "options": [
       {
         "id": "a",
-        "text": "Execute multiple trials per benchmark task to calculate pass@k metrics and establish confidence intervals across runs."
+        "text": "Execute multiple trials per benchmark task to compute pass@k and establish confidence intervals across runs."
       },
       {
         "id": "b",
@@ -127,23 +127,23 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team develops an evaluation suite of 150 complex medical research abstracts to test structured diagnostic extraction. To fix recurring formatting failures on rare pathology cases, an engineer extracts the 15 failing abstracts, creates detailed few-shot demonstrations showing their expected JSON representations, and places them into the production system prompt. A subsequent evaluation run on the suite shows extraction accuracy increasing from 74% to 92%. How should an evaluation engineer classify and remediate this result?",
+    "stem": "A team tests diagnostic JSON extraction on 150 medical abstracts. To fix formatting failures, an engineer turns 15 failing abstracts into few-shot examples inside the production system prompt. Suite accuracy rises from 74% to 92%. How should an evaluation engineer classify and fix this result?",
     "options": [
       {
         "id": "a",
-        "text": "The result reflects valid prompt engineering; the team should expand the system prompt with remaining evaluation cases."
+        "text": "The result reflects valid prompt engineering; expand the system prompt with remaining evaluation cases."
       },
       {
         "id": "b",
-        "text": "The benchmark has experienced semantic drift; the team should re-score the existing test set with an LLM-based grader."
+        "text": "The benchmark has semantic drift; re-score the existing test set with an LLM-based grader."
       },
       {
         "id": "c",
-        "text": "The test suite suffered from label leakage; the team should alter the JSON schema to use non-standard field identifiers."
+        "text": "The test suite has label leakage; alter the JSON schema to use non-standard field names."
       },
       {
         "id": "d",
-        "text": "The evaluation set was contaminated; the team should isolate test cases into a strictly held-out split not used in prompts."
+        "text": "The evaluation set is contaminated; isolate test cases in a held-out split outside prompts."
       }
     ],
     "correct": [
@@ -167,7 +167,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A data analysis agent executes a multi-step pipeline: user query decomposition, SQL query construction, database query execution, statistical aggregation, and executive summary writing. The team evaluates the agent solely by grading the final executive summary against reference reports using an LLM judge. When overall evaluation scores drop following a minor prompt revision, engineers spend days manually inspecting execution logs to identify what broke. How should the evaluation architecture be restructured to accelerate root-cause attribution?",
+    "stem": "A data analysis agent decomposes queries, builds and runs SQL, aggregates statistics, and writes an executive summary. The team grades only the final summary with an LLM judge. When scores drop after a prompt edit, engineers spend days reading logs to find what broke. How should they restructure the evaluation?",
     "options": [
       {
         "id": "a",
@@ -207,7 +207,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering team is developing an autonomous banking agent that interacts with an external ledger API. Before deploying the agent to production, the team wants to verify that its decision-making is resilient against upstream API anomalies and does not result in hallucinated recovery data or infinite retry loops. Which TWO mutation testing approaches best assess the agent's fault tolerance during tool interactions? (Select TWO.)",
+    "stem": "A team is building a banking agent that calls an external ledger API. Before launch, they want to verify the agent handles API anomalies without hallucinating recovery data or looping infinitely. Which TWO mutation testing approaches best assess tool fault tolerance? (Select TWO.)",
     "options": [
       {
         "id": "a",
@@ -252,23 +252,23 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An evaluation pipeline uses an LLM-as-a-judge to compare two prompt variants by presenting candidate responses side-by-side as the first and second candidates. In the initial benchmark run, the judge declares the first candidate the winner in 68% of test cases. When the team reruns the identical evaluation with the presentation order inverted so the first candidate is displayed second, its win rate drops to 42%. Which bias does this discrepancy reveal, and what is the standard engineering mitigation?",
+    "stem": "An LLM judge compares two prompt variants side-by-side. In the first run, candidate one wins 68% of cases. When the team swaps the display order so candidate one appears second, its win rate drops to 42%. Which bias does this show, and how should the team mitigate it?",
     "options": [
       {
         "id": "a",
-        "text": "Position bias; evaluate each pair twice with swapped candidate order and record a win when consistent across runs."
+        "text": "Position bias; evaluate each pair twice with swapped order and require consistent wins."
       },
       {
         "id": "b",
-        "text": "Self-enhancement bias; replace the judge model with a smaller distilled model from a different vendor family."
+        "text": "Self-enhancement bias; replace the judge with a smaller model from another vendor."
       },
       {
         "id": "c",
-        "text": "Scale compression; replace pairwise comparison with a five-point absolute Likert rating rubric."
+        "text": "Scale compression; replace pairwise comparison with a five-point Likert rating rubric."
       },
       {
         "id": "d",
-        "text": "Length bias; truncate both candidate outputs to a fixed token length before submitting them to the judge."
+        "text": "Length bias; truncate both candidate outputs to a fixed token limit before judging."
       }
     ],
     "correct": [
@@ -292,7 +292,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering team employs an LLM judge to evaluate technical answers generated by an internal developer assistant. The judge uses a holistic 1-to-5 scoring rubric assessing accuracy, helpfulness, and tone. An audit reveals that the judge consistently awards top scores to long, verbose responses containing conversational filler and redundant background, even when they fail to provide the exact command requested. Which rubric redesign best counteracts this verbosity bias?",
+    "stem": "A team uses an LLM judge with a holistic 1-to-5 rubric to score a developer assistant. An audit shows the judge gives top scores to long, filler-heavy answers even when they omit the requested command. Which rubric redesign best counters this verbosity bias?",
     "options": [
       {
         "id": "a",
@@ -332,7 +332,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A compliance team implements an LLM judge to classify marketing copy as compliant or non-compliant. To validate the judge before production deployment, they test it against 1,000 historically vetted records where human legal experts achieved full consensus. The test dataset consists of 950 compliant records (95%) and 50 non-compliant records (5%). The LLM judge achieves an overall raw accuracy of 95.2%, but its Cohen's kappa coefficient is 0.12. What does this evaluation outcome demonstrate?",
+    "stem": "A compliance team validates an LLM judge on 1,000 human-vetted marketing records: 950 compliant (95%) and 50 non-compliant (5%). The judge reaches 95.2% raw accuracy, but its Cohen's kappa is 0.12. What does this result show?",
     "options": [
       {
         "id": "a",
@@ -340,7 +340,7 @@
       },
       {
         "id": "b",
-        "text": "The judge achieves high accuracy by defaulting to the majority class and fails to detect non-compliant copy."
+        "text": "The judge achieves high accuracy by defaulting to the majority class and misses non-compliant copy."
       },
       {
         "id": "c",
@@ -372,15 +372,15 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team needs to evaluate subtle quality differences between 12 candidate prompt revisions for a summarization assistant across 400 reference documents. Initially, they use an LLM judge that assigns an absolute score from 1 to 5 to each summary. Across all 12 variants, the mean scores fall between 4.15 and 4.30, with high run-to-run score variance obscuring which prompt revision actually performs best. Which architectural change to the evaluation system provides the highest discriminative resolution?",
+    "stem": "A team compares 12 prompt revisions for a summarization assistant across 400 documents using an LLM judge on a 1-to-5 scale. All 12 means fall between 4.15 and 4.30, with high run-to-run variance hiding the best variant. Which evaluation change gives better discrimination?",
     "options": [
       {
         "id": "a",
-        "text": "Transition to pairwise comparative evaluations and compute relative Elo ratings across candidate prompt outputs."
+        "text": "Switch to pairwise comparative evaluations and compute relative Elo ratings across candidate prompt outputs."
       },
       {
         "id": "b",
-        "text": "Expand the single-point rating scale from 1-to-5 to 1-to-100 to increase the dynamic range of assigned scores."
+        "text": "Expand the single-point rating scale from 1-to-5 to 1-to-100 to widen the dynamic range of assigned scores."
       },
       {
         "id": "c",
@@ -412,7 +412,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise AI team is designing an automated LLM grader to verify that customer support summaries accurately reflect resolved issues and contain zero unsupported promises. Early prototypes prompted the grader to immediately output `<result>pass</result>` or `<result>fail</result>`, but this setup produces inconsistent verdicts and frequently overlooks subtle factual inaccuracies. Which TWO prompt engineering practices align with Anthropic's recommendations for improving LLM grader reliability? (Select TWO.)",
+    "stem": "A team builds an LLM grader to check that support summaries reflect resolved issues without unsupported promises. Prompting the grader to immediately output `<result>pass</result>` or `<result>fail</result>` yields inconsistent verdicts and misses subtle errors. Which TWO practices improve LLM grader reliability? (Select TWO.)",
     "options": [
       {
         "id": "a",
@@ -457,7 +457,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An online travel platform plans to replace its production booking assistant prompt with a newly optimized candidate prompt. While offline evaluations show a 6% gain in itinerary accuracy, engineering leaders want to validate the candidate prompt against real user traffic distributions, measure live latency impact, and check for unexpected edge-case failures without exposing travelers to potential regressions. Which deployment and evaluation strategy satisfies these requirements?",
+    "stem": "A travel platform wants to replace its booking assistant prompt. Offline evals show a 6% accuracy gain, and leaders want to test live traffic distributions, latency, and edge cases without exposing travelers to regressions. Which evaluation strategy meets these requirements?",
     "options": [
       {
         "id": "a",
@@ -497,7 +497,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A wealth management assistant handles 100,000 user interactions daily across general account FAQs, portfolio reviews, and complex tax planning. Due to strict financial compliance standards, certified specialists must audit a sample of production conversations daily. The audit team can manually review a maximum of 400 conversations per day. An engineer proposes selecting these 400 conversations via uniform random sampling across all daily sessions. Why is this sampling strategy flawed, and what is the recommended alternative?",
+    "stem": "A wealth management assistant handles 100,000 daily interactions across FAQs, portfolio reviews, and tax planning. Compliance specialists can manually audit only 400 conversations per day. An engineer proposes uniform random sampling across all daily sessions. Why is this flawed, and what should replace it?",
     "options": [
       {
         "id": "a",
@@ -537,7 +537,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A legal research assistant operates in production with high satisfaction ratings for four months. Over a three-week period, user negative feedback increases by 22%, and task abandonment rates rise sharply. An engineering review confirms that the model version, system prompts, retrieval indices, and infrastructure configurations have remained completely unchanged. Which evaluation and monitoring practice directly diagnoses the underlying cause of this performance drop?",
+    "stem": "A legal research assistant runs smoothly for four months, then negative feedback rises 22% and task abandonment spikes over three weeks. Model versions, prompts, retrieval indices, and infrastructure have not changed. Which monitoring practice directly diagnoses the cause of this drop?",
     "options": [
       {
         "id": "a",
@@ -545,7 +545,7 @@
       },
       {
         "id": "b",
-        "text": "Increase the model's max_tokens parameter to ensure legal citations are not truncated during peak traffic hours."
+        "text": "Increase the model's max_tokens parameter so legal citations are not truncated during peak traffic hours."
       },
       {
         "id": "c",
@@ -577,7 +577,7 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A financial services organization implements an input screening guardrail using a lightweight classifier model to intercept prompt injection attempts and malicious inputs before they reach a customer service agent. Following an update to the screening prompt, red-team penetration testing confirms that the jailbreak leak rate dropped to 0%. However, customer support immediately reports a surge in complaints from legitimate users whose ordinary account inquiries are being rejected. Which TWO evaluation practices should the engineering team adopt to properly measure and balance guardrail performance? (Select TWO.)",
+    "stem": "A lightweight input classifier screens prompt injections before they reach a customer service agent. After a prompt update, red-team testing shows a 0% jailbreak leak rate, but legitimate users complain that ordinary account inquiries are rejected. Which TWO practices best measure and balance guardrail performance? (Select TWO.)",
     "options": [
       {
         "id": "a",
@@ -622,23 +622,23 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A release gate scores each candidate prompt with an LLM judge whose verdicts were validated last year against a 600-case human-labeled set, where it matched the human raters closely. The judge's model has since been deprecated with a retirement date, and an engineer has opened a change that swaps the judge to the recommended replacement model, leaving the rubric and pass threshold untouched so the next release can ship on schedule. How should the team handle the judge change?",
+    "stem": "A release gate's LLM judge was validated last year against 600 human-labeled cases. Its model is now deprecated, so an engineer swaps in the replacement model while keeping the same rubric and pass threshold to ship on time. How should the team handle this judge change?",
     "options": [
       {
         "id": "a",
-        "text": "Merge the swap and add a second, independently prompted judge on the replacement model, gating only on candidates that both judges pass."
+        "text": "Merge the swap and add a second independent judge on the replacement model, passing candidates both approve."
       },
       {
         "id": "b",
-        "text": "Run both judges on recent candidates and accept the replacement once its overall pass rate on those candidates matches the old judge's rate."
+        "text": "Run both judges on recent candidates and accept the replacement once overall pass rates match the old judge."
       },
       {
         "id": "c",
-        "text": "Keep calling the deprecated judge model until its retirement date, so that gate verdicts stay comparable with the historical release record."
+        "text": "Keep calling the deprecated judge model until retirement so gate verdicts stay comparable with historical records."
       },
       {
         "id": "d",
-        "text": "Score the human-labeled set with the replacement judge, compare its agreement with the old baseline, and let it gate releases only once that agreement is matched."
+        "text": "Score the human-labeled set with the replacement judge and gate only after matching baseline agreement."
       }
     ],
     "correct": [
@@ -662,23 +662,23 @@
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A coding agent's capability suite of 120 single-file bug-fix tasks has scored between 98% and 100% for the last four releases. After the team upgrades the agent's model, the score moves from 98% to 99%, yet transcript review and early user reports show far better results on long multi-file refactors, which the suite does not contain. Product leads ask whether the suite can still guide decisions about future agent and model changes. What should the evaluation engineer do?",
+    "stem": "A coding agent's 120-task single-file bug-fix suite has scored 98%-100% for four releases. After a model upgrade, the score rises from 98% to 99%, yet transcripts show major gains on multi-file refactors absent from the suite. What should the evaluation engineer do?",
     "options": [
       {
         "id": "a",
-        "text": "Move the saturated tasks into the continuously run regression suite, and build a new capability suite of harder multi-file tasks with low pass rates."
+        "text": "Move saturated tasks to a regression suite and build a harder multi-file capability suite."
       },
       {
         "id": "b",
-        "text": "Run each of the 120 tasks over many more trials and report pass@k, so that the small gain between releases becomes a statistically significant result."
+        "text": "Run each of the 120 tasks over more trials and report pass@k for statistical significance."
       },
       {
         "id": "c",
-        "text": "Delete the tasks the agent now passes reliably and keep the few it still fails, so that the suite keeps measuring the frontier of the agent's ability."
+        "text": "Delete the tasks the agent passes reliably and keep only the few failing tasks in the suite."
       },
       {
         "id": "d",
-        "text": "Tighten the graders so that solutions match the reference patch exactly, which lowers the pass rates and restores headroom for measuring improvement."
+        "text": "Tighten the graders to require exact reference patch matches and lower the suite pass rates."
       }
     ],
     "correct": [
