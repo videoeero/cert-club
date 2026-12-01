@@ -8,12 +8,15 @@ Scaffolded on 2026-11-18 via `scripts/scaffold-cert.mjs` from the Claude
 Certified Developer – Professional Exam Guide v1.0 (Effective November 2026,
 Exam code: CCDV-P).
 
-## Bank status: `draft`
+## Bank status: `stable`
 
-`manifest.status` is `draft`. The bank holds 140 questions (140 `reviewed`, 0
+`manifest.status` is `stable`. Promoted on 2026-12-01 after coverage audit and
+explicit human confirmation. The bank holds 140 questions (140 `reviewed`, 0
 `draft`), matching 2× the 70-question exam baseline across all eight domains
-with zero delta. All items passed adversarial cold evaluation and difficulty
-calibration. Promotion to `stable` is human-gated per `certs/ADDING-A-CERT.md`.
+with zero delta (24 / 28 / 17 / 14 / 17 / 11 / 15 / 14). All items passed
+adversarial cold evaluation and difficulty calibration, and all bias guards pass
+cleanly. Coverage status `stable` is not a measured claim of live-exam
+difficulty equivalence; known thin spots remain recorded below.
 
 ## Recon verdict: `GO-WITH-CONSTRAINTS`
 

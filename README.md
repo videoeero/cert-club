@@ -95,7 +95,7 @@ is not.
 | Certification                                                        | Slug          | Bank status | How this bank was built                                 |
 | -------------------------------------------------------------------- | ------------- | ----------- | ------------------------------------------------------- |
 | Claude Certified Developer – Foundations                             | `ccdv-f`      | stable      | [review record](./certs/ccdv-f/review-progress.md)      |
-| Claude Certified Developer – Professional                            | `ccdv-p`      | draft       | [review record](./certs/ccdv-p/review-progress.md)      |
+| Claude Certified Developer – Professional                            | `ccdv-p`      | stable      | [review record](./certs/ccdv-p/review-progress.md)      |
 | Claude Certified Architect – Foundations                             | `ccar-f`      | stable      | [review record](./certs/ccar-f/review-progress.md)      |
 | Claude Certified Architect – Professional                            | `ccar-p`      | stable      | [review record](./certs/ccar-p/review-progress.md)      |
 | Claude Certified Associate – Foundations                             | `ccao-f`      | draft       | [review record](./certs/ccao-f/review-progress.md)      |
