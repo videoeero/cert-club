@@ -45,39 +45,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "advanced-debugging-and-incident-response",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A data-extraction agent intermittently fails with JSON decoding errors when parsing tool call arguments from the Messages API. The response returns HTTP 200, but the input JSON string in the final content block ends mid-sentence. How should the orchestrator handle this response to restore tool execution?",
+    "stem": "After a knowledge-base refresh, a support RAG assistant cites plausible but wrong policy limits. API responses return HTTP 200 and retrieval tool calls succeed. Before tuning prompts or upgrading models, how should the engineer isolate whether retrieval or model synthesis is failing?",
     "options": [
       {
         "id": "a",
-        "text": "Check for stop_reason max_tokens and an incomplete tool_use block, then resend with a higher max_tokens."
+        "text": "Lower model sampling temperature to zero so generation stops inventing policy limits."
       },
       {
         "id": "b",
-        "text": "Check for stop_reason stop_sequence, find the matching delimiter, and strip conflicting tokens from the system prompt."
+        "text": "Inspect transcripts to check claim groundedness and source coverage against retrieved chunks."
       },
       {
         "id": "c",
-        "text": "Treat it as an invalid_request_error, clear the session history, and start a new turn with simpler tool schemas."
+        "text": "Upgrade to a stronger model tier to reduce synthesis errors without changing prompts."
       },
       {
         "id": "d",
-        "text": "Append a tool_result noting the syntax error and call the Messages API again to retry the tool call."
+        "text": "Add a prompt rule forbidding speculation, assuming retrieval returned complete policy chunks."
       }
     ],
     "correct": [
-      "a"
+      "b"
     ],
-    "explanation": "When Claude reaches the configured max_tokens ceiling while generating a tool call, the API returns a successful HTTP 200 response with stop_reason set to max_tokens. In this scenario, the last content block is an incomplete tool_use block with truncated argument JSON. The application must not attempt to execute partial JSON or send an error back into the conversation; instead, it should detect stop_reason == \"max_tokens\" and re-execute the request with a higher max_tokens limit.",
+    "explanation": "In Anthropic's agent evaluation guidance, a transcript records all inputs, tool calls, intermediate results, and final outputs. Applying groundedness checks (whether claims are supported by retrieved sources) and coverage checks (whether required facts appeared in retrieved sources) against session transcripts separates retrieval omissions from model hallucinations. Reading transcripts ensures teams diagnose the true failure origin before altering prompts or models.",
     "distractorNotes": {
-      "b": "The stop_sequence reason occurs when generation matches a configured custom stop sequence, not when output generation exhausts the token limit mid-block.",
-      "c": "An invalid_request_error is an HTTP 400 client error returned before model generation begins; it does not produce an HTTP 200 response with partial tool blocks.",
-      "d": "Returning a tool_result for an unparseable, incomplete tool_use block corrupts the message turn structure; Claude cannot repair a truncated block without sufficient token budget."
+      "a": "Lowering sampling temperature reduces run-to-run variation, but deterministic generation still produces wrong answers if retrieval omits needed facts or the model extrapolates beyond context.",
+      "c": "Upgrading the model cannot recover policy details that retrieval failed to supply in context; without checking transcripts first, teams misattribute upstream data defects.",
+      "d": "Prompt instructions against speculation do not reveal whether retrieval returned the right chunks or whether the model contradicted retrieved evidence present in the trace."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
-    "sourceNote": "Incomplete tool use blocks with stop_reason max_tokens require resending with higher max_tokens",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Transcripts record intermediate results and outputs; groundedness and coverage checks separate retrieval from synthesis",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-003",
@@ -85,39 +85,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "advanced-debugging-and-incident-response",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "In an agent loop, after certain tool calls, the next Messages API response has zero content blocks, uses 2–3 output tokens, and sets stop_reason to end_turn. Telemetry confirms valid tool data and no API errors. What message formatting mistake in the conversation history causes this?",
+    "stem": "An operations agent intermittently calls the wrong tool, passes invalid parameters, or repeats failing calls without mentioning confusion in its reasoning blocks. Final assistant outputs appear normal while task completion drops. How should the engineer diagnose why the agent is misusing tools?",
     "options": [
       {
         "id": "a",
-        "text": "Passing tool output inside a system message instead of a user message with a tool_result block."
+        "text": "Read assistant reasoning blocks for subtle CoT hints instead of collecting tool-level telemetry."
       },
       {
         "id": "b",
-        "text": "Placing a text content block immediately after the tool_result block in the same user message."
+        "text": "Force tool selection on every turn so the model stops skipping expected tool calls."
       },
       {
         "id": "c",
-        "text": "Setting is_error to false on successful tool calls, causing the API to treat the assistant turn as complete."
+        "text": "Fail CI builds whenever an agent uses a different tool-call sequence than expected."
       },
       {
         "id": "d",
-        "text": "Omitting the tool_use_id attribute from the tool_result block, leading the server to end the turn silently."
+        "text": "Review raw transcripts with tool calls and responses alongside tool error metrics."
       }
     ],
     "correct": [
-      "b"
+      "d"
     ],
-    "explanation": "Claude can return an empty response with stop_reason set to end_turn when user text blocks are placed immediately after tool_result blocks in the user message turn. This message structure sets an unintended conversational pattern of user input following tool execution, causing Claude to conclude its assistant turn immediately. The correct pattern is to provide only the tool_result block in the user message without trailing text blocks.",
+    "explanation": "In Anthropic's tool-engineering guidance, agents do not always state their confusion in reasoning blocks—what they omit can matter more than what they include. Reviewing raw transcripts (including tool calls and tool responses) alongside tool error counts, call counts, and runtimes reveals whether failures stem from ambiguous tool descriptions, missing examples, or oversized responses rather than model capability.",
     "distractorNotes": {
-      "a": "Placing tool output in a system block causes schema validation failure (HTTP 400), not an empty HTTP 200 response with stop_reason end_turn.",
-      "c": "The is_error field defaults to false or is omitted on success; setting it explicitly does not trigger empty end_turn responses.",
-      "d": "Omitting tool_use_id from a tool_result block triggers an HTTP 400 invalid_request_error validation error, not a successful empty turn."
+      "a": "Anthropic notes that models omit key friction from reasoning and feedback blocks, so reading CoT hints without raw tool calls, tool responses, and tool metrics misses the underlying failures.",
+      "b": "Forcing tool selection removes flexibility and does not diagnose ambiguous descriptions or bad parameter schemas; forced tool choice is also unsupported on newer Claude models.",
+      "c": "Non-deterministic agents can follow multiple valid tool paths to the same outcome, so asserting an exact tool-call sequence overfits tests without diagnosing tool errors."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
-    "sourceNote": "Empty responses with end_turn occur when adding text blocks immediately after tool_result blocks",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://www.anthropic.com/research/writing-tools-for-agents",
+    "sourceNote": "Analyzing results: review raw transcripts with tool calls/responses plus tool error and call-count metrics",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-004",
@@ -127,37 +127,37 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An order agent generates a valid tool call to an inventory service, which returns HTTP 503 Service Unavailable at runtime. How should the orchestrator report this failure back to the Messages API so the agent can respond gracefully?",
+    "stem": "A team prepares an urgent prompt fix after a release introduced search failures in a stateful multi-agent research service with long-running sessions. During a prior emergency deploy, replacing all worker instances at once broke active sessions mid-task. How should responders deploy the fix safely?",
     "options": [
       {
         "id": "a",
-        "text": "Abort the agent loop and raise an exception to clear the invalid conversational state."
+        "text": "Use a rainbow deployment to shift traffic gradually while older versions finish active runs."
       },
       {
         "id": "b",
-        "text": "Retry the previous Messages API call unchanged so the model selects an alternative tool."
+        "text": "Use a rolling pod restart without version draining so active sessions move onto patched workers."
       },
       {
         "id": "c",
-        "text": "Return a user tool_result block matching tool_use_id with is_error true and an error message."
+        "text": "Block all user requests until running sessions end, then replace every worker synchronously."
       },
       {
         "id": "d",
-        "text": "Send an assistant message with a simulated error and ask the user for new parameters."
+        "text": "Mutate system prompts inside active session histories mid-turn so agents recover in place."
       }
     ],
     "correct": [
-      "c"
+      "a"
     ],
-    "explanation": "Tool execution failures (such as downstream network errors, HTTP 5xx responses, or database query exceptions) are runtime execution outcomes rather than Claude API errors. The orchestrator must handle them within the agent loop by returning a tool_result content block referencing the tool_use_id with is_error set to true and an informative error message in the content field. This gives Claude the context needed to explain the outage to the user or attempt an alternate fallback tool.",
+    "explanation": "Multi-agent systems are stateful webs of prompts, tools, and execution logic that run continuously, so updating every instance simultaneously breaks active agents mid-process. Anthropic recommends rainbow deployments—running old and new versions side by side while gradually shifting traffic—so in-flight sessions complete cleanly as new traffic moves to the updated version.",
     "distractorNotes": {
-      "a": "Aborting the loop treats a transient tool error as a fatal model crash, terminating user sessions instead of allowing the model to adapt or explain.",
-      "b": "Retrying the exact model call without returning a tool_result violates the API turn contract and causes the model to reproduce the same tool call.",
-      "d": "Client applications cannot inject an assistant message to simulate an error in place of the required user tool_result block expected after tool_use."
+      "b": "A rolling restart without draining or version routing still disrupts active stateful sessions mid-trajectory when turns land on updated workers.",
+      "c": "Halting incoming user traffic causes an avoidable full-service outage when running old and new versions in parallel lets active sessions drain naturally.",
+      "d": "Swapping system prompts mid-trajectory breaks stateful continuity in running agents and invalidates prompt-cache prefixes and preserved thinking checks."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
-    "sourceNote": "Tool execution errors return tool_result with is_error: true and informative error content",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://www.anthropic.com/research/multi-agent-research-system",
+    "sourceNote": "Production reliability: rainbow deployments shift traffic gradually while both versions run to protect stateful agents",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-005",
@@ -167,37 +167,37 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A customer service app streams Claude responses over Server-Sent Events (SSE). During traffic surges, sessions sometimes freeze mid-generation after partial tokens while the HTTP layer reports 200 OK. How should the client streaming parser detect and handle these failures?",
+    "stem": "A drafting service streams long responses and recovers mid-stream timeouts by replaying partial output inside a prefilled assistant message. After upgrading to a newer Claude model, recovery calls fail with HTTP 400 and partial tool-call streams corrupt state. Which recovery design fixes both?",
     "options": [
       {
         "id": "a",
-        "text": "Listen for SSE error events, read the nested error type and message, and run recovery logic."
+        "text": "Rely on automatic SDK stream retries to replay interrupted responses without altering history."
       },
       {
         "id": "b",
-        "text": "Rely on HTTP status code interceptors for backend connection resets to HTTP 529 mid-stream."
+        "text": "Continue text via a user continuation message, and discard partial tool or thinking blocks."
       },
       {
         "id": "c",
-        "text": "Monitor the content_block_delta index and treat any jump over one as a server crash."
+        "text": "Send partial tool-call JSON inside an assistant prefill message with a higher output token limit."
       },
       {
         "id": "d",
-        "text": "Buffer the SSE stream in memory and require a message_stop event before rendering text."
+        "text": "Buffer full streams before rendering errors, then resume generation from partial thinking blocks."
       }
     ],
     "correct": [
-      "a"
+      "b"
     ],
-    "explanation": "In streaming Messages API connections over Server-Sent Events, the initial HTTP handshake returns status 200 before token generation begins. If an error occurs midway through generation (such as backend server overload or connection drops), the API delivers an event with event: error containing an error JSON object (e.g., overloaded_error). Streaming clients cannot rely on HTTP status codes for mid-stream failures and must handle error SSE event types directly.",
+    "explanation": "For Claude 4.6 and later models, documented stream error recovery captures the partial text received so far and sends a user message instructing Claude to continue from where it left off instead of using an assistant prefill message. Tool use and thinking blocks cannot be partially recovered, so resumption only works from the most recent text block.",
     "distractorNotes": {
-      "b": "HTTP response status codes cannot be modified once the HTTP 200 response header has been sent and the streaming connection is established.",
-      "c": "Content block delta indices identify which content block is being updated; gaps in indices do not represent server errors or protocol crashes.",
-      "d": "Buffering the entire stream eliminates the latency benefits of streaming and prevents users from seeing progressive generation during normal operation."
+      "a": "The Anthropic SDK does not automatically retry errors that occur mid-stream after an HTTP 200 response starts, so client code must handle stream recovery explicitly.",
+      "c": "Assistant message prefill returns HTTP 400 on Claude 4.6 and later models, and partial tool-call blocks cannot be recovered or resumed mid-stream.",
+      "d": "Buffering entire responses eliminates streaming latency benefits, and thinking blocks cannot be partially recovered after an interrupted stream."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/streaming",
-    "sourceNote": "Streaming mid-stream failures arrive as error SSE events rather than HTTP error status codes",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Error recovery: Claude 4.6+ resumes via user message rather than assistant prefill; tool/thinking blocks unrecoverable",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-006",
@@ -207,42 +207,42 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research service calls the Messages API with server tools such as web search. During a long query, the API returns HTTP 200 with partial text and stop_reason set to pause_turn before finishing. Which TWO statements describe the cause and how to resume generation? (Select TWO.)",
+    "stem": "A service on Claude Platform on AWS sees mixed HTTP 401 authentication failures and HTTP 500 server errors after a deploy. Responders must triage AWS-side credential faults, avoid amplifying backend errors, and escalate persistent 500s cleanly. Which TWO actions follow Anthropic's guidance? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "A client-side custom tool execution exceeded the configured local socket timeout threshold."
+        "text": "Increase SDK retry limits so workers automatically retry both 401 and 500 responses."
       },
       {
         "id": "b",
-        "text": "The server-side sampling loop reached its iteration limit while executing server tools."
+        "text": "Check AWS credentials and SigV4 signing for 401s, and honor server retry suppression."
       },
       {
         "id": "c",
-        "text": "Append the response content unchanged as an assistant message and resend with no user message."
+        "text": "Rotate Anthropic Console API keys, assuming HTTP 401 errors on AWS stem from expired API keys."
       },
       {
         "id": "d",
-        "text": "Inject a synthetic user message containing a simulated tool_result block before resubmitting."
+        "text": "Attach AWS request IDs for CloudTrail lookups and Anthropic request IDs for support tickets."
       },
       {
         "id": "e",
-        "text": "The organization workspace reached its concurrent session limit and requires token backoff."
+        "text": "Match human-readable error message strings in application code to classify and route incidents."
       }
     ],
     "correct": [
       "b",
-      "c"
+      "d"
     ],
-    "explanation": "In the Messages API, stop_reason: pause_turn is returned when the server-side sampling loop reaches its iteration limit (by default, 10 iterations per request) while executing server tools like web search. When Claude calls client-side tools that the developer runs, the stop reason is tool_use, never pause_turn. To let Claude complete a paused turn, the client must build a new request that retains earlier messages, appends the response's content unchanged as an assistant message (including any server_tool_use block without a result block), and re-sends the request with the same tools and no user message after the assistant message.",
+    "explanation": "On Claude Platform on AWS, HTTP 401 authentication errors can stem from AWS credentials or SigV4 signatures in addition to API keys, and responders must not retry 500 errors when the server returns a retry-suppression signal. Because responses include both an AWS request ID and an Anthropic request ID, responders use the AWS request ID for CloudTrail lookups and the Anthropic request ID when filing Anthropic support tickets.",
     "distractorNotes": {
-      "a": "Client-managed tool calls stop with tool_use and require client execution; pause_turn is exclusive to server-side tool execution loops.",
-      "d": "Server tools manage their own execution and result pairing internally on the server; clients must not inject artificial tool_result blocks.",
-      "e": "Workspace token and concurrency limits return HTTP 429 rate limit or invalid request errors, rather than an HTTP 200 pause_turn stop reason."
+      "a": "HTTP 401 authentication failures are non-retryable credential errors, and 500 errors carrying a false retry header must not be retried.",
+      "c": "On Claude Platform on AWS, 401 errors can originate from AWS credentials or SigV4 signing issues, so rotating Console API keys alone misses AWS-side faults.",
+      "e": "Anthropic advises handling errors by HTTP status, error type, or structured error code rather than matching human-readable error message strings in code."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
-    "sourceNote": "pause_turn occurs when server tool sampling loop hits limit; continue by sending assistant content unchanged",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
+    "sourceNote": "HTTP errors & Request ID: AWS SigV4/credential 401s, x-should-retry on 500s, dual AWS/Anthropic request IDs",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-007",
@@ -250,39 +250,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "advanced-debugging-and-incident-response",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "During a long Claude Code debugging session, the CLI halts with \"Autocompact is thrashing: the context refilled to the limit...\". Automatic compaction succeeded earlier in the session. What causes this error, and how should the engineer recover?",
+    "stem": "A coding agent with automatic context compaction halts mid-task after compacting several times in succession without making progress. Telemetry shows context tokens dropping after each compaction, then refilling to the ceiling on the next step. What causes this loop, and which fix resolves it?",
     "options": [
       {
         "id": "a",
-        "text": "An MCP server exceeded its token quota; restart in safe mode to disable external integrations."
+        "text": "Prompt caching corrupted the summary; disable caching so compacted turns rebuild from scratch."
       },
       {
         "id": "b",
-        "text": "A tool or file read refilled context after compaction; read in chunks or run focused compact."
+        "text": "Rate throttling truncated the summary; add randomized jittered backoff before running compaction."
       },
       {
         "id": "c",
-        "text": "Local JavaScript heap exceeded 2.5 GB; run the hidden heapdump command to purge active references."
+        "text": "Large file or tool outputs refill context; chunk reads or use a subagent."
       },
       {
         "id": "d",
-        "text": "The organization hit its monthly spend cap; wait for the billing reset or request a tier upgrade."
+        "text": "Compaction lost earlier tool calls; switch to a smaller model so summaries use fewer tokens."
       }
     ],
     "correct": [
-      "b"
+      "c"
     ],
-    "explanation": "Claude Code's autocompact thrashing error occurs when automatic context compaction successfully summarizes earlier turns, but a massive file read or tool execution immediately refills the context window back to the token limit several times in succession. To avoid wasting API calls on non-progressing loops, Claude Code stops retrying. The documented recovery actions are reading files in smaller line ranges, running /compact with a focus query that prunes the large output, or moving the large-file task to a subagent.",
+    "explanation": "Compaction thrashing occurs when automatic compaction successfully summarizes earlier conversation turns, but an oversized file read or tool output immediately refills the context window back to its limit several times in a row. To prevent wasting API calls without progress, the agent stops retrying. Recover by reading oversized files in smaller line ranges or chunks, running focused compaction that drops the large output, or delegating the large-file work to a subagent with its own context window.",
     "distractorNotes": {
-      "a": "MCP token quotas produce tool error blocks or rate limit errors, not context window autocompaction thrashing warnings.",
-      "c": "High heap memory triggers a critical memory warning rather than the context refilling thrashing error, and heapdump writes diagnostics rather than purging context.",
-      "d": "Hitting an organization spend cap returns an HTTP 429 or 400 error rather than a local CLI autocompact loop detection halt."
+      "a": "Prompt caching reuses identical request prefixes to save tokens and latency; it does not corrupt compaction summaries or cause context refills.",
+      "b": "Rate limits return HTTP 429 errors rather than causing post-compaction token spikes inside a continuing conversation loop.",
+      "d": "Swapping to a smaller model does not shrink the oversized file or tool response that keeps refilling the context window immediately after compaction."
     },
     "sourceUrl": "https://code.claude.com/docs/en/troubleshooting",
-    "sourceNote": "Autocompact thrashing happens when large tool outputs refill context immediately after compaction; recover by chunking or focused compact",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Auto-compaction stops with a thrashing error: large file/tool outputs refill context; chunk reads or offload to subagent",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-009",
@@ -292,37 +292,37 @@
     "domain": "advanced-debugging-and-incident-response",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A batch pipeline fails across all workers with HTTP 429 rate_limit_error responses, and exponential backoff retries keep failing. Which header check distinguishes transient token concurrency limits from reaching the usage tier monthly spend cap?",
+    "stem": "A production service fails across all workers with HTTP 429 rate-limit errors. Cutting concurrency by 90% and waiting several minutes between retries still yields identical 429 failures, even with near-zero token traffic. What should responders conclude and do next?",
     "options": [
       {
         "id": "a",
-        "text": "Check anthropic-ratelimit-tier; a custom value means the organization exceeded its daily concurrency quota."
+        "text": "A sudden burst hit a ramp limit; hold traffic steady and step volume up each minute."
       },
       {
         "id": "b",
-        "text": "Check x-api-key-status; a throttled value means request rates exceeded the token bucket capacity."
+        "text": "Worker retries are aligned in waves; increase retry limits and add randomized jitter."
       },
       {
         "id": "c",
-        "text": "Check content-length; empty error payloads mean transient rate limits, while JSON indicates spend exhaustion."
+        "text": "One API key drained its token bucket; rotate production calls onto another org API key."
       },
       {
         "id": "d",
-        "text": "Check retry-after; its absence indicates the tier spend cap, while transient limits include a retry delay."
+        "text": "The org hit its monthly spend cap; verify the error code and request a tier increase."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "When an application encounters an HTTP 429 rate_limit_error due to transient request or token concurrency limits, the Claude API returns a retry-after response header indicating the number of seconds to wait before retrying. However, when an organization reaches its usage tier's monthly spend cap (or workspace spend limit), the 429 response contains no retry-after header and retries continue failing until the cap is raised or the billing cycle resets.",
+    "explanation": "Anthropic's rate-limit documentation distinguishes transient rate limits from reaching the organization's usage-tier monthly spend cap. Both return HTTP 429 with error type rate_limit_error, but a spend-cap pause keeps failing unconditionally until access resumes at the next month or the organization moves to a higher tier. On the Messages API, the enforced_spend_limit_reached error code confirms the cap, telling responders to request a higher limit rather than tuning client retries.",
     "distractorNotes": {
-      "a": "There is no anthropic-ratelimit-tier header that switches to custom to indicate concurrency overages.",
-      "b": "The Claude API does not return an x-api-key-status header with a throttled value; rate limiting is indicated by HTTP 429 and standard rate limit headers.",
-      "c": "Both transient rate limit errors and spend cap errors return standard JSON error response envelopes containing error type and message fields."
+      "a": "Ramp limits cap how fast token usage grows after a burst, but steady low-rate traffic below the limit succeeds once capacity recovers rather than failing at near-zero volume.",
+      "b": "Jittered backoff resolves synchronized contention during temporary throttling or overload, whereas spend-cap 429 errors fail unconditionally until access is restored.",
+      "c": "Organization rate limits and monthly spend caps apply across the organization rather than per API key, so rotating keys inside the same org hits the same block."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
-    "sourceNote": "HTTP 429 caused by tier spend cap has no retry-after header and keeps failing, unlike transient rate limits",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
+    "sourceNote": "Reaching your spend cap: tier spend cap returns 429 rate_limit_error that keeps failing; check error code and raise tier",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-010",
@@ -370,39 +370,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "advanced-debugging-and-incident-response",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team upgrades their testing pipeline to a newer Claude model generation. All requests using forced tool use (tool_choice set to any or a tool name) now fail with HTTP 400 invalid_request_error. How should responders update the request configuration?",
+    "stem": "After upgrading an agent harness to a newer Claude model, single-turn calls succeed, but multi-turn tool sessions fail mid-conversation with HTTP 400 validation errors. Investigation shows the harness edits earlier tool results client-side to save tokens. What broke on upgrade, and what fixes it?",
     "options": [
       {
         "id": "a",
-        "text": "Increase max_tokens to give the model enough output budget for tool selection metadata."
+        "text": "Legacy prompts triggered extra loops; strip returned thinking blocks before saving turn history."
       },
       {
         "id": "b",
-        "text": "Set tool_choice to auto and enable strict tool use on the tool definitions."
+        "text": "History edits broke preserved thinking; keep client history append-only and edit server-side."
       },
       {
         "id": "c",
-        "text": "Move the tool choice directive into the user message as a natural language instruction."
+        "text": "Output budgets clipped tool schemas; raise max_tokens across multi-turn sessions to avoid errors."
       },
       {
         "id": "d",
-        "text": "Add an assistant prefill turn naming the desired tool to steer the model call."
+        "text": "Adaptive thinking broke multi-turn state; switch to manual extended thinking with budget tokens."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "On newer Claude model generations (such as Claude Opus 5.5, Sonnet 5.5, and Fable 5.1), forced tool use via tool_choice values \"any\" and explicit named tools is deprecated and returns an HTTP 400 invalid_request_error. The documented mitigation is to configure tool_choice to \"auto\" and specify strict: true (strict tool use) on the tool definitions, or provide behavioral steering in the system prompt.",
+    "explanation": "Models with preserved thinking (including Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, and Fable/Mythos 5.1 and 5.2) keep all prior thinking blocks by default and rely on append-only conversation history. Editing earlier turns client-side invalidates thinking blocks in subsequent assistant turns, causing validation errors. Keeping client conversation history append-only with returned blocks intact and delegating pruning to server-side context editing preserves thinking validity.",
     "distractorNotes": {
-      "a": "Raising max_tokens does not resolve request validation failures caused by unsupported or deprecated parameter values.",
-      "c": "Natural language prompts in user messages cannot guarantee structured tool invocation with the programmatic certainty required by schemas.",
-      "d": "Assistant prefill is also deprecated and returns an HTTP 400 error on modern Claude models, making it unusable as a workaround."
+      "a": "Stripping or modifying returned thinking blocks in recent assistant turns causes 400 validation errors and forces Claude to lose reasoning continuity.",
+      "c": "Raising max_tokens does not fix client-side history mutations that invalidate thinking block prefixes from earlier turns.",
+      "d": "Manual extended thinking (type enabled) is deprecated and rejected with an HTTP 400 error on Claude 4.7 and later models."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
-    "sourceNote": "HTTP 400 invalid_request_error occurs when using deprecated features like forced tool_choice on newer models",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+    "sourceNote": "Thinking block clearing / Context editing occurs server-side: client edits invalidate preserved thinking; server edits do not",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-debugging-and-incident-response-012",

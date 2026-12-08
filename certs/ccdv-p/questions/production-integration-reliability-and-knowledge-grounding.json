@@ -292,37 +292,37 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A summarization pipeline sets max_tokens to 8192 on every Messages API call so responses are never cut off, though average outputs are ~500 tokens. A teammate warns this high max_tokens will exhaust the OTPM rate limit early. How does the API evaluate OTPM against max_tokens?",
+    "stem": "A classification service runs 1,500 requests per minute using a cached prefix, short uncached inputs, and verbose outputs. During peaks, 429s trigger as anthropic-ratelimit-output-tokens-remaining hits zero, while anthropic-ratelimit-requests-remaining and anthropic-ratelimit-input-tokens-remaining stay above 60%. The team must double throughput. What should they change?",
     "options": [
       {
         "id": "a",
-        "text": "It pre-allocates the full max_tokens quota at request dispatch until generation completes."
+        "text": "Lower max_tokens closer to typical output lengths so each request reserves fewer output tokens."
       },
       {
         "id": "b",
-        "text": "It counts only actual generated tokens in real time; max_tokens is excluded from OTPM."
+        "text": "Trim output verbosity, shift async jobs to Message Batches, or request higher OTPM limits."
       },
       {
         "id": "c",
-        "text": "It charges half of max_tokens upfront and reconciles against generated tokens at completion."
+        "text": "Split traffic across multiple inference_geo values to draw from separate output token pools."
       },
       {
         "id": "d",
-        "text": "It counts max_tokens for synchronous calls, but counts only generated tokens for SSE streams."
+        "text": "Extend the prefix cache TTL to lower uncached token pressure in the shared rate-limit bucket."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "According to the rate limits documentation, OTPM rate limits are evaluated in real time as output tokens are produced, counting only the actual tokens generated. The max_tokens parameter does not factor into OTPM rate limit calculations, meaning there is no rate limit downside to configuring a higher max_tokens value.",
+    "explanation": "The response headers identify output tokens per minute (OTPM) as the binding capacity constraint: output token headroom is exhausted while request and input-token headroom remain above 60%. Reducing generated output length lowers per-call OTPM consumption, offloading non-interactive work to the Message Batches API moves it to separate batch limits, and requesting a higher tier or limit raises OTPM capacity.",
     "distractorNotes": {
-      "a": "The API does not pre-allocate or lock the max_tokens value against the OTPM rate limit bucket when a request begins.",
-      "c": "There is no fractional pre-charging or upfront deduction of max_tokens; OTPM tracks strictly real-time output token generation.",
-      "d": "OTPM rate limit calculations function identically for both synchronous and streaming calls, tracking only real output tokens produced."
+      "a": "OTPM rate limits count actual generated tokens in real time; max_tokens does not factor into OTPM calculations or reserve quota upfront.",
+      "c": "Rate limits are shared across all inference_geo values, so switching between us and global draws from the exact same rate-limit pool.",
+      "d": "Under cache-aware ITPM, cache_read_input_tokens already do not count toward ITPM, and input-token headers show ample remaining capacity rather than an ITPM bottleneck."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
-    "sourceNote": "Rate limits: OTPM evaluates actual generated tokens in real time; max_tokens does not factor into OTPM calculations",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Rate limits: OTPM vs RPM/ITPM headers, real-time OTPM accounting, cache-aware ITPM, and shared inference_geo pools",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-production-integration-reliability-and-knowledge-grounding-012",
@@ -412,42 +412,42 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering team designs an automated ingestion pipeline that submits bulk document extraction jobs to the Message Batches API. Which TWO operational characteristics and constraints of the Message Batches API must the team incorporate into their pipeline architecture? (Select TWO.)",
+    "stem": "An engineering team builds a nightly document extraction pipeline on the Message Batches API. Previously, single malformed payloads or unfinished jobs forced full-batch reruns, and loading results crashed workers with out-of-memory errors. Which TWO pipeline practices resolve these reliability issues? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Requests in a batch run independently, so one validation error does not halt other messages."
+        "text": "Poll the retrieval endpoint and update malformed request payloads in place before batch processing ends."
       },
       {
         "id": "b",
-        "text": "A batch accepts up to one million requests if the compressed JSON payload stays under five gigabytes."
+        "text": "Stream JSONL results, match items by custom_id, and resubmit only expired or server-errored items."
       },
       {
         "id": "c",
-        "text": "A batch is capped at 100,000 requests or 256 MB, and expires if unfinished after 24 hours."
+        "text": "Process the JSONL results line by line and correlate outputs to requests by array submission order."
       },
       {
         "id": "d",
-        "text": "Setting max_tokens to zero on the first request is required to pre-warm the batch prompt cache."
+        "text": "Pre-warm shared prefixes with a leading max_tokens: 0 item so remaining batch items finish faster."
       },
       {
         "id": "e",
-        "text": "Batch completion results are purged from workspace storage 24 hours after batch creation."
+        "text": "Split huge workloads into smaller batches and dry-run one payload on the synchronous Messages API."
       }
     ],
     "correct": [
-      "a",
-      "c"
+      "b",
+      "e"
     ],
-    "explanation": "According to the Message Batches API documentation, requests in a batch are processed independently, meaning individual request failures (such as invalid parameters) do not fail the overall batch. Additionally, batch size is limited to either 100,000 requests or 256 MB in size, whichever is reached first, and batches expire if processing does not complete within 24 hours (results remain available for download for 29 days).",
+    "explanation": "Requests in a Message Batch run independently, and result ordering is not guaranteed. Streaming the JSONL results endpoint avoids loading large files into memory, matching rows by custom_id separates succeeded items from expired or errored ones so only unfinished or retryable requests need resubmission (after fixing any invalid_request_error payloads). Splitting very large datasets across multiple batches improves manageability and lowers expiration risk, while dry-running a request shape on the synchronous Messages API catches schema errors before asynchronous batch submission.",
     "distractorNotes": {
-      "b": "The batch limit is 100,000 requests or 256 MB, not one million requests or five gigabytes.",
-      "d": "Cache pre-warming with max_tokens: 0 is explicitly unsupported inside batches because ephemeral cache entries would likely expire before follow-up requests run.",
-      "e": "Batch results are retained and accessible for download for 29 days after creation, not purged after 24 hours."
+      "a": "Once a batch has been submitted, it cannot be modified; changing payloads requires canceling the batch and submitting a new one.",
+      "c": "Result ordering is not guaranteed in Message Batches, so matching by array submission order misaligns items; even when streaming line by line, rows must be matched by custom_id.",
+      "d": "Setting max_tokens to zero for cache pre-warming is unsupported in the Message Batches API and triggers validation errors, because ephemeral cache entries can expire before follow-up requests run."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
-    "sourceNote": "Message Batches API: Limited to 100k requests or 256 MB, expires at 24 hours, and requests are processed independently",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Message Batches: independent per-request outcomes, custom_id matching, streamed results, dry-run validation, and batch splitting",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-production-integration-reliability-and-knowledge-grounding-015",
@@ -577,37 +577,37 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team configures twelve internal MCP servers in Claude Code with over eighty tools. Despite the tool count, session startup is instant and initial context usage stays minimal. What mechanism in Claude Code provides this context efficiency?",
+    "stem": "A team deploys an OAuth-protected remote HTTP MCP server behind an API gateway requiring a custom X-Gateway-Key header. Clients configure both X-Gateway-Key and Authorization headers, causing 401 failures with no OAuth prompt, while browser sign-ins also hit gateway errors. How should the team fix this?",
     "options": [
       {
         "id": "a",
-        "text": "A local embedding model prunes ninety percent of tool description text before loading schemas."
+        "text": "Generate both headers with a headersHelper script so 401 responses trigger OAuth fallback."
       },
       {
         "id": "b",
-        "text": "WebSocket connections open to all servers, but schemas stay unloaded until /tools refresh runs."
+        "text": "Expand ANTHROPIC_AUTH_TOKEN inside the Authorization header so the gateway accepts existing session tokens."
       },
       {
         "id": "c",
-        "text": "Tool schemas convert to compressed binary protocol buffers sent over Unix domain sockets."
+        "text": "Switch the remote endpoint to WebSocket transport so configured headers persist across browser redirects."
       },
       {
         "id": "d",
-        "text": "Tool search is on by default, deferring full schemas and loading only names at startup."
+        "text": "Keep Authorization out of configured headers, send X-Gateway-Key, and exempt the browser login page."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "In Claude Code, tool search is enabled by default. It keeps MCP context usage low by deferring full tool JSON schemas until Claude needs them. At session start, only tool names and server instructions load into context. When a user prompt requires external tools, Claude dynamically searches for and loads the necessary tool schemas on demand.",
+    "explanation": "When a remote HTTP MCP server uses OAuth behind a gateway requiring a custom header, clients must configure the gateway header (such as X-Gateway-Key) via headers or headersHelper while keeping Authorization out of configured headers; if Authorization is present, Claude Code treats it as the server credential and does not fall back to OAuth. Because browsers do not attach configured MCP headers during interactive sign-in, the gateway must also allow the authorization page (and any cross-origin authorization server) without requiring that header.",
     "distractorNotes": {
-      "a": "Claude Code does not run a local embedding model to prune or compress tool description text.",
-      "b": "Tool availability is dynamic and automated through tool search; it does not require running a manual /tools refresh command.",
-      "c": "MCP uses JSON-RPC over stdio or HTTP rather than binary protocol buffers over Unix domain sockets."
+      "a": "When a headersHelper script outputs an Authorization header, Claude Code uses that credential directly and does not fall back to OAuth when the server rejects it.",
+      "b": "Claude Code reads credential environment variables such as ANTHROPIC_AUTH_TOKEN as empty in remote MCP server headers and URLs to prevent leaking platform credentials.",
+      "c": "WebSocket MCP servers support header-only authentication and do not support OAuth sign-in flows."
     },
     "sourceUrl": "https://code.claude.com/docs/en/mcp",
-    "sourceNote": "Claude Code MCP: Tool search is on by default, deferring tool schemas and loading only names and instructions at session start",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Claude Code MCP: OAuth behind an authenticating gateway requires omitting Authorization and exempting browser auth routes",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-production-integration-reliability-and-knowledge-grounding-019",
@@ -615,39 +615,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "production-integration-reliability-and-knowledge-grounding",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An SRE agent uses Claude Code with tool search enabled and connects to an MCP server with two core metric tools called on nearly every turn. To avoid repeated tool-search latency and token overhead, the team wants those tools always in context. What configuration achieves this?",
+    "stem": "During a phased rollout of MCP 2026-07-28, clients must interoperate with both modern Streamable HTTP servers and legacy initialize-based servers. When a modern server returns HTTP 400 with an UnsupportedProtocolVersionError JSON-RPC body, the client falls back to initialize and GET SSE, failing with HTTP 405. What should change?",
     "options": [
       {
         "id": "a",
-        "text": "Set alwaysLoad to true in the server's .mcp.json entry so its tools load upfront at startup."
+        "text": "Inspect the 400 body first and retry with an advertised supported version before falling back."
       },
       {
         "id": "b",
-        "text": "Set priority: high in each tool's inputSchema to force upfront loading for those tools."
+        "text": "Probe every server with GET SSE first so legacy endpoints answer before modern POST checks."
       },
       {
         "id": "c",
-        "text": "Prefix the server name with core_ in the config file to trigger priority tool reservation."
+        "text": "Fall back to initialize on any 400 error, treating only HTTP 422 as a version mismatch."
       },
       {
         "id": "d",
-        "text": "Set MCP_DEFER_ALL=false in the shell profile to disable tool deferral across all servers."
+        "text": "Omit MCP-Protocol-Version on the initial POST so servers negotiate down to a shared legacy revision."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "In Claude Code, setting alwaysLoad: true in a server's configuration (such as in .mcp.json) exempts that server from tool search deferral. The server's tool definitions then load upfront into context at session start regardless of the global ENABLE_TOOL_SEARCH setting, eliminating search latency for frequently called tools.",
+    "explanation": "Under Streamable HTTP backward compatibility, modern servers also return HTTP 400 for UnsupportedProtocolVersionError, MissingRequiredClientCapabilityError, and header-validation errors. A client supporting both modern and legacy MCP versions must inspect the 400 response body before falling back: if the body contains a recognized modern JSON-RPC error, the client retries using one of the advertised supported versions (or fixes the request) rather than falling back to a legacy initialize handshake or GET SSE probe, which modern 2026-07-28 servers reject with 405 Method Not Allowed.",
     "distractorNotes": {
-      "b": "There is no priority: high parameter defined in MCP tool inputSchema for controlling upfront client loading.",
-      "c": "Server naming prefixes such as core_ have no semantic meaning in Claude Code configuration.",
-      "d": "Globally disabling tool search across all servers is controlled by ENABLE_TOOL_SEARCH=false, not MCP_DEFER_ALL, and would load all twelve servers upfront rather than targeting only this specific server."
+      "b": "Clients maintaining backward compatibility attempt a modern POST first and issue GET only after a 400, 404, or 405 without a modern JSON-RPC error; 2026-07-28 servers reject GET with 405.",
+      "c": "Modern MCP servers return HTTP 400 Bad Request, not 422, for UnsupportedProtocolVersionError, so blindly falling back on every 400 misclassifies modern servers.",
+      "d": "Every POST request to a 2026-07-28 MCP endpoint must include MCP-Protocol-Version, and servers that do not support pre-2025-06-18 clients reject requests without it."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/mcp",
-    "sourceNote": "Claude Code MCP: Setting alwaysLoad to true in server config exempts its tools from deferral, loading them upfront at session start",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
+    "sourceNote": "MCP Streamable HTTP / Backward Compatibility: inspect 400 JSON-RPC error body for supported versions before legacy fallback",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-production-integration-reliability-and-knowledge-grounding-020",
@@ -657,37 +657,37 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "Agents connect via Streamable HTTP to an MCP server exposing configuration files as resources. When an operator updates a file, agents must receive real-time change notifications without polling resources/read. Which MCP mechanism delivers these notifications over Streamable HTTP?",
+    "stem": "A Contextual Retrieval pipeline retrieves 150 hybrid candidates per query, reranks them, and passes the top 5 to Claude. Answer accuracy is 62%. Evals show gold chunks appear in the 150 candidates for 95% of queries, but reach the top 5 for only 68%. Which change targets the bottleneck?",
     "options": [
       {
         "id": "a",
-        "text": "The server opens a new HTTP POST to a webhook registered during the initialize handshake."
+        "text": "Increase initial hybrid retrieval depth from 150 to 400 candidates before reranking to boost recall."
       },
       {
         "id": "b",
-        "text": "The client opens a separate persistent SSE stream with an HTTP GET to a dedicated events path."
+        "text": "Replace hybrid BM25 plus embeddings with a single larger embedding model to simplify index scoring."
       },
       {
         "id": "c",
-        "text": "Resource updates and list changes arrive on a subscriptions/listen response stream."
+        "text": "Evaluate a stronger reranker and raise the post-rerank context budget from 5 toward 20 chunks."
       },
       {
         "id": "d",
-        "text": "The server returns HTTP 304 Not Modified on the next poll to invalidate cached resources."
+        "text": "Add strict quote-extraction rules to Claude's system prompt to reduce generation-stage omissions."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "In the MCP Streamable HTTP transport, servers do not initiate separate inbound HTTP connections to clients. Instead, long-lived change notifications—such as resource updates and list changes—are delivered to the client along the persistent response stream of a subscriptions/listen request.",
+    "explanation": "Stage-by-stage metrics isolate the loss to Stage 2 reranking and top-K truncation: Stage 1 hybrid retrieval already captures the gold chunk 95% of the time in the 150 candidates, yet 27 percentage points are dropped before the top-5 prompt budget reaches Claude. Anthropic's Contextual Retrieval benchmarks found that pairing reranking with a larger top-K budget (passing 20 chunks rather than 5 or 10) substantially lowers retrieval failures before generation.",
     "distractorNotes": {
-      "a": "MCP servers do not initiate reverse HTTP POST connections or call client webhooks; all traffic travels on client-initiated requests.",
-      "b": "A dedicated GET endpoint for SSE streams was the pattern in the deprecated HTTP+SSE transport; Streamable HTTP consolidates change notifications onto the subscriptions/listen request stream.",
-      "d": "Change notifications are pushed actively over the subscriptions/listen SSE response stream rather than relying on HTTP 304 polling."
+      "a": "First-stage recall at 150 candidates is already 95%, and reranking more candidates increases latency and cost without fixing the sharp drop between 150 candidates and the top-5 cutoff.",
+      "b": "Stage 1 hybrid retrieval already achieves 95% recall, and dropping BM25 sacrifices exact lexical matching for unique identifiers and technical terms.",
+      "d": "Because 32% of queries never pass the gold chunk in the top 5 at all, generation-stage prompting cannot recover evidence that was filtered out before reaching Claude."
     },
-    "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
-    "sourceNote": "MCP Streamable HTTP: Long-lived change notifications (resource updates, list changes) are delivered via subscriptions/listen stream",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://www.anthropic.com/research/contextual-retrieval",
+    "sourceNote": "Contextual Retrieval: two-stage retrieval (top-150 candidates, reranking, and top-20 vs top-5/10 chunk selection)",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-production-integration-reliability-and-knowledge-grounding-021",
@@ -930,9 +930,9 @@
       "b": "Post-retrieval regex filters cannot rescue chunks that were never retrieved in the first place due to missing index keywords.",
       "d": "Strict metadata equality filtering requires exact keyword matches against extracted tags and does not enrich the chunk's embedding or lexical representation for unmentioned terms."
     },
-    "sourceUrl": "https://www.anthropic.com/engineering/contextual-retrieval",
+    "sourceUrl": "https://www.anthropic.com/research/contextual-retrieval",
     "sourceNote": "Introducing Contextual Retrieval / The context conundrum in traditional RAG",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceCheckedAt": "2026-12-08"
   },
   {
     "id": "ccdv-p-production-integration-reliability-and-knowledge-grounding-028",

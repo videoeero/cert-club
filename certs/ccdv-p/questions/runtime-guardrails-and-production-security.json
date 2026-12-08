@@ -7,37 +7,37 @@
     "domain": "runtime-guardrails-and-production-security",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An organization runs Claude Code in CI. A platform PreToolUse hook on Bash returns deny for teardown commands. A product team adds a project-level PreToolUse hook on Bash that returns allow for all commands. During a run, Claude attempts a teardown command. What happens?",
+    "stem": "An enterprise deploys coding agents in CI using organization-managed deny rules that forbid production database teardowns. A repository's local configuration adds narrow command allow rules and an approving pre-execution hook to speed up builds. When an agent attempts a teardown command, what determines the outcome?",
     "options": [
       {
         "id": "a",
-        "text": "The command runs; the project hook is more specific and overrides the organization hook."
+        "text": "Managed deny rules take deterministic precedence, blocking the command regardless of repository allow rules or approving hooks."
       },
       {
         "id": "b",
-        "text": "The command runs; every scope's hook executes and the last returned decision wins."
+        "text": "Repository-level allow rules are more specific to the project, overriding broader organizational deny policies during execution."
       },
       {
         "id": "c",
-        "text": "Claude Code prompts for confirmation; conflicting allow and deny decisions resolve to ask."
+        "text": "Pre-execution hooks run after static permission checks, so an explicit hook approval supersedes any configured deny rule."
       },
       {
         "id": "d",
-        "text": "The command is blocked; deny takes precedence over allow across all hook scopes."
+        "text": "Conflicting allow and deny verdicts across configuration scopes automatically downgrade to an interactive confirmation prompt."
       }
     ],
     "correct": [
-      "d"
+      "a"
     ],
-    "explanation": "When multiple PreToolUse hooks return different decisions, precedence is deny, then defer, then ask, then allow. The platform hook's deny therefore wins over the project hook's allow, which makes a deny hook a deterministic control that a permissive hook elsewhere cannot override. Deny and ask permission rules are also still evaluated regardless of what a hook returns.",
+    "explanation": "In Claude Code's permission architecture, rules are evaluated in deny, then ask, then allow order across all loaded scopes, and rule specificity does not override that order. A deny rule set in managed settings therefore cannot be overridden by repository allow rules or command-line flags. Furthermore, pre-execution hook approvals never bypass permission rules: deny and ask rules are still evaluated, so a matching deny rule blocks the call deterministically.",
     "distractorNotes": {
-      "a": "Scope specificity does not order hook decisions; precedence is by decision type, which is what makes an organization-level deny enforceable.",
-      "b": "Hook decisions are combined by a fixed precedence, not by execution order, so the last hook to finish cannot override a deny.",
-      "c": "Ask sits below deny in the precedence order, so a deny and an allow resolve to deny rather than to a prompt."
+      "b": "Rule specificity does not change evaluation order; a narrow allow rule cannot carve an exception out of a deny rule at any configuration scope.",
+      "c": "Pre-execution hook approvals cannot override permission rules; matching deny rules always block the call and ask rules still prompt.",
+      "d": "Conflicting verdicts do not merge into a prompt because deny is evaluated first, and interactive prompts are unavailable in unattended CI runs."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/hooks",
-    "sourceNote": "PreToolUse decision control: precedence is deny > defer > ask > allow",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/permissions",
+    "sourceNote": "Deny rules hold deterministic precedence over allow rules and PreToolUse approvals",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-runtime-guardrails-and-production-security-002",
@@ -47,37 +47,37 @@
     "domain": "runtime-guardrails-and-production-security",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A PreToolUse hook on Bash enforces directory confinement. When Claude runs a migration script against a staging environment, the hook rewrites the arguments via updatedInput to target an isolated tenant path. How does Claude Code evaluate permission rules and run the tool?",
+    "stem": "A team implements a pre-execution security guardrail that intercepts shell tool calls and rewrites target paths to an isolated staging directory before execution. When designing how this argument sanitization interacts with static permission rules and classifier checks, what policy invariant must the runtime enforce?",
     "options": [
       {
         "id": "a",
-        "text": "It evaluates permission rules against the updatedInput arguments rather than Claude's original command."
+        "text": "Evaluate permission rules against the model's original arguments first, then apply path sanitization immediately before launching the process."
       },
       {
         "id": "b",
-        "text": "It checks permission rules against Claude's original command and applies updatedInput after approval."
+        "text": "Replace the input object, evaluate permission rules against the rewritten arguments, and reject unreviewed post-classification changes."
       },
       {
         "id": "c",
-        "text": "It bypasses standard permission rules when updatedInput is returned and runs the modified command."
+        "text": "Treat any tool call modified by a security guardrail as implicitly approved, bypassing downstream deny rules and interactive prompts."
       },
       {
         "id": "d",
-        "text": "It merges updatedInput keys with Claude's original input and prompts if parameter conflicts occur."
+        "text": "Merge sanitized parameters onto the model's original input object while retaining unspecified flags from the initial tool request."
       }
     ],
     "correct": [
-      "a"
+      "b"
     ],
-    "explanation": "When a PreToolUse hook supplies updatedInput inside hookSpecificOutput, Claude Code replaces the entire tool input object before execution. Permission rules and auto-background eligibility are evaluated against the modified input returned by the hook, not against what Claude originally proposed. This ensures that safety transformations applied by security hooks are respected by downstream policy checks.",
+    "explanation": "When a pre-execution hook rewrites tool parameters, Claude Code replaces the entire input object and evaluates permission rules against the modified input returned by the hook rather than against what the model originally proposed. Modifying inputs does not imply approval, so deny and ask rules still apply to the rewritten payload. In auto mode, if a hook alters a call's arguments after server-side classifier review without an explicit permission decision, Claude Code can deny the call so unreviewed arguments do not execute.",
     "distractorNotes": {
-      "b": "A practitioner might expect permission evaluation to reflect raw model intent before hook intervention, but Claude Code explicitly applies permission rules against the hook's modified input.",
-      "c": "A practitioner might assume that returning updatedInput implies approval, but permission rules still evaluate against the modified input unless permissionDecision allow is explicitly included.",
-      "d": "A practitioner might expect partial argument overrides to merge with original inputs, but updatedInput completely replaces the input object rather than performing a shallow merge."
+      "a": "Checking permissions only on the model's raw proposal before rewriting creates a time-of-check to time-of-use gap and can miss violations introduced by the rewrite.",
+      "c": "Parameter sanitization enforces structural constraints but never grants permission by itself; deny and ask rules still evaluate the modified arguments.",
+      "d": "Shallowly merging modified fields onto the original request risks leaving unvetted arguments active; Claude Code requires replacing the whole input object."
     },
     "sourceUrl": "https://code.claude.com/docs/en/hooks",
-    "sourceNote": "PreToolUse updatedInput replaces input parameters before permission evaluation",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Rewritten tool inputs replace the payload before policy checks; unreviewed mutations are blocked",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-runtime-guardrails-and-production-security-003",
@@ -87,77 +87,82 @@
     "domain": "runtime-guardrails-and-production-security",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineer adds a PostToolUse hook using updatedToolOutput to scrub credentials from command output. During a failed database migration, the CLI writes connection strings with raw passwords to stderr and exits non-zero. What happens to the error output?",
+    "stem": "An engineering team discovers that when a database migration script fails, it prints raw connection strings with passwords to standard error, leaking secrets into the agent transcript and telemetry. Which architectural control prevents failing tool error paths from exposing live credentials?",
     "options": [
       {
         "id": "a",
-        "text": "The PostToolUse hook catches stderr and scrubs credentials before they enter model context."
+        "text": "Add a post-execution hook to rewrite tool responses after each command finishes so passwords are scrubbed before context ingestion."
       },
       {
         "id": "b",
-        "text": "The error reaches model context unredacted because PostToolUseFailure cannot rewrite results."
+        "text": "Terminate sessions whenever model-facing logs contain credential patterns, relying on runtime detection after the command exits."
       },
       {
         "id": "c",
-        "text": "Claude Code suppresses stderr and injects a generic failure message for that hooked tool."
+        "text": "Expose per-session sentinel placeholders to the subprocess and substitute real credentials at a TLS-terminating egress proxy."
       },
       {
         "id": "d",
-        "text": "Claude Code terminates the active session when raw credentials appear in failing stderr."
-      }
-    ],
-    "correct": [
-      "b"
-    ],
-    "explanation": "Claude Code allows output rewriting via updatedToolOutput only on successful tool completions handled by PostToolUse. When a tool invocation fails, Claude Code fires PostToolUseFailure instead, which cannot rewrite or sanitize the tool result. Consequently, the failing command's unredacted error output passes directly into model context.",
-    "distractorNotes": {
-      "a": "A practitioner might assume PostToolUse handles all tool completions, but failing commands trigger PostToolUseFailure instead, which lacks the capability to rewrite result content.",
-      "c": "A practitioner might expect automatic suppression of stderr on tools with hooks, but Claude Code preserves raw tool failure responses unless blocked prior to execution.",
-      "d": "A practitioner might believe Claude Code includes automatic session-abort triggers on unredacted stderr text, but no built-in scanner halts the session on raw tool failure strings."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/hooks",
-    "sourceNote": "PostToolUse can update tool output, but PostToolUseFailure cannot rewrite errors",
-    "sourceCheckedAt": "2026-11-18"
-  },
-  {
-    "id": "ccdv-p-runtime-guardrails-and-production-security-004",
-    "cert": "ccdv-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "runtime-guardrails-and-production-security",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A PreToolUse shell hook blocks unauthorized file deletions. Due to a parser syntax error, the hook exits with code 1 and writes an error to stderr without printing JSON. How does Claude Code handle the pending tool call?",
-    "options": [
-      {
-        "id": "a",
-        "text": "It blocks the tool call fail-closed and passes stderr to the model as a denial reason."
-      },
-      {
-        "id": "b",
-        "text": "It halts the conversation turn and prompts the operator to confirm the tool execution."
-      },
-      {
-        "id": "c",
-        "text": "It treats exit code 1 as non-blocking, runs the tool, and shows a transcript notice."
-      },
-      {
-        "id": "d",
-        "text": "It retries the hook three times with backoff before falling back to an operator prompt."
+        "text": "Pass real credentials inside short-lived subprocess environment variables and rely on the script's error handler to mask outputs."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "In Claude Code's hook execution lifecycle, exit code 2 is designated as a blocking error that stops the pending action and surfaces stderr as the denial reason. Exit codes other than 0 and 2 (such as exit code 1), or script crashes without valid JSON, are treated as non-blocking errors unless the hook explicitly configures onFailure set to block. Therefore, the pending tool call goes ahead while Claude Code renders a hook error notice in the transcript.",
+    "explanation": "Masking credentials in the sandbox replaces real secrets with per-session sentinel placeholders inside the command's environment or credential files, while a TLS-terminating proxy substitutes the real secret only on outbound connections to allowed hosts. Because the subprocess never receives the live secret, anything the command prints to stdout, stderr, or logs—even during an unexpected crash—contains only the harmless sentinel. Where a subprocess does not need to authenticate externally, denying the credential file or variable before launch removes access altogether.",
     "distractorNotes": {
-      "a": "A practitioner might expect all non-zero exit codes to block tool execution fail-closed, but Claude Code reserves automatic blocking behavior for exit code 2 unless onFailure block is explicitly set.",
-      "b": "A practitioner might assume hook script crashes trigger interactive confirmation prompts, but non-blocking hook errors log a warning notice and permit the tool call to proceed.",
-      "d": "A practitioner might expect automatic retries with exponential backoff on script failure, but Claude Code evaluates hook commands once without automatic retry mechanisms."
+      "a": "Post-execution output rewriting runs only after the tool executes, leaves raw telemetry untouched, and does not rewrite error payloads from failed tool invocations.",
+      "b": "Detecting leaked secrets after command exit does not prevent the credential from entering subprocess memory, error streams, or persisted telemetry.",
+      "d": "Passing live secrets into the subprocess environment leaves them exposed whenever a tool crashes, dumps its environment, or logs unredacted connection strings."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/hooks",
-    "sourceNote": "Hook exit code 2 blocks the action, while other non-zero codes are non-blocking errors",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/sandboxing",
+    "sourceNote": "Credential masking uses sentinels in subprocesses with proxy injection so logs never hold secrets",
+    "sourceCheckedAt": "2026-12-07"
+  },
+  {
+    "id": "ccdv-p-runtime-guardrails-and-production-security-004",
+    "cert": "ccdv-p",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "runtime-guardrails-and-production-security",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An enterprise rolls out an inline AI security server via Inference hooks to enforce DLP and block irreversible tool calls. Security wants to minimize false-positive disruptions during rollout while ensuring uninspected requests never bypass policy after cutover. Which TWO configurations meet both goals? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep failure handling on the default allow-on-error setting so a tripped circuit breaker prevents user lockouts during server outages."
+      },
+      {
+        "id": "b",
+        "text": "Enable shadow mode first to observe live verdicts and tune false-positive policy blocks before switching enforcement to blocking."
+      },
+      {
+        "id": "c",
+        "text": "Allow files whose sensitivity labels return unreadable or unchecked so encrypted archives never trigger false-positive upload blocks."
+      },
+      {
+        "id": "d",
+        "text": "Switch failure handling to block requests when the security server times out or trips its circuit breaker once enforcement begins."
+      },
+      {
+        "id": "e",
+        "text": "Turn off verdict enforcement completely during initial testing so the security server receives sampled traffic without blocking users."
+      }
+    ],
+    "correct": [
+      "b",
+      "d"
+    ],
+    "explanation": "Shadow mode sends live prompts and tool calls to your AI security server and logs its verdicts without blocking traffic, allowing teams to measure block rates and tune false-positive rules against real workflows before enforcing. When transitioning to active enforcement for high-risk or irreversible actions, teams must explicitly switch failure handling from the default fail-open setting (Allow the request) to fail-closed (Block the request) so timeouts, unreachable endpoints, or a tripped circuit breaker halt uninspected requests rather than letting them bypass policy.",
+    "distractorNotes": {
+      "a": "Allowing requests on error is fail-open; if the security server fails or trips the circuit breaker, sensitive or irreversible actions proceed uninspected.",
+      "c": "Permitting unreadable or unchecked sensitivity labels creates a false-negative bypass where users can encrypt files or trigger read failures to evade DLP rules.",
+      "e": "When Enforce verdicts is turned off, Anthropic never contacts the AI security server and no traffic is inspected or logged for policy tuning."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration",
+    "sourceNote": "Use shadow mode to tune false positives, then set failure handling to block on errors",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-runtime-guardrails-and-production-security-005",
@@ -405,39 +410,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "runtime-guardrails-and-production-security",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An organization enables CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 across unattended CI/CD runners to prevent prompt injection attacks from extracting secrets through spawned processes. A developer investigates which environment variables remain accessible to scripts and subprocesses executed by the Bash tool under this configuration. What is the behavior of the subprocess environment scrub?",
+    "stem": "A healthcare team builds a HIPAA-ready Claude API agent that uses strict tool schemas to extract patient details and calls server-side code execution to normalize dates. Why must the team revise both the schema design and the tool selection before handling regulated patient data?",
     "options": [
       {
         "id": "a",
-        "text": "It replaces all inherited subprocess environment variables with empty strings, forcing scripts to read local files."
+        "text": "Strict tool schemas force prompts onto standard 30-day retention, while server-side code execution requires separate BAA execution per workspace."
       },
       {
         "id": "b",
-        "text": "It scrubs all variables matching credential patterns, including GitHub tokens, breaking CLI tools like gh."
+        "text": "Structured output grammars bypass organization-level encryption at rest, whereas server-side code execution sends data to third-party subprocessors."
       },
       {
         "id": "c",
-        "text": "It blocks subprocess creation whenever the parent environment contains API keys or database strings."
+        "text": "Strict JSON schemas are cached separately without PHI safeguards, and server-side code execution is ineligible under HIPAA readiness."
       },
       {
         "id": "d",
-        "text": "It strips credentials matching secret names or values while keeping GitHub tokens and proxy variables."
+        "text": "Tool definitions cannot include regex patterns under HIPAA readiness, while code execution is automatically allowed if ZDR is also enabled."
       }
     ],
     "correct": [
-      "d"
+      "c"
     ],
-    "explanation": "Setting CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1 causes Claude Code to strip credentials from child subprocess environments (Bash commands, hooks, and stdio MCP servers) based on variable names and value heuristics (such as database passwords and API tokens). However, it intentionally preserves GitHub tokens (such as GITHUB_TOKEN and GH_TOKEN) and proxy variables so standard development workflows and GitHub CLI utilities continue to function.",
+    "explanation": "Under Anthropic's PHI handling guidelines, JSON schemas used for structured outputs or strict tool use are compiled into grammars and cached separately from message content, so they do not receive the same PHI protections as prompts and responses. Patient-specific information must never appear in schema property names, enum or const values, or pattern regexes. Additionally, server-side code execution is not HIPAA-eligible (retaining container data for up to 30 days) and is blocked with a 400 error for HIPAA-enabled organizations.",
     "distractorNotes": {
-      "a": "The environment scrub selectively targets credential patterns rather than clearing the entire process environment table.",
-      "b": "Claude Code specifically preserves GitHub tokens (such as GITHUB_TOKEN and GH_TOKEN) so that developer utilities and git operations function without disruption.",
-      "c": "The scrub sanitizes child process environment variables before execution rather than blocking command invocation."
+      "a": "Strict tool schemas do not disable HIPAA protections on message content (only the compiled schema cache lacks them), and HIPAA readiness is enforced at the organization level rather than per workspace.",
+      "b": "The risk with strict schemas is that compiled grammar caches lack message-level PHI protections, and server-side code execution fails HIPAA eligibility because Anthropic retains container state, not because of external subprocessors.",
+      "d": "Regex patterns are permitted in strict schemas when they contain no PHI, and ZDR cannot make code execution eligible—nor should ZDR be combined with self-serve HIPAA readiness."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/env-vars",
-    "sourceNote": "Subprocess env scrub strips credentials while preserving GitHub tokens and proxies",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    "sourceNote": "Strict JSON schemas are cached without PHI safeguards; code execution is ineligible for HIPAA",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-runtime-guardrails-and-production-security-014",
@@ -492,37 +497,37 @@
     "domain": "runtime-guardrails-and-production-security",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A Kubernetes service is migrating from a static workspace API key to Workload Identity Federation. The Connect wizard verified the issuer, service account, and rule, and pods mount the token with federation environment variables. Yet traffic still attributes to the old key, which must be retired. What should the team do next?",
+    "stem": "A platform team configures Workload Identity Federation on Kubernetes so agent pods exchange projected OIDC tokens for short-lived service-account credentials. Even after federation rules pass validation, production telemetry shows traffic still authenticating under the legacy static API key. What explains this and how should they complete migration?",
     "options": [
       {
         "id": "a",
-        "text": "Delete the API key in Console now so the SDK falls back to federation variables on its next request."
+        "text": "Delete the static API key in Console now so the SDK fails over to the OIDC identity token."
       },
       {
         "id": "b",
-        "text": "Unset ANTHROPIC_API_KEY everywhere, confirm federation wins with ant auth status, then delete the key."
+        "text": "Static API key variables outrank federation tiers; clear keys from workload environments, verify federated auth, then revoke."
       },
       {
         "id": "c",
-        "text": "Add a CEL namespace condition to the rule, as rules without one leave the SDK on static keys."
+        "text": "Federation rules require a custom CEL expression in addition to subject claims before the SDK stops using static workspace keys."
       },
       {
         "id": "d",
-        "text": "Keep the API key mounted as the bootstrap credential sent when exchanging the identity token."
+        "text": "The SDK requires the legacy static API key mounted as a bootstrap credential during OIDC token exchange."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "The SDK resolves credentials in a fixed order, and ANTHROPIC_API_KEY sits above the federation environment variables, so a leftover key in the environment silently overrides federation even when the federation rule matches. The documented migration configures federation in parallel, checks which credential wins, unsets ANTHROPIC_API_KEY everywhere it is injected (CI secrets, container environment, shell profiles), confirms with ant auth status that the federation source now wins, and only then deletes the key. That order retires the static secret without downtime and moves traffic onto the short-lived token bound to the service account.",
+    "explanation": "The Anthropic SDK resolves credentials in a fixed precedence order where static API key environment variables rank above federation environment variables. A leftover static key in container configs, CI secrets, or shell profiles therefore silently overrides Workload Identity Federation even when federation rules match. A zero-downtime migration configures federation in parallel, removes the static key from every runtime injection point, confirms the workload authenticates via the federated service account, and only then deletes the static key.",
     "distractorNotes": {
-      "a": "Precedence goes to the first source that yields a credential, not to the first one the API accepts. The documented order unsets the variable before deleting the key, so deleting first risks breaking the service instead of switching it over.",
-      "c": "A rule needs at least one of subject_prefix, claims, or condition, and a CEL condition is optional. The wizard already verified that the rule matches, so the symptom points to credential precedence, not to rule matching.",
-      "d": "The SDK exchanges the identity provider's signed JWT for an Anthropic token using the jwt-bearer grant. Federation is designed to leave no static secret to mint, store in CI, rotate, or leak."
+      "a": "Credential resolution selects the highest-precedence source present rather than retrying alternatives on rejection; deleting the key before removing it from workloads risks an outage.",
+      "c": "A federation rule requires at least one of subject prefix, exact claims, or a CEL condition—CEL expressions are optional and do not affect SDK credential precedence.",
+      "d": "Federation exchanges the identity provider's signed JWT via the OAuth jwt-bearer grant with no static API key required at any stage."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation",
-    "sourceNote": "ANTHROPIC_API_KEY outranks federation; unset it, confirm with ant auth status, then delete the key",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Static API keys outrank federation env vars; clear keys and verify federation before revoking",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-runtime-guardrails-and-production-security-017",
@@ -532,42 +537,42 @@
     "domain": "runtime-guardrails-and-production-security",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Managed Agents workflow attaches one memory store of approval conventions using the default access mode. During a red-team test, a supplier email tricks the agent into writing a fraudulent pre-approval rule into the store, and later sessions follow it. Which TWO actions clean up the poisoning and prevent a repeat? (Select TWO.)",
+    "stem": "An enterprise agent attaches a shared persistent memory store of vendor approval rules using default permissions. During red-teaming, a malicious inbound email injects a fraudulent pre-approval rule into memory that subsequent sessions trust. Which TWO architectural actions remediate the incident and prevent recurrence? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Instruct the agent in its system prompt to treat memory entries as untrusted and ignore approval rules."
+        "text": "Add a system prompt directive telling the agent to treat retrieved memory entries as untrusted and ignore approval rules."
       },
       {
         "id": "b",
-        "text": "Delete the poisoned memory, which purges its version history so the planted rule cannot be recovered."
+        "text": "Delete the poisoned memory entry directly so its entire version history is purged and the planted rule cannot remain active."
       },
       {
         "id": "c",
-        "text": "Attach the conventions store as read_only and use a separate, scoped read_write store for new facts."
+        "text": "Mount shared reference stores as read-only at attachment and isolate new writes into a separate scoped memory store."
       },
       {
         "id": "d",
-        "text": "Wait for the 30-day version retention window so the planted version expires without manual cleanup."
+        "text": "Wait out the 30-day retention window so the tainted entry ages out of live memory without manual rollback."
       },
       {
         "id": "e",
-        "text": "Inspect memory versions to locate the red-team session's writes, then write the prior content back."
+        "text": "Audit immutable memory versions to identify the tainted write and overwrite the live entry with the prior clean content."
       }
     ],
     "correct": [
       "c",
       "e"
     ],
-    "explanation": "Memory stores attach with read_write access by default, and the documentation warns that when an agent processes untrusted input, a successful prompt injection can write malicious content into the store that later sessions read as trusted memory. Access is enforced at the filesystem level, so attaching shared reference material as read_only removes the write path regardless of what an email says, while a separate read_write store keeps learning possible where it is needed. For cleanup, every mutation creates an immutable memory version attributed to the session that made it; there is no dedicated restore endpoint, so the team retrieves the earlier version and writes its content back.",
+    "explanation": "Persistent memory stores attach with read-write access by default, allowing indirect prompt injections in untrusted inputs to write persistent instructions that later sessions treat as trusted context. Enforcing read-only access on shared reference stores removes the write path at the runtime boundary regardless of prompt content, while isolating new facts in a separate scoped store limits write blast radius. Because every mutation records an immutable version attributed to its session, teams remediate poisoning by auditing version history to find the tainted write and writing the clean prior snapshot back as the live content.",
     "distractorNotes": {
-      "a": "A prompt instruction is not an enforced boundary, and it would also tell the agent to disregard the legitimate conventions the store exists to supply. The read_only access mode is enforced by the filesystem.",
-      "b": "Versions belong to the store and are not deleted when the memory is deleted, which is what keeps the audit trail intact. Deleting the memory would also discard the legitimate conventions instead of restoring them.",
-      "d": "Retention applies to past versions. The live memory always returns the latest version, so the planted rule stays in force until someone writes corrected content back."
+      "a": "Prompt instructions are probabilistic and unenforceable as a security boundary, and instructing the agent to ignore approval rules defeats the purpose of the reference store.",
+      "b": "Version history belongs to the store rather than the individual memory, so deleting a memory preserves its audit versions while erasing legitimate approval rules instead of restoring them.",
+      "d": "Version retention governs historical snapshots only; the live memory always serves the latest version until clean content is explicitly written back."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/managed-agents/memory",
-    "sourceNote": "Default read_write lets injections persist; read_only is filesystem-enforced; versions audit and roll back",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Enforce read-only access on shared memory stores; audit immutable versions to restore clean state",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-runtime-guardrails-and-production-security-018",

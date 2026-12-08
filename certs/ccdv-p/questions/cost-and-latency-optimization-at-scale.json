@@ -87,42 +87,42 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team runs 80,000 nightly evaluation cases through the Message Batches API. Every request shares an identical 18,000-token prefix of rubrics, schemas, and examples before a unique test input. Which two configuration choices maximize cost efficiency and cache hit rates? (Select TWO.)",
+    "stem": "A team forecasts monthly spend for a multi-turn coding agent that uses compaction and retries failed runs. Their spreadsheet multiplies median token counts by base input/output rates, yet production bills arrive three times higher. Which two modeling adjustments align the forecast with actual billing? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Pre-warm the cache across regions with a standalone batch item setting max_tokens to zero."
+        "text": "Exclude prior assistant outputs from later-turn input forecasts on cached multi-turn agent loops."
       },
       {
         "id": "b",
-        "text": "Add a cache_control block with a 1-hour duration on the shared prefix in each request."
+        "text": "Model cost per completed task across the expensive tail and retries rather than median rates."
       },
       {
         "id": "c",
-        "text": "Enable Server-Sent Events streaming on each batched request to cache intermediate tokens."
+        "text": "Project upgrade budgets by scaling per-token prices linearly across model generations without task testing."
       },
       {
         "id": "d",
-        "text": "Keep the shared prefix and cache_control block byte-identical across all batch requests."
+        "text": "Measure prompt volume from top-level input_tokens alone whenever prompt caching is active on turns."
       },
       {
         "id": "e",
-        "text": "Split the suite into 80,000 single-item batches submitted sequentially for serial caching."
+        "text": "Price uncached input, cache writes by TTL, cache reads, output, and compaction iterations separately."
       }
     ],
     "correct": [
       "b",
-      "d"
+      "e"
     ],
-    "explanation": "The Message Batches API fully supports prompt caching, and the 50 percent batch discount stacks with prompt caching read discounts. To maximize cache hits across asynchronous batch requests, every request must include an identical cache_control block on the shared prefix. Furthermore, because batch processing is asynchronous and batches commonly take longer than five minutes to complete, configuring the extended 1-hour cache duration prevents cache entries from expiring between concurrent worker evaluations, yielding substantially higher hit rates.",
+    "explanation": "Cost modeling must evaluate cost per completed task rather than raw per-token rates, pricing failed runs, retries, and the expensive tail instead of only the median. In addition, each response must price all five billing categories at their distinct rates—uncached input, 5-minute cache writes at 1.25x, 1-hour cache writes at 2x, cache reads, and output—and sum over usage.iterations when compaction is enabled because compaction tokens are omitted from top-level usage totals.",
     "distractorNotes": {
-      "a": "Cache pre-warming using max_tokens set to zero is explicitly unsupported inside the Message Batches API, as batch items require max_tokens of at least one and ephemeral entries would likely expire.",
-      "c": "Streaming via Server-Sent Events is an unsupported parameter in the Message Batches API, as batch results are returned as aggregated downloadable files rather than live streams.",
-      "e": "Splitting work into single-item batches defeats batch throughput advantages and increases management overhead without improving cache hit rates."
+      "a": "Prompt caching discounts repeated prefixes rather than stopping resends; every turn resends prior assistant outputs as input tokens on later turns.",
+      "c": "Work per task and tokenization differ across models—the same text uses about 30% more tokens on Claude 4.7 and later models, and a more capable model can finish a task with less work—so linear per-token scaling without task testing misforecasts spend.",
+      "d": "Top-level input_tokens counts only uncached tokens after the last breakpoint, omitting cache-read and cache-creation tokens that dominate multi-turn agent billing."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
-    "sourceNote": "Batches API discounts stack with prompt caching; 1-hour cache duration is recommended because batches can take longer than 5 minutes",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+    "sourceNote": "Compare models on cost per completed task and price all five token tiers across usage.iterations",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-cost-and-latency-optimization-at-scale-006",
@@ -132,7 +132,7 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support platform handles 300,000 tickets daily: 80% are simple status or policy questions, 15% need multi-step tool use, and 5% involve complex disputes. Routing every ticket to Claude Opus 4.6 causes excessive spend. Which routing strategy lowers cost while preserving resolution quality?",
+    "stem": "A support platform handles 300,000 tickets daily: 80% are simple status or policy questions, 15% need multi-step tool use, and 5% involve complex disputes. Routing every ticket to Claude Opus causes excessive spend. Which routing strategy lowers cost while preserving resolution quality?",
     "options": [
       {
         "id": "a",
@@ -144,25 +144,25 @@
       },
       {
         "id": "c",
-        "text": "Run Haiku and Opus in parallel per ticket, compare outputs with embeddings, and discard one."
+        "text": "Run Haiku as the executor with an Opus advisor tool attached, leaving the prompt unchanged."
       },
       {
         "id": "d",
-        "text": "Move all tickets permanently to Haiku with high thinking effort for complex legal disputes."
+        "text": "Move all tickets permanently to Haiku and raise thinking effort to high for complex disputes."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Model selection is one of the primary levers on the cost-to-intelligence frontier. High-volume, straightforward workloads should be routed to Claude Haiku, which provides rapid responses at a fraction of the cost. Multi-step agentic workflows and tool use perform efficiently on Claude Sonnet, while Claude Opus is reserved for the small fraction of requests requiring deep reasoning, nuanced policy judgment, or complex dispute analysis. Tiered routing matches task complexity to model capability, dramatically cutting overall spend without degrading resolution accuracy.",
+    "explanation": "Choosing the model per request places each workload slice along the cost-to-intelligence frontier, where capability and cost rise from Claude Haiku through Claude Sonnet to Claude Opus. Routing the 80% simple queries to Haiku captures its low cost on straightforward high-volume work, sending the 15% multi-step tool tasks to Sonnet avoids Opus rates on moderate work, and reserving Opus for the 5% complex disputes protects quality on the hardest tail.",
     "distractorNotes": {
-      "b": "Truncating output tokens on Opus does not eliminate the substantial input token processing costs of large system prompts and conversation histories across 300,000 tickets.",
-      "c": "Executing multiple models concurrently on every single ticket multiplies baseline inference costs and adds latency overhead rather than optimizing operational spend.",
-      "d": "Claude Haiku is optimized for lightweight tasks and rapid routing; relying on it for nuanced legal dispute interpretation introduces unacceptable risk of quality degradation."
+      "b": "Prompt caching discounts repeated prefixes, but max_tokens caps output invisibly without making the model economize; capped turns risk discarding or truncating output while still billing, and Opus rates remain on the 80% simple slice.",
+      "c": "An advisor only helps when consulted; adding the advisor tool attaches roughly 1,000 definition tokens per request, and without a prompt encouraging escalation Haiku can fail to consult Opus on hard disputes while still paying the tool overhead.",
+      "d": "Haiku suits high-volume, checkable workloads at low cost, but its capability trails higher model tiers on harder tasks, so routing complex disputes permanently to Haiku even at high effort risks degrading resolution quality."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
-    "sourceNote": "Match task complexity to model tier on the cost-to-intelligence frontier, delegating bulk work to lower-cost models",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Choose the model per request along the cost-to-intelligence frontier (Haiku < Sonnet < Opus) based on task complexity",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-cost-and-latency-optimization-at-scale-007",
@@ -172,37 +172,37 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Users of a coding copilot see UI freezes while waiting for code explanations. Profiling shows the backend waits for the entire Messages API call to finish before returning JSON to the client, causing Time to First Token over four seconds. Which change best reduces perceived latency?",
+    "stem": "A team enables Messages API streaming on a workflow that generates structured incident summaries. Time to First Token drops below one second, yet end-to-end workflow latency barely changes because downstream automation waits for the complete response. Which action reduces total completion latency without truncating summaries?",
     "options": [
       {
         "id": "a",
-        "text": "Switch client transport to WebSockets while keeping non-streaming API calls on the backend."
+        "text": "Buffer streamed chunks on the backend proxy and deliver the final summary over WebSockets."
       },
       {
         "id": "b",
-        "text": "Pre-warm prompt cache entries on the backend before each user keystroke to cut input delay."
+        "text": "Trim redundant prompt context, ask for concise output, and use a faster model or lower effort."
       },
       {
         "id": "c",
-        "text": "Enable Server-Sent Events streaming and forward content_block_delta events to the client."
+        "text": "Set a tight max_tokens cap so the model stops generating each incident summary sooner."
       },
       {
         "id": "d",
-        "text": "Lower max_tokens to 64 so generation finishes earlier and returns the full JSON response faster."
+        "text": "Disable streaming and switch back to synchronous requests while keeping the same model and prompt."
       }
     ],
     "correct": [
-      "c"
+      "b"
     ],
-    "explanation": "Streaming with stream: true delivers model responses incrementally over Server-Sent Events (SSE) as tokens are generated. Forwarding content_block_delta text events directly to the client interface allows users to view partial responses immediately, reducing perceived latency and Time to First Token (TTFT) to hundreds of milliseconds even though total completion time remains unchanged.",
+    "explanation": "Streaming lowers Time to First Token by delivering early tokens incrementally for perceived responsiveness, but it does not reduce baseline total completion time when a downstream step waits for the full response. Total latency is governed by how many tokens the model must process and generate and how fast the model runs, so trimming unneeded input context, prompting for concise summaries, and choosing a faster model such as Claude Haiku at lower effort cuts total latency without cutting output short.",
     "distractorNotes": {
-      "a": "Changing network transport between the client and backend does not reduce backend processing delays if the server still waits for the entire API response before emitting data.",
-      "b": "Pre-warming the cache reduces input processing time for repeated static prefixes but does not stream output tokens incrementally as they are generated.",
-      "d": "Artificially truncating max_tokens cuts off code explanations prematurely without addressing the fundamental delay in delivering the first generated token."
+      "a": "Changing transport or buffering chunks between backend and client does not accelerate model prompt processing or token generation.",
+      "c": "Lower max_tokens acts as a hard cutoff that truncates summaries mid-sentence or mid-word rather than making the model write concisely.",
+      "d": "Disabling streaming removes incremental delivery without changing prompt size, output length, effort, or model speed, so total completion time stays the same."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/streaming",
-    "sourceNote": "Streaming with SSE delivers content_block_delta events incrementally, reducing perceived latency and TTFT",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
+    "sourceNote": "Streaming reduces perceived TTFT; total latency depends on model speed, effort, and prompt/output token counts",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-cost-and-latency-optimization-at-scale-008",
@@ -257,37 +257,37 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A client streams Messages API responses to run local tools as soon as Claude invokes them. To call a tool, the client must reconstruct the function name and arguments from the Server-Sent Events stream. Which event sequence and payload types assemble the complete tool call?",
+    "stem": "A B2B SaaS vendor runs a Claude API integration for 40 enterprise tenants under one organization. One tenant's runaway loop exhausted the shared organization spend cap, blocking all other tenants. Which workspace governance design isolates tenant budgets and prevents one tenant from starving others?",
     "options": [
       {
         "id": "a",
-        "text": "A message_start with the tool name, message_delta events with partial JSON chunks, then message_stop."
+        "text": "Share the default workspace across tenants using separate API keys and Console email spend notifications."
       },
       {
         "id": "b",
-        "text": "content_block_start with type tool_use, content_block_delta with input_json_delta, then content_block_stop."
+        "text": "Enforce per-tenant API budgets programmatically through the Spend Limits API scoped to each tenant key."
       },
       {
         "id": "c",
-        "text": "content_block_start with the tool name, then one content_block_delta carrying the parsed argument dictionary."
+        "text": "Configure workspace spend limits above the organization cap so tenant bursts draw on separate headroom."
       },
       {
         "id": "d",
-        "text": "content_block_start with type tool_use, content_block_delta with text_delta chunks, then content_block_stop."
+        "text": "Isolate each tenant in a dedicated workspace with scoped keys, spend caps, and rate limits."
       }
     ],
     "correct": [
-      "b"
+      "d"
     ],
-    "explanation": "When streaming tool calls, the API emits a content_block_start event where the block type is tool_use, providing the tool's id and name. Subsequent content_block_delta events for that block index carry deltas of type input_json_delta containing partial JSON string fragments. The client buffers and concatenates these fragments until receiving content_block_stop for that block index, at which point the assembled JSON string can be parsed into the complete tool arguments.",
+    "explanation": "Workspaces isolate API keys, usage, rate limits, files, and batches under one organization, and each organization supports up to 1,000 non-default workspaces by default. Assigning each tenant a dedicated workspace with workspace-scoped keys and custom monthly spend and rate limits keeps each tenant below the organization's caps, preventing a single runaway loop from exhausting the shared organization cap or starving other tenants.",
     "distractorNotes": {
-      "a": "The message_start event initializes top-level message metadata with empty content, and tool call payloads arrive incrementally inside content block events rather than in message_delta events.",
-      "c": "Streaming tool calls emit argument data incrementally as partial JSON string fragments across multiple delta events rather than delivering a pre-parsed argument dictionary in a single delta event.",
-      "d": "Tool call argument fragments are emitted in content_block_delta events with a delta type of input_json_delta carrying partial_json, whereas text_delta is used exclusively for text blocks."
+      "a": "Email notifications do not enforce hard spend caps, and sharing the default workspace leaves tenants sharing limits while default-workspace spend limits do not stop all usage types.",
+      "b": "The Spend Limits API applies only to Claude Enterprise organizations for member budgets and is not available to Claude Platform Console organizations or API keys.",
+      "c": "Workspace limits can only restrict a workspace below the organization's limits; organization-wide limits always apply even if workspace limits sum to more."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/streaming",
-    "sourceNote": "Tool streaming emits content_block_start with tool_use, content_block_delta with input_json_delta, and content_block_stop",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+    "sourceNote": "Workspace limits: isolate workloads in dedicated workspaces with scoped keys, spend limits, and rate limits below org caps",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-cost-and-latency-optimization-at-scale-010",
@@ -297,37 +297,37 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A chat bot places cache_control on the latest user message each turn. Despite identical instructions and tool definitions, every turn records a new cache write and zero cache reads. Inspection shows the system prompt prepends the current server timestamp at the start. Why does caching fail?",
+    "stem": "An agent sends 40,000 tokens of static tools, system instructions, and reference documents alongside a live timestamp and user query, with caching placed on the final block. Logs show full cache writes and zero reads each turn. Which restructuring fixes cache reuse?",
     "options": [
       {
         "id": "a",
-        "text": "Automatic lookback stops because breakpoints on user messages only check five prior blocks."
+        "text": "Place tools and static instructions before the cache breakpoint, and append the live timestamp after."
       },
       {
         "id": "b",
-        "text": "Placing a breakpoint on a user message invalidates prior system prompt and tool cache entries."
+        "text": "Keep the timestamp at the end of the system prompt and place the breakpoint on the first user turn."
       },
       {
         "id": "c",
-        "text": "Changing opening content alters the cumulative prefix hash, so the twenty-block lookback misses."
+        "text": "Include the timestamp in each user turn, then strip earlier timestamps from history on follow-up turns."
       },
       {
         "id": "d",
-        "text": "The API requires manual cache eviction headers before requests can match earlier turn prefixes."
+        "text": "Switch to top-level automatic caching to isolate changing timestamp blocks from the cached prefix hash."
       }
     ],
     "correct": [
-      "c"
+      "a"
     ],
-    "explanation": "Cache entries are indexed by a cumulative cryptographic hash of all tokens from the start of the request up to the cache breakpoint. While the system walks backward up to twenty blocks from a breakpoint looking for matching entries written by earlier requests, it is looking for exact prefix matches. Because the opening timestamp changes on every request, the prefix hash diverges at the very first block, meaning no earlier write will ever match regardless of lookback depth.",
+    "explanation": "Prompt caches match cumulative prefix hashes in order from tools to system prompt to messages up to the cache breakpoint. Placing all static content—tools, system instructions, and reference documents—before the breakpoint and appending the changing live timestamp after it keeps the static prefix byte-identical across requests so subsequent turns read it from cache.",
     "distractorNotes": {
-      "a": "The lookback window for prompt caching is twenty content blocks across all supported message types, not five blocks.",
-      "b": "Setting a breakpoint on a user turn does not invalidate system entries; downstream breakpoints build upon valid upstream prefix entries if the prefix remains unchanged.",
-      "d": "There is no manual cache eviction API; cached entries expire automatically after inactivity according to their configured time-to-live."
+      "b": "Because prefixes are evaluated cumulatively in tools, system, and messages order, placing a changing timestamp anywhere in the system prompt invalidates downstream message breakpoints.",
+      "c": "Stripping or rewriting earlier user turns alters the append-only conversation history and changes the cumulative prefix hash on every subsequent request.",
+      "d": "Automatic caching places the breakpoint on the last cacheable block, so if the final block contains a live timestamp it still misses and writes every turn."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
-    "sourceNote": "Cache hashes are cumulative from prompt start; changing opening content causes all subsequent lookback checks to miss",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Structuring your prompt: place static tools and instructions before breakpoints, and put changing metadata after",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-cost-and-latency-optimization-at-scale-011",
@@ -337,37 +337,37 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An API gateway performs real-time intent and sentiment classification on chat messages before routing them to workers, under a 250-millisecond p95 latency budget. Which model and configuration gives the lowest latency and cost while reliably classifying queries?",
+    "stem": "A latency-sensitive classification service runs a thinking-enabled Claude model at high effort and enforces a small max_tokens cap to force quick replies. Traces show p95 latency still misses target, and some responses finish with no text output. Which change fixes both issues?",
     "options": [
       {
         "id": "a",
-        "text": "Claude Opus with default thinking effort and SSE streaming for classification tokens."
+        "text": "Tighten max_tokens further so the model skips internal thinking blocks and emits classification text immediately."
       },
       {
         "id": "b",
-        "text": "Claude Sonnet with high thinking effort and prompt caching on the classification taxonomy."
+        "text": "Switch thinking display to omitted so hidden reasoning tokens stop counting toward the output cap."
       },
       {
         "id": "c",
-        "text": "Claude Haiku with high thinking effort and a 64-token max_tokens limit for deeper reasoning."
+        "text": "Lower the effort level to scale down thinking depth and raise max_tokens enough for visible text."
       },
       {
         "id": "d",
-        "text": "Claude Haiku with low thinking via output_config, a small max_tokens limit, and concise prompts."
+        "text": "Enable response streaming while keeping high effort and the tight max_tokens cap to finish earlier."
       }
     ],
     "correct": [
-      "d"
+      "c"
     ],
-    "explanation": "For time-sensitive applications requiring the fastest response times, Claude Haiku offers the lowest baseline latency and token costs. Configuring low thinking effort via output_config minimizes internal reasoning tokens, while concise prompting and an appropriate max_tokens limit keep output generation minimal. This combination reliably meets tight sub-second latency budgets for straightforward classification tasks.",
+    "explanation": "Because max_tokens is a strict limit that includes all thinking tokens generated in the turn, setting a small cap at high effort lets internal reasoning consume the entire budget before any visible text is emitted. Lowering effort scales down how deeply and how often the model thinks (reducing both latency and token spend), while giving max_tokens enough headroom prevents responses from stopping before emitting text.",
     "distractorNotes": {
-      "a": "Claude Opus is designed for complex reasoning and carries higher baseline latency and token cost, making it incapable of meeting a 250-millisecond p95 latency budget.",
-      "b": "High thinking effort causes Claude Sonnet to generate substantial internal reasoning tokens before emitting output, resulting in latency that exceeds the 250-millisecond budget.",
-      "c": "Enabling high thinking effort forces extended reasoning token generation, which dramatically inflates latency and exhausts small max_tokens limits before output is emitted."
+      "a": "Reducing max_tokens does not suppress thinking or make the model economize; it simply cuts off generation even earlier during internal reasoning.",
+      "b": "Setting thinking display to omitted only skips returning or streaming summarized thinking text; full thinking tokens are still generated, billed, and counted toward max_tokens.",
+      "d": "Streaming delivers output chunks incrementally rather than reducing total generation work, so high effort still generates deep thinking first and exhausts the small max_tokens cap."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
-    "sourceNote": "For time-sensitive applications, use Claude Haiku at low effort with constrained max_tokens to minimize response latency",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+    "sourceNote": "Thinking and effort: lower effort scales down thinking and latency; max_tokens is a strict cap that includes thinking",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-cost-and-latency-optimization-at-scale-012",
@@ -417,36 +417,36 @@
     "domain": "cost-and-latency-optimization-at-scale",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support platform routes each turn between a small and large model based on complexity, while sharing a 20,000-token cached prefix. After launch, input spend rose 40%. Turns after a model switch report cache_miss_reason type model_changed and near-zero cache_read_input_tokens. Which change fixes the cause?",
+    "stem": "A multi-turn support agent caches a 30,000-token knowledge base and routes each turn independently between a fast model and a frontier model based on turn complexity. Turns complete within seconds, yet usage telemetry shows repeated full cache writes and low cache reads. What resolves the cache misses?",
     "options": [
       {
         "id": "a",
-        "text": "Route once per conversation instead of per turn, keeping each conversation on one model."
+        "text": "Switch the prefix from the 5-minute cache to the 1-hour lifetime across model transitions."
       },
       {
         "id": "b",
-        "text": "Switch the shared prefix to the 1-hour cache TTL to prevent 5-minute entry expiration."
+        "text": "Keep per-turn routing and place an explicit cache breakpoint directly on the knowledge-base block."
       },
       {
         "id": "c",
-        "text": "Move dynamic per-turn values out of the system prompt and into the user message."
+        "text": "Align system prompts and tool definitions byte-for-byte across models to share cached prefixes."
       },
       {
         "id": "d",
-        "text": "Pass the last same-model response ID as previous_message_id to target a matching entry."
+        "text": "Classify complexity once at session start and hold the chosen model constant across turns."
       }
     ],
     "correct": [
-      "a"
+      "d"
     ],
-    "explanation": "Cache diagnostics reports the earliest point where a request diverged from the previous one. model_changed means the model differs from the previous request, typically because a router, A/B test or fallback selected a different model, and the cache is per-model. Every escalation and every drop-back therefore pays to process the 20,000-token prefix again instead of reading it from cache. The documented fix is to hold the model constant within a cached conversation, so routing decided once per conversation keeps the prefix readable.",
+    "explanation": "Prompt caches are isolated per model, so switching models between turns—whether escalating or dropping back—forces the new model to re-write the entire 30,000-token prefix instead of reading from cache. Routing once at conversation start and holding the model constant across turns preserves cache locality and keeps subsequent turns on cache reads.",
     "distractorNotes": {
-      "b": "Expiry shows up as diagnostics null with low cache reads, meaning the requests matched but no entry remained; a model_changed result says the request itself changed, which a longer duration does not fix.",
-      "c": "That is the remedy for system_changed. Diagnostics report the earliest divergence only, and here it is the model; the system prompt is not what changed.",
-      "d": "previous_message_id only selects which stored fingerprint the comparison runs against; it does not influence which cache entry is read, so it would change the report without changing the miss."
+      "a": "Consecutive turns already arrive within seconds inside the 5-minute lifetime; misses come from cross-model isolation rather than cache expiration.",
+      "b": "Explicit breakpoints still create separate per-model cache entries, so a turn routed to another model still misses and writes a fresh entry.",
+      "c": "Even byte-identical tools, system prompts, and message histories cannot be shared across different models because cache entries are scoped per model."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
-    "sourceNote": "Cache miss reason types: model_changed (router or fallback picked another model; cache is per-model; hold the model constant)",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Cache miss reason types: cache storage is per-model; hold the model constant within a cached conversation",
+    "sourceCheckedAt": "2026-12-07"
   }
 ]

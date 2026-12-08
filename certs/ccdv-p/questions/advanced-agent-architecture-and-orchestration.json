@@ -7,37 +7,37 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research agent on the Messages API makes many tool calls per session. With server-side tool result clearing and a low trigger threshold, clearing fires almost every turn for only a few thousand tokens. Input cost rose and cache reads dropped. Which change best fixes this cost regression?",
+    "stem": "A research agent runs 30-turn tool sessions with prompt caching enabled. Server-side tool result clearing triggers at a low token count, firing almost every turn to drop only a few thousand tokens. Input spend climbs as cache reads collapse. Which policy change fixes this regression?",
     "options": [
       {
         "id": "a",
-        "text": "Disable prompt caching for these sessions to avoid paying for invalidated cache writes."
+        "text": "Disable prompt caching for tool-heavy sessions so frequent clearing stops causing repeated cache writes."
       },
       {
         "id": "b",
-        "text": "Edit history in the application before each request so the API sees an unchanged prefix."
+        "text": "Trim old tool results client-side before sending requests so prompts stay below the clearing trigger."
       },
       {
         "id": "c",
-        "text": "Set clear_at_least to require each clearing pass to remove a substantial minimum of tokens."
+        "text": "Require each clearing pass to reclaim a large minimum token batch before invalidating the cache."
       },
       {
         "id": "d",
-        "text": "Switch to thinking block clearing to free context while keeping the prompt cache intact."
+        "text": "Clear earlier thinking blocks each turn instead of tool results to shrink prompts without cache misses."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Tool result clearing invalidates the cached prompt prefix whenever content is cleared, so each clearing pass incurs a fresh cache write. Clearing a few thousand tokens nearly every turn pays that write repeatedly for little context gained. The documented remedy is to clear enough tokens per pass to make the invalidation worthwhile, which the clear_at_least parameter enforces; later requests then reuse the newly cached prefix.",
+    "explanation": "Tool result clearing invalidates the cached prompt prefix whenever content is cleared, incurring a cache write on that pass. Triggering clearing nearly every turn for a few thousand tokens repeatedly pays cache-write costs for minimal context relief. Requiring a substantial minimum token threshold per pass (configured via clear_at_least) ensures clearing fires less often in larger batches, letting subsequent turns reuse the newly cached prefix.",
     "distractorNotes": {
-      "a": "Plausible because clearing does invalidate the cache, but abandoning caching removes the read savings entirely; the documented fix is to clear less often in larger amounts.",
-      "b": "Editing earlier turns client-side still changes the prompt prefix the API sees, so it invalidates the cache just the same, and it gives up the server-side mechanism.",
-      "d": "Thinking block clearing preserves the cache only while thinking blocks are kept; clearing them invalidates the cache at that point, and it does not target tool results."
+      "a": "Abandoning prompt caching eliminates cache-read savings across all non-clearing turns rather than amortizing cache writes over fewer, larger clearing passes.",
+      "b": "Editing earlier conversation turns client-side still changes the prompt prefix seen by the API, invalidating the cache and also risking preserved thinking blocks.",
+      "d": "Thinking block clearing preserves the prompt cache only while thinking blocks remain kept; clearing them invalidates the cache at that clearing point and does not remove bulky tool results."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
-    "sourceNote": "Context editing and prompt caching: tool result clearing invalidates cached prefixes; use clear_at_least",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Context editing and prompt caching: tool result clearing invalidates prefixes; set clear_at_least so each pass clears enough tokens",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-002",
@@ -292,37 +292,37 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Agent SDK payment agent calls an in-process custom MCP tool (process_supplier_payment), and the payment API returns HTTP 503. How should the tool handler report this failure so Claude can decide to retry or escalate without breaking the agent loop?",
+    "stem": "A platform team runs a Python service on its own cluster to analyze repositories, edit patches, and enforce custom approval hooks. It currently spawns headless CLI subprocesses per turn, creating brittle process management. The team needs built-in coding tools and hooks inside its own Python process without a hosted harness. Which choice fits?",
     "options": [
       {
         "id": "a",
-        "text": "Throw an uncaught exception from the handler to abort the session and stop further tool calls."
+        "text": "Keep spawning headless CLI subprocesses per turn and wrap each call in retry and file-lock scripts."
       },
       {
         "id": "b",
-        "text": "Return an HTTP 200 mock payload with an empty settlement ID so the loop ends cleanly."
+        "text": "Switch to the Client SDK and rebuild file editing, bash execution, hooks, and session tracking."
       },
       {
         "id": "c",
-        "text": "Suppress the error and return an empty text block so Claude assumes the payment succeeded."
+        "text": "Move to Managed Agents so Anthropic hosts the agent harness and executes the tool loop remotely."
       },
       {
         "id": "d",
-        "text": "Return a tool result with isError: true explaining the 503 status and retry guidance."
+        "text": "Adopt the Agent SDK to embed Claude Code tools, hooks, and sessions inside Python."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "In the Claude Agent SDK custom tool architecture, an error in a tool handler does not crash the agent loop. Catching the error and returning an object with `isError: true` (or `is_error: True` in Python) signals to Claude that the call failed rather than returning valid data, and allows the developer to compose an informative error message explaining the 503 status and suggesting next steps (such as retrying). Uncaught throws yield raw exception messages, while returning mock data or empty text misleads the model into believing the action succeeded.",
+    "explanation": "The Agent SDK embeds Claude Code's agent loop, built-in tools, permissions, sessions, and hooks directly inside a Python or TypeScript process you operate. Using the Client SDK forces you to implement built-in coding tools, hook lifecycle handling, and session management yourself, while Managed Agents shifts loop execution to an Anthropic-hosted harness. Subprocess CLI invocations target languages other than Python or TypeScript.",
     "distractorNotes": {
-      "a": "An uncaught throw in a custom tool handler surfaces a raw exception string to Claude rather than crashing the SDK process, but it deprives Claude of structured guidance on how to recover or retry.",
-      "b": "Returning mock success data misleads Claude into assuming the payment succeeded, which corrupts downstream accounting and prevents appropriate retry handling.",
-      "c": "Suppressing the error and returning an empty string hides the 503 failure from Claude, leading the model to hallucinate or report an unverified settlement."
+      "a": "Wrapping headless CLI subprocesses in shell scripts treats symptoms rather than removing subprocess IPC fragility, and subprocess execution is meant for languages without native Agent SDK support.",
+      "b": "The Client SDK provides direct Claude API access where you build the tool loop yourself, discarding Claude Code's built-in file tools, permission system, hooks, and session management.",
+      "c": "Managed Agents uses an Anthropic-hosted agent harness to run the loop remotely rather than embedding the agent loop inside the team's own Python worker process."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
-    "sourceNote": "Custom tool error handling: catch errors and return isError: true with a descriptive message for Claude to react without breaking the loop",
-    "sourceCheckedAt": "2026-11-19"
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/overview",
+    "sourceNote": "Compare Agent SDK, Client SDK, CLI, and Managed Agents: Agent SDK embeds tools, hooks, and sessions in Python/TS",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-009",
@@ -332,37 +332,37 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A Claude Agent SDK migration agent runs a thirty-step database schema conversion. At step 18, its ephemeral container crashes out of memory and reschedules on a new host. How should the team resume from step 18 without losing history or re-running earlier steps?",
+    "stem": "An autoscaled Agent SDK worker fleet runs multi-step database migrations across ephemeral containers. When a container is evicted at step 18 and rescheduled onto a different node, local disk vanishes. How should the team enable another host to resume from step 18 with full context?",
     "options": [
       {
         "id": "a",
-        "text": "Implement an external SessionStore adapter (append and load) on a shared store, and resume by session ID."
+        "text": "Mirror session transcripts to a shared external store via an adapter and resume by session ID."
       },
       {
         "id": "b",
-        "text": "Set persistSession: false in the SDK options to keep all state in process memory across container restarts."
+        "text": "Disable local transcript writes so session history stays in process memory instead of local disk."
       },
       {
         "id": "c",
-        "text": "Re-run the migration prompt from step 1 on the new container and instruct Claude to skip existing tables."
+        "text": "Enable local file checkpointing on container disk and restart the migration prompt from step 1."
       },
       {
         "id": "d",
-        "text": "Keep session history in local files under ~/.claude/projects/ and rely on ephemeral container mounts across rescheduling."
+        "text": "Keep default local transcript files under the user config directory and continue latest on restart."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "By default, the Claude Agent SDK writes session transcripts to local JSONL files under `~/.claude/projects/`, which do not survive container restarts or multi-host rescheduling. Implementing a `SessionStore` adapter with `append` and `load` methods allows the SDK to mirror session transcripts to an external datastore (such as an object store, key-value store, or database). When the worker container restarts on another host, passing the stored session ID to `resume` restores full conversation context and execution state.",
+    "explanation": "By default, the Agent SDK persists session transcripts to local JSONL files, which are lost when an ephemeral container is evicted and rescheduled onto a new host. Implementing a `SessionStore` adapter mirrors transcript batches via `append` to an external store (object store, key-value store, or database) and restores them via `load` when another host resumes by session ID from a matching working directory.",
     "distractorNotes": {
-      "b": "Setting persistSession: false keeps the session in memory only, which guarantees complete data loss when the container process terminates.",
-      "c": "Restarting from step 1 wastes tokens re-evaluating prior steps and risks partial state corruption or schema lock contention.",
-      "d": "Local filesystem paths under ~/.claude/projects/ are ephemeral to the specific container and do not survive rescheduling onto a different host."
+      "b": "Disabling local persistence keeps session state strictly in process memory, guaranteeing total context loss when the container terminates, and conflicts with external session storage.",
+      "c": "File checkpointing writes backups only to local disk without mirroring to an external store, and restarting from step 1 loses prior reasoning and risks partial migration state.",
+      "d": "Default local transcript files are tied to the evicted container's filesystem, and continuing the latest local session finds nothing on a newly scheduled host."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/session-storage",
-    "sourceNote": "SessionStore: implement append and load to mirror transcripts to external storage for durable resume across container restarts",
-    "sourceCheckedAt": "2026-11-19"
+    "sourceNote": "SessionStore adapter mirrors transcripts to external storage so another host can resume sessions by ID",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-010",
@@ -372,37 +372,37 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Agent SDK agent modifies three modules across two turns with Edit and Write, then turn 2 tests fail with type regressions. The orchestrator must revert turn 2 file edits while keeping conversation history so Claude can see the errors and retry. How does the SDK support this?",
+    "stem": "A refactoring agent uses built-in file editing tools across two turns, then turn 2 introduces type regressions caught by tests. The orchestrator needs to revert turn 2's disk changes while keeping the error trace in conversation history so Claude can try another fix. Which design works?",
     "options": [
       {
         "id": "a",
-        "text": "Send a user message asking Claude to re-read each modified file and undo its edits in reverse order."
+        "text": "Ask Claude in a follow-up prompt to inspect recent diffs and manually undo turn 2 edits."
       },
       {
         "id": "b",
-        "text": "End the session and run git reset --hard via bash because the SDK lacks native file snapshots."
+        "text": "Rewind both the workspace files and conversation transcript to turn 1 to clear failed edits."
       },
       {
         "id": "c",
-        "text": "Call rewindFiles() with the checkpoint UUID to restore disk files while keeping conversation context."
+        "text": "Rewind files via the pre-turn-2 checkpoint while keeping transcript and test errors intact."
       },
       {
         "id": "d",
-        "text": "Call rewindFiles() to roll back disk files and drop later turns and errors from transcript memory."
+        "text": "Delegate turn 2 edits to a subagent and use main-session file checkpointing to revert them."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "The Claude Agent SDK provides file checkpointing, which automatically snapshots files modified or created via `Write`, `Edit`, or `NotebookEdit` tools at each turn, keyed by the user message's UUID. Calling `rewindFiles()` (or `rewind_files()` in Python) restores modified files to their checkpoint content and deletes newly created files on disk. Crucially, file checkpointing restores files on disk while leaving the conversation history and context intact, enabling Claude to reason over the previous attempt's failure output.",
+    "explanation": "Agent SDK file checkpointing snapshots files modified via built-in editing tools (`Write`, `Edit`, `NotebookEdit`) at each user prompt turn. Rewinding to a checkpoint (`rewindFiles()` / `rewind_files()`) restores modified files and removes newly created ones on disk while leaving conversation history intact. Because the transcript and test error messages stay in context, Claude can diagnose the regression and attempt a different fix.",
     "distractorNotes": {
-      "a": "Prompting the model to manually reverse its own edits is non-deterministic, error-prone, and consumes additional context tokens without restoring exact byte-level snapshots.",
-      "b": "The Claude Agent SDK includes native file checkpointing; relying on external git commands is unnecessary and risks wiping unstaged manual changes or repository metadata.",
-      "d": "File rewinding in the SDK restores files on disk to a previous state, but it explicitly does not rewind conversation history; transcript context remains fully intact."
+      "a": "Prompting Claude to undo its own edits is non-deterministic, consumes extra tokens, and cannot guarantee byte-exact restoration or deletion of newly created files.",
+      "b": "File checkpointing restores files on disk without rewinding conversation history; discarding error traces from context removes the diagnostic feedback Claude needs to avoid repeating the regression.",
+      "d": "Main-session file checkpointing does not track edits performed inside subagents, so delegating turn 2 modifications to a subagent bypasses file rollback."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/file-checkpointing",
-    "sourceNote": "File checkpointing: rewindFiles() restores files on disk to a checkpoint UUID while leaving conversation context intact",
-    "sourceCheckedAt": "2026-11-19"
+    "sourceNote": "File checkpointing restores disk files to a turn checkpoint while preserving conversation history; subagent edits aren't tracked",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-011",
@@ -412,42 +412,42 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A headless Claude Agent SDK access agent grants low-risk permissions automatically, but elevated database access requires security admin sign-off that can take days. The workflow must pause without keeping compute instances idle or losing context. Which TWO practices enable durable pause and resume? (Select TWO)",
+    "stem": "A headless access-provisioning agent approves low-risk requests automatically, but elevated database grants need security admin sign-off that can take two days. The system must release worker compute during the wait without losing conversation context or pending action state. Which TWO practices achieve this? (Select TWO)",
     "options": [
       {
         "id": "a",
-        "text": "Keep the container process running and execute a synchronous sleep loop polling the ticketing system every five seconds."
+        "text": "Hold the worker process running in an async sleep loop polling the approval queue every minute."
       },
       {
         "id": "b",
-        "text": "PreToolUse returns permissionDecision: \"defer\" on privileged calls, ending with stop_reason: \"tool_deferred\"."
+        "text": "Defer privileged calls in a pre-tool hook, ending the turn cleanly with session and call metadata."
       },
       {
         "id": "c",
-        "text": "Embed administrator credentials in the system prompt so the agent bypasses manual sign-off after four hours."
+        "text": "Deny privileged calls with a retry prompt so the model loops and re-requests access hourly."
       },
       {
         "id": "d",
-        "text": "Resume the session by ID after approval so the PreToolUse hook returns permissionDecision: \"allow\"."
+        "text": "Resume the session by ID after sign-off so the pre-tool hook re-evaluates and permits the call."
       },
       {
         "id": "e",
-        "text": "Discard the existing session and start a new agent instance asking the admin to re-enter employee details."
+        "text": "Discard the paused session and replay the original prompt in a fresh session once approved."
       }
     ],
     "correct": [
       "b",
       "d"
     ],
-    "explanation": "In non-interactive Claude Code and Agent SDK integrations, when a tool call requires human review or an out-of-band approval that will take longer than the session should wait, a `PreToolUse` hook can return `permissionDecision: \"defer\"`. This immediately pauses execution, ending the turn with `stop_reason: \"tool_deferred\"` and returning the session ID and deferred tool metadata without keeping compute instances running. Once approval is granted, the application resumes the session by ID; the `PreToolUse` hook fires again and returns `allow`, enabling execution to continue seamlessly.",
+    "explanation": "In headless and SDK integrations, a `PreToolUse` hook can defer privileged calls (`permissionDecision: \"defer\"`) instead of executing or denying them. The turn terminates immediately with `stop_reason: \"tool_deferred\"`, returning the session ID and pending tool call metadata while preserving the call in the transcript so compute can exit. Once the admin approves, resuming the session by ID re-fires `PreToolUse` on the deferred call so the hook can permit execution.",
     "distractorNotes": {
-      "a": "Long polling in an active container ties up compute resources, risks socket timeouts, and fails if the container restarts during the multi-day wait.",
-      "c": "Embedding administrator credentials in prompts circumvents security governance, creates severe vulnerability risks, and violates privilege separation.",
-      "e": "Discarding the session loses established context and validation history, creating friction and forcing repetitive manual data entry."
+      "a": "Keeping a worker alive to poll over a multi-day approval ties up compute, risks network timeouts, and fails if the container restarts.",
+      "c": "Denying the call forces the model to burn inference tokens looping on rejected attempts rather than cleanly suspending the turn with pending call state.",
+      "e": "Discarding the session wipes intermediate reasoning and prior tool results, forcing re-execution and risking different tool parameters on replay."
     },
     "sourceUrl": "https://code.claude.com/docs/en/hooks",
-    "sourceNote": "PreToolUse hook returns permissionDecision: \"defer\" to pause with stop_reason: \"tool_deferred\", resuming later via session ID",
-    "sourceCheckedAt": "2026-11-19"
+    "sourceNote": "PreToolUse hook defers execution to pause turn with session and deferred tool metadata, then resumes by session ID",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-012",
@@ -825,39 +825,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "advanced-agent-architecture-and-orchestration",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A design agent uses extended thinking over 18-turn sessions. Old thinking blocks accumulate over 45,000 tokens, crowding out incoming tool results. The team wants to reclaim this space during ongoing turns without editing client messages or losing Claude's visible text. Which built-in feature does this?",
+    "stem": "A triage agent runs 100,000-token cached conversations with preserved thinking across dozens of tool turns. When a ticket escalates mid-session, the app updates the top-level system prompt with new compliance rules, causing cache misses and 400 prefix-check errors. On supported models, which change preserves cache reads and thinking?",
     "options": [
       {
         "id": "a",
-        "text": "Enable server-side thinking block clearing so the API removes prior-turn thinking blocks."
+        "text": "Append the updated compliance rules inside a mid-conversation system message in the message list."
       },
       {
         "id": "b",
-        "text": "Set the thinking budget to zero on later turns to delete historical thinking blocks."
+        "text": "Strip earlier assistant thinking blocks before editing the top-level system prompt to bypass checks."
       },
       {
         "id": "c",
-        "text": "Use client interceptors to strip user turns while keeping assistant thinking blocks intact."
+        "text": "Wait until compaction triggers, then edit the top-level system prompt on that compaction request."
       },
       {
         "id": "d",
-        "text": "Disable streaming mode so thinking blocks are omitted from Messages API conversation history."
+        "text": "Prepend the escalation rules to the front of the system prompt on turns after escalation."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Claude's context editing features include server-side thinking block clearing. When enabled, the API automatically clears thinking blocks from earlier turns once that turn is complete, preserving the assistant's final text responses and tool interactions while freeing up tens of thousands of tokens of context for subsequent turns without requiring complex manual message manipulation on the client.",
+    "explanation": "Prompt caching performs a byte-exact prefix match in order: tools, system prompt, then messages. Editing the top-level system prompt mid-session invalidates the cached prefix (costing 25 to 50 times more than a mid-conversation message on tested 100,000-token sessions) and triggers 400 prefix-check errors on models with preserved thinking. On models that support mid-conversation system messages, appending a mid-conversation system message in `messages` adds new instructions while keeping cached prefixes and earlier thinking blocks intact.",
     "distractorNotes": {
-      "b": "Setting the thinking budget to zero disables extended thinking on the new turn; it does not clear thinking blocks already stored in conversation history.",
-      "c": "Stripping user prompts destroys conversational coherence and context while keeping the verbose thinking blocks that the team wanted to remove.",
-      "d": "Streaming mode controls how responses are delivered over the wire; it has no effect on whether thinking blocks are retained in conversation context."
+      "b": "Dropping earlier thinking blocks forces Claude to re-create reasoning at extra output token cost, and editing the top-level system prompt still invalidates the entire cached prefix.",
+      "c": "Anthropic testing showed that editing the top-level system prompt while returning earlier thinking blocks still triggers 400 prefix-check errors even around compaction, and still forces cache rewrites.",
+      "d": "Prepending text to the front of the system prompt alters the start of the prefix on escalation turns, invalidating all cached system and message tokens and failing prefix checks."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
-    "sourceNote": "Thinking block clearing automatically clears prior thinking blocks server-side to reclaim context capacity",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+    "sourceNote": "What breaks the cache: mid-conversation system message in messages keeps cache and preserved thinking intact vs system edits",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-025",
@@ -867,37 +867,37 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An operations agent exposes 240 tools (~60,000 tokens per request), and Claude often picks a near-duplicate from the wrong service. Four tools are used in most sessions; the rest are rare. The agent relies on prompt caching of its tool and system prefix. Which change best fixes both issues?",
+    "stem": "An operations agent exposes 240 tools totaling 60,000 schema tokens, causing frequent selection errors on near-duplicate tools. Four core tools run in almost every session, while the rest are rare. The team needs prompt-cache stability across turns. Which tool-loading architecture solves both problems?",
     "options": [
       {
         "id": "a",
-        "text": "Embed each user turn in the app and send only the 15 closest tool definitions in the tools array."
+        "text": "Filter the tool catalog per turn in application code to send only the top 15 matching definitions."
       },
       {
         "id": "b",
-        "text": "Enable server-side compaction with a low trigger so tool definitions are summarized with older turns."
+        "text": "Enable server-side compaction so unused tool definitions are summarized alongside earlier turns."
       },
       {
         "id": "c",
-        "text": "Set defer_loading on all tools, including the four common ones and search tool, so context starts empty."
+        "text": "Defer every tool in the catalog, including the four core tools and search, so context starts empty."
       },
       {
         "id": "d",
-        "text": "Add the tool search tool, defer rare tools, keep the four common ones loaded, and send the full catalog."
+        "text": "Send the full catalog with rare tools deferred for search, keeping core tools and search loaded."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "The tool search tool lets Claude discover and load tools on demand instead of holding every definition in context. Tool search typically cuts definition overhead by over 85 percent and keeps selection accuracy high, which otherwise degrades past 30–50 loaded tools. The API excludes deferred tools from the system-prompt prefix and appends each discovered tool inline as a tool_reference block, leaving the cached prefix intact. The documented practice is to keep the 3–5 most-used tools non-deferred, and every definition is still sent in the tools array because the API searches and expands them server-side.",
+    "explanation": "With tool search and deferred loading (`defer_loading: true`), you still send the full tool catalog in the request's `tools` array, but the API excludes deferred tools from the initial context prefix and expands discovered tools inline via `tool_reference` blocks, keeping the cached prefix intact. Keeping the 3–5 most frequent tools and the search tool non-deferred lets Claude invoke common tools immediately and avoids a 400 error from deferring all tools.",
     "distractorNotes": {
-      "a": "Plausible because it does shrink context, but the documented way to retrieve tools by embeddings is a custom search tool returning tool_reference blocks against a full deferred catalog. Swapping the tools array per turn changes the tool definitions at the front of the cached prefix whenever the subset changes.",
-      "b": "Compaction summarizes older conversation context; it does not reduce the number of tool definitions offered on each request, which drives both the per-request overhead and the documented drop in selection accuracy.",
-      "c": "At least one tool, normally the search tool itself, has to stay non-deferred, and a request with all tools deferred is rejected; the docs also recommend keeping the most frequently used tools loaded so Claude can call them without searching first."
+      "a": "Swapping the `tools` array per user turn alters the start of the `tools -> system -> messages` hierarchy whenever the subset changes, invalidating the entire prompt cache.",
+      "b": "Compaction summarizes older conversation message history; it does not remove tool definitions sent on every API request.",
+      "c": "At least one tool (normally the search tool itself) must remain non-deferred or the API returns a 400 error, and keeping the 3–5 most used tools loaded avoids extra search round-trips."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
-    "sourceNote": "Tool search: defer rarely used tools, keep 3–5 frequent ones loaded, send full catalog; tool_reference keeps the prefix cache",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Tool search: keep 3-5 frequent tools and search non-deferred, defer rare tools, send full catalog to preserve prefix cache",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-026",
@@ -907,42 +907,42 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A migration agent works on one repo across dozens of sessions over weeks and will switch to a newer Claude model partway through. Compaction keeps sessions within context, but each new session re-explores the repo and twice rebuilt an abandoned feature. Which TWO choices let sessions resume cleanly? (Select TWO)",
+    "stem": "A migration agent works on a large repository across dozens of sessions and will upgrade to a newer Claude model mid-project. Server-side compaction keeps turns within context limits, yet new sessions keep re-exploring files and rebuilding abandoned code. Which TWO architecture practices fix this? (Select TWO)",
     "options": [
       {
         "id": "a",
-        "text": "Enable the memory tool and rely on Anthropic to persist /memories server-side without an app handler."
+        "text": "Enable the built-in memory tool without an application backend so Anthropic stores session files."
       },
       {
         "id": "b",
-        "text": "Prepend the entire prior session transcript to the first message of every new session for full history."
+        "text": "Back the client-side memory tool with a path-validated repository store that persists across upgrades."
       },
       {
         "id": "c",
-        "text": "Add the memory tool with a handler mapping /memories to a validated, durable per-repository store."
+        "text": "Prepend full raw transcripts from earlier sessions to each new session before compaction runs."
       },
       {
         "id": "d",
-        "text": "Let Claude write ad hoc memory notes and mark features done in a progress log as soon as code is written."
+        "text": "Let each session record ad hoc notes and mark features done as soon as edits are written."
       },
       {
         "id": "e",
-        "text": "Use an initializer session for a progress log and checklist, read at start and updated after tests."
+        "text": "Use an initializer session for a progress log and checklist updated only after end-to-end tests."
       }
     ],
     "correct": [
-      "c",
+      "b",
       "e"
     ],
-    "explanation": "The memory tool lets Claude create, read and update files that persist between sessions, so it can record what it learns and read it back on demand rather than re-exploring. It is client-side: your handler maps the /memories prefix onto storage you control and must reject paths outside it. Because memory lives entirely in the application, a later conversation continues from it whenever it sends the same tools entry and the handler serves the same store. That continuity depends on the tools entry and the store rather than on the model, so it survives a model change. The documented multisession pattern adds structure: an initializer session sets up a progress log and feature checklist, each session reads them first and updates them before ending, and a feature is marked complete only after end-to-end verification. Compaction and memory are complementary: compaction keeps the active context small, and memory preserves what must survive summarization.",
+    "explanation": "The memory tool operates client-side: Claude requests operations under `/memories`, and your application executes them against path-validated storage you control. Because memory lives in your application's store rather than inside a single session or conversation history, project knowledge survives compaction and carries across sessions even when switching Claude models. Under Anthropic's multisession development pattern, an initializer session establishes a progress log and feature checklist that later sessions read at startup and update only after end-to-end verification confirms a feature works.",
     "distractorNotes": {
-      "a": "The memory tool operates client-side: Claude only requests file operations, and your application runs each one against storage it controls. Nothing persists between sessions unless your handler stores it.",
-      "b": "Reloading whole transcripts loads everything up front, the opposite of the just-in-time retrieval memory supports, and long transcripts would overwhelm the context window that compaction is protecting.",
-      "d": "The documented pattern sets memory files up deliberately rather than ad hoc and marks a feature complete only after end-to-end verification, not when code is written; marking on write is how an abandoned feature gets recorded as done."
+      "a": "The memory tool does not persist files on Anthropic's servers; nothing is saved between sessions unless your client-side handler stores it.",
+      "c": "Prepending full raw transcripts loads everything up front instead of retrieving memory on demand, rapidly exhausting the context window compaction is protecting.",
+      "d": "Ad hoc notes drift without structure, and marking features complete as soon as code is written causes broken or abandoned work to appear finished."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
-    "sourceNote": "Memory tool: client-side store you control; multisession pattern with progress log and verified completion; pairs with compaction",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Memory tool: client-side path-validated store persists across sessions; initializer log + verified checklist",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-advanced-agent-architecture-and-orchestration-027",
@@ -952,36 +952,36 @@
     "domain": "advanced-agent-architecture-and-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Managed Agents supervisor delegates to a deployer subagent whose MCP toolset includes a production deploy tool with policy auto. Policy requires human approval per deploy, yet a deploy ran unreviewed after a relayed chat request in user.message. Which change best restores the required approval flow?",
+    "stem": "In a Managed Agents deployment, a supervisor delegates to a deployer subagent whose MCP deploy tool uses server-evaluated automatic approval. Relayed end-user chat requests recently triggered unreviewed production deploys. Engineering must enforce mandatory human sign-off per deploy across the fleet. Which architectural change establishes this gate?",
     "options": [
       {
         "id": "a",
-        "text": "Keep auto on the deploy tool and audit evaluated_permission on each event after execution."
+        "text": "Keep server-evaluated approval and audit permission-evaluation events asynchronously after deployments complete."
       },
       {
         "id": "b",
-        "text": "Override deploy to always_ask, start new sessions, and answer pauses with user.tool_confirmation."
+        "text": "Add a strict supervisor prompt rule requiring human confirmation before delegating any deployment task."
       },
       {
         "id": "c",
-        "text": "Reimplement deploy as a custom tool with always_ask so the app handles approval instead of the server."
+        "text": "Convert the deploy tool into a custom client tool and attach an ask-always policy to its config."
       },
       {
         "id": "d",
-        "text": "Add a supervisor prompt rule to confirm with a human before delegating, keeping the deployer policy."
+        "text": "Override the deploy tool to require confirmation, recreate active sessions, and answer confirmation pauses."
       }
     ],
     "correct": [
-      "b"
+      "d"
     ],
-    "explanation": "Under auto, the server evaluates each call and runs it when it judges it safe, so auto is not a human checkpoint; the docs direct you to configure always_ask on any tool whose calls a person must review. A per-tool configs override sets always_ask on the deploy tool alone, and each deploy call then pauses the session until the client sends a user.tool_confirmation with allow or deny. Running sessions keep the toolset configuration they were created with, so the update applies only to sessions created afterward.",
+    "explanation": "In Managed Agents, server-evaluated `auto` permission treats relayed `user.message` content as caller intent and executes calls it judges safe without pausing, so it is not a human checkpoint. Overriding the deploy MCP tool to `always_ask` pauses each call until the client replies with a `user.tool_confirmation` decision (`allow` or `deny`). Because running sessions retain their initial toolset configuration, new sessions must be created for the updated gate to take effect.",
     "distractorNotes": {
-      "a": "Auto can allow a deploy outright, and relayed end-user text in user.message counts as intent that can get a call allowed. Auditing evaluated_permission afterward detects an unreviewed deploy rather than preventing it.",
-      "c": "Permission policies do not apply to custom tools; the application receives an agent.custom_tool_use event and decides for itself whether to run it, so an always_ask setting on a custom tool governs nothing.",
-      "d": "A prompt instruction is not an enforced checkpoint, and the deployer's own tool calls are still evaluated under auto; messages the supervisor sends a subagent do not change how those calls are permitted."
+      "a": "Post-execution auditing of `evaluated_permission` only flags unreviewed deployments after they have already run under `auto`.",
+      "b": "Prompt rules are soft steering rather than an enforced runtime checkpoint and do not alter how the deployer subagent's own tool calls are evaluated.",
+      "c": "Managed Agents permission policies do not govern custom tools; the application receives `agent.custom_tool_use` events directly and `always_ask` has no effect there."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/managed-agents/permission-policies",
-    "sourceNote": "Permission policies: auto is not a human checkpoint; per-tool always_ask; custom tools exempt; running sessions keep config",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Managed Agents permission policies: auto is not a human gate; per-tool always_ask + confirmation events; applies to new sessions",
+    "sourceCheckedAt": "2026-12-07"
   }
 ]

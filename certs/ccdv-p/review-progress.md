@@ -31,8 +31,10 @@ integers summing to 100, and citable vendor docs cover all eight domains.
    D3, D4, D6, and D8 anchor on the Candidate Profile (§ 3) and sample style.
 3. **Assessment-only calibration set**: Purcell's free CCDV-P set was read only
    after authoring (never while drafting); parameters appear under Calibration.
-4. **Generic-ops gravity**: D3, D4, and D8 must key strictly on Anthropic-documented
-   facts rather than generic vendor-neutral SRE trivia.
+4. **Generic-ops gravity (with Anchor 2 ceiling)**: D3, D4, and D8 must key on
+   Anthropic-documented facts rather than generic vendor-neutral SRE trivia,
+   but **must discriminate conceptually** (`ADDING-A-CERT.md` Anchor 2)—never
+   by testing recall of CLI flags, OTel env vars, or JSON config key names.
 5. **External frameworks**: D7 names OWASP LLM Top 10 and NIST AI RMF (with
    GenAI Profile); `genai.owasp.org`, `nist.gov`, and `nvlpubs.nist.gov` are
    citable for framework claims only.
@@ -60,52 +62,69 @@ multi-select; CCDV-F scope assumed.
 
 ## Composition and coverage audit
 
-Measured after the 2026-11-30 readability pass (140 questions):
+Measured after the 2026-12-07 conceptual rebalance (140 questions):
 
 - **Distribution**: 24 / 28 / 17 / 14 / 17 / 11 / 15 / 14 (0 delta vs 2× target).
-- **Formats & difficulty**: 112 single-select (57 medium, 55 hard), 28 select-TWO
-  (4 medium, 24 hard; 20.0% multi-response, no leading runs). 140/140 `reviewed`.
-- **Sourcing**: 64 distinct pages (`platform.claude.com`, `code.claude.com`,
-  `anthropic.com`, `modelcontextprotocol.io`, OWASP, NIST). Concentration:
-  `code.claude.com/docs/en/monitoring-usage` backs 7 items (6 in D3).
-- **Bias guards (all PASS)**: Positions 26 A / 31 B / 30 C / 25 D (max 27.7%);
-  length delta mean -1.39 chars (median -1.92); longest-is-key 26/112 (23.2%);
-  0/112 uniquely solved by eliminating absolutes; 100% distractor notes.
+- **Formats & difficulty**: 111 single-select, 29 select-TWO (20.7% multi-response,
+  no leading runs; `D7 004` converted to select-TWO during rebalance). 140/140
+  `reviewed`, 0 `draft`. Stem median 44 words (max 57), option median 15 words
+  (max 22).
+- **Sourcing**: 68 distinct pages (`platform.claude.com`, `code.claude.com`,
+  `www.anthropic.com`, `modelcontextprotocol.io`, OWASP, NIST; untouched `D1`
+  `building-effective-agents` items keep their existing `/engineering/` path per
+  `CONTRIBUTING.md` redirect policy). Explicit API/CLI/OTel symbol-item share
+  reduced from 48/140 (34%) to 9/140 (6%).
+- **Bias guards (all PASS)**: Positions 26 A / 30 B / 29 C / 26 D (max 27.0%);
+  length delta mean -1.83 chars (median -2.17); longest-is-key 15/111 (13.5%);
+  0/111 uniquely solved by eliminating absolutes; 100% distractor notes.
 
 ### Known coverage limits and deliberate boundaries
 
-- **D1**: Workflows, subagent isolation, `SessionStore`, `rewindFiles()`,
-  memory tool, Managed Agents `always_ask` vs `auto`, context editing, tool
-  search. **Thin**: architecture selection leans on `building-effective-agents`;
-  cache-safe mid-turn instruction edits tested indirectly. Excludes third-party
-  multi-agent frameworks.
-- **D2**: Error/retry semantics, throughput, workspace isolation, batches, MCP
-  transports/tool search, Bedrock parity gaps, model-ID pinning + rollback,
-  agentic search vs RAG, hybrid/contextual retrieval, citations, uncertainty.
-  **Thin**: production remote MCP auth, gateways, stage-by-stage RAG diagnosis.
-- **D3**: OTel (Claude Code & API), SDK stdout IPC, token dedup, cardinality,
-  trace propagation, refusal/`max_tokens` SLIs, pinned-model drift, sampled
-  cohort analysis, ZDR cache diagnostics. **Thin**: sampling strategy selection,
-  dashboard layout.
-- **D4**: `stop_reason` diagnostics, empty `end_turn`, tool timeout vs 504,
-  transient vs spend-cap 429, thundering herd, handoff loss, post-incident
-  regression loops. **Thin**: incident comms; `-012` and `-016` intentionally
-  cover failure-to-test loops from distinct angles (monitoring vs blind spots).
+- **D1**: Workflows vs agents, harness selection (`agent-sdk/overview`),
+  subagent isolation, externalized session state, file checkpointing, durable
+  HITL deferral/resume, context-editing hysteresis, cache-safe mid-conversation
+  updates, tool search, persistent memory, Managed Agents approval boundaries.
+  Excludes third-party multi-agent frameworks.
+- **D2**: Error/retry semantics, OTPM/ITPM bottleneck diagnosis, workspace
+  isolation, resilient JSONL batch pipelines, MCP transports, OAuth gateway
+  routing, protocol version negotiation, Bedrock parity gaps, model-ID pinning +
+  rollback, agentic search vs RAG, hybrid/contextual retrieval, stage-by-stage
+  RAG failure diagnosis, citations, uncertainty. **Thin**: MCP tool/schema
+  versioning migrations.
+- **D3**: Trace context boundaries, managed telemetry precedence, SDK stdout IPC
+  isolation, HIPAA/ZDR capture constraints, compaction token accounting,
+  refusal/quality SLIs, Analytics API billing vs OTel lag, high-cardinality
+  containment, adoption dashboards, grounding traceability, Managed Agents
+  trace correlation, tail vs head sampling, failure-cohort analysis, ZDR cache
+  diagnostics, pinned-model drift.
+- **D4**: `stop_reason` refusal isolation, RAG omission vs hallucination, raw
+  transcript tool-interface debugging, rainbow deployments, mid-stream recovery,
+  multi-plane AWS/Anthropic triage & request-ID escalation, compaction thrashing,
+  spend-cap vs transient throttling, thundering herd, preserved-thinking
+  append-only history, handoff loss, post-incident regression loops. **Thin**:
+  external user-facing incident communications.
 - **D5**: Code vs model grading, synthetic blind spots, `pass@k`, contamination,
   judge biases, imbalanced kappa, reasoning-before-verdict, shadow eval, judge
   re-calibration, suite saturation. **Thin**: retrieval metrics, A/B design.
   Excludes third-party eval libraries.
-- **D6**: Prefix hierarchy, batch+cache stacking, streaming TTFT, lookback
-  window, tier routing, parallel tools, per-conversation routing to avoid
-  `model_changed` cache misses. **Thin**: per-tenant budgets, forecasting.
-- **D7**: Hook precedence/`updatedInput`, sandboxing, indirect injection, OWASP
-  LLM06, env scrubbing, NIST AI RMF, workload identity federation migration,
-  memory poisoning (`read_only`, rollback), MCP scope audits. **Thin**: PII
-  redaction, guardrail tuning curves.
-- **D8**: `.worktreeinclude`, worktree isolation, Code Review CI gating after
-  comment-only calibration, headless flags, `--max-budget-usd`, Channels,
-  `allowManagedMcpServersOnly`, managed locks, scheduled alerts. **Thin**:
-  parallel merge conflicts, fleet telemetry triage, shared Skills governance.
+- **D6**: Cache stampede priming, batch vs real-time economics, task-level cost
+  forecasting & compaction iteration billing, tiered model routing, TTFT vs
+  total latency, concise output budgets, multi-tenant workspace spend limits,
+  cache prefix ordering, effort-level tuning, parallel tool execution,
+  per-conversation routing for cache locality.
+- **D7**: Org-wide deny-first precedence, rewritten-input policy verification,
+  sandbox sentinel masking & TLS proxy secret protection, shadow-mode guardrail
+  tuning & fail-closed policies, sandboxing boundaries, indirect injection,
+  OWASP LLM06, prompt-leak defense, WebFetch/network isolation, HIPAA/PHI schema
+  boundaries, NIST AI RMF, OIDC workload identity federation cutover, memory
+  poisoning isolation & rollback, MCP step-up scopes.
+- **D8**: Parallel worktree/agent selection, worktree base/write boundaries,
+  silent fleet stall telemetry, workflow fan-out & prefix staggering, PR review
+  calibration from protected branches, non-blocking verified code review,
+  observe-mode Approvals rollout & two-human `.claude/` gates, goal-driven auto
+  loops, Channels event responders, cloud routines egress/payload/alerting,
+  gateway credential gaps, managed policy precedence, shared Skills/plugin
+  governance, URL/command MCP allowlisting.
 
 ## Source classification
 
@@ -157,28 +176,37 @@ without syntax/parameter trivia.
   preserve tested facts/closeness, hold each option length rank at ~25% of
   single-select items, and run readability passes with no calibration set in
   context.
+- **Aggregate experiential signal (2026-12-07)**: An engineer who passed the live
+  CCDV-P exam reported that the prior practice bank had too many questions on
+  Claude-specific CLI/API/OTel trivia, whereas the real exam tested higher-level,
+  architect-adjacent engineering decisions. Used purely as an aggregate
+  calibration input (zero item recollection) under `AGENTS.md` § The calibration
+  firewall to drive the 2026-12-07 conceptual rebalance.
 - **Deliberate headroom**: Scenarios specify authentic failure states, concrete
   metrics, and constraints; distractors are real engineering anti-patterns or
   adjacent mechanisms sitting at or above sample depth.
 
 ## Architectural and sourcing adjudications
 
-- **D1 API/SDK grounding**: `008` custom MCP tool error via `isError: true`
-  (`agent-sdk/custom-tools`); `009` durable persistence via `SessionStore`
-  `append`/`load` (`agent-sdk/session-storage`); `010` rollback via
-  `rewindFiles()` (`agent-sdk/file-checkpointing`); `011` HITL approvals via
-  `PreToolUse` `defer` (`hooks`); `003` & `012` strictly follow
+- **D1 API/SDK grounding**: `008` elevated to harness selection
+  (`agent-sdk/overview`, replacing `isError: true` which overlaps with `D2 017`);
+  `009` externalized session persistence (`agent-sdk/session-storage`); `010`
+  file checkpointing (`agent-sdk/file-checkpointing`); `011` durable async HITL
+  deferral/resume (`hooks`); `003` & `012` strictly follow
   `building-effective-agents` definitions.
-- **D2 contextual retrieval (`027`)**: Cited to Anthropic's engineering post
-  (`anthropic.com/engineering/contextual-retrieval`).
-- **D4 continuation (`006`)**: Tests Messages API `pause_turn` resumption
-  (`handling-stop-reasons`), replacing an ungrounded `troubleshooting` claim.
+- **D2 contextual retrieval (`020`, `027`)**: Both now cite the canonical
+  `anthropic.com/research/contextual-retrieval` post.
+- **D4 multi-plane triage (`006`)**: Reassigned during the 2026-12-07 rebalance
+  from `pause_turn` resumption to Claude Platform on AWS 401/500 triage and
+  dual request-ID escalation (`api/errors`).
 - **Model stability claims**: `model-ids-and-versions` is the sole authority.
   Keep exactly one item keyed on pinned-model drift (`D3 019`); `D2 030` uses the
   "evergreen pointer" myth only as a distractor. Version-specific facts live in
   explanations/notes, not stems.
-- **Near-duplicate resolutions**: Hook exit code 1 non-blocking stays in `D7 004`
-  (retired `D4 008`); managed OTel header stripping stays in `D3 002` (retired
+- **Near-duplicate resolutions**: `D7 004` was reassigned during the 2026-12-07
+  rebalance to Inference hooks shadow-mode tuning and fail-closed error handling
+  (`inference-hooks-configuration`; retired `D4 008` and prior hook exit-code
+  trivia); `D3 002` covers managed telemetry endpoint precedence (retired
   `D7 015`).
 
 ## Maintenance audits
@@ -200,3 +228,23 @@ without syntax/parameter trivia.
   set in context (stem median 64→43 words, max 95→57; option median 20→15
   words, max 33→22) and rebalanced key-longest share to 23.2%. Keys, sources,
   difficulty, and `reviewed` status unchanged.
+- **2026-12-07 — Conceptual & architectural rebalance (64 items)**: Elevated 64
+  items across D1 (9), D2 (5), D3 (14), D4 (8), D6 (7), D7 (7), and D8 (14) to
+  Anchor 2 conceptual/architectural discrimination aligned with the official guide
+  and the 2026-12-07 aggregate exam-passer signal, leaving D5 (17) and 59
+  already-conceptual items untouched (140 total preserved; `manifest.updatedAt`
+  synced to `2026-12-07`). Independent fresh-context cold evaluation
+  (`evaluate-questions`) against fetched live vendor docs confirmed/fixed-and-reconfirmed
+  64/64 items back to `reviewed` (catching and fixing weak distractors,
+  unsupported claims in `D3 004`/`007`/`009`/`010` and `D8 014`/`015`, and
+  dated model strings in `D4 005`/`011` and `D6 006`). Explicit API/CLI/OTel
+  symbol-item share dropped from 48/140 (34%) to 9/140 (6%).
+- **2026-12-08 — Review validation fixes**: Updated `D8 004` `distractorNotes`
+  (`b`, `d`) after live `code-review-customize` docs added root `REVIEW.md`
+  support in local `/code-review` (v2.1.333+); aligned `Architectural and
+  sourcing adjudications` (`D1 008`, `D4 006`, `D7 004`); appended
+  `(Select TWO.)` to the 7 rewritten `multi` stems (`D3 004`/`010`/`020`,
+  `D8 003`/`007`/`011`/`016`); unified `D2 027` onto canonical
+  `anthropic.com/research/contextual-retrieval` (68 distinct pages); trimmed
+  four 21-word options (`D3 014` `c`, `D7 016` `a`/`d`, `D7 017` `d`) to 17–19
+  words; synced `manifest.updatedAt` to `2026-12-08`.

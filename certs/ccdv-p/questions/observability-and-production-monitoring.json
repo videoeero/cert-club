@@ -7,37 +7,37 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A service runs Claude Code non-interactively with claude -p for each job, exporting OpenTelemetry traces to the same backend. Every Claude Code run appears as a separate root trace instead of a child of the service's request span. Which change links them?",
+    "stem": "A platform runs non-interactive agent jobs and interactive developer terminals, routing model calls through a custom internal AI gateway. Engineers see three gaps: terminal sessions ignore container trace headers, gateway spans disconnect from agent spans, and Bash tools lack collector credentials. What explains this?",
     "options": [
       {
         "id": "a",
-        "text": "Pass the service's active W3C trace context into the subprocess environment as TRACEPARENT."
+        "text": "Interactive terminals inherit container trace context while non-interactive runs require explicit collector endpoints inside every spawned tool."
       },
       {
         "id": "b",
-        "text": "Set CLAUDE_CODE_PROPAGATE_TRACEPARENT to forward trace context on outbound model requests."
+        "text": "Custom gateways strip inbound trace headers automatically, and interactive terminals drop trace context unless raw body logging runs."
       },
       {
         "id": "c",
-        "text": "Enable OTEL_LOG_TOOL_DETAILS to record tool inputs and commands on spans for content-based correlation."
+        "text": "Interactive sessions ignore inbound trace context, custom base URLs suppress outbound headers by default, and tools omit exporter settings."
       },
       {
         "id": "d",
-        "text": "Lower the span export interval so Claude Code flushes spans before the service closes its request span."
+        "text": "Non-interactive jobs block inbound trace propagation for isolation, while outbound gateway headers require enabling detailed beta tracing."
       }
     ],
     "correct": [
-      "a"
+      "c"
     ],
-    "explanation": "In Agent SDK and non-interactive -p sessions, Claude Code reads TRACEPARENT and TRACESTATE from its own environment when starting each interaction span, so an embedding process can pass its active W3C trace context and Claude Code's spans appear as children of the caller's trace. Interactive sessions deliberately ignore inbound TRACEPARENT.",
+    "explanation": "Interactive Claude Code sessions ignore inbound W3C trace context so they do not inherit ambient CI or container trace IDs, whereas non-interactive and Agent SDK runs read inbound trace context to parent their spans under the caller. Outbound traceparent headers on model and HTTP MCP requests are suppressed when a custom base URL is configured unless outbound propagation is explicitly enabled, because some proxies reject unrecognized headers. Finally, Claude Code does not pass OTel exporter variables to spawned Bash, hook, or MCP subprocesses.",
     "distractorNotes": {
-      "b": "That switch governs the traceparent header Claude Code sends outbound through a custom base URL; it links Claude Code to downstream services, not to its caller.",
-      "c": "Tool detail logging changes what content spans carry, not how traces are parented, and matching on content is not trace propagation.",
-      "d": "Export timing affects when spans arrive, not their parent; spans without inbound context stay root spans however quickly they are flushed."
+      "a": "Interactive sessions deliberately ignore inbound trace context rather than inheriting it, and spawned tools omit exporter variables while inheriting active trace context when propagation is on.",
+      "b": "Claude Code itself withholds outbound traceparent headers when a custom base URL is set unless explicitly enabled; raw body logging controls payload capture, not trace parenting.",
+      "d": "Non-interactive and Agent SDK runs are specifically the modes that honor inbound trace context, and outbound propagation is controlled independently of detailed beta tracing."
     },
     "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "Traces (beta): -p and Agent SDK sessions read TRACEPARENT/TRACESTATE from the environment to join the caller's trace",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Traces (beta) & Admin config: interactive ignores inbound TRACEPARENT; custom base URL gates outbound propagation; subprocesses drop OTEL_*",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-002",
@@ -47,37 +47,37 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform team uses managed settings to set OTEL_EXPORTER_OTLP_ENDPOINT for a central collector. An engineer sets OTEL_EXPORTER_OTLP_LOGS_ENDPOINT in ~/.claude/settings.json to point to a local logging proxy. What happens when the engineer starts Claude Code?",
+    "stem": "An administrator sets an organization collector endpoint and auth token in managed settings. A developer's personal config redirects logs locally, and a cloned repository disables log export in project settings. Metrics arrive at the central collector, yet logs disappear. Why?",
     "options": [
       {
         "id": "a",
-        "text": "Claude Code prioritizes user settings for logs, routing log events to the local proxy and metrics to the managed endpoint."
+        "text": "Repository settings override managed collector configs for logs, routing developer log events to the local proxy instead."
       },
       {
         "id": "b",
-        "text": "Claude Code strips the user's per-signal endpoint variable at startup and exports all signals to the managed collector."
+        "text": "Managed endpoint settings strip conflicting per-signal destinations, but exporter selectors still obey precedence, letting repo settings disable logs."
       },
       {
         "id": "c",
-        "text": "Claude Code detects conflicting collector endpoints at startup and exits with a configuration error until local settings are fixed."
+        "text": "Conflicting per-signal endpoints in personal settings trigger a startup validation failure that suppresses all log exports silently."
       },
       {
         "id": "d",
-        "text": "Claude Code sends a duplicate stream of log records to the local proxy while keeping the primary managed export."
+        "text": "Managed collector tokens apply only to metrics pipelines, requiring separate per-signal credentials before log exports leave endpoints."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "When an administrator configures OTEL_EXPORTER_OTLP_ENDPOINT in managed settings, Claude Code automatically removes developer-set per-signal endpoint variables (such as OTEL_EXPORTER_OTLP_LOGS_ENDPOINT or OTEL_EXPORTER_OTLP_METRICS_ENDPOINT) at startup and logs a warning in the debug log. This mechanism prevents individual developers from redirecting specific telemetry signals away from the organization's designated OpenTelemetry collector.",
+    "explanation": "When managed settings configure an OTLP endpoint or credentials, Claude Code removes conflicting developer-set per-signal endpoints and credentials at startup so signals cannot be redirected. Repository project and local settings also cannot turn telemetry on, pick destinations, or capture content. However, per-signal exporter selectors follow normal precedence, so a repository or user config can still disable a signal by setting its exporter selector to none unless managed settings pin that selector too.",
     "distractorNotes": {
-      "a": "Settings precedence does not allow user settings to override collector endpoints when managed settings lock the generic OTLP destination; Claude Code explicitly strips conflicting signal endpoints.",
-      "c": "Conflicting developer endpoints do not prevent process startup or cause fatal validation errors; Claude Code strips the developer's setting and continues running with the managed endpoint.",
-      "d": "Claude Code exports each signal to a single configured destination rather than splitting or duplicating streams across conflicting endpoints."
+      "a": "Repository settings cannot redirect telemetry destinations; managed endpoint locking strips conflicting per-signal endpoints at startup and repo configs are ignored for routing.",
+      "c": "Conflicting per-signal endpoints do not halt or fail log export; Claude Code strips the developer override and continues exporting to the managed collector unless a selector disables the signal.",
+      "d": "Generic managed OTLP headers and endpoints cover all signals and remove conflicting per-signal credentials rather than restricting export to metrics."
     },
     "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "Managed settings OTLP endpoint locking: removes developer-set per-signal endpoints at startup",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Managed settings OTLP locking: strips per-signal endpoints, but unpinned exporter selectors let user or repo settings disable a signal",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-003",
@@ -85,39 +85,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "observability-and-production-monitoring",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A developer building a TypeScript agent with the Claude Agent SDK sets CLAUDE_CODE_ENABLE_TELEMETRY=1 and OTEL_LOGS_EXPORTER=console to inspect telemetry locally. Running queries fails to return assistant message chunks and throws JSON stream parsing errors. Why does this exporter break the SDK?",
+    "stem": "A batch service runs short-lived Claude Agent SDK tasks. When engineers switch logs to the console exporter locally, queries crash with JSON parse errors. In production with an unreachable collector, tasks succeed without exceptions while trailing spans vanish on exit. Which pipeline fix addresses both?",
     "options": [
       {
         "id": "a",
-        "text": "The console exporter uses synchronous file descriptors that block the Node.js event loop during streaming."
+        "text": "Wrap each SDK query in an application try-catch block to capture export errors and buffer console telemetry on stdout."
       },
       {
         "id": "b",
-        "text": "The Agent SDK requires OTLP protobuf formatting and rejects text-based telemetry across all exporters."
+        "text": "Switch OTLP transport from HTTP to gRPC so the Agent SDK automatically disables stdout IPC and flushes synchronously on exit."
       },
       {
         "id": "c",
-        "text": "The console exporter writes telemetry to stdout, which the Agent SDK uses as its IPC message channel."
+        "text": "Use the console exporter only when tracing is off, and rely on default exit hooks to flush slow collectors."
       },
       {
         "id": "d",
-        "text": "The Claude Code CLI disables the console exporter whenever an external wrapper runs it as a child process."
+        "text": "Route telemetry to a local OTLP collector, shorten batch export intervals, and read diagnostic stderr callbacks for export errors."
       }
     ],
     "correct": [
-      "c"
+      "d"
     ],
-    "explanation": "The Claude Agent SDK runs the Claude Code CLI as a child process and communicates with it over standard input and standard output. The console exporter writes telemetry data directly to standard output, which injects unstructured telemetry logs into the SDK's structured message protocol stream, corrupting the message channel and causing parse failures.",
+    "explanation": "The Agent SDK runs the Claude Code CLI as a child process over a stdout/stdin IPC pipe while the CLI exports telemetry out-of-band. Console exporters write to stdout and corrupt the SDK message stream, so local inspection requires pointing OTLP at a local collector instead. Because export failures fail silently without raising SDK exceptions and exit flushes use a short timeout, production services should shorten batch export intervals and enable diagnostic stderr reporting.",
     "distractorNotes": {
-      "a": "The failure is not related to event loop blocking or synchronous file descriptors; rather, telemetry logs sent to standard output corrupt the IPC protocol stream.",
-      "b": "The SDK does not mandate OTLP protobuf over other formats for internal parsing; the issue is that standard output is reserved for IPC messages rather than console logs.",
-      "d": "The CLI does not automatically disable the console exporter when run as a child process; it executes the configured exporter, which pollutes the communication stream."
+      "a": "Telemetry export runs in the child CLI and fails silently without throwing into the SDK loop, and writing console telemetry to stdout still corrupts the IPC channel.",
+      "b": "Changing the OTLP wire protocol does not alter how the Agent SDK communicates with the CLI over stdout/stdin or make exit flushing synchronous.",
+      "c": "Any signal using the console exporter writes to stdout and breaks SDK parsing even with tracing off, and default exit flush timeouts drop spans on slow collectors or fast kills."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/observability",
-    "sourceNote": "Agent SDK telemetry: do not use console exporter because stdout is used as the SDK message channel",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Agent SDK observability: stdout is SDK IPC channel (use local OTLP collector); shorten export intervals; enable stderr export diagnostics",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-004",
@@ -127,42 +127,42 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A healthcare organization with an active HIPAA data-handling agreement with Anthropic configures OpenTelemetry export in the Claude Console. They set an API trace destination's content mode to Full content. Which TWO statements describe how trace payloads and content limits behave?",
+    "stem": "An enterprise evaluates OpenTelemetry Full-content capture across three environments: a HIPAA-restricted Messages API org, a Zero Data Retention (ZDR) Messages API org, and a Claude Managed Agents deployment. Which TWO statements accurately describe content handling and retention? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "The API destination exports metadata only, overriding Full content because of the active HIPAA agreement."
+        "text": "The HIPAA-restricted API destination exports metadata only, while self-hosted SDK spans remain governed by client settings."
       },
       {
         "id": "b",
-        "text": "Spans exceeding payload limits keep system instructions and earliest turns while truncating recent tool outputs."
+        "text": "Zero Data Retention blocks Full-content API trace export entirely because exported spans persist in Anthropic trace storage."
       },
       {
         "id": "c",
-        "text": "SDK client spans from customer infrastructure are blocked from exporting prompt content by the central API policy."
+        "text": "Enabling OpenTelemetry export extends Messages API Zero Data Retention protections to Managed Agents session transcripts."
       },
       {
         "id": "d",
-        "text": "Without data restrictions, Full content request spans over 0.75 MB drop system prompts and earliest messages first."
+        "text": "Zero Data Retention allows Full-content Messages API trace export by holding payloads in memory only until destination delivery."
       },
       {
         "id": "e",
-        "text": "The API destination buffers uncompressed conversation payloads up to 4 MB per trace before compacting tool results."
+        "text": "When Full-content spans exceed payload limits, the API drops recent tool outputs first while preserving system prompts."
       }
     ],
     "correct": [
       "a",
       "d"
     ],
-    "explanation": "For organizations with HIPAA, FERPA, or K-12 data-handling restrictions with Anthropic, API trace destinations export only metadata regardless of the configured content mode (though client-side SDK spans emitted from customer infrastructure remain unaffected). In standard environments where Full content is active, each span holds up to 0.75 MB by default; when content exceeds this threshold, request spans drop the system prompt and earliest messages first, tool spans drop blocks from the end of results, and anthropic.content.truncated is set to true.",
+    "explanation": "Organizations with HIPAA, FERPA, or K-12 data-handling restrictions export metadata only from Anthropic API trace destinations regardless of configured content mode, while client-side SDK spans emitted from customer infrastructure remain unaffected. Under zero data retention on the Messages API, Full content remains usable because the API holds exported payloads only in memory until delivery to the customer's destination. Managed Agents is ineligible for ZDR, and its retention is unchanged by OpenTelemetry.",
     "distractorNotes": {
-      "b": "When request content exceeds payload limits, the SDK and API drop the system prompt and earliest messages first, rather than preserving them at the expense of recent outputs.",
-      "c": "Regulatory restrictions on API destinations do not affect SDK client spans emitted from self-hosted customer code; those are governed by the local SDK client configuration.",
-      "e": "The default per-span payload limit is 0.75 MB rather than 4 MB; 4 MB is the approximate size needed for an entire 1M-token context window if limits are manually expanded."
+      "b": "Messages API requests under zero data retention can still use Full content because Anthropic holds the exported content only in memory until delivery to the destination.",
+      "c": "Claude Managed Agents is ineligible for zero data retention; enabling OpenTelemetry export does not change its transcript retention.",
+      "e": "When request spans exceed configured content limits under Full content, the API drops the system prompt and earliest messages first rather than preserving them."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
-    "sourceNote": "OTel content modes: HIPAA restriction forces metadata only; Full content truncates request spans earliest messages first at 0.75 MB",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Content modes: HIPAA forces API metadata-only (SDK unaffected); ZDR allows Full content in memory until delivery; Managed Agents lacks ZDR",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-006",
@@ -172,37 +172,37 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An analytics team ingests Claude Code telemetry into a lakehouse using OpenTelemetry GenAI semantic conventions. They find that Claude Code's exported input token counts are much lower than billing records for the same sessions. How must they calculate gen_ai.usage.input_tokens from Claude Code telemetry?",
+    "stem": "A FinOps pipeline aggregates Claude API OpenTelemetry server spans for long-running agents using prompt caching and server-side compaction. Reported totals inflate input volume on cached turns while omitting compaction tokens on compaction turns. Which aggregation rule fixes both?",
     "options": [
       {
         "id": "a",
-        "text": "Multiply input_tokens by the active model compression factor derived from the prompt caching header ratio."
+        "text": "Use GenAI input tokens directly without adding cache attributes, and add compaction spans without parent compaction attributes."
       },
       {
         "id": "b",
-        "text": "Sum input_tokens, cache_read_tokens, and cache_creation_tokens from the span or event attributes."
+        "text": "Add uncached input, cache read, and cache creation attributes on each span, and skip compaction spans already rolled into totals."
       },
       {
         "id": "c",
-        "text": "Extract input_tokens directly because Claude Code pre-aggregates cache hits into the primary usage counter."
+        "text": "Sum both request-level and child model-request spans together, then apply the prompt cache pricing discount to cache read counts."
       },
       {
         "id": "d",
-        "text": "Subtract cache_read_tokens from input_tokens to isolate uncached contextual prompt overhead."
+        "text": "Add compaction attributes from both request and compaction spans, and subtract cache reads from GenAI input token totals."
       }
     ],
     "correct": [
-      "b"
+      "a"
     ],
-    "explanation": "Claude Code exports input token counts directly as returned in the API usage block, where input_tokens excludes tokens read from or written to the prompt cache. The OpenTelemetry GenAI semantic conventions specify that gen_ai.usage.input_tokens must include all input tokens (uncached, cache reads, and cache writes). To match the convention, backends must sum input_tokens, cache_read_tokens, and cache_creation_tokens.",
+    "explanation": "On Claude API OpenTelemetry spans, the GenAI input-token attribute already includes tokens read from and written to the prompt cache, so adding cache attributes again double-counts cached tokens. In contrast, standard GenAI usage attributes exclude server-side compaction tokens: pipelines summing API request spans must also add dedicated compaction spans without adding the parent span's compaction attributes, because both carry the same compaction token counts.",
     "distractorNotes": {
-      "a": "There is no model compression multiplier in OpenTelemetry GenAI conventions; token counts are exact sums of uncached and cached token attributes.",
-      "c": "Claude Code does not pre-aggregate cached tokens into input_tokens; its input_tokens attribute explicitly excludes cache read and creation tokens.",
-      "d": "Subtracting cache reads further reduces the count rather than reconstructing the total prompt token volume required by the GenAI semantic conventions."
+      "b": "Adding cache read and creation attributes onto GenAI input tokens double-counts cached tokens on Claude API spans, and skipping compaction spans omits compaction usage entirely.",
+      "c": "Summing both enclosing request spans and their child model-request spans double-counts request tokens, and pricing discounts apply to cost calculations rather than token volume.",
+      "d": "Adding both parent compaction attributes and compaction spans double-counts compaction tokens, while subtracting cache reads undercounts total cached input volume."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "GenAI semantic conventions mapping: sum input_tokens, cache_read_tokens, and cache_creation_tokens",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
+    "sourceNote": "Counting tokens: gen_ai.usage.input_tokens includes cache reads/writes; add compaction spans without parent compaction attributes",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-007",
@@ -212,37 +212,37 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An SRE team monitors a Claude Code triage service by alerting on HTTP errors and claude_code.api_error log events. During an audit, the model declines several sensitive prompts, yet no alerts fire and HTTP status remains 200. How should the team alert on model refusals?",
+    "stem": "An assistant service alerts only on HTTP 4xx/5xx API errors and retry exhaustion. Users report safety declines that never trigger alerts, while another service using server-side model fallback emits refusal signals even when fallback models recover. How should alerts isolate user-facing refusals?",
     "options": [
       {
         "id": "a",
-        "text": "Configure monitoring for HTTP 403 Forbidden status codes on the inbound API gateway reverse proxy."
+        "text": "Alert on HTTP 403 gateway status codes and retry exhaustion events filtered to safety policy error classifications."
       },
       {
         "id": "b",
-        "text": "Set an alert on claude_code.api_retries_exhausted with the error classification category filtered specifically to safety policy violations."
+        "text": "Alert on every refusal event regardless of fallback status, because any safety classification always blocks the user response."
       },
       {
         "id": "c",
-        "text": "Monitor for claude_code.api_refusal events emitted when the response stream terminates with a refusal stop reason."
+        "text": "Alert on refusal log events where server fallback did not already retry and resolve the turn on another model."
       },
       {
         "id": "d",
-        "text": "Inspect claude_code.tool.execution spans for error status codes generated during safety classifier evaluation."
+        "text": "Alert on tool execution error spans, because safety classifiers evaluate and terminate responses inside tool runners."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Model refusals arrive on a successful HTTP 200 response stream with stop_reason set to 'refusal' rather than as an HTTP error status code. Consequently, api_error events do not fire. Claude Code emits a dedicated claude_code.api_refusal event for these occurrences, allowing observability systems to track refusal rates and categories independently of operational API failures.",
+    "explanation": "Model refusals arrive on successful response streams with a refusal stop reason rather than as HTTP error codes, so API error and retry-exhaustion alerts miss them. When server-side model fallback retries a refusal on a fallback model, Claude Code emits an intermediate refusal event marked as a fallback hop that the user never sees, followed by a terminal refusal event only if the fallback model refuses too. Alerting on terminal non-hop refusal events isolates real user-facing declines.",
     "distractorNotes": {
-      "a": "Model refusals return successful HTTP 200 responses with a refusal stop reason; they do not generate HTTP 403 Forbidden status codes at the gateway.",
-      "b": "The api_retries_exhausted event fires only when an API call fails repeatedly on operational errors; it is not emitted for model refusals.",
-      "d": "Refusals are generated during model inference rather than tool execution, so tool execution spans do not capture refusal stop reasons."
+      "a": "Model refusals arrive on successful response streams rather than HTTP 403 status codes, and retry-exhaustion events fire only on operational API failures.",
+      "b": "Intermediate server-side fallback hops emit refusal events even when the fallback model succeeds and returns a normal answer to the user.",
+      "d": "Safety refusals terminate model inference during response generation rather than inside tool execution spans."
     },
     "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "API refusal events: refusals return HTTP 200, emitting claude_code.api_refusal rather than api_error",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "API refusal event: refusals arrive on successful streams (not api_error); filter server_fallback_hop=false to alert on user-facing refusals",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-008",
@@ -292,37 +292,37 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A security and finance team needs to attribute monthly Claude API costs by workspace, track usage per API key, and detect anomalous spending. Some services disable OpenTelemetry trace sampling to cut costs. Which mechanism provides complete, authoritative usage data?",
+    "stem": "A platform team needs complete monthly token attribution by API key to detect leaked credentials and reconcile cloud bills across services where some clients sample or disable OpenTelemetry tracing. Which data architecture and freshness expectation fit Anthropic's guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Stream OTLP metrics to an internal collector with trace sampling forced to 100% via collector proxy rules."
+        "text": "Force 100% span retention at the OTel Collector proxy to recover spans dropped or unsampled by client services."
       },
       {
         "id": "b",
-        "text": "Parse client-side Anthropic SDK debug log files harvested across all production application container instances."
+        "text": "Scale sampled API server spans by the configured sampling rate to reconstruct exact per-key monthly billing totals."
       },
       {
         "id": "c",
-        "text": "Query the Messages API endpoint headers for cumulative monthly token balances on each active workspace."
+        "text": "Query the Usage and Cost Analytics API for instantaneous per-second billing reconciliation across all active API keys."
       },
       {
         "id": "d",
-        "text": "Query the Usage and Cost Analytics API endpoints grouped by workspace and api_key_id to capture all billed requests."
+        "text": "Query the Usage and Cost Analytics API grouped by API key, accounting for a typical four-hour freshness lag."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "The Usage and Cost Analytics API (GET /v1/organizations/analytics/usage and /cost) provides historical, authoritative usage and cost data broken down by workspace, api_key_id, model, and actor. Unlike OpenTelemetry spans, which are delivered on a best-effort basis and subject to client-side sampling or dropping, the Analytics API captures all organizational requests (including those from clients without telemetry) with data typically fresh within 4 hours.",
+    "explanation": "Exported OpenTelemetry spans are delivered on a best-effort basis and omit requests where tracing is unsampled or disabled, making them unsuitable as an authoritative billing or key-leak ledger. The Usage and Cost Analytics API captures all organizational requests—including those without spans—grouped by API key, with data typically appearing within four hours.",
     "distractorNotes": {
-      "a": "A collector proxy cannot recover spans that clients dropped or failed to sample locally, and OpenTelemetry delivery is best-effort.",
-      "b": "Scraping client debug logs is brittle, incomplete for unmanaged scripts, and does not capture authoritative server-side billing data.",
-      "c": "Messages API response headers provide rate limit quotas and remaining limits, not cumulative monthly financial analytics."
+      "a": "A collector proxy cannot recover spans that were never emitted by unsampled traceparent headers or lost during best-effort delivery.",
+      "b": "Extrapolating from sampled spans yields estimates rather than exact authoritative billing, and cannot detect leaked keys making uninstrumented calls.",
+      "c": "The Usage and Cost Analytics API is not real-time; usage typically appears within about four hours rather than instantaneously."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api",
-    "sourceNote": "Usage and Cost Analytics API: queries historical usage and cost by workspace and api_key_id, independent of OTel sampling",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
+    "sourceNote": "Counting tokens note: OTel spans are best-effort/samplable; use Usage & Cost Analytics API by api_key_id (~4h typical freshness)",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-010",
@@ -332,42 +332,42 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform team deploys Claude Code across 500 developer machines exporting OpenTelemetry metrics to Prometheus. Within days, Prometheus suffers memory pressure and slow queries from high-cardinality session and user labels. Which TWO environment variables in managed settings curb this cardinality?",
+    "stem": "A 500-engineer organization exports Claude Code telemetry to Prometheus and suffers severe time-series memory pressure from high-cardinality labels, yet security and SRE teams still need per-user, per-session, and per-prompt investigation. Which TWO architectural changes resolve this? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Set OTEL_METRICS_INCLUDE_VERSION to false to remove version tracking across developer CLI binaries."
+        "text": "Attach prompt and workflow identifiers to metric datapoints while omitting them from OTel log event records."
       },
       {
         "id": "b",
-        "text": "Set OTEL_METRICS_INCLUDE_SESSION_ID to false to strip session identifiers from exported metrics and events."
+        "text": "Suppress per-session and per-account dimensions on metrics while retaining granular correlation IDs on events and traces."
       },
       {
         "id": "c",
-        "text": "Set OTEL_METRICS_INCLUDE_ENTRYPOINT to false to eliminate entrypoint dimensions on metric datapoints."
+        "text": "Keep custom resource attributes propagated onto every metric series, and shorten the metric export interval to flush."
       },
       {
         "id": "d",
-        "text": "Set OTEL_METRICS_INCLUDE_ACCOUNT_UUID to false to remove user account identifiers from metric time series."
+        "text": "Drop user identity attributes from log events at the collector, leaving only aggregated Prometheus counters."
       },
       {
         "id": "e",
-        "text": "Set OTEL_METRIC_EXPORT_INTERVAL to 0 to instruct Claude Code to aggregate metrics locally before export."
+        "text": "Send high-cardinality unique-user and event queries to a columnar or log backend rather than Prometheus TSDB."
       }
     ],
     "correct": [
       "b",
-      "d"
+      "e"
     ],
-    "explanation": "In Claude Code, OTEL_METRICS_INCLUDE_SESSION_ID and OTEL_METRICS_INCLUDE_ACCOUNT_UUID both default to true, adding session.id and user.account_uuid to metrics and events. In large deployments, these attributes generate massive label cardinality in time-series databases like Prometheus. Setting them to false suppresses these high-cardinality attributes. In contrast, OTEL_METRICS_INCLUDE_VERSION and OTEL_METRICS_INCLUDE_ENTRYPOINT already default to false.",
+    "explanation": "Default per-session and per-account dimensions, along with custom resource attributes propagated onto metric datapoints, multiply Prometheus time series across large fleets. Suppressing high-cardinality labels on metrics—either by dropping them in the metrics pipeline or using cardinality flags (note that disabling session or account UUID flags omits them from both metrics and events, whereas disabling resource-attribute propagation keeps custom attributes in the resource block)—cuts TSDB memory pressure while events and traces retain granular correlation IDs (prompt, workflow, subagent, and user identity) for investigation. Routing unique-user analytics (such as DAU/WAU) and granular event queries to columnar or log stores matches the backend to the cardinality.",
     "distractorNotes": {
-      "a": "OTEL_METRICS_INCLUDE_VERSION defaults to false already; setting it to false does not reduce cardinality because it was not adding labels by default.",
-      "c": "OTEL_METRICS_INCLUDE_ENTRYPOINT defaults to false already; it does not contribute to cardinality unless explicitly enabled.",
-      "e": "Setting OTEL_METRIC_EXPORT_INTERVAL to 0 does not enable local pre-aggregation; export intervals dictate flush timing in milliseconds."
+      "a": "Prompt and workflow run IDs are intentionally excluded from metrics because they create unbounded series cardinality; they belong on events and traces.",
+      "c": "Propagating custom resource keys onto metric datapoints increases label cardinality further, and shorter export intervals do not reduce active time series.",
+      "d": "Stripping user identity from log events breaks security and SIEM audit trails without reducing cardinality in Prometheus metrics."
     },
     "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "Metrics cardinality control: OTEL_METRICS_INCLUDE_SESSION_ID and OTEL_METRICS_INCLUDE_ACCOUNT_UUID default to true",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Cardinality control & backends: keep session/prompt/user IDs off TSDB metric series; query them in events, traces, or columnar stores",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-011",
@@ -375,39 +375,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "observability-and-production-monitoring",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An operations dashboard alerts whenever a claude_code.api_error event is emitted. However, some sessions recover and finish their tasks after an error, while others stall completely. How should the team refine their analysis to separate recovered sessions from stalled ones?",
+    "stem": "An engineering team builds a Claude Code adoption and ROI dashboard from OTel metrics. Leaders notice session counts far exceed headcount, model commit attribution looks skewed by cheap subagent calls, and OTel cost totals differ slightly from invoices. Which dashboard design fixes all three?",
     "options": [
       {
         "id": "a",
-        "text": "Filter for api_error events where the attempt attribute is strictly greater than 15."
+        "text": "Count total session starts per entrypoint, join commits against all token rows, and treat OTel costs as exact billing."
       },
       {
         "id": "b",
-        "text": "Check if the api_error event status_code attribute contains an HTTP 429 rate limit value."
+        "text": "Count distinct user accounts by entrypoint, filter commit joins to main-thread usage, and treat OTel costs as approximations."
       },
       {
         "id": "c",
-        "text": "Group events by session.id and verify whether a subsequent api_request event occurs after the api_error."
+        "text": "Filter out local CLI entrypoints, attribute commits using subagent completion events, and reconcile costs via retry counts."
       },
       {
         "id": "d",
-        "text": "Inspect the api_retries_exhausted event to verify that the total_retry_duration_ms attribute exceeds sixty thousand milliseconds."
+        "text": "Deduplicate session starts by host ID, join commits against auxiliary model usage, and export metrics in cumulative mode."
       }
     ],
     "correct": [
-      "c"
+      "b"
     ],
-    "explanation": "Claude Code retries transient API errors internally and emits an api_error event only when a particular request attempt fails terminally. However, a session may subsequently recover—for instance, if the agent or user initiates a follow-up interaction or a subsequent turn succeeds. To distinguish a session that recovered from one that halted completely, observability queries must group events by session.id and check whether any later api_request event exists after the error.",
+    "explanation": "Raw session counts rise whenever a user opens multiple sessions, starts an empty session, or launches the local agents view UI, so active-user reporting should count distinct authenticated accounts segmented by entrypoint. Because one session can invoke multiple models, per-model commit joins must filter token or cost rows to main-thread query sources so subagent or auxiliary models do not skew attribution. Finally, OTel cost metrics are approximations and should be reconciled against official organizational billing.",
     "distractorNotes": {
-      "a": "The attempt attribute is capped at one above the effective retry limit (typically 11 by default, and maximum 16 without watchdog), so checking for values strictly above 15 is not a reliable indicator of recovery.",
-      "b": "The HTTP status code indicates the nature of the error (such as a rate limit), but does not reveal whether the broader session recovered or stalled on subsequent turns.",
-      "d": "Total retry duration reflects how long retries took on that single failed request, not whether the session resumed work afterward."
+      "a": "Session counts inflate when one person opens many sessions or runs empty sessions, joining all token rows mixes subagent models into commit attribution, and OTel costs are approximations.",
+      "c": "Filtering out CLI entrypoints hides terminal adoption, subagent completion events omit main-thread commits, and retry counts do not adjust billing reconciliation.",
+      "d": "Host deduplication still overcounts multi-session users on different machines or restarts, auxiliary usage misattributes commits, and temporality preference does not fix attribution."
     },
     "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "Detect retry exhaustion: group events by session.id and check whether a later api_request event exists after the error",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Usage & Cost monitoring: count distinct accounts per entrypoint; filter commit joins to query_source=main; OTel costs are approximations",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-013",
@@ -415,39 +415,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "observability-and-production-monitoring",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An enterprise routes outbound LLM traffic through an internal AI gateway by setting ANTHROPIC_BASE_URL to https://ai-gateway.internal.corp/v1. The OpenTelemetry-instrumented gateway expects W3C trace context on inbound requests, yet Claude Code and gateway spans appear as separate root traces. What enables end-to-end correlation?",
+    "stem": "A compliance review assistant summarizes long regulatory filings with thinking enabled. Auditors need a way to inspect faulty reasoning paths when outputs fail and verify every factual claim against source text without silent fabrication. Which instrumentation and verification pattern fits Anthropic's guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Configure OTEL_EXPORTER_OTLP_PROTOCOL to http/json so headers serialize in standard W3C text representation format."
+        "text": "Require direct-quote citations with unsupported-claim retraction, and review summarized thinking blocks to diagnose logic errors."
       },
       {
         "id": "b",
-        "text": "Set CLAUDE_CODE_PROPAGATE_TRACEPARENT to 1 to force Claude Code to attach outbound traceparent headers through the custom base URL."
+        "text": "Log raw Claude Code API bodies for full thinking traces, and let Claude cross-check claims with general knowledge."
       },
       {
         "id": "c",
-        "text": "Add the gateway server hostname to OTEL_RESOURCE_ATTRIBUTES under the peer.service semantic convention attribute."
+        "text": "Disable thinking summaries to reduce output tokens, and run Best-of-N sampling without citing source quotes in responses."
       },
       {
         "id": "d",
-        "text": "Enable OTEL_LOG_TOOL_DETAILS so model invocation parameters include the active span identifier and trace context inside JSON payload bodies."
+        "text": "Use iterative refinement follow-ups for accuracy, and skip quote extraction on filings over twenty thousand tokens."
       }
     ],
     "correct": [
-      "b"
+      "a"
     ],
-    "explanation": "By default, Claude Code sends the W3C traceparent header on outbound model requests and HTTP MCP requests only when ANTHROPIC_BASE_URL is unset or points directly to the Anthropic API, because some custom proxies reject unrecognized headers. When routing through a custom ANTHROPIC_BASE_URL proxy, setting CLAUDE_CODE_PROPAGATE_TRACEPARENT=1 instructs Claude Code to propagate the traceparent header, connecting client spans to downstream proxy traces.",
+    "explanation": "Anthropic's hallucination-mitigation guidance makes outputs auditable by requiring citations backed by direct quotes and sources, with a post-draft verification step that retracts any claim lacking a supporting quote. For reasoning traceability, enabling summarized thinking display lets teams inspect summarized thinking blocks whenever an answer looks wrong to surface faulty logic or assumptions.",
     "distractorNotes": {
-      "a": "OTEL_EXPORTER_OTLP_PROTOCOL governs the wire protocol used to export spans to the collector, not whether outbound HTTP model calls include W3C traceparent headers.",
-      "c": "Setting peer.service in resource attributes labels exported spans with metadata, but does not inject W3C traceparent headers into outbound HTTP requests.",
-      "d": "OTEL_LOG_TOOL_DETAILS controls logging of tool input parameters in events; it does not inject W3C HTTP headers on outbound requests."
+      "b": "Restricting Claude to provided documents rather than general knowledge reduces hallucinations, and Claude Code raw API body logs redact extended-thinking content.",
+      "c": "Disabling thinking summaries removes reasoning traceability on failures, and Best-of-N consistency checks alone do not provide per-claim source citations.",
+      "d": "Iterative refinement alone does not anchor long-document claims, and for documents over twenty thousand tokens Anthropic recommends extracting word-for-word quotes before analysis."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "Trace propagation: CLAUDE_CODE_PROPAGATE_TRACEPARENT=1 propagates traceparent across custom ANTHROPIC_BASE_URL proxies",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+    "sourceNote": "Reduce hallucinations: auditable direct-quote citations with retraction; summarized thinking blocks for post-hoc reasoning inspection",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-014",
@@ -457,37 +457,37 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A company runs asynchronous multi-agent workflows on Claude Managed Agents. Workflows spawn concurrent threads, and external webhooks trigger later turns from separate HTTP root requests. In an OpenTelemetry backend, an engineer needs to query spans for one thread and for the entire session. Which attribute pair should they use?",
+    "stem": "An async multi-agent system on Claude Managed Agents spawns parallel worker threads, while external webhooks trigger subsequent turns as new HTTP requests. In the tracing backend, engineers querying by root trace ID see fragmented single turns instead of complete threads or sessions. How should they correlate spans?",
     "options": [
       {
         "id": "a",
-        "text": "Use trace_id for individual conversation threads and service.name combined with deployment.environment for correlating the entire multi-threaded agent session."
+        "text": "Correlate both individual threads and full multi-threaded sessions by joining spans on the incoming HTTP root trace ID."
       },
       {
         "id": "b",
-        "text": "Use anthropic.turn.id for individual threads and gen_ai.request.id for grouping spans across distinct HTTP root traces."
+        "text": "Group threads by service name and deployment environment, and reconstruct sessions from client-side tool-runner spans only."
       },
       {
         "id": "c",
-        "text": "Use gen_ai.thread.id for single threads and anthropic.workspace.id for identifying all related multi-threaded operations."
+        "text": "Group by conversation ID sorted by start time for a thread, and session ID across traces for the session."
       },
       {
         "id": "d",
-        "text": "Use gen_ai.conversation.id for individual threads and anthropic.session.id for correlating all threads across the entire session."
+        "text": "Group single threads by API request identifier, and rely on SDK client spans to observe Managed Agents server-side turns."
       }
     ],
     "correct": [
-      "d"
+      "c"
     ],
-    "explanation": "In Claude Managed Agents OpenTelemetry tracing, spans belonging to a single thread share the gen_ai.conversation.id attribute (which holds the session thread ID), allowing them to be sorted by start time as a chronological transcript. To query the entire session across all threads and across separate root traces, spans are grouped by anthropic.session.id.",
+    "explanation": "In Claude Managed Agents OpenTelemetry tracing, subsequent webhook or asynchronous requests start new root traces, and multiagent sessions span multiple parallel threads. Grouping spans by the conversation identifier (sorted by start time) reconstructs a single thread as a chronological transcript, while grouping by the session identifier links every thread and trace belonging to the full session.",
     "distractorNotes": {
-      "a": "Separate turns initiated from webhook callbacks create distinct trace_id roots, so trace_id does not group a multi-turn thread, and service.name is deployment-wide rather than session-scoped.",
-      "b": "Neither anthropic.turn.id nor gen_ai.request.id spans multiple requests or threads; requests are grouped by conversation and session identifiers.",
-      "c": "The OpenTelemetry conventions and Anthropic specification use gen_ai.conversation.id (not gen_ai.thread.id) for thread correlation, and anthropic.session.id for session correlation."
+      "a": "Separate webhook callbacks create distinct root trace IDs, so querying by root trace ID leaves a multi-turn thread fragmented across traces.",
+      "b": "Service and environment tags are deployment-wide rather than session-scoped, and client SDK spans do not emit internal Managed Agents server turns.",
+      "d": "An API request identifier covers only one HTTP call rather than a multi-turn thread, and Managed Agents turns are emitted by API tracing rather than client SDK spans."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
-    "sourceNote": "Managed Agents spans: gen_ai.conversation.id groups one thread; anthropic.session.id groups the whole session across traces",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Managed Agents traces: group by conversation ID (sorted by start time) for one thread, and session ID across multiple root traces",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-017",
@@ -497,37 +497,37 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering team runs long-lived coding agents with automatic context compaction. SREs summing OpenTelemetry span token attributes find that queries undercount total tokens on compaction turns compared to billing invoices. Why do standard OpenTelemetry GenAI usage attributes omit compaction tokens?",
+    "stem": "A high-volume Messages API agent service clears the W3C traceparent sampled flag on 99% of incoming requests at ingress to cut tracing costs. When a rare 0.2% multi-turn failure occurs, engineers find zero API spans for affected sessions. Which sampling strategy preserves failure visibility?",
     "options": [
       {
         "id": "a",
-        "text": "Context compaction occurs on local client proxies and does not consume server-side model input or output tokens."
+        "text": "Keep 1% ingress head sampling and shorten SDK export intervals so buffered spans flush before errors drop them."
       },
       {
         "id": "b",
-        "text": "Compaction tokens are categorized as internal system infrastructure overhead and are permanently excluded from all exported OpenTelemetry spans."
+        "text": "Keep the sampled flag off at ingress and pull missing multi-turn failure traces from Usage and Cost Analytics."
       },
       {
         "id": "c",
-        "text": "The standard gen_ai.usage.* attributes exclude compaction tokens, which use separate anthropic.usage.compaction.* attributes."
+        "text": "Keep requests sampled at ingress with metadata-only or collector tail retention so rare error traces are kept."
       },
       {
         "id": "d",
-        "text": "Compaction operations are recorded exclusively as Prometheus gauges rather than OpenTelemetry span usage attributes."
+        "text": "Raise head sampling to 5% at ingress while enabling Full-content mode on every request before any error is detected."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Under the Anthropic OpenTelemetry specification, standard gen_ai.usage.input_tokens and gen_ai.usage.output_tokens attributes on anthropic.messages.create spans do not include tokens consumed during context compaction. Compaction token usage is reported separately under anthropic.usage.compaction.input_tokens and anthropic.usage.compaction.output_tokens (or via dedicated anthropic.compaction spans). Aggregation pipelines must sum these compaction attributes to reflect complete token consumption.",
+    "explanation": "When a caller turns off the sampled flag in the traceparent header at request entry, the Claude API emits no spans for that request or its child steps, so ingress head sampling drops rare failures before they happen. Keeping requests sampled at ingress while defaulting to lightweight Metadata-only spans—or retaining error/slow traces via collector tail filtering—preserves visibility into rare agent failures without storing full payloads for healthy traffic.",
     "distractorNotes": {
-      "a": "Context compaction is performed by the model and API, consuming actual input and output tokens that are billed to the account.",
-      "b": "Compaction tokens are not purged; they are explicitly exported under dedicated anthropic.usage.compaction.* attributes and compaction spans.",
-      "d": "Compaction token metrics are exported as standard OpenTelemetry span attributes and spans, not solely as Prometheus gauges."
+      "a": "Export intervals only affect flushing of spans that were actually created; when the traceparent sampled flag is off, the API emits no spans to flush.",
+      "b": "The Usage and Cost Analytics API reports aggregated token usage and USD cost by billing dimensions, not per-turn execution traces or tool-call spans.",
+      "d": "Raising uniform head sampling to 5% still drops roughly 95% of rare 0.2% failures at ingress while multiplying Full-content payload volume on healthy requests."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
-    "sourceNote": "Compaction tokens: gen_ai.usage.* attributes exclude compaction tokens; add anthropic.usage.compaction.* attributes",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Content modes & Counting tokens: unsampled traceparent drops API spans at ingress; keep sampled with metadata-only or tail filtering",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-018",
@@ -617,42 +617,42 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Messages API service exports SDK and API spans with 5% uniform head-sampling. After a release, complaints about unusable drafts doubled for one tenant, though sampled traces show HTTP 200. How can the team quantify a systemic cause across the sampled population? Which TWO analyses fit?",
+    "stem": "An enterprise runs thousands of Claude Code agent sessions exporting OpenTelemetry events. Users report stalled tasks and unexpected quality shifts, yet HTTP error alerts stay quiet. Which TWO cohort-aggregation queries across sessions surface these systemic failure modes? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Build the failure cohort from spans carrying error.type to capture every response that returned unusable drafts."
+        "text": "Alert on retry-exhausted duration thresholds alone to identify every session that halted permanently after transient API failures."
       },
       {
         "id": "b",
-        "text": "Clear the traceparent sampled flag for healthy tenants so the API exports their metadata without full content."
+        "text": "Divide raw error event counts by total session counts to measure the exact share of permanently failed engineer tasks."
       },
       {
         "id": "c",
-        "text": "Group anthropic.messages.create spans by anthropic.message.stop_reason and compare shares across tenants."
+        "text": "Group events by session and check whether any API request followed an API error to separate stalls from recoveries."
       },
       {
         "id": "d",
-        "text": "Scale token sums from sampled API spans by the sampling rate to compute the tenant's authoritative billed usage."
+        "text": "Aggregate HTTP 403 proxy logs alongside tool execution errors to capture safety refusals and model-swap quality shifts."
       },
       {
         "id": "e",
-        "text": "Segment tenant spans by gen_ai.response.model versus gen_ai.request.model to compare outcomes by model."
+        "text": "Cohort refusal events by terminal fallback status and subagent completions by mid-run model swaps across the fleet."
       }
     ],
     "correct": [
       "c",
       "e"
     ],
-    "explanation": "The anthropic.messages.create span carries anthropic.message.stop_reason, so grouping a cohort by stop reason and comparing shares against other tenants in the same uniform sample exposes a shift, such as more refusal or max_tokens stops, that no single HTTP 200 trace reveals. The span also records gen_ai.response.model, which differs from gen_ai.request.model when the request uses a model alias or a fallback model served it; the API still emits one span per request in that case, so segmenting by serving model is how a routing-driven quality drop becomes visible in aggregate.",
+    "explanation": "Claude Code emits an API error event only after request retries fail terminally, yet a user or agent turn may subsequently recover; grouping events by session and checking for a later API request distinguishes stalled sessions from recovered ones. Similarly, safety refusals arrive on successful response streams and subagent completions record whether a mid-run model swap occurred, so cohorting refusal events by terminal non-fallback status and subagent completions by model swaps quantifies silent quality and routing shifts.",
     "distractorNotes": {
-      "a": "error.type holds a failed request's error type, for example rate_limit_error; a refusal or truncation is a stop_reason on a successful response, so an error.type cohort misses exactly the HTTP 200 failures behind the complaints.",
-      "b": "When the sampled flag in the traceparent header is off, the API emits no span for the request or anything under it, so this removes healthy tenants from the comparison baseline instead of trimming their content.",
-      "d": "API spans do carry billed token counts, but exported spans are not a complete record: delivery is best effort and unsampled requests emit no API spans. Authoritative per-key usage comes from the Usage and Cost Analytics API."
+      "a": "Total retry duration describes how long one failed request retried, not whether the broader session resumed on a later turn.",
+      "b": "Session counts inflate on empty sessions, multi-session users, or UI dashboard launches, and raw error counts mix recovered and stalled sessions.",
+      "d": "Model refusals arrive on successful response streams rather than HTTP 403, and tool execution spans do not record mid-run model fallback swaps."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/api/opentelemetry/spans",
-    "sourceNote": "messages.create span: stop_reason attribute; gen_ai.response.model differs on alias or fallback; error.type only on failed requests",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
+    "sourceNote": "Detect retry exhaustion, api_refusal, subagent_completed: group by session for stalled vs recovered; cohort refusals and model swaps",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-observability-and-production-monitoring-021",
@@ -662,36 +662,36 @@
     "domain": "observability-and-production-monitoring",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Messages API agent uses prompt caching under zero data retention. After a release, cache_read_input_tokens drops near zero on later turns. An engineer attaches diagnostics only to turns after a low-cache response, passing its ID, and gets previous_message_not_found. Workers share one workspace, with seconds between turns. What does this indicate?",
+    "stem": "A Messages API agent under Zero Data Retention sees cache hits drop to zero after a release. An engineer attaches cache diagnostics only after a miss and receives a missing-previous-message status, even on single-workspace turns seconds apart. What explains this and how is it fixed?",
     "options": [
       {
         "id": "a",
-        "text": "Predecessor turns lacked diagnostics, so no fingerprint was stored; send diagnostics on every turn."
+        "text": "Zero Data Retention blocks storing prefix fingerprints, so cache diagnostics cannot compare consecutive turns under ZDR."
       },
       {
         "id": "b",
-        "text": "The release changed the system prompt or tool definitions so deeply that no stored fingerprint matches."
+        "text": "Fingerprints are stored only when diagnostics is sent, so opt in on every turn starting from the first request."
       },
       {
         "id": "c",
-        "text": "Zero data retention blocks fingerprint storage, so previous_message_id lookups fail and only usage fields work."
+        "text": "The release changed the system prompt too substantially to match, requiring manual cache-key resets before diagnosing."
       },
       {
         "id": "d",
-        "text": "The comparison was still running at response serialization, so read diagnostics on the next turn instead."
+        "text": "Prefix comparison was still running at response serialization, so retry reading the next turn's diagnostic status."
       }
     ],
     "correct": [
-      "a"
+      "b"
     ],
-    "explanation": "The API stores a fingerprint only for requests that include the diagnostics object, keyed by the response id; the object itself is the opt-in. previous_message_not_found means no stored fingerprint exists for the supplied id and is explicitly not evidence that the request changed — typically the previous request lacked the diagnostics object, came from another workspace, or is too old. With one workspace and closely spaced turns, the opt-in pattern is the cause: include diagnostics on every turn, passing a null previous_message_id on the first.",
+    "explanation": "Cache diagnostics stores a lightweight cryptographic fingerprint only for requests that include the diagnostics parameter, keyed by response ID within the organization and workspace. A missing-previous-message status means no stored fingerprint existed for the referenced ID and is explicitly not evidence that the prompt changed. Because cache diagnostics stores only hashes and token estimates (never raw content), it is ZDR-eligible; fix it by opting in on every turn starting with a null predecessor on turn one.",
     "distractorNotes": {
-      "b": "A divergence in the system prompt or tools is reported as system_changed or tools_changed against a stored fingerprint; previous_message_not_found means there was nothing to compare against.",
-      "c": "Cache diagnostics is ZDR eligible (qualified): fingerprints hold only cryptographic hashes and token-count estimates, never raw prompt content, so zero data retention does not prevent the comparison.",
-      "d": "A comparison still running at serialization time returns cache_miss_reason as null, not previous_message_not_found, so waiting for the next turn would reproduce the same result."
+      "a": "Cache diagnostics is ZDR-eligible (qualified) because fingerprints store only cryptographic hashes and token-count estimates rather than raw prompts or outputs.",
+      "c": "Prefix divergence in system prompts or tools reports a specific changed reason against a stored fingerprint rather than missing-previous-message.",
+      "d": "An incomplete background comparison returns a null miss reason rather than a missing-previous-message status."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics",
-    "sourceNote": "Fingerprint stored only when diagnostics is sent; previous_message_not_found is not evidence of change; ZDR eligible (qualified)",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Cache diagnostics: opt-in required on every turn to store fingerprint; previous_message_not_found is not divergence; ZDR eligible",
+    "sourceCheckedAt": "2026-12-07"
   }
 ]

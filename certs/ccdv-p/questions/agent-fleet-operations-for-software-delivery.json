@@ -7,37 +7,37 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineer runs a refactor across eight subagents with worktree isolation. Every subagent's test run fails at startup with missing database credentials and API keys. The same command passes in the main checkout, where a gitignored .env file provides them. What is the cause and fix?",
+    "stem": "An engineering team must migrate 25 independent services to a new telemetry SDK. Workers do not need peer debate, per-service logs would overflow one context window, and overlapping edits must not collide. Which parallel orchestration pattern fits best?",
     "options": [
       {
         "id": "a",
-        "text": "Each worktree is a fresh checkout without untracked files; list .env in .worktreeinclude to copy it."
+        "text": "Launch an experimental agent team in the main checkout because teammates share one context and isolate edits automatically."
       },
       {
         "id": "b",
-        "text": "Isolation blocks reads from the main checkout; add a permission rule allowing subagents to read its .env."
+        "text": "Run sequential subagents inside one conversation because each worker returns full search transcripts to keep shared state."
       },
       {
         "id": "c",
-        "text": "Worktrees branch from the default branch instead of HEAD; set the base ref to HEAD to include .env."
+        "text": "Fan out worktree-isolated subagents or a workflow script so each worker edits its own copy and returns a summary."
       },
       {
         "id": "d",
-        "text": "Isolation refuses tests targeting the main checkout; run the test suite from a PostToolUse hook instead."
+        "text": "Use background shell commands in one directory because parallel scripts automatically coordinate task dependencies without spawning agents."
       }
     ],
     "correct": [
-      "a"
+      "c"
     ],
-    "explanation": "A worktree is a fresh checkout, so untracked files such as .env from the main repository are not present. A .worktreeinclude file at the project root, written in .gitignore syntax, copies matching gitignored files into each new worktree, including the temporary worktrees isolated subagents get.",
+    "explanation": "Worktrees give parallel subagents or workflow workers separate git checkouts so edits do not collide, while subagents keep large exploration logs out of the main context and return summaries. Agent teams suit peer collaboration rather than isolated mechanical migrations because teammates do not get automatic worktree isolation, and background shell commands do not spawn agents.",
     "distractorNotes": {
-      "b": "The isolation checks target edits, command working directories, and git redirects into the main checkout; the failure here is that the file never exists in the worktree.",
-      "c": "The base branch changes which commit the worktree starts from, but a gitignored .env is untracked on every branch and is never checked out.",
-      "d": "Refused commands surface as tool errors naming the worktree, not as missing credentials, and the tests already run inside each worktree."
+      "a": "Agent teams give each teammate its own context window rather than one shared context, and teammates do not get isolated worktrees automatically, so shared-file edits can overwrite each other.",
+      "b": "Subagents execute sequentially when not fanned out, and they return summarized results rather than dumping full transcripts into the main conversation.",
+      "d": "Background shell commands execute a single shell process without spawning AI agents or managing multi-agent task dependencies."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/worktrees",
-    "sourceNote": "Copy gitignored files into worktrees: a fresh checkout lacks .env; .worktreeinclude copies them",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/agents",
+    "sourceNote": "Choose an approach: compare subagents, agent teams, dynamic workflows, and worktree file isolation",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-003",
@@ -47,42 +47,42 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team defines a custom subagent in .claude/agents/database-migrator.md to run schema changes across repositories in parallel. The subagent must run in an isolated git worktree, have no access to the Bash tool, and stop after 20 turns. Which TWO frontmatter settings enforce these requirements?",
+    "stem": "A team spawns parallel subagents in isolated worktrees to implement changes atop unpushed feature commits. Engineers notice subagents start missing those unpushed commits, and a shell redirect still modifies a file in the main checkout. Which TWO documented behaviors explain this? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "sandbox: true"
+        "text": "Subagent worktrees load project instructions from the worktree's own branch rather than the parent session."
       },
       {
         "id": "b",
-        "text": "isolation: worktree"
+        "text": "Subagent worktrees branch from the remote default branch unless configured to branch from local HEAD."
       },
       {
         "id": "c",
-        "text": "turnLimit: 20"
+        "text": "Non-interactive runs automatically unlock and delete every subagent worktree on exit, including branches with new commits."
       },
       {
         "id": "d",
-        "text": "disallowedTools: Bash"
+        "text": "Worktree isolation blocks file-tool edits and git redirects into the main checkout, not plain shell writes like cp."
       },
       {
         "id": "e",
-        "text": "permissions: { bash: deny }"
+        "text": "Gitignored environment files from the main checkout are copied into every fresh worktree automatically by default."
       }
     ],
     "correct": [
       "b",
       "d"
     ],
-    "explanation": "Custom subagents defined in .claude/agents/*.md use YAML frontmatter fields to control behavior and environment. Setting 'isolation: worktree' runs the subagent in its own temporary git worktree to avoid colliding with other parallel sessions. The 'disallowedTools' field removes specific tools (such as 'Bash') from the available tool set. Execution depth is capped using 'maxTurns: 20' rather than turnLimit, and tool denials are declared via disallowedTools rather than nested permission objects.",
+    "explanation": "By default, Claude Code creates worktrees from the repository's remote default branch rather than local HEAD, so isolated subagents omit unpushed feature commits unless the worktree base reference is set to local HEAD. While isolation blocks file tools, working directories, and git redirects into the main checkout, it does not track plain shell writes such as cp or shell redirects, which remain governed by permissions and sandboxing.",
     "distractorNotes": {
-      "a": "The subagent frontmatter schema does not provide a top-level boolean sandbox field; worktree isolation is specified with isolation: worktree.",
-      "c": "The frontmatter field for restricting turn count is maxTurns, whereas turnLimit is unrecognized and ignored.",
-      "e": "Subagents restrict tool availability via tools or disallowedTools lists in frontmatter rather than nested permission mapping objects."
+      "a": "An isolated subagent takes its startup instruction files from the main conversation rather than from the worktree branch.",
+      "c": "Non-interactive runs have no exit prompt, so Claude Code leaves their worktrees and locks in place until a later sweep, and worktrees with changes or new commits are preserved.",
+      "e": "A worktree starts as a fresh checkout of tracked files only; gitignored files are not copied unless explicitly configured for inclusion."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/sub-agents",
-    "sourceNote": "Custom subagents configure isolation: worktree, disallowedTools, and maxTurns in YAML frontmatter",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/worktrees",
+    "sourceNote": "Isolate subagents with worktrees, choose base branch (fresh vs head), and isolation check boundaries",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-004",
@@ -92,37 +92,37 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team commits a root REVIEW.md file that caps Nit comments at five and tells Claude to ignore src/generated/. When developers run the local /code-review command before pushing, generated files are still reviewed and dozens of nits appear. What explains this?",
+    "stem": "As AI-generated PRs grow, a team wants automated PR reviews to drop lint noise already checked by CI, cap nits, and require source citations for behavioral claims. They also want to ensure PR authors cannot weaken review rules in their own diffs. What should they do?",
     "options": [
       {
         "id": "a",
-        "text": "The local /code-review command runs in plan mode and ignores path exclusions unless set in local settings."
+        "text": "Place review calibration and exclusion rules in repository review instructions on a protected default or base branch."
       },
       {
         "id": "b",
-        "text": "Directory exclusions in REVIEW.md require leading-asterisk globs, so local reviews bypass plain path prefixes."
+        "text": "Put path exclusions and nit caps inside an included skill file so local and PR reviews share identical rules."
       },
       {
         "id": "c",
-        "text": "Local /code-review reads CLAUDE.md and ignores REVIEW.md, while the PR Code Review service reads both."
+        "text": "Commit review calibration rules to an unprotected default branch so Code Review enforces root exclusions without branch rulesets."
       },
       {
         "id": "d",
-        "text": "Claude Code loads REVIEW.md only when passed --service-rules, falling back to default lint rules otherwise."
+        "text": "Store review-only severity overrides exclusively in local project instructions so every developer terminal enforces the same nit cap."
       }
     ],
     "correct": [
-      "c"
+      "a"
     ],
-    "explanation": "The GitHub Code Review service and the local /code-review slash command are separate tools with different configuration boundaries. The pull request Code Review service reads both CLAUDE.md (for general project context) and REVIEW.md (for review-specific instructions like severity adjustments and nit caps). In contrast, the local /code-review command in Claude Code terminal sessions reads only CLAUDE.md files and ignores REVIEW.md entirely. Guidance that must apply in both environments should be placed in CLAUDE.md.",
+    "explanation": "Code Review lets teams recalibrate severity, cap nits, suppress CI-covered checks, and require source citations in repository review instructions, and it honors exclusions, severity drops, and nit caps only when read from a protected default or base branch rather than the PR's own diff. Keeping general conventions separate from review-specific calibration prevents unverified PRs from weakening their own review bar.",
     "distractorNotes": {
-      "a": "The /code-review command does not run in plan mode, and plan mode does not control whether review files are parsed.",
-      "b": "Path exclusions in review instructions are interpreted as freeform Markdown instructions, not strictly bypassed due to glob syntax.",
-      "d": "There is no --service-rules flag in Claude Code; /code-review simply does not consult REVIEW.md."
+      "b": "Code Review does not accept an included skill file's text as the reason for excluding findings or capping nits, and skill files are not REVIEW.md.",
+      "c": "Code Review honors exclusions, severity reductions, and nit caps only when reading from a protected default or base branch, and an unprotected default branch does not stop contributors from modifying rules directly.",
+      "d": "General project instructions (CLAUDE.md) apply across all coding tasks rather than isolating review-only severity overrides, and local files lack protected-branch REVIEW.md governance."
     },
     "sourceUrl": "https://code.claude.com/docs/en/code-review-customize",
-    "sourceNote": "Local /code-review command reads CLAUDE.md and ignores REVIEW.md; Code Review service reads both",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Tune REVIEW.md on a protected default or base branch to calibrate severity, suppress CI noise, and cap nits",
+    "sourceCheckedAt": "2026-12-08"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-005",
@@ -132,37 +132,37 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team enables Code Review on GitHub and commits a root REVIEW.md that lowers finding severity, excludes vendored directories, and caps Nit comments. On open PRs targeting an unprotected default branch with no rulesets, Code Review still posts uncapped nits and flags vendored files. What is the cause?",
+    "stem": "An enterprise deploys Anthropic's self-hosted gateway to centralize cloud provider credentials, enforce team budgets, and decouple laptop configs from upstream changes. After rollout, developer traffic still draws down personal subscription limits, and CI pipelines fail gateway authentication. What explains both issues?",
     "options": [
       {
         "id": "a",
-        "text": "Code Review skips automated check runs on unprotected branches to stop unverified PRs from triggering billable analysis."
+        "text": "Gateways automatically disable upstream credential translation when developers keep personal logins, and CI requires a separate gateway YAML."
       },
       {
         "id": "b",
-        "text": "Unprotected branches block the GitHub App from getting repository read tokens, forcing reviews into degraded mode."
+        "text": "Setting only the gateway base URL leaves saved subscriptions active, and browser SSO gateways lack a CI service-token flow."
       },
       {
         "id": "c",
-        "text": "Review customizations require an enterprise ruleset enforcing signed commits before inline PR comments can run."
+        "text": "Third-party proxies require manual beta-header forwarding updates per release, and gateway authentication overrides upstream cloud budgets."
       },
       {
         "id": "d",
-        "text": "Code Review honors severity drops, exclusions, and nit caps only from a protected default or base branch."
+        "text": "Developer machines still route version checks directly to Anthropic servers, and gateway tokens cannot reach Amazon Bedrock upstreams."
       }
     ],
     "correct": [
-      "d"
+      "b"
     ],
-    "explanation": "To prevent unverified or malicious pull requests from tampering with review standards, Code Review strictly enforces branch protection preconditions. Code Review only honors instructions that lower finding severity, exclude paths or files, or cap Nit comments when REVIEW.md is read from a protected default branch (via classic protection rules or rulesets) or a protected base branch. If the default branch is unprotected and the base branch has no ruleset, Code Review reads the root file but refuses to honor exclusions, severity lowering, or nit caps.",
+    "explanation": "Pointing Claude Code at a gateway base URL without configuring a gateway credential leaves a saved claude.ai login as the active credential, so requests still count against subscription limits. In addition, Claude apps gateway sign-in uses an interactive browser SSO flow with no service-token mechanism, so unattended CI pipelines cannot authenticate through it and must connect directly to the model provider.",
     "distractorNotes": {
-      "a": "Code Review does not suspend automated runs on unprotected branches; it continues executing its review pipeline but refuses to honor exclusions, severity lowering, or nit caps.",
-      "b": "The GitHub App retains valid repository read tokens regardless of branch protection; the restriction is an intentional safety policy.",
-      "c": "Signed commit enforcement is not a prerequisite for Code Review; branch protection or rulesets requiring reviews or restricted updates suffice."
+      "a": "Saved subscription logins stay active because no gateway credential replaced them, not because translation disabled itself, and CI fails due to missing service-token support rather than YAML configuration.",
+      "c": "Third-party gateways do require forwarding updates across releases, whereas Claude apps gateway ships in sync with the CLI, and gateway credentials bill the organization's upstream provider account rather than bypassing budgets.",
+      "d": "Direct version checks do not consume subscription prompt quotas, and Claude apps gateway explicitly supports routing to Amazon Bedrock, Google Cloud, Microsoft Foundry, and Anthropic upstreams."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/code-review-customize",
-    "sourceNote": "Code Review honors severity lowering, exclusions, and nit caps only on protected default or base branches",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/gateways",
+    "sourceNote": "Gateway architecture, browser SSO limitation for CI pipelines, and base-URL-only subscription behavior",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-007",
@@ -172,42 +172,42 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering director evaluates GitHub Code Review for pull request gating. The director wants automated reviews to minimize false positives and avoid blocking emergency hotfix merges on warnings. Which TWO statements describe how the Code Review pipeline operates?",
+    "stem": "An engineering director evaluates managed AI Code Review for high-volume repositories. The team needs automated reviews to filter out hallucinated findings before posting comments, while ensuring emergency hotfixes are never blocked by automated approvals or review statuses. Which TWO pipeline behaviors satisfy these goals? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Code Review automatically posts a blocking Changes Requested review for any Important finding."
+        "text": "Setting the review depth to Deep unlocks a stronger model tier in admin settings and enables automatic blocking."
       },
       {
         "id": "b",
-        "text": "Code Review verifies candidate findings against the source code to discard false positives."
+        "text": "Automated reviews compile the repository and run the integration test suite inside an ephemeral sandbox before commenting."
       },
       {
         "id": "c",
-        "text": "Code Review runs unit tests and type checks in an ephemeral container before posting inline PR comments."
+        "text": "A dedicated verification stage checks parallel search findings against the source code to discard false positives before posting."
       },
       {
         "id": "d",
-        "text": "Code Review never approves or blocks a pull request, submitting only comments and check runs."
+        "text": "Automatic reviews run on draft pull requests and external forks on every push to catch bugs before readiness."
       },
       {
         "id": "e",
-        "text": "Code Review blocks PR merges unless an author replies to every inline Nit comment with confirmation."
+        "text": "Reviews run with read-only repository access and post comments and a check run without approving or blocking merges."
       }
     ],
     "correct": [
-      "b",
-      "d"
+      "c",
+      "e"
     ],
-    "explanation": "The GitHub Code Review pipeline is designed with high-precision verification and human-in-the-loop governance. Multiple agents search for bugs and vulnerabilities in parallel on Anthropic infrastructure, after which a dedicated verification step tests findings against the actual codebase to eliminate false positives and hallucinations. Furthermore, Code Review intentionally never approves or blocks a pull request; it submits inline comments, a summary, and a check run, leaving merge authority entirely with human engineers.",
+    "explanation": "Code Review runs parallel search agents over the diff and surrounding code, then executes a verification stage that checks candidate findings against the codebase to drop false positives before ranking and posting. Inside a review, repository access is read-only and the service posts inline comments, a summary, and a check run without approving or blocking pull requests on its own.",
     "distractorNotes": {
-      "a": "Code Review never posts an approving or blocking review status on GitHub pull requests, regardless of finding severity.",
-      "c": "Code Review inspects code using AI models and static analysis patterns; it does not compile code or execute test suites in containers.",
-      "e": "Code Review does not require comment resolutions or confirmations to unblock merges; merge gating remains under human team control."
+      "a": "Code Review selects models automatically with no admin model choice, and review levels trade thoroughness against speed and cost without adding automatic merge blocking.",
+      "b": "Code Review inspects the diff and surrounding code statically without building or running repository code or test suites.",
+      "d": "Automatic reviews skip draft pull requests and pull requests from forks unless a maintainer with write access requests one explicitly."
     },
     "sourceUrl": "https://code.claude.com/docs/en/code-review",
-    "sourceNote": "Code Review runs parallel search agents with code verification to drop false positives and never approves or blocks PRs",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Four-stage review pipeline with verification filtering false positives and read-only non-blocking output",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-008",
@@ -217,37 +217,37 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team runs Claude Code nightly in GitHub Actions to patch dependency vulnerabilities. Some runs hang until the runner times out, while others fail when prompting for tool confirmations. Which command enables non-interactive execution, pre-approves needed tools, and prevents blocking on prompts?",
+    "stem": "An engineer runs an unattended module migration, but the agent repeatedly stops after partial edits while tests still fail. The team wants a separate evaluator to verify a measurable test outcome after each turn, retry transient errors automatically, and stop on unrecoverable blockers. Which setup achieves this?",
     "options": [
       {
         "id": "a",
-        "text": "claude -p 'Fix dependencies' --auto-mode --dangerously-skip-permissions --force"
+        "text": "Run the task in auto mode alone because its classifier starts new turns until the test suite passes."
       },
       {
         "id": "b",
-        "text": "claude --headless 'Fix dependencies' --tools 'Read,Edit,Bash' --non-interactive"
+        "text": "Schedule an interval loop with a natural-language check because timer loops evaluate completion after every single turn."
       },
       {
         "id": "c",
-        "text": "claude -p 'Fix dependencies' --allowedTools 'Read,Edit,Bash' --permission-prompts none"
+        "text": "Set a goal referencing external service state without running test commands because the evaluator inspects files directly."
       },
       {
         "id": "d",
-        "text": "claude -p 'Fix dependencies' --permission-mode plan --permission-host localhost"
+        "text": "Pair auto mode with a turn-bounded goal whose condition names a verifiable command output in the transcript."
       }
     ],
     "correct": [
-      "c"
+      "d"
     ],
-    "explanation": "In headless CI/CD environments, Claude Code is invoked using the print/non-interactive flag (-p or --print). To allow essential tools without interactive prompts, pass --allowedTools with the needed tool names (such as 'Read,Edit,Bash'). To prevent the process from hanging when an unapproved action or tool attempts to solicit human confirmation, pass --permission-prompts none. This flag informs Claude Code that no human host is available, removes interactive tools like AskUserQuestion, denies unapproved requests immediately, and instructs Claude not to retry them.",
+    "explanation": "Auto mode removes per-tool prompts within a turn, while a goal attaches a separate evaluator model that checks transcript evidence after every turn and starts the next turn until the condition holds or is judged impossible. Specifying a measurable command result and turn bound gives the evaluator concrete evidence, while unrecoverable errors clear the goal and transient failures retry automatically.",
     "distractorNotes": {
-      "a": "The --auto-mode and --force flags are not valid Claude Code CLI options, and --dangerously-skip-permissions bypasses safety checks rather than handling permissions cleanly.",
-      "b": "Claude Code uses -p or --print for non-interactive execution, not --headless or --non-interactive, and --tools restricts tool availability rather than approving permissions.",
-      "d": "Plan mode prevents Claude Code from making file edits or executing modifications, and --permission-host is not a valid flag."
+      "a": "Auto mode evaluates tool calls within a single turn, but Claude still stops whenever it judges a turn finished rather than launching follow-up verification turns.",
+      "b": "Interval loops fire on a cron schedule while the session is idle rather than evaluating completion immediately at the end of every turn.",
+      "c": "The goal evaluator cannot run commands or read files on its own; it judges the condition strictly from what Claude surfaces in the conversation transcript."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/headless",
-    "sourceNote": "In claude -p, combine --allowedTools with --permission-prompts none to prevent hangs on interactive prompts",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/goal",
+    "sourceNote": "Goal-driven execution pairs auto mode with a per-turn evaluator checking transcript evidence and failure retries",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-009",
@@ -257,37 +257,37 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team runs an unattended agent fleet that reproduces customer bug reports across checkouts. To prevent runaway costs from recursive subagents or debugging loops, the team needs a strict per-session spending limit. Which CLI flag sets this limit, and what happens when it is reached?",
+    "stem": "An ops team monitors an unattended coding fleet with OpenTelemetry. Sessions are stalling silently mid-run without triggering their alert on API errors reaching max retry attempts. Why does their alert miss streaming-retry failures and model refusals, and how should they verify whether a session recovered?",
     "options": [
       {
         "id": "a",
-        "text": "Pass --cost-ceiling; at the limit, Claude Code pauses tools and switches to a local open-weight model."
+        "text": "Intermediate retries emit separate error events and refusals log as HTTP failures; count errors per user email."
       },
       {
         "id": "b",
-        "text": "Pass --max-tokens; at the limit, Claude Code drops conversation context and writes an ungrounded summary."
+        "text": "Retry counters reset on stream drops and refusals emit separate refusal events; check for later requests per session."
       },
       {
         "id": "c",
-        "text": "Pass --budget-limit; at the limit, Claude Code webhooks an admin while active subagents finish."
+        "text": "Gateway streaming emits duplicate token and error frames per chunk; deduplicate events using per-process sequence numbers."
       },
       {
         "id": "d",
-        "text": "Pass --max-budget-usd; at the limit, new subagent spawns fail and active background subagents stop."
+        "text": "Subagent errors suppress parent session telemetry; join commit counts directly by model without checking query source."
       }
     ],
     "correct": [
-      "d"
+      "b"
     ],
-    "explanation": "In non-interactive print mode (-p), Claude Code provides the --max-budget-usd <amount> flag to cap estimated API spend. All API calls in the session, including those made by foreground and background subagents, count toward this financial threshold. Once estimated spend reaches the specified ceiling, Claude Code terminates active background subagents, rejects any further subagent spawn requests with a 'Budget limit reached' error, and concludes the run.",
+    "explanation": "Claude Code emits an API error event only after giving up on retries, and its attempt counter restarts from 1 when re-issuing a request after a streaming failure, so max-attempt filters miss those exhaustions. Model refusals arrive on a successful stream and emit an API refusal event rather than an error event, and ops teams distinguish recovery from a stall by checking for a later API request under the same session ID.",
     "distractorNotes": {
-      "a": "There is no --cost-ceiling flag, and Claude Code does not switch to local open-weight models when budget thresholds are reached.",
-      "b": "The --max-tokens flag controls output token limits on individual model responses, not session-wide financial budget enforcement.",
-      "c": "Claude Code does not use a --budget-limit flag and does not send webhook notifications or allow background subagents to continue running."
+      "a": "Intermediate retry attempts are not logged as separate events, and refusals do not arrive as HTTP error responses.",
+      "c": "Claude Code counts each streaming response once even across progressive gateway chunks, and process sequence counters reset across restarts.",
+      "d": "Subagents still emit telemetry alongside parent sessions, and attributing commits per model requires joining on session ID and filtering to main-thread query sources."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/cli-reference",
-    "sourceNote": "--max-budget-usd stops the run on cost cap, counts subagent spend, and halts running background subagents",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
+    "sourceNote": "Detect retry exhaustion (attempt resets after stream failures), api_refusal events, and session recovery check",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-010",
@@ -295,39 +295,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "agent-fleet-operations-for-software-delivery",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An infrastructure team wants an incident triage bridge that pushes monitoring webhooks directly into an existing Claude Code session. Claude should analyze each alert, check logs, and report findings without spawning a cold cloud instance per alert. Which Claude Code feature supports this?",
+    "stem": "A platform team wants CI alerts pushed into a persistent Claude Code session that holds live debugging context, letting on-call approve escalated fixes remotely without disabling permission checks. Which architectural constraint and trust boundary govern using Channels for this responder?",
     "options": [
       {
         "id": "a",
-        "text": "A PostToolUse hook script that polls an external webhook URL on an interval between tool calls."
+        "text": "The session must stay open on Anthropic auth, and allowlisted relay senders can approve or deny tools."
       },
       {
         "id": "b",
-        "text": "Channels installed as MCP server plugins that push events and webhooks into an active session."
+        "text": "Channels spawn cold cloud sandboxes on Bedrock or Vertex, while relay approvals stay restricted to read-only actions."
       },
       {
         "id": "c",
-        "text": "A custom subagent using background: true with persistent polling loops in its system prompt."
+        "text": "Listing an MCP server in project config pushes inbound webhooks automatically without session flags or org enablement."
       },
       {
         "id": "d",
-        "text": "An Agent SDK script running with --dangerously-load-development-channels to bypass terminal queues."
+        "text": "Non-interactive channel sessions pause indefinitely on multiple-choice tool prompts instead of disabling interactive UI tools."
       }
     ],
     "correct": [
-      "b"
+      "a"
     ],
-    "explanation": "Claude Code channels are specialized MCP servers packaged as plugins that push external events, messages, and webhooks directly into an already-open, running Claude Code session. Unlike integrations that poll for work or launch cold cloud sessions for each trigger, channels deliver events into the active context so Claude can react immediately and send replies back through the channel. Channels deliver events only while the target session is actively running.",
+    "explanation": "Channels inject pushed events only while the target session remains open and running, require Anthropic authentication rather than third-party cloud providers, and enforce sender allowlists on inbound messages. When a channel declares permission relay, any allowlisted sender who can reply through the channel can approve or deny tool calls in that session, so relay access must be restricted to trusted operators.",
     "distractorNotes": {
-      "a": "PostToolUse hooks run only after Claude Code executes a tool call; they cannot listen for external webhooks when the session is idle.",
-      "c": "Subagents cannot listen on external network ports or receive asynchronous push webhooks without channel infrastructure.",
-      "d": "The --dangerously-load-development-channels flag is for testing unapproved development channels in interactive mode, not an architecture for ingesting webhooks."
+      "b": "Channels push events into an existing active session rather than spawning cold cloud sandboxes, are unavailable on Bedrock or Vertex, and relay full tool approval decisions.",
+      "c": "Declaring a server in project configuration alone does not enable inbound pushes; the session must explicitly opt in to the channel and Team or Enterprise admins must enable channels.",
+      "d": "In non-interactive mode, Claude Code disables interactive terminal tools such as multiple-choice questions and plan approvals so channel runs do not stall waiting for local input."
     },
     "sourceUrl": "https://code.claude.com/docs/en/channels",
-    "sourceNote": "Channels are MCP server plugins that push alerts into an active running session rather than spawning cold sessions",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Channels require open Anthropic-auth sessions; allowlisted permission-relay senders control tool approvals",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-011",
@@ -335,44 +335,44 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "agent-fleet-operations-for-software-delivery",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A release pipeline invokes Claude Code with -p to parse merged PRs, build a changelog, and emit machine-readable output for downstream tools without scraping raw text. Which TWO CLI flags produce validated, structured JSON output?",
+    "stem": "An engineering team runs a 400-file codebase audit and remediation pipeline that cross-checks findings across passes and needs to resume cleanly after interruptions. Which TWO architectural mechanisms of dynamic workflows support this large-scale fan-out? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "--output-format json"
+        "text": "Workers share a single mutable context window so every agent inspects all 400 file transcripts simultaneously."
       },
       {
         "id": "b",
-        "text": "--format structured"
+        "text": "Orchestration state and intermediate results stay in script variables, enabling adversarial verification without bloating coordinator context."
       },
       {
         "id": "c",
-        "text": "--json-schema '<schema>'"
+        "text": "Scripts import external npm libraries dynamically and pause mid-loop for interactive human sign-off between iterations."
       },
       {
         "id": "d",
-        "text": "--validate-output"
+        "text": "Failed workers are skipped permanently while downstream stages execute immediately using unverified partial outputs."
       },
       {
         "id": "e",
-        "text": "--structured-response true"
+        "text": "Identical sibling workers stagger startup to share the prompt cache, and relaunches replay completed agent results."
       }
     ],
     "correct": [
-      "a",
-      "c"
+      "b",
+      "e"
     ],
-    "explanation": "In non-interactive print mode (-p), Claude Code provides dedicated flags for structured programmatic outputs. Setting '--output-format json' (or stream-json) instructs Claude Code to output JSON objects rather than formatted terminal prose. Supplying '--json-schema '<schema>'' guarantees that the final agent result matches and is validated against the provided JSON Schema definition before being returned to stdout.",
+    "explanation": "Dynamic workflows keep loops, branching, and intermediate outputs in script variables instead of the model's context window, allowing independent agents to adversarially verify findings across large codebases. During fan-out, matching sibling agents stagger briefly so they read the first worker's cached prompt prefix, and relaunching a paused or stopped run replays saved results for completed agents.",
     "distractorNotes": {
-      "b": "The output format flag is named --output-format and accepts text, json, or stream-json, not --format structured.",
-      "d": "Output validation against a schema is driven by passing --json-schema; there is no separate --validate-output flag.",
-      "e": "Claude Code does not recognize a --structured-response flag; structured outputs are enabled via --json-schema and --output-format."
+      "a": "Each spawned agent executes in its own isolated context window rather than sharing a single mutable transcript across all workers.",
+      "c": "Dynamic workflow scripts disallow dynamic module imports and cannot pause mid-run for interactive user sign-off; multi-stage sign-off requires separate workflow runs.",
+      "d": "On relaunch, a failed agent and any agents invoked after it execute again rather than being permanently skipped."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/cli-reference",
-    "sourceNote": "Headless mode supports --output-format json and --json-schema to produce validated structured JSON output",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/workflows",
+    "sourceNote": "Dynamic workflows isolate intermediate state in script variables, stagger cache prefixes, and replay saved results",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-013",
@@ -382,37 +382,37 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A security team finds developers adding permissive allow rules in personal settings and running Claude Code in bypassPermissions mode. Administrators must disable bypassPermissions mode fleet-wide and ignore allow rules in user, project, and local settings. Which managed settings configuration does this?",
+    "stem": "An enterprise deploys server-managed settings from the admin console alongside MDM profiles for device policies and login enforcement. Admins notice lower-ranked MDM keys are silently skipped once remote settings include any policy key, and worry a malformed lock might weaken security. How does policy resolution handle this?",
     "options": [
       {
         "id": "a",
-        "text": "Set permissions.defaultMode to 'strict' and add developer home directories to permissions.restrictedPaths in user settings."
+        "text": "Claude Code merges every managed tier by default, letting lower-ranked profiles and user registries broaden allowlists."
       },
       {
         "id": "b",
-        "text": "Set permissions.mode to 'locked' and enable permissions.enforceManagedRulesOnly in .claude/settings.json at the repo root."
+        "text": "Server-managed settings override device MDM policies for login keys, while unparseable managed files fall back to defaults."
       },
       {
         "id": "c",
-        "text": "In managed-settings.json, set permissions.disableBypassPermissionsMode to 'disable' and allowManagedPermissionRulesOnly to true."
+        "text": "First-wins precedence skips lower tiers except cross-source locks and env variables, and single-value locks fail closed."
       },
       {
         "id": "d",
-        "text": "Set security.enforcePolicy to 'strict' in ~/.claude.json and deploy an MDM script to remove .claude/settings.local.json files."
+        "text": "Enabling merge mode combines every source including the user-writable registry, while restrictive allowlists fail open on error."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Enterprise administrators enforce organization-wide policies using managed settings (such as a managed-settings.json file placed in OS-level system directories). Setting 'permissions.disableBypassPermissionsMode': 'disable' prevents Claude Code from starting or switching into bypassPermissions mode (or using --dangerously-skip-permissions). Setting 'allowManagedPermissionRulesOnly': true forces Claude Code to ignore all permission allow rules originating from user, project, local settings, or --allowedTools flags, honoring only centrally managed rules.",
+    "explanation": "By default, Claude Code applies first-wins precedence across managed sources, ignoring lower-ranked sources once a higher source supplies any policy key, except for cross-source security locks and per-variable environment merges unless merge mode is enabled. Single-value restrictive locks fail closed when unreadable, ensuring malformed lock entries enforce the stricter posture rather than weakening security.",
     "distractorNotes": {
-      "a": "User settings cannot enforce enterprise policy since developers can edit them, and 'strict' is not a valid permission mode.",
-      "b": "Repository-level settings in .claude/settings.json cannot override user flags or prevent bypass permissions across the fleet.",
-      "d": "Arbitrary MDM file deletion scripts do not alter Claude Code's internal precedence or rule-merging logic, and ~/.claude.json is a user-writable file."
+      "a": "First-wins rather than merge is the default managed behavior, and user-writable registry entries are ignored whenever an admin source is present.",
+      "b": "Device MDM or file policies supply login keys ahead of remote server-managed settings, and unparseable managed JSON or plist documents cause Claude Code to refuse startup.",
+      "d": "Even under merge mode, the user-writable registry never merges with admin sources, and managed allowlists such as MCP or model restrictions fail closed as empty lists when wholly invalid."
     },
     "sourceUrl": "https://code.claude.com/docs/en/managed-settings",
-    "sourceNote": "managed-settings.json locks down bypass permissions and enforces allowManagedPermissionRulesOnly",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Managed source precedence (first-wins vs cross-source locks), login key order, and fail-closed validation",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-014",
@@ -420,39 +420,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "agent-fleet-operations-for-software-delivery",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A platform engineer runs claude -p --dangerously-skip-permissions inside a Docker container for unattended refactoring. Claude Code aborts immediately, stating that the flag cannot run with root or sudo privileges. What is the documented fix for running unattended skipped-permission sessions in a container?",
+    "stem": "An enterprise shares vetted Skills and plugins through an internal marketplace. Security wants to block unreviewed repo-local skills, CLI sideload flags, and personal synced extensions, without stripping pre-approved tool grants from the organization's own marketplace plugins when managed permission rules apply. Which governance design works?",
     "options": [
       {
         "id": "a",
-        "text": "Set CLAUDE_ALLOW_ROOT_BYPASS=true in the Dockerfile to suppress the root privilege check."
+        "text": "Enforce a marketplace allowlist alone because allowlists automatically block CLI sideload flags, repo skills, and synced plugins."
       },
       {
         "id": "b",
-        "text": "Configure the container to run Claude Code as a non-root user, such as a dev container."
+        "text": "Enable managed hooks only without marketplace controls because hook lockdown blocks unvetted skills and local plugin loading."
       },
       {
         "id": "c",
-        "text": "Pass --privileged to docker run so the container runtime provides nested namespace isolation."
+        "text": "Distribute shared skills through repository settings because project configs block CLI sideloads and synced plugins."
       },
       {
         "id": "d",
-        "text": "Add root to allowedUsers in .claude/settings.json to authorize administrative execution."
+        "text": "Combine allowlists, sideload blocking, plugin-only locks, disabled synced plugins, and managed marketplace registration."
       }
     ],
     "correct": [
-      "b"
+      "d"
     ],
-    "explanation": "On Linux and macOS, Claude Code explicitly refuses to start in bypassPermissions mode (or with --dangerously-skip-permissions) when running as root or under sudo privileges, preventing accidental host destruction or container escape. To execute unattended sessions in containerized environments, the vendor documentation specifies configuring the container to run Claude Code as a non-root user, such as by following the dev container standard.",
+    "explanation": "Enforcing a marketplace allowlist restricts plugin sources, disabling sideload flags blocks local overrides, locking customization to plugins blocks unvetted user and project skills, agents, hooks, and MCP configs, and disabling synced plugins stops claude.ai account sync. Declaring the internal marketplace explicitly in managed settings preserves its plugins' pre-approved tool grants even when managed-only permission rules strip them from unvetted sources.",
     "distractorNotes": {
-      "a": "Claude Code does not provide a CLAUDE_ALLOW_ROOT_BYPASS environment variable to bypass the root privilege check.",
-      "c": "Passing --privileged to docker run grants additional kernel capabilities to the container but does not change the fact that Claude Code is running as root.",
-      "d": "Project settings files cannot override the process-level root execution check enforced by Claude Code."
+      "a": "A marketplace allowlist alone does not block CLI sideload flags, plain repository skill files, or plugins synced from personal accounts.",
+      "b": "Locking hooks to managed sources restricts hook execution and command-source plugins by default, and does not block sideload flags, plain repository skills, or general marketplace installation.",
+      "c": "Repository settings apply per project in trusted folders only, do not block CLI sideload flags or synced plugins, and leave plain repository skills outside marketplace allowlist enforcement."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
-    "sourceNote": "bypassPermissions refuses root or sudo privileges on Linux and macOS; run as a non-root user",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceUrl": "https://code.claude.com/docs/en/plugins/org",
+    "sourceNote": "Enterprise plugin/skill governance: allowlists, sideload blocking, plugin-only lock, synced plugins, tool-grant exemptions",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-015",
@@ -462,37 +462,37 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team enabled Code Review on its repositories and compared its findings with human verdicts. Important findings matched real bugs, most Nits were dismissed, and a few reviews timed out. The team now wants Important findings to hold merges while Nits stay advisory and engineers keep final merge control. What should it do?",
+    "stem": "A team adopts AI-assisted PR approvals to manage rising review volume. They want to compare automated verdicts against human reviewers before blocking merges, preserve two-person oversight on .claude/ policy files, and avoid stranding open or release-branch PRs during enforcement. Which rollout approach satisfies these goals?",
     "options": [
       {
         "id": "a",
-        "text": "Mark the Claude Code Review check run as a required status check in branch protection so Important findings block merges."
+        "text": "Start in enforce mode while lowering GitHub required approvals first so early pull requests trigger calibrated verdicts."
       },
       {
         "id": "b",
-        "text": "Turn on the branch protection rule requiring conversation resolution so any open finding thread blocks the merge."
+        "text": "Calibrate in observe mode with two-person .claude/ rules, rerun open PRs on enforce, and set GitHub approvals last."
       },
       {
         "id": "c",
-        "text": "Require a CI job that reads the severity line, fails on Important > 0, and treats a missing line as no verdict."
+        "text": "Keep non-default release branches uncovered when requiring the check, and put Code Review in conditions to reduce billing."
       },
       {
         "id": "d",
-        "text": "Set the repository to Deep review after every push so the check run fails when verification confirms a bug."
+        "text": "Use observe mode to avoid billing during trials, and uninstall the GitHub App before disabling Approvals during rollback."
       }
     ],
     "correct": [
-      "c"
+      "b"
     ],
-    "explanation": "Code Review suits a comment-only calibration phase because its check run concludes as neutral and never as a failure, so a finished review cannot fail a required check. To gate after calibration, the documented route is your own CI: read the last line of the check run Details text, an HTML comment holding severity counts as JSON, and fail the job when the normal key (the Important count) is above zero. A missing line must be treated as no verdict rather than zero findings, because failed, timed-out, cancelled or superseded reviews carry no such line. Nits stay advisory and the merge decision stays with the team.",
+    "explanation": "Starting in observe mode shows what the policy would decide without blocking merges or letting Claude approve, while a two-person comment-only rule on .claude/ paths protects policy changes. When switching to enforcement, teams must rerun Approvals on open pull requests, require the check on covered branches, and update GitHub's required approval count only after the final enforcement step.",
     "distractorNotes": {
-      "a": "The Claude Code Review check run concludes as neutral, or skipped, and never as a failure, so requiring it would pass every finished review regardless of its Important findings.",
-      "b": "Requiring conversation resolution holds the merge on every finding thread, including the Nits and pre-existing findings the calibration showed should stay advisory.",
-      "d": "The review level trades depth against speed and cost; at any level the check run still never concludes as a failure, so it cannot hold a merge on its own."
+      "a": "Enforce mode lets Claude approve and lets the check block merges immediately, and GitHub's required approval count should be changed only after the final enforcement step.",
+      "c": "On non-default branches, a pull request with no covered file receives no check and leaves a required check waiting, while placing Code Review in rule conditions rather than advisory can trigger extra billed reviews on every push.",
+      "d": "Observe mode still bills usage credits for triggered Code Reviews and classifiers, and uninstalling the Claude GitHub App before turning off Approvals can block merges on required checks."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/code-review-pull-requests",
-    "sourceNote": "Check run never fails; gate from own CI on the severity line normal count, treating a missing line as no verdict",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceUrl": "https://code.claude.com/docs/en/approvals-setup",
+    "sourceNote": "Start in observe mode with two-person .claude/ rules, rerun open PRs on enforce, adjust GitHub approvals last",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-016",
@@ -502,42 +502,42 @@
     "domain": "agent-fleet-operations-for-software-delivery",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A security team deploys managed-settings.json with allowedMcpServers serverName entries (github, jira) and allowManagedPermissionRulesOnly: true. An audit finds developers running unvetted stdio MCP servers by adding allowedMcpServers entries in ~/.claude/settings.json or naming a local server github. Which TWO changes close both gaps while keeping a self-serve catalog?",
+    "stem": "An enterprise wants teams to self-serve approved remote and local MCP tools from a vetted catalog, without letting developers broaden the allowlist in personal settings or register unapproved local binaries under an allowed server's display name. Which TWO governance controls enforce this? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Set allowManagedMcpServersOnly to true alongside the managed allowlist in managed-settings.json."
+        "text": "Lock allowlist evaluation to the managed tier so user and project allowlists cannot merge in extra servers."
       },
       {
         "id": "b",
-        "text": "Move the allowedMcpServers list into each repository's committed .claude/settings.json file."
+        "text": "Deploy an exclusive managed MCP file with an empty server map to preserve self-service for approved catalog servers."
       },
       {
         "id": "c",
-        "text": "Add strictKnownMarketplaces to managed settings to restrict MCP servers to approved plugins."
+        "text": "Lock general tool permission rules to managed settings and block known-bad local servers using a name-based denylist."
       },
       {
         "id": "d",
-        "text": "Replace serverName entries with serverCommand and serverUrl entries to match what actually runs."
+        "text": "Match allowed servers by remote URL pattern or exact stdio command and arguments rather than user-assigned labels."
       },
       {
         "id": "e",
-        "text": "Add a managed deniedMcpServers list naming each unvetted server label found in the audit."
+        "text": "Distribute remote servers as managed provided servers so users are automatically blocked from adding local stdio servers."
       }
     ],
     "correct": [
       "a",
       "d"
     ],
-    "explanation": "Without allowManagedMcpServersOnly, allowlists from every settings scope merge, including a developer's ~/.claude/settings.json, so users can broaden the managed list; allowManagedPermissionRulesOnly locks only permission rules and does not enforce the MCP allowlist. Setting the MCP lock in managed settings keeps only the managed allowlist. Separately, a serverName entry matches the user-assigned label and is not a security control, since anyone can call a server github; serverCommand entries for stdio servers and serverUrl entries for remote servers match what actually runs, and once present a bare name match no longer counts for that server type.",
+    "explanation": "By default, MCP allowlists merge across user, project, and managed scopes, so organizations must lock allowlist evaluation to managed settings to prevent developers from broadening the catalog. Because a server name is only a user-assigned label rather than a security boundary, allowlist entries must match by remote URL pattern or exact stdio command and arguments.",
     "distractorNotes": {
-      "b": "Project settings are another merging scope; without the managed lock, a developer's user-level allowlist entries still combine with it, so the broadening gap stays open.",
-      "c": "strictKnownMarketplaces governs which plugin marketplace sources can be added; servers registered directly with claude mcp add or in user configuration are not plugins and are untouched.",
-      "e": "A denylist match does block a server, but serverName entries match a renameable label, and an unvetted server labelled github still passes the name-based allowlist."
+      "b": "Deploying an exclusive managed MCP file with an empty server map disables user-added MCP servers altogether rather than supporting a self-serve catalog.",
+      "c": "Locking general tool permission rules does not lock MCP allowlists, and a name-based denylist can be bypassed by renaming an unapproved server.",
+      "e": "Providing remote servers through managed settings delivers them alongside user-configured servers and does not stop users from adding local stdio servers."
     },
     "sourceUrl": "https://code.claude.com/docs/en/managed-mcp",
-    "sourceNote": "allowManagedMcpServersOnly stops user allowlists merging; serverName is a label, not a security control",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Managed MCP allowlist lock prevents scope broadening; URL and command matching prevent label spoofing",
+    "sourceCheckedAt": "2026-12-07"
   },
   {
     "id": "ccdv-p-agent-fleet-operations-for-software-delivery-017",
@@ -545,38 +545,38 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "agent-fleet-operations-for-software-delivery",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A nightly cloud scheduled task upgrades dependencies and opens a draft PR using the Default cloud environment. Alerting pages on-call only when a History row ends with Error. For a week no row showed Error, yet no PRs appeared; transcripts show 403 failures from the private package registry. What fixes both issues?",
+    "stem": "An ops team wires monitoring alerts to an API-triggered cloud task to investigate regressions and open draft PRs. Early runs never reach the internal package registry, ignore the attached alert text, and report Succeeded despite completing no investigation. Which operational fixes resolve these issues?",
     "options": [
       {
         "id": "a",
-        "text": "Add the private registry as a task connector to bypass Allowed domains, and keep paging on History Error rows."
+        "text": "Register the internal registry as an MCP connector to bypass egress limits, and page only on failed session statuses."
       },
       {
         "id": "b",
-        "text": "Allow the registry host in the cloud environment, and post each run's outcome via a connector, alerting on silence."
+        "text": "Move the responder to a local terminal loop because cloud tasks treat API fire text as high-trust user commands."
       },
       {
         "id": "c",
-        "text": "Allow the registry host in the cloud environment, then keep History paging because later blocked requests end runs as Error."
+        "text": "Allow the registry host in egress, reference the wrapped payload explicitly, and alert on missing outcome posts."
       },
       {
         "id": "d",
-        "text": "Move the job to a /loop task in a live terminal on the private network so blocked installs surface as interactive errors."
+        "text": "Grant Full network access with shared environment variables for API keys, and trust Succeeded rows as verified completions."
       }
     ],
     "correct": [
-      "b"
+      "c"
     ],
-    "explanation": "A History row says how the session ended, not whether the prompt's work was done: Succeeded means Claude Code reported no failure, and blocked network requests or unfinished work appear in the transcript rather than on the row, so paging on Error misses this failure. The Default environment uses Limited access with the default allowlist, so the private registry host must be added under Allowed domains. Escalation then needs a positive outcome signal the run itself produces, such as a summary posted to Slack through a connector, as the documented backlog example does, with silence treated as a failure.",
+    "explanation": "Default cloud environments use Limited network access, so private package registries must be added to allowed domains. API-triggered payloads arrive wrapped as untrusted data, requiring the saved prompt to reference the payload block explicitly, and because Succeeded status only means the session ended without reporting a failure rather than completing the task, alerting on missing connector outcome posts catches silent failures.",
     "distractorNotes": {
-      "a": "Connector routing applies to MCP connector traffic; a package registry reached by the installer is ordinary network egress governed by the environment's Allowed domains.",
-      "c": "Blocked network requests appear in the transcript, not on the History row, so a run whose installs are blocked can still be recorded as Succeeded and the Error-only paging still misses it.",
-      "d": "/loop tasks fire only while the session is running and idle and recurring ones expire after seven days, so this trades an unattended cloud job for one tied to a live terminal."
+      "a": "Connectors govern MCP integrations rather than installer HTTP egress, and alerting only on failed session rows misses blocked runs that exit cleanly as Succeeded.",
+      "b": "Cloud tasks specifically label API fire payloads as untrusted data rather than live user commands, and local terminal loops require an open local session and expire.",
+      "d": "Environment variables in cloud environments are visible to any user of the environment rather than kept secret, and a Succeeded session status does not verify that prompt goals completed."
     },
     "sourceUrl": "https://code.claude.com/docs/en/routines",
-    "sourceNote": "History outcome reflects session end, not work done; Default environment is Limited, add hosts to Allowed domains",
-    "sourceCheckedAt": "2026-11-23"
+    "sourceNote": "Cloud task network allowlist, untrusted API payload opt-in, and Succeeded session status semantics",
+    "sourceCheckedAt": "2026-12-07"
   }
 ]
