@@ -668,6 +668,7 @@ test("buildRepositoryMetrics reports every bank when no slug is given", async ()
     "aws-aif-c01",
     "aws-clf-c02",
     "aws-dva-c02",
+    "aws-dva-c03",
     "az-900",
     "ccao-f",
     "ccar-f",

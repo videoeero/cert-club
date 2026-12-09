@@ -1,0 +1,1204 @@
+[
+  {
+    "id": "aws-dva-c03-testing-and-deployment-001",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer defines two rules in an Amazon ECR private repository lifecycle policy to expire old container images. Both rules match the same tagged image. How does the Amazon ECR lifecycle policy evaluator determine which rule applies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The rule with the lower priority number takes precedence, and an image is acted on by at most one rule"
+      },
+      {
+        "id": "b",
+        "text": "The rule with the higher priority number takes precedence, and lower-numbered rules run afterward"
+      },
+      {
+        "id": "c",
+        "text": "Both rules apply in alphabetical order by tag prefix until every matching condition is satisfied"
+      },
+      {
+        "id": "d",
+        "text": "Amazon ECR rejects the lifecycle policy at save time whenever two rules can match the same image"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Amazon ECR evaluates all lifecycle policy rules simultaneously and then applies them in order of rule priority, where a lower priority number means higher priority (priority 1 takes precedence over priority 2). Each image is expired or archived by at most one rule.",
+    "distractorNotes": {
+      "b": "Priority order is inverted in this option; in Amazon ECR, lower priority numbers have higher precedence, and an image cannot be acted on by multiple rules.",
+      "c": "Amazon ECR applies rules by numeric priority rather than alphabetical tag prefix order, and applies at most one rule per image.",
+      "d": "Overlapping rules are permitted in a lifecycle policy; ECR resolves overlap using numeric rule priority rather than rejecting the policy."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html",
+    "sourceNote": "Amazon ECR User Guide — Automate the cleanup of images by using lifecycle policies in Amazon ECR",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-002",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is deploying an updated version of a serverless application using AWS Serverless Application Model (AWS SAM) and AWS CodeDeploy. The application requirements state that initial production traffic to the new AWS Lambda version should be limited to 10% for testing. If no errors occur during a 10-minute evaluation window, the remaining 90% of traffic should immediately route to the new version. Which CodeDeploy deployment configuration should the developer specify in the AWS SAM template?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Linear10PercentEvery10Minutes",
+        "hintText": "shifts 10 percent of traffic in 10-minute intervals until complete"
+      },
+      {
+        "id": "b",
+        "text": "Canary10Percent5Minutes",
+        "hintText": "shifts 10 percent of traffic for 5 minutes before routing remaining traffic"
+      },
+      {
+        "id": "c",
+        "text": "Canary10Percent10Minutes",
+        "hintText": "shifts 10 percent of traffic for 10 minutes before routing remaining traffic"
+      },
+      {
+        "id": "d",
+        "text": "Linear10PercentEvery1Minute",
+        "hintText": "shifts 10 percent of traffic in 1-minute intervals until complete"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "The Canary10Percent10Minutes configuration shifts 10% of traffic to the updated Lambda function version first, waits 10 minutes, and then shifts the remaining 90% of traffic to the new version if no CloudWatch alarms trigger.",
+    "distractorNotes": {
+      "a": "Linear10PercentEvery10Minutes increments traffic by 10% every 10 minutes across 10 steps (taking 100 minutes total), rather than shifting all remaining 90% after the first 10 minutes.",
+      "b": "Canary10Percent5Minutes shifts 10% of traffic for a 5-minute evaluation period before routing the remaining 90%, whereas the requirements specify a 10-minute evaluation window.",
+      "d": "Linear10PercentEvery1Minute shifts traffic in equal 10% increments every minute rather than an initial 10% canary followed by a 90% cutover."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html",
+    "sourceNote": "Deployment configurations in AWS CodeDeploy",
+    "sourceCheckedAt": "2026-10-11"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-003",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is maintaining an AWS Serverless Application Model (AWS SAM) template that defines eight AWS::Serverless::Function resources. All eight functions share identical runtime, memory size, and architecture configuration, but one function requires a 60-second timeout while the remaining seven functions require a 15-second timeout. The developer wants to minimize configuration repetition across the template while applying the custom timeout to the single function. How should the developer structure the AWS SAM template?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Declare the common runtime, architecture, and a 15-second timeout in the Globals section, and explicitly set the timeout to 60 seconds on the specific function resource."
+      },
+      {
+        "id": "b",
+        "text": "Define the common runtime, architecture, and timeout under CloudFormation Mappings, and reference them on all function resources using the intrinsic FindInMap function."
+      },
+      {
+        "id": "c",
+        "text": "Specify the common runtime, architecture, and a 60-second timeout in the Parameters section, and use conditional statements to override values for individual functions."
+      },
+      {
+        "id": "d",
+        "text": "Configure the common runtime and timeout in an external configuration file, and import the properties into each function definition using the CloudFormation Include macro."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The AWS SAM Globals section allows developers to define common configuration properties—such as Runtime, Timeout, and MemorySize—that are inherited by all AWS::Serverless::Function resources in the template. Individual functions can override any inherited global property by explicitly defining that property directly within the function's resource properties.",
+    "distractorNotes": {
+      "b": "Mappings provide static lookup tables keyed by environment or region; using Mappings does not reduce resource definition repetition compared to native AWS SAM Globals.",
+      "c": "Parameters accept inputs at stack creation time and do not provide an inheritance mechanism across multiple serverless function definitions in AWS SAM.",
+      "d": "CloudFormation Include macros are intended for embedding template snippets from Amazon S3 rather than managing inherited configuration defaults across serverless resources."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-specification-template-anatomy-globals.html",
+    "sourceNote": "AWS SAM template anatomy Globals section",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-004",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is creating an AWS Lambda function with AWS SAM to process Amazon S3 object creation notifications. Before deploying changes to the AWS cloud, the developer needs to generate a realistic mock Amazon S3 event locally and execute the Lambda function with that event in a local Docker container environment. Which AWS SAM CLI workflow should the developer use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Execute sam local start-lambda to launch a local service endpoint, and use the AWS CLI to send a simulated PutObject request directly to the local emulator."
+      },
+      {
+        "id": "b",
+        "text": "Run sam local generate-event s3 put to produce the mock event payload, and pass the generated JSON payload to sam local invoke using the --event parameter."
+      },
+      {
+        "id": "c",
+        "text": "Execute sam validate --lint with a mock event parameter to generate sample input data and verify function execution against the local template definition."
+      },
+      {
+        "id": "d",
+        "text": "Run sam local start-api with an event generation parameter, and send an HTTP POST request containing sample S3 metadata directly to the local API endpoint."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "The AWS SAM CLI command sam local generate-event s3 put produces a sample Amazon S3 event payload matching the structure sent by Amazon S3 on object creation. Passing this payload to sam local invoke -e event.json allows developers to invoke the function locally in a Docker container simulating the Lambda execution environment.",
+    "distractorNotes": {
+      "a": "The sam local start-lambda command runs a local service endpoint that responds to AWS CLI invoke calls, but it does not generate mock S3 event payloads.",
+      "c": "The sam validate command verifies that the AWS SAM template complies with the specification schema; it does not generate event payloads or execute function code.",
+      "d": "The sam local start-api command simulates an Amazon API Gateway HTTP or REST API locally, which is designed for HTTP requests rather than Amazon S3 event notifications."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-local-generate-event.html",
+    "sourceNote": "SAM CLI sam local generate-event command reference",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-005",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer is implementing safe deployments for an AWS Lambda function defined in an AWS SAM template using AWS CodeDeploy traffic shifting. The deployment requirements specify that an automated integration test suite must run against the newly published Lambda version before any live production traffic is routed to it. If the integration test fails, the deployment must stop and roll back immediately. How should the developer configure this requirement in the AWS SAM template?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Attach an Amazon CloudWatch alarm to the function and configure the DeploymentPreference Alarms property to monitor the function error metric during deployment."
+      },
+      {
+        "id": "b",
+        "text": "Configure an Amazon EventBridge rule that intercepts CodeDeploy deployment state change events and triggers a test Lambda function asynchronously upon creation."
+      },
+      {
+        "id": "c",
+        "text": "Define a ValidateService script inside a local appspec.yaml file bundled with the deployment package to invoke the full integration test suite before traffic shifting."
+      },
+      {
+        "id": "d",
+        "text": "Specify a test Lambda function in the PreTraffic hook under the DeploymentPreference Hooks property, and have the test function report lifecycle status to CodeDeploy."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "In AWS SAM templates, the DeploymentPreference section supports Hooks, allowing developers to specify PreTraffic and PostTraffic test Lambda functions. A PreTraffic hook executes before CodeDeploy shifts any production traffic to the new Lambda version. The test function validates the newly deployed version and calls the CodeDeploy PutLifecycleEventHookExecutionStatus API with Succeeded or Failed to allow the deployment to proceed or trigger an immediate rollback.",
+    "distractorNotes": {
+      "a": "CloudWatch alarms monitor runtime operational metrics during and after traffic shifting, but they do not run active integration test suites prior to initial traffic shifting.",
+      "b": "An EventBridge rule operates asynchronously outside of CodeDeploy lifecycle hook controls and cannot block traffic shifting while test results are evaluated.",
+      "c": "AWS SAM automatically generates the CodeDeploy application specification; defining a manual appspec.yaml file with ValidateService is standard for EC2/on-premises deployments rather than SAM serverless functions."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/automating-updates-to-serverless-apps.html",
+    "sourceNote": "Automating safe deployments for serverless applications",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-006",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is authoring an AWS CloudFormation template in YAML. The template requires the dynamic generation of an Amazon SQS queue ARN using the current AWS Region, the current AWS Account ID, and a template parameter named QueueName. The developer wants to use the most concise and readable intrinsic function syntax without defining explicit string delimiters or arrays. Which expression satisfies these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "text": "!Join [':', ['arn:aws:sqs', !Ref 'AWS::Region', !Ref 'AWS::AccountId', !Ref QueueName]]",
+        "hintText": "joins delimited string elements using an explicit separator character and array structure"
+      },
+      {
+        "id": "b",
+        "text": "!Sub 'arn:aws:sqs:${AWS::Region}:${AWS::AccountId}:${!Ref QueueName}'",
+        "hintText": "attempts nested intrinsic evaluation inside variable substitution delimiters"
+      },
+      {
+        "id": "c",
+        "text": "!Sub 'arn:aws:sqs:${AWS::Region}:${AWS::AccountId}:${QueueName}'",
+        "hintText": "substitutes parameter and pseudo parameter references directly inside a string template"
+      },
+      {
+        "id": "d",
+        "text": "!FindInMap ['ArnMap', !Ref 'AWS::Region', !Ref QueueName]",
+        "hintText": "retrieves values from two-tier mapping tables declared in the template structure"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "The intrinsic function !Sub (Fn::Sub) substitutes variables in an input string with values specified at runtime. Pseudo parameters such as ${AWS::Region} and ${AWS::AccountId}, as well as template parameters like ${QueueName}, are resolved directly inside the string without requiring arrays or explicit delimiters.",
+    "distractorNotes": {
+      "a": "While !Join can concatenate strings, it requires a list of items and a delimiter argument, making it more verbose and harder to maintain than !Sub.",
+      "b": "!Sub resolves variable names directly inside ${} without nesting intrinsic functions; specifying ${!Ref QueueName} causes a CloudFormation template syntax error.",
+      "d": "The !FindInMap function searches for values stored in a static two-level Mappings dictionary rather than substituting dynamic runtime account and parameter values."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/intrinsic-function-reference-sub.html",
+    "sourceNote": "Fn::Sub intrinsic function reference in CloudFormation",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-007",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer manages two AWS CloudFormation templates: a core networking stack that provisions an Amazon VPC with private subnets, and an application stack that deploys compute resources. The application stack needs to reference the private subnet IDs provisioned by the networking stack. The two stacks have independent release cycles and deployment pipelines. How should the developer pass the subnet IDs from the networking stack to the application stack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Export the subnet IDs using the Outputs section of the networking template, and import them in the application template using the !ImportValue intrinsic function."
+      },
+      {
+        "id": "b",
+        "text": "Store the subnet IDs as static configuration mappings in the Mappings section of the application template, and retrieve them using the !FindInMap intrinsic function."
+      },
+      {
+        "id": "c",
+        "text": "Nest the application stack inside the networking stack by declaring an AWS::CloudFormation::Stack resource, and pass the subnet IDs through stack Parameters."
+      },
+      {
+        "id": "d",
+        "text": "Configure an external script in the CI/CD pipeline to query the networking stack resources and inject the subnet IDs as environment variables during build time."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "AWS CloudFormation cross-stack references enable stacks with independent lifecycles to share resources. The providing stack defines an Export with a globally unique name in its Outputs section, and consumer stacks reference that exported value using the !ImportValue intrinsic function within the same AWS Region and account.",
+    "distractorNotes": {
+      "b": "The Mappings section provides static key-value pairs defined at authoring time and cannot dynamically resolve resource identifiers created by another stack.",
+      "c": "Creating nested stacks tightly couples the parent and child stack lifecycles, violating the requirement for independent deployment pipelines and release cycles.",
+      "d": "Injecting subnet IDs via external pipeline scripts bypasses CloudFormation dependency tracking, preventing CloudFormation from enforcing export protections against accidental deletion."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-exports.html",
+    "sourceNote": "Exporting stack output values in CloudFormation",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-008",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer needs to update a production AWS CloudFormation stack that manages several Amazon DynamoDB tables and an Amazon RDS database instance. Before executing the update, the engineering team requires a formal preview of all proposed infrastructure modifications to identify whether any stateful resources will experience disruptive replacement or downtime. Which CloudFormation feature should the developer use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Perform CloudFormation drift detection across all stack resources to identify configuration differences between the current template and live AWS resources."
+      },
+      {
+        "id": "b",
+        "text": "Create a CloudFormation change set against the production stack, inspect the proposed resource changes and replacement actions, and then execute it."
+      },
+      {
+        "id": "c",
+        "text": "Deploy the updated template to a new parallel test stack, run automated validation scripts, and delete the temporary test stack upon review."
+      },
+      {
+        "id": "d",
+        "text": "Validate the updated template using the aws cloudformation validate-template CLI command, and inspect the JSON schema validation output."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "CloudFormation Change Sets allow developers to preview proposed changes to an existing stack before applying them. A change set details whether resources will be added, modified, or replaced (which can cause data loss or downtime on stateful resources like databases). Once the team reviews and approves the change set, the developer executes it to apply the updates.",
+    "distractorNotes": {
+      "a": "Drift detection identifies out-of-band configuration changes made directly to resources outside of CloudFormation management, rather than previewing changes from a new template.",
+      "c": "Deploying a parallel stack creates duplicate infrastructure and does not evaluate how modifying the existing production stack will affect its specific stateful resources.",
+      "d": "The validate-template command checks template syntax and structural correctness; it cannot determine whether an update to an existing stack will cause resource replacement."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html",
+    "sourceNote": "Updating stacks using change sets in CloudFormation",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-009",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer is updating a critical microservice stack using AWS CloudFormation. The team requires that if operational metrics—such as API latency or error rates—degrade during the stack update or during a specified monitoring window after stack creation completes, CloudFormation must automatically abort the update and roll back all modified resources to their previous state. How can the developer implement this automated rollback behavior natively in CloudFormation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Attach a dynamic CloudFormation UpdatePolicy with an AutoScalingRollingUpdate configuration to all compute resources in the template."
+      },
+      {
+        "id": "b",
+        "text": "Create an Amazon EventBridge rule that detects CloudWatch alarm state changes and invokes an AWS Lambda function to issue a cancel update command."
+      },
+      {
+        "id": "c",
+        "text": "Specify rollback triggers in the stack update configuration by referencing Amazon CloudWatch alarms and defining a monitoring time window."
+      },
+      {
+        "id": "d",
+        "text": "Configure a custom CloudFormation macro that inspects Amazon CloudWatch metrics and returns a failure response during stack resource provisioning."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "AWS CloudFormation rollback triggers allow developers to associate Amazon CloudWatch alarms with stack creation and update operations. If any specified alarm breaches during the stack operation or during the post-deployment monitoring time (the bake period), CloudFormation rolls back the entire stack to its previous known-stable configuration.",
+    "distractorNotes": {
+      "a": "The UpdatePolicy attribute governs how Auto Scaling groups replace EC2 instances during rolling updates; it does not monitor application-wide CloudWatch alarms across heterogeneous stack resources.",
+      "b": "Using EventBridge and custom Lambda functions requires custom operational orchestration that is error-prone, whereas CloudFormation rollback triggers provide built-in native support.",
+      "d": "CloudFormation macros execute template transformation logic before stack creation starts; macros cannot monitor operational runtime metrics during deployment."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-rollback-triggers.html",
+    "sourceNote": "Rolling back CloudFormation stack operations with triggers",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-010",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is authoring a buildspec.yml file for an AWS CodeBuild project that builds and tests a web application. During the build phase, the application requires a sensitive database password that is stored as a SecureString parameter in AWS Systems Manager Parameter Store. The password must be decrypted and made available to the build commands as an environment variable without storing secret values in source control. How should the developer configure buildspec.yml?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Define the parameter under env.variables and use the !Ref intrinsic function to retrieve the secret value from Parameter Store."
+      },
+      {
+        "id": "b",
+        "text": "Declare the parameter in the phases.pre_build commands block using an aws ssm get-parameter --with-decryption CLI invocation."
+      },
+      {
+        "id": "c",
+        "text": "Specify the parameter under env.secrets-manager by prefixing the Parameter Store key with the ssm: protocol namespace identifier."
+      },
+      {
+        "id": "d",
+        "text": "List the environment variable name and the Parameter Store parameter key under the env.parameter-store mapping in buildspec.yml."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "In an AWS CodeBuild buildspec.yml file, the env.parameter-store section maps environment variable names directly to Parameter Store parameter keys. When the build runs, CodeBuild automatically retrieves the parameter value—including decrypting SecureString parameters—and sets it as an environment variable in the build environment.",
+    "distractorNotes": {
+      "a": "The env.variables section is intended for plain text environment variables; CloudFormation intrinsic functions like !Ref are not evaluated inside buildspec.yml.",
+      "b": "Calling aws ssm get-parameter in pre_build commands is redundant and risks exposing secret values in plaintext build logs if commands echo parameters.",
+      "c": "The env.secrets-manager section is specifically for AWS Secrets Manager secret identifiers, not Systems Manager Parameter Store parameters."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html",
+    "sourceNote": "Buildspec reference for CodeBuild",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-011",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A development team uses AWS CodeBuild to compile a Java application and run unit tests. Build times have increased to over 20 minutes because every build execution downloads external Gradle dependencies from public repositories from scratch. The developer wants to reduce build duration by persisting downloaded dependencies between consecutive build runs. Which combination of actions should the developer take?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Configure the CodeBuild project cache mode to use Amazon S3 or a local cache, and add the Gradle cache directory path to the cache.paths block in buildspec.yml."
+      },
+      {
+        "id": "b",
+        "text": "Pre-install all Gradle dependencies inside a custom Amazon Machine Image (AMI) and configure CodeBuild to launch compute worker instances using that custom image."
+      },
+      {
+        "id": "c",
+        "text": "Store all external dependencies in an Amazon Elastic File System (Amazon EFS) file system and mount the shared directory during the install phase of the build."
+      },
+      {
+        "id": "d",
+        "text": "Declare the dependency directory under the artifacts.files section in buildspec.yml and enable secondary artifact caching across the CodeBuild build project."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "AWS CodeBuild supports build caching to store dependencies and intermediate build artifacts across builds. Developers can configure a project cache using Amazon S3 or local caching (source, Docker layer, or custom directories). In buildspec.yml, the developer specifies the directories containing cached dependencies (e.g. ~/.gradle/caches/**/*) under cache.paths.",
+    "distractorNotes": {
+      "b": "CodeBuild runs builds inside Docker container environments, not arbitrary custom AMIs.",
+      "c": "While CodeBuild can mount EFS filesystems, using CodeBuild native caching configured via cache.paths in buildspec.yml is the standard managed solution.",
+      "d": "The artifacts block specifies output files produced by the build for downstream deployment stages, not input dependency caches reused across builds."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-caching.html",
+    "sourceNote": "Build caching in AWS CodeBuild",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-012",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer is implementing a blue/green deployment for an Amazon ECS service using AWS CodeDeploy and an Application Load Balancer with production and test listeners. The developer wants to execute an automated integration test suite against the replacement task set while it is receiving traffic from the test listener, but before production user traffic starts shifting to the replacement task set. Which lifecycle hook in appspec.yaml should the developer use to run the validation Lambda function?",
+    "options": [
+      {
+        "id": "a",
+        "text": "BeforeInstall",
+        "hintText": "executes Lambda validation tasks before the replacement task set is created or registered"
+      },
+      {
+        "id": "b",
+        "text": "AfterInstall",
+        "hintText": "executes Lambda validation tasks after task set creation before test traffic routing"
+      },
+      {
+        "id": "c",
+        "text": "AfterAllowTestTraffic",
+        "hintText": "executes Lambda validation tasks while the test listener directs test traffic to tasks"
+      },
+      {
+        "id": "d",
+        "text": "BeforeAllowTraffic",
+        "hintText": "executes Lambda validation tasks before production traffic shifting begins"
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "For Amazon ECS blue/green deployments in AWS CodeDeploy, the lifecycle hooks execute in the following order: BeforeInstall, Install, AfterInstall, AfterAllowTestTraffic, BeforeAllowTraffic, and AfterAllowTraffic. The AfterAllowTestTraffic hook runs after CodeDeploy directs test traffic (via the test listener) to the replacement task set, providing the exact window needed to run validation tests before production traffic shifting begins.",
+    "distractorNotes": {
+      "a": "The BeforeInstall hook executes before the replacement task set is created or registered with target groups.",
+      "b": "The AfterInstall hook executes after the replacement task set is created but before test traffic is routed to the new container tasks.",
+      "d": "The BeforeAllowTraffic hook executes immediately before production traffic shifts to the replacement task set, after test traffic has already been verified."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html",
+    "sourceNote": "AppSpec hooks section for Amazon ECS deployments",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-013",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is setting up an AWS CodeDeploy deployment group for an application running on Amazon EC2 instances. The company requires high availability and minimal blast radius: if an individual instance fails deployment execution or if an Amazon CloudWatch alarm monitoring 5XX HTTP responses breaches during the rollout, CodeDeploy must automatically stop the deployment and redeploy the last known successful application revision. How should the developer configure the deployment group?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable automatic rollback for deployment failure events and configure CloudWatch rollback alarms in the CodeDeploy deployment group settings."
+      },
+      {
+        "id": "b",
+        "text": "Configure an Amazon EventBridge rule to detect failed deployment states and execute a custom AWS Lambda function that triggers an EC2 reboot."
+      },
+      {
+        "id": "c",
+        "text": "Define a ValidateService hook script that queries the CloudWatch API directly and executes an operating system package rollback command."
+      },
+      {
+        "id": "d",
+        "text": "Configure the deployment group with an AllAtOnce deployment configuration and attach an IAM service role with CloudWatch administrator access."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "AWS CodeDeploy deployment groups support built-in automatic rollbacks. In the deployment group configuration, developers can enable rollback when a deployment fails and configure rollback when specified CloudWatch alarms breach. When triggered, CodeDeploy automatically deploys the last previously successful revision without requiring manual intervention.",
+    "distractorNotes": {
+      "b": "Rebooting EC2 instances with Lambda does not restore the previous application revision code or update CodeDeploy deployment tracking.",
+      "c": "Managing rollbacks inside custom hook scripts is complex and does not coordinate fleet-wide rollback state managed by CodeDeploy.",
+      "d": "The AllAtOnce configuration deploys to all instances simultaneously, increasing downtime risk, and assigning an IAM role does not enable automated rollback behavior."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html",
+    "sourceNote": "Rollback and redeploy in AWS CodeDeploy",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-014",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A development team uses AWS CodePipeline to automate their delivery process across development, staging, and production environments. Before releasing code changes to the production environment, the team lead must review the results of staging integration tests and explicitly grant authorization. If authorization is not granted within seven days, the pipeline execution should not proceed to production. How should the developer implement this requirement in AWS CodePipeline?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a custom AWS Lambda invoke action between staging and production that repeatedly polls an external ticketing system for release authorization."
+      },
+      {
+        "id": "b",
+        "text": "Add a Manual approval action with an Amazon SNS notification topic between the staging deploy stage and the production deploy stage in the pipeline."
+      },
+      {
+        "id": "c",
+        "text": "Configure a transition disable rule on the production stage and create an Amazon EventBridge rule to enable the transition when approval is granted."
+      },
+      {
+        "id": "d",
+        "text": "Create an Amazon API Gateway webhook endpoint that updates AWS Systems Manager Parameter Store when an authorized team member sends an approval."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "AWS CodePipeline includes a native Approval action type with provider Manual. Inserting a manual approval action before the production stage pauses pipeline execution until an authorized user approves or rejects the action in the console or via the AWS CLI/SDK. The action can optionally send an Amazon SNS notification with a review URL and comments.",
+    "distractorNotes": {
+      "a": "Lambda functions in CodePipeline have a maximum execution timeout of 15 minutes and cannot pause pipeline execution for up to seven days.",
+      "c": "Disabling stage transitions prevents all executions from entering a stage, but it does not provide an approval interface or execution-specific tracking.",
+      "d": "Setting up custom API Gateway webhooks and SSM parameters adds unnecessary architectural overhead when CodePipeline provides native manual approval actions."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html",
+    "sourceNote": "Manage manual approvals in AWS CodePipeline",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-015",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A company runs a high-traffic web application on an AWS Elastic Beanstalk environment with an Auto Scaling group maintaining a minimum of 4 Amazon EC2 instances. During application updates, the application must maintain 100% capacity (at least 4 healthy instances serving user requests) at all times to prevent performance degradation, without provisioning a completely new duplicate environment. Which Elastic Beanstalk deployment policy should the developer select?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All at once",
+        "hintText": "deploys the revision to instances simultaneously, taking the environment out of service"
+      },
+      {
+        "id": "b",
+        "text": "Rolling",
+        "hintText": "deploys the revision in batches, reducing environment capacity by batch size"
+      },
+      {
+        "id": "c",
+        "text": "Immutable",
+        "hintText": "provisions a duplicate Auto Scaling group to test instances before termination"
+      },
+      {
+        "id": "d",
+        "text": "Rolling with additional batch",
+        "hintText": "provisions an extra batch of instances first to maintain target serving capacity"
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "The 'Rolling with additional batch' deployment policy in Elastic Beanstalk launches an extra batch of EC2 instances with the new application version before taking any existing instances out of service. This ensures that the environment maintains 100% capacity throughout the deployment process, unlike standard Rolling deployments which reduce capacity by taking batches offline.",
+    "distractorNotes": {
+      "a": "The 'All at once' policy deploys the new version to all instances simultaneously, resulting in application downtime.",
+      "b": "The 'Rolling' policy takes batches of existing instances out of service to deploy the update, temporarily reducing total serving capacity below 100%.",
+      "c": "The 'Immutable' policy deploys a full parallel Auto Scaling group rather than deploying in rolling batches of instances, which incurs higher resource costs and longer deployment cycles."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html",
+    "sourceNote": "Rolling deployment policies in AWS Elastic Beanstalk",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-016",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is packaging a Node.js web application for deployment to AWS Elastic Beanstalk. The application requires custom Linux packages to be installed and specific environment configuration files to be written to /etc/nginx/conf.d/ during instance provisioning. Where should the developer place the configuration files inside the source code bundle to ensure Elastic Beanstalk applies them automatically?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Inside a directory named .aws/ at the root of the source bundle, using JSON formatted files named config.json."
+      },
+      {
+        "id": "b",
+        "text": "Inside a hidden directory named .ebextensions/ at the root of the source bundle, using YAML or JSON files with a .config extension."
+      },
+      {
+        "id": "c",
+        "text": "Inside a directory named .platform/hooks/ within the application root directory, using executable bash scripts named after deployment events."
+      },
+      {
+        "id": "d",
+        "text": "Inside a directory named .elasticbeanstalk/ at the root of the source bundle, using a single file named environment.yaml."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Elastic Beanstalk configuration files (known as .ebextensions) must be placed in a top-level hidden directory named .ebextensions/ in the application source bundle. These files must have a .config file extension and can be formatted in either YAML or JSON to define packages, files, commands, and AWS resource configurations.",
+    "distractorNotes": {
+      "a": "The .aws/ directory is conventionally used for local AWS CLI credentials, not Elastic Beanstalk deployment configuration.",
+      "c": "While platform hooks can use .platform/hooks/, general configuration defining packages, system users, and files requires .ebextensions/*.config.",
+      "d": "The .elasticbeanstalk/ directory is created locally by the EB CLI to store local CLI settings; it is not processed on the EC2 instances for instance configuration."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/ebextensions.html",
+    "sourceNote": "Customizing software on EC2 instances with .ebextensions",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-017",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer needs to configure an Amazon API Gateway REST API backed by an AWS Lambda function across three environments: dev, test, and prod. The developer wants to use a single API Gateway definition and route incoming requests dynamically to the corresponding Lambda function alias based on the API Gateway deployment stage, without hardcoding function ARNs or creating separate API resources. How should the developer configure the API Gateway integration?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create three separate API Gateway resource paths and attach an AWS WAF rule that rewrites the request path according to the deployed stage."
+      },
+      {
+        "id": "b",
+        "text": "Use an API Gateway HTTP proxy integration that forwards requests to an Application Load Balancer with path-based routing rules."
+      },
+      {
+        "id": "c",
+        "text": "Define a mapping template in API Gateway that transforms the JSON payload and injects the stage name into the Lambda event context."
+      },
+      {
+        "id": "d",
+        "text": "Define a stage variable on each stage and reference it in the Lambda function ARN integration using ${stageVariables.<variableName>}."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "API Gateway stage variables act as dynamic key-value pairs associated with individual deployment stages. A developer can define a stage variable (for example, lambdaAlias) on each stage and reference it in the Lambda integration ARN as arn:aws:apigateway:...:function:my-function:${stageVariables.lambdaAlias}/invocations. When requests arrive at that stage, API Gateway invokes the corresponding Lambda alias.",
+    "distractorNotes": {
+      "a": "AWS WAF inspects and filters web requests; it does not rewrite API Gateway internal resource paths or manage Lambda aliases.",
+      "b": "Using an Application Load Balancer adds unnecessary cost and infrastructure when API Gateway natively supports Lambda stage variable routing.",
+      "c": "Mapping templates modify request payloads before invoking Lambda; they cannot dynamically alter the destination Lambda function ARN or alias."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-set-stage-variables-aws-console.html",
+    "sourceNote": "Setting up stage variables in API Gateway",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-018",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer is releasing a new version of an Amazon API Gateway REST API in production. To minimize the blast radius of potential software defects, the developer wants to route 10% of production traffic to the new API deployment while 90% remains on the current deployment. The developer also needs to monitor CloudWatch execution metrics and logs separately for the canary deployment before promoting it to receive 100% of traffic. Which API Gateway feature should the developer configure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable a canary on the production stage, specify 10% traffic distribution, and promote the canary after validating the metrics."
+      },
+      {
+        "id": "b",
+        "text": "Create a separate deployment stage named canary and configure Amazon Route 53 weighted routing records between the two stage endpoint URLs."
+      },
+      {
+        "id": "c",
+        "text": "Configure an AWS WAF rate-based rule on the production stage to divert 10% of matching client requests to a second stage."
+      },
+      {
+        "id": "d",
+        "text": "Implement an Amazon CloudFront distribution in front of API Gateway with a custom origin request policy that splits traffic."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Amazon API Gateway supports canary releases on REST API deployment stages. Enabling a canary allows developers to specify the percentage of incoming traffic (such as 10%) routed to the updated deployment. API Gateway generates distinct CloudWatch metrics and access logs for canary traffic, allowing developers to monitor stability before promoting the canary to become the base stage.",
+    "distractorNotes": {
+      "b": "Route 53 weighted routing balances traffic across distinct domain names or endpoints, but does not provide API Gateway native canary metrics or one-click stage promotion.",
+      "c": "AWS WAF rate-based rules block or challenge requests exceeding thresholds; they cannot perform percentage-based traffic splitting across API stages.",
+      "d": "While CloudFront can use continuous deployment policies, API Gateway native canary release operates directly at the stage level without requiring CloudFront distribution overhead."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/apigateway/latest/developerguide/canary-release.html",
+    "sourceNote": "Setting up canary releases in API Gateway",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-019",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer uses AWS AppConfig to deploy runtime configuration changes to a fleet of microservices. The organization's safety standards require that configuration deployments must roll out linearly to targets over a 15-minute window. Furthermore, after reaching 100% distribution, AppConfig must wait an additional 10 minutes to monitor Amazon CloudWatch alarms before concluding the deployment and marking it as complete. Which AWS AppConfig deployment strategy configuration meets these criteria?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Configure a Deployment duration of 25 minutes, Growth type of Exponential, and Bake time of 0 minutes."
+      },
+      {
+        "id": "b",
+        "text": "Configure a Deployment duration of 15 minutes, Growth type of Linear, and Bake time of 10 minutes."
+      },
+      {
+        "id": "c",
+        "text": "Configure a Deployment duration of 10 minutes, Growth type of Linear, and Bake time of 15 minutes."
+      },
+      {
+        "id": "d",
+        "text": "Configure a Deployment duration of 15 minutes, Growth type of AllAtOnce, and Bake time of 10 minutes."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "An AWS AppConfig deployment strategy defines: (1) Deployment duration—the total time over which configuration is deployed to all targets (15 minutes); (2) Growth type—the distribution algorithm, where Linear rolls out changes in equal increments over time; and (3) Bake time—the duration AppConfig monitors attached CloudWatch alarms after 100% rollout before considering the deployment successful (10 minutes).",
+    "distractorNotes": {
+      "a": "Setting Bake time to 0 provides no post-rollout monitoring window, and Exponential growth alters the rollout pace exponentially rather than linearly.",
+      "c": "This reverses the required parameters, deploying over 10 minutes instead of the required 15-minute rollout window.",
+      "d": "An AllAtOnce growth type deploys to all targets immediately rather than rolling out gradually over the 15-minute window."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html",
+    "sourceNote": "Creating a deployment strategy in AWS AppConfig",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-020",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer is packaging a Python application as an AWS Lambda container image using a custom base Docker image (such as an Alpine Linux image from Docker Hub) rather than an AWS-provided Lambda base image. When testing the image locally and in AWS, the Lambda service returns an error indicating that the container does not implement the Lambda Runtime API. What must the developer include in the Docker container to make the custom base image compatible with AWS Lambda?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Install the AWS CLI inside the container and invoke the aws lambda execute-handler command in the Dockerfile ENTRYPOINT."
+      },
+      {
+        "id": "b",
+        "text": "Expose port 8080 using the EXPOSE instruction and configure an HTTP web server daemon inside the container image."
+      },
+      {
+        "id": "c",
+        "text": "Install the AWS X-Ray daemon binary and configure it as the main container process running in the background."
+      },
+      {
+        "id": "d",
+        "text": "Install the AWS Lambda Runtime Interface Client (RIC) and set it as the container ENTRYPOINT with the handler as CMD."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "When building container images for AWS Lambda using base images not provided by AWS, the developer must package the AWS Lambda Runtime Interface Client (RIC). The RIC provides the runtime interface between the Lambda service Runtime API and the application code. In the Dockerfile, the RIC is configured as the ENTRYPOINT, which invokes the function handler specified in CMD.",
+    "distractorNotes": {
+      "a": "The AWS CLI is a command-line tool for AWS service APIs; it does not implement the low-level Lambda Runtime HTTP API interface.",
+      "b": "AWS Lambda communicates with container functions through the Lambda Runtime API rather than incoming HTTP requests to exposed container ports.",
+      "c": "The X-Ray daemon collects tracing segments, but does not provide the Lambda runtime execution engine or handler interface."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/lambda/latest/dg/images-create.html",
+    "sourceNote": "Creating Lambda container images",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-021",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer has authored an AWS Serverless Application Model (AWS SAM) application and wants to automate the build and deployment process inside an unattended CI/CD pipeline. The pipeline must package local Lambda function artifacts, upload them to Amazon S3, and deploy the resulting CloudFormation stack without prompting for interactive confirmation. Which TWO SAM CLI commands or configurations should the developer use? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run sam local start-api to validate API endpoints before staging."
+      },
+      {
+        "id": "b",
+        "text": "Run sam package specifying an Amazon S3 bucket to upload the packaged artifacts."
+      },
+      {
+        "id": "c",
+        "text": "Execute sam publish to publish the application to the AWS Serverless Application Repository."
+      },
+      {
+        "id": "d",
+        "text": "Run sam deploy specifying the stack name and the --no-confirm-changeset flag."
+      },
+      {
+        "id": "e",
+        "text": "Execute sam validate --lint with an explicit --interactive override flag."
+      }
+    ],
+    "correct": [
+      "b",
+      "d"
+    ],
+    "explanation": "The sam package command uploads local application artifacts (such as Lambda deployment packages) to a specified Amazon S3 bucket and generates an updated template file containing S3 object locations. In an unattended CI/CD pipeline, sam deploy executes non-interactively when passed parameters such as the stack name, capabilities, and the --no-confirm-changeset flag (which prevents the CLI from pausing for manual confirmation before executing the change set).",
+    "distractorNotes": {
+      "a": "The sam local start-api command starts a local emulation server for manual testing and is not part of an automated deployment pipeline.",
+      "c": "The sam publish command publishes applications to the public or private AWS Serverless Application Repository, not to a specific CloudFormation deployment stack.",
+      "e": "The sam validate command checks template syntax against the SAM schema and does not package or deploy artifacts."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-cli-command-reference-sam-deploy.html",
+    "sourceNote": "SAM CLI sam deploy command reference",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-022",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer is authoring an appspec.yml file for an in-place deployment of an Apache web application to Amazon EC2 instances using AWS CodeDeploy. The deployment process must execute bash scripts to: (1) gracefully shut down the running Apache service before any new application files are copied, (2) install software dependencies and set directory permissions after the new application files have been extracted, and (3) verify that the web service is healthy and responding to HTTP requests after it has started. Which THREE lifecycle event hooks should the developer define in the hooks section of appspec.yml? (Select THREE.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "ApplicationStop",
+        "hintText": "gracefully terminates the running service before revision archive file download begins"
+      },
+      {
+        "id": "b",
+        "text": "BeforeInstall",
+        "hintText": "executes pre-installation tasks such as file decryption before file copying begins"
+      },
+      {
+        "id": "c",
+        "text": "Install",
+        "hintText": "reserved CodeDeploy lifecycle event that extracts revision files to the destination"
+      },
+      {
+        "id": "d",
+        "text": "AfterInstall",
+        "hintText": "configures directory permissions and installs dependencies after file copying completes"
+      },
+      {
+        "id": "e",
+        "text": "ValidateService",
+        "hintText": "runs health check scripts verifying that the service responds to requests"
+      },
+      {
+        "id": "f",
+        "text": "DownloadBundle",
+        "hintText": "reserved CodeDeploy lifecycle event that copies revision files to temporary storage"
+      }
+    ],
+    "correct": [
+      "a",
+      "d",
+      "e"
+    ],
+    "explanation": "In an AWS CodeDeploy in-place deployment on EC2/on-premises instances: (1) ApplicationStop runs before new files are copied to gracefully stop the existing application; (2) AfterInstall runs after files are copied to the target directory, making it the appropriate place for tasks like setting file permissions and installing dependencies; and (3) ValidateService runs after ApplicationStart to verify that the application has started and is healthy.",
+    "distractorNotes": {
+      "b": "The BeforeInstall lifecycle event executes pre-installation tasks (such as file decryption or backups) before files are copied, which is not one of the three required lifecycle hooks in the scenario.",
+      "c": "The Install lifecycle event is reserved for the CodeDeploy agent to copy files; user scripts cannot be run in Install.",
+      "f": "The DownloadBundle lifecycle event is reserved for the CodeDeploy agent to download the revision bundle; user scripts cannot be run in DownloadBundle."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html",
+    "sourceNote": "AppSpec hooks reference for AWS CodeDeploy",
+    "sourceCheckedAt": "2026-10-12"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-023",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A team pushes release container images tagged with semantic versions and a rolling latest tag to an Amazon ECR private repository. A CI/CD misconfiguration recently overwrote an existing release tag. A developer needs Amazon ECR to reject pushes that reuse existing release tags while still allowing the latest tag to be overwritten. Which repository configuration meets this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Configure an Amazon ECR lifecycle policy rule that expires incoming container images whenever a matching tag exists in the repository."
+      },
+      {
+        "id": "b",
+        "text": "Set repository tag mutability to IMMUTABLE on the private repository; Amazon ECR treats the latest tag as mutable by default."
+      },
+      {
+        "id": "c",
+        "text": "Set repository tag mutability to IMMUTABLE_WITH_EXCLUSION and add a wildcard exclusion filter matching the latest tag."
+      },
+      {
+        "id": "d",
+        "text": "Keep repository tag mutability set to MUTABLE and attach a repository policy denying ecr:PutImage on the production repository."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Setting Amazon ECR image tag mutability to IMMUTABLE_WITH_EXCLUSION prevents image tags from being overwritten by returning ImageTagAlreadyExistsException on duplicate tag pushes, while allowing specific tags matched by wildcard exclusion filters (such as latest) to be updated.",
+    "distractorNotes": {
+      "a": "Amazon ECR lifecycle policies automate cleanup and expiration of stored images rather than rejecting incoming pushes that overwrite existing tags.",
+      "b": "Setting tag mutability to IMMUTABLE applies to all tags without exempting latest, so updating latest would also fail with ImageTagAlreadyExistsException.",
+      "d": "Denying ecr:PutImage in a repository policy blocks pushing new release images and updating latest, rather than selectively preventing tag overwrites."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html",
+    "sourceNote": "Amazon ECR User Guide — Preventing image tags from being overwritten in Amazon ECR",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-024",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer uses AWS CodeBuild to compile a Go application into a Docker image and push it to an Amazon ECR private repository. The final image is oversized because it includes the Go compiler and build tools, and the docker push step fails with an authorization error. Which combination of changes resolves both issues?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete Go compiler binaries in a post_build shell command after docker build, and configure static IAM access keys inside buildspec.yml variables."
+      },
+      {
+        "id": "b",
+        "text": "Delete the Go compiler in a later RUN instruction in the single-stage Dockerfile, and add ecr:CreateRepository to the CodeBuild service role."
+      },
+      {
+        "id": "c",
+        "text": "Use a multi-stage Dockerfile for the binary, and add ECR upload permissions to the CodeBuild service role without running docker login."
+      },
+      {
+        "id": "d",
+        "text": "Use a multi-stage Dockerfile for the binary, and pipe aws ecr get-login-password to docker login with CodeBuild service role ECR permissions."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Multi-stage Docker builds compile the Go binary in a build stage and copy only the compiled output into a minimal final stage (COPY --from=build), reducing final image size. To push to Amazon ECR from CodeBuild, attach ECR upload permissions (ecr:GetAuthorizationToken, ecr:BatchCheckLayerAvailability, ecr:InitiateLayerUpload, ecr:UploadLayerPart, ecr:CompleteLayerUpload, ecr:PutImage) to the CodeBuild service role and authenticate in pre_build by piping aws ecr get-login-password to docker login --username AWS --password-stdin.",
+    "distractorNotes": {
+      "a": "Running a post_build shell command on the build host does not modify layers already committed inside the built Docker image, and static IAM keys in buildspec.yml are unnecessary when CodeBuild uses a service IAM role.",
+      "b": "Deleting files in a later RUN instruction of a single-stage Dockerfile leaves earlier layers intact in the image, and ecr:CreateRepository grants repository creation rather than image upload permissions.",
+      "c": "A multi-stage Dockerfile shrinks the image, but Docker still fails to push unless buildspec.yml authenticates to Amazon ECR by piping aws ecr get-login-password to docker login."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codebuild/latest/userguide/sample-docker.html",
+    "sourceNote": "AWS CodeBuild User Guide — Publish Docker image to an Amazon ECR image repository sample",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-025",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer deploys a containerized API on Amazon ECS using AWS Fargate. The task definition pulls a private image from Amazon ECR, sends logs to Amazon CloudWatch Logs using the awslogs driver, and injects a database secret from AWS Secrets Manager. At runtime, the application code inside the container reads objects from an Amazon S3 bucket. How should the developer assign IAM permissions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Grant ECR, CloudWatch Logs, and Secrets Manager permissions to the task execution role, and grant Amazon S3 read permissions to the task IAM role."
+      },
+      {
+        "id": "b",
+        "text": "Grant Amazon S3 read and Secrets Manager permissions to the task IAM role, and attach an Amazon EC2 instance profile for ECR and CloudWatch Logs."
+      },
+      {
+        "id": "c",
+        "text": "Grant ECR, CloudWatch Logs, Secrets Manager, and Amazon S3 read permissions to the task execution role so container code inherits those credentials."
+      },
+      {
+        "id": "d",
+        "text": "Grant ECR and CloudWatch Logs permissions to the task IAM role, and set ECS_ENGINE_AUTH_DATA environment variables for Secrets Manager and S3 access."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The Amazon ECS task execution IAM role grants the Fargate agent permissions to pull private Amazon ECR images, send logs to CloudWatch Logs via awslogs, and retrieve Secrets Manager secrets referenced in the task definition. Temporary credentials for the task execution role are not directly accessible to containers; permissions needed by application code inside the container (such as reading from Amazon S3) must be granted to the task IAM role.",
+    "distractorNotes": {
+      "b": "AWS Fargate tasks do not use Amazon EC2 instance profiles, and Secrets Manager values referenced in the task definition are fetched by the agent using the task execution role.",
+      "c": "Amazon ECS periodically supplies task execution role credentials to the agent, not to the application containers, so the container code cannot use the task execution role to read Amazon S3.",
+      "d": "Pulling private ECR images and shipping awslogs logs are agent actions requiring the task execution role, and ECS_ENGINE_AUTH_DATA cannot be configured on AWS Fargate tasks."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html",
+    "sourceNote": "Amazon ECS Developer Guide — Amazon ECS task execution IAM role",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-026",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer manages an Amazon ECS service with a desired count of 10 tasks using the rolling update (ECS) deployment controller. During a faulty release, occasional tasks pass health checks while others continue failing, delaying rollback. The developer wants Amazon ECS to roll back automatically to the last completed deployment once 5 total task failures occur, even if healthy tasks start between failures. Which configuration meets this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable the deployment circuit breaker with rollback, keep resetOnHealthyTask set to true, and set thresholdConfiguration to type COUNT with value 5."
+      },
+      {
+        "id": "b",
+        "text": "Enable the deployment circuit breaker with rollback, set resetOnHealthyTask to false, and set thresholdConfiguration to type COUNT with value 5."
+      },
+      {
+        "id": "c",
+        "text": "Enable the deployment circuit breaker with rollback, set resetOnHealthyTask to false, and set thresholdConfiguration to type BOUNDED_PERCENT with value 5."
+      },
+      {
+        "id": "d",
+        "text": "Switch the deployment controller to CODE_DEPLOY, set resetOnHealthyTask to false, and set thresholdConfiguration to type UNBOUNDED_PERCENT with value 5."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Setting resetOnHealthyTask to false causes the Amazon ECS deployment circuit breaker to accumulate all task failures across the deployment rather than resetting the counter when a task becomes healthy. Combining this with thresholdConfiguration set to COUNT and value 5 triggers automatic rollback to the most recent COMPLETED deployment after 5 total failures regardless of desired task count.",
+    "distractorNotes": {
+      "a": "With resetOnHealthyTask set to true (the default), the failure count resets to 0 whenever a task reaches a healthy state, so intermittent healthy tasks prevent reaching the threshold of 5.",
+      "c": "With BOUNDED_PERCENT and value 5 on a desired count of 10, 0.05 * 10 = 0.5, which is clamped to the minimum threshold of 3 rather than using a fixed count of 5.",
+      "d": "The deployment circuit breaker is supported only for services using the rolling update (ECS) deployment controller, not CODE_DEPLOY, and UNBOUNDED_PERCENT with value 5 on 10 tasks does not enforce a fixed count of 5."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html",
+    "sourceNote": "Amazon ECS Developer Guide — How the Amazon ECS deployment circuit breaker detects failures",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-027",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "testing-and-deployment",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer is migrating a microservice running on Linux Amazon EC2 worker nodes in Amazon EKS from static credentials to EKS Pod Identity. The team wants to reuse the same IAM role across multiple EKS clusters without updating per-cluster OIDC trust policies. Which TWO configuration steps are required? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create an IAM OIDC identity provider for each Amazon EKS cluster and add each cluster OIDC URL to the IAM role trust policy."
+      },
+      {
+        "id": "b",
+        "text": "Set up the Amazon EKS Pod Identity Agent on the cluster and add the pods.eks.amazonaws.com service principal to the role trust policy."
+      },
+      {
+        "id": "c",
+        "text": "Move the microservice pods from Linux Amazon EC2 worker nodes to AWS Fargate profiles so EKS Auth can inject temporary credentials."
+      },
+      {
+        "id": "d",
+        "text": "Attach the microservice's AWS permissions to the Amazon EKS worker node IAM role so pods can retrieve them through EC2 IMDS."
+      },
+      {
+        "id": "e",
+        "text": "Create an EKS Pod Identity association mapping the IAM role to a namespace service account, and configure the pods to use it."
+      }
+    ],
+    "correct": [
+      "b",
+      "e"
+    ],
+    "explanation": "EKS Pod Identity grants pods AWS credentials without OIDC identity providers. To configure it, set up the Amazon EKS Pod Identity Agent on the cluster, trust the single pods.eks.amazonaws.com service principal in the IAM role trust policy so the role can be reused across clusters, create an EKS Pod Identity association mapping the role to a Kubernetes service account in the namespace, and configure the pods to use that service account.",
+    "distractorNotes": {
+      "a": "Creating per-cluster IAM OIDC identity providers is required for IAM roles for service accounts (IRSA), not EKS Pod Identity, and prevents reusing a single cluster-agnostic trust policy.",
+      "c": "EKS Pod Identity is supported on Linux Amazon EC2 worker nodes and is not supported for pods running on AWS Fargate.",
+      "d": "Granting microservice permissions to the worker node IAM role via IMDS shares those permissions across all pods on the node rather than isolating credentials per service account with EKS Pod Identity."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html",
+    "sourceNote": "Amazon EKS User Guide — Learn how EKS Pod Identity grants pods access to AWS services",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-028",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A development team runs JUnit unit tests during AWS CodeBuild builds and wants to view test pass and failure trends in the CodeBuild console. Compliance rules also require keeping the raw test result files for 1 year, beyond the default 30-day CodeBuild report expiration. How should the developer configure this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "List the JUnit XML files under the artifacts section of buildspec.yml, and increase the CodeBuild report group expiration setting to 365 days."
+      },
+      {
+        "id": "b",
+        "text": "Stream the raw JUnit XML test files to Amazon CloudWatch Logs in the post_build phase, and configure a 1-year log group retention policy."
+      },
+      {
+        "id": "c",
+        "text": "Reference a CodeBuild report group exporting raw data to Amazon S3 in buildspec.yml, and grant S3 upload permissions to the service role."
+      },
+      {
+        "id": "d",
+        "text": "Convert JUnit XML test results into plain text build logs in buildspec.yml, and enable CodeBuild local caching to retain historical reports."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "CodeBuild supports JUnit XML test reports through a report group referenced in buildspec.yml, enabling pass/fail trend views in the console. Because CodeBuild test reports expire 30 days after creation, retaining raw test data longer requires configuring the report group to export raw files to an Amazon S3 bucket (exported files do not expire) and granting the CodeBuild service role permissions to upload to that bucket.",
+    "distractorNotes": {
+      "a": "CodeBuild test reports expire after 30 days with no configurable 365-day report group retention setting, and placing files under artifacts does not populate CodeBuild test report trends.",
+      "b": "Streaming XML files to CloudWatch Logs does not generate CodeBuild test reports or pass/fail trend summaries in the CodeBuild console.",
+      "d": "Plain text build logs are not a supported CodeBuild test report format, and CodeBuild local caching speeds up builds rather than providing durable 1-year test archive retention."
+    },
+    "sourceUrl": "https://docs.aws.amazon.com/codebuild/latest/userguide/test-reporting.html",
+    "sourceNote": "AWS CodeBuild User Guide — Test reports in AWS CodeBuild",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "aws-dva-c03-testing-and-deployment-029",
+    "cert": "aws-dva-c03",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "testing-and-deployment",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A development team uses Kiro in their project workspace and wants a shell test script to run automatically whenever the Kiro agent saves or edits a TypeScript file, without developers prompting the agent manually each time. How should the developer configure this workflow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create a Stop hook in .kiro/hooks/ with a confirm block to run the shell test script after each TypeScript file edit."
+      },
+      {
+        "id": "b",
+        "text": "Create a JSON hook file in .kiro/hooks/ using the PostFileSave trigger with an agent action that runs the shell test script directly."
+      },
+      {
+        "id": "c",
+        "text": "Configure a PreToolUse hook in .kiro/hooks/ with a TypeScript regex matcher and a command action to run tests on file saves."
+      },
+      {
+        "id": "d",
+        "text": "Create a JSON hook file in .kiro/hooks/ using the PostFileSave trigger, a TypeScript regex matcher, and a command action."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Project-level Kiro hooks are standalone JSON files stored in .kiro/hooks/ that activate automatically without manual prompting. Using the PostFileSave trigger with a file-path regex matcher (such as \\.(ts|tsx)$) and an action of type command automatically executes the specified shell test script in the project root whenever the agent saves or edits a matching TypeScript file.",
+    "distractorNotes": {
+      "a": "A Stop hook with a confirm block asks for user confirmation before running when the agent stops, rather than automatically running tests after each file save.",
+      "b": "An agent action injects a prompt into the current conversation to steer agent behavior rather than executing a shell command directly.",
+      "c": "A PreToolUse hook fires before a tool executes and matches tool selectors or tool IDs rather than file paths after a save completes."
+    },
+    "sourceUrl": "https://kiro.dev/docs/hooks/",
+    "sourceNote": "Kiro Documentation — Hooks",
+    "sourceCheckedAt": "2026-12-09"
+  }
+]
