@@ -21,7 +21,7 @@ function runGit(args, cwd = repositoryRoot) {
       cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
+    }).trimEnd();
   } catch {
     return "";
   }
