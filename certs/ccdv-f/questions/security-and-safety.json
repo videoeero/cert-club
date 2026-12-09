@@ -8,7 +8,7 @@
     "subdomain": "api-key-and-credential-handling",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An organization is replacing a personal API key that several engineers currently share to run a production service. Which approaches align with the documented guidance? Select TWO.",
+    "stem": "A production microservice running in a Kubernetes cluster calls the Messages API using an `ANTHROPIC_API_KEY` created under a lead engineer's personal Console account. When that engineer leaves the company, API calls immediately fail with authentication errors. The platform team wants to replace the personal key with a durable production credential. Which TWO approaches align with Anthropic's authentication guidance? Select TWO.",
     "options": [
       {
         "id": "a",
@@ -16,15 +16,15 @@
       },
       {
         "id": "b",
-        "text": "Create a workspace-scoped legacy key, since a credential that belongs to no individual is the recommended default for new integrations."
+        "text": "Create a workspace-scoped key not tied to any individual user, which Anthropic recommends as the default credential for new backend services."
       },
       {
         "id": "c",
-        "text": "Keep the shared personal key but rotate it more often, since it already carries exactly the permissions the service needs."
+        "text": "Provision an Admin API key in the Console and inject it into the service, giving the cluster an organization-owned credential for Messages calls."
       },
       {
         "id": "d",
-        "text": "Issue one personal key per engineer and have the service select one at random per request to spread usage across identities."
+        "text": "Run `ant auth login` on a build host and distribute the resulting CLI access token to the cluster pods so no static API key is stored."
       },
       {
         "id": "e",
@@ -37,13 +37,13 @@
     ],
     "explanation": "A shared personal key acts as one specific person and stops working when that person leaves the organization, which makes it a production outage waiting on a personnel change. The guidance offers two sound replacements. A service account gives the workload its own managed identity, so the credential's lifetime is tied to the workload rather than to an employee. Workload identity federation goes further by removing the static secret entirely: the workload exchanges an identity token it already holds for a short-lived access token, which suits cloud platforms, CI pipelines, and container orchestrators where a platform identity already exists. Both grant the same access to the API endpoints, so the choice turns on whether the workload has a federatable identity available.",
     "distractorNotes": {
-      "b": "Workspace-scoped keys still function but are explicitly legacy. Identity-backed keys or federation are preferred for new integrations, so this is the opposite of the recommended default.",
-      "c": "Rotation does not address the underlying defect. The key still acts as one individual and still breaks the moment that individual loses access to the organization.",
-      "d": "This multiplies the original problem rather than solving it, spreading production dependence across several personal identities that can each disappear independently."
+      "b": "Workspace-scoped keys still work, but Anthropic classifies them as legacy; identity-backed service account keys or Workload Identity Federation are preferred for new integrations.",
+      "c": "Admin API keys work only with organization management and reporting endpoints (Admin API and Compliance API); they cannot call Claude APIs such as Messages.",
+      "d": "CLI sign-in (`ant auth login`) is scoped to an individual user on their own computer and requires interactive re-authentication; it is not a replacement for service accounts or federation in production clusters."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/authentication",
-    "sourceNote": "Authentication — method comparison table and 'Key types'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceNote": "Authentication — Choose your path, Workload Identity Federation, and API keys (with Developer API keys Key types)",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-security-and-safety-002",
@@ -320,7 +320,7 @@
     "subdomain": "api-key-and-credential-handling",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A multi-tenant service runs an agent over customer repositories it does not control, and the agent must call a paid third-party API. Which TWO measures follow Anthropic's guidance on securely deploying agents? Select TWO.",
+    "stem": "A multi-tenant code-review service runs an Agent SDK worker over untrusted customer repositories, and the worker must call a paid third-party vulnerability API during analysis. A security review flags that a malicious pull request could instruct the agent to exfiltrate the API key or read sibling tenant files on the host. Which TWO measures follow Anthropic's secure deployment guidance? Select TWO.",
     "options": [
       {
         "id": "a",
@@ -336,7 +336,7 @@
       },
       {
         "id": "d",
-        "text": "Skip permission checks for the agent so that credential-related prompts cannot interrupt an unattended run on a machine where no operator is watching"
+        "text": "Mount the host directory containing the third-party API credential read-only into the container so the agent can authenticate requests without modifying or overwriting the secret"
       },
       {
         "id": "e",
@@ -351,11 +351,11 @@
     "distractorNotes": {
       "a": "An environment variable keeps the secret inside the agent's boundary, which is exactly what the security-boundary pattern is meant to avoid. Any process the agent runs can read it.",
       "b": "A prompt-level instruction is guidance to the model rather than an enforced control, and it is the layer that an injected instruction is trying to override.",
-      "d": "Skipping permission checks removes a control instead of adding one. That posture is intended only for isolated environments where the agent cannot cause damage, and it is not an answer to credential handling."
+      "d": "A read-only mount prevents the agent from modifying the credential file, but any process inside the agent boundary can still read and exfiltrate it; secrets should stay outside the boundary and be injected by an external proxy."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
     "sourceNote": "Secure deployment — security boundaries and proxy credential injection",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-security-and-safety-014",
@@ -366,11 +366,11 @@
     "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A public-facing assistant is the target of users who deliberately craft inputs to bypass its guardrails. Select THREE mitigations Anthropic recommends against these direct jailbreak attempts.",
+    "stem": "Security logs for a public-facing customer assistant show repeated accounts submitting adversarial prompts crafted to override its policy boundaries and elicit prohibited advice. Some accounts retry variations immediately after triggering content-filtering refusals. The engineering team is adding defenses specifically for this direct-jailbreak threat model. Which THREE mitigations align with Anthropic's documented recommendations? Select THREE.",
     "options": [
       {
         "id": "a",
-        "text": "Raise the model temperature so that manipulative prompts become harder for the attacker to reproduce reliably across attempts."
+        "text": "Deliver each user's chat message inside a `tool_result` block rather than a `user` turn so Claude treats direct user input with heightened skepticism."
       },
       {
         "id": "b",
@@ -378,7 +378,7 @@
       },
       {
         "id": "c",
-        "text": "Add a line politely asking users not to submit malicious instructions and treat that request as a sufficient guardrail on its own."
+        "text": "Remove explicit refusal instructions from the system prompt so adversaries cannot probe or extract the boundary wording through iterative questioning."
       },
       {
         "id": "d",
@@ -386,7 +386,7 @@
       },
       {
         "id": "e",
-        "text": "Switch to a larger model on the assumption that larger models are inherently immune to jailbreak attempts."
+        "text": "Route all user requests to a larger frontier model without input screening, relying on model scale alone to resist policy-bypass attempts."
       },
       {
         "id": "f",
@@ -398,15 +398,15 @@
       "d",
       "f"
     ],
-    "explanation": "For direct jailbreaks, where the user is the adversary, the recommended layers are a lightweight harmlessness screen on input, responding to repeat offenders by throttling or banning them, and hardening the system prompt with explicit boundaries and refusal guidance. Temperature adjustments do not deter manipulation, polite requests are not enforceable security controls, and larger models are not inherently immune to prompt injection.",
+    "explanation": "For direct jailbreaks, where the user is the adversary, the recommended layers are a lightweight harmlessness screen on input, responding to repeat offenders by throttling or banning them, and hardening the system prompt with explicit boundaries and refusal guidance. `tool_result` blocks are for third-party tool data in indirect prompt injection rather than direct user turns, omitting refusal guidance weakens the system prompt, and model scale alone does not replace layered input screening and abuse controls.",
     "distractorNotes": {
-      "a": "Temperature changes randomness, not resistance to manipulation; it is not a guardrail against crafted jailbreak inputs.",
-      "c": "A polite instruction is unenforceable and trivially ignored by a determined adversary; it cannot substitute for screening and hardened prompts.",
-      "e": "Model size does not confer immunity to jailbreaks, and a more instruction-following model can be more, not less, susceptible to manipulation."
+      "a": "`tool_result` blocks are for separating third-party data returned by tools in indirect prompt injection scenarios, not for wrapping direct user turns in a chat interface.",
+      "c": "Anthropic's prompt-engineering guidance recommends stating ethical and legal boundaries and exact refusal wording in the system prompt rather than omitting them.",
+      "e": "Larger models are not immune to crafted jailbreaks; Anthropic recommends layering input screening, hardened refusal prompts, and repeat-offender controls rather than relying on model scale alone."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Jailbreaks and direct prompt injection — harmlessness screens, respond to repeat offenders, prompt engineering",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-security-and-safety-015",
@@ -417,11 +417,11 @@
     "subdomain": "deterministic-guardrails-and-least-privilege",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team is deciding how tightly to scope the tool set they grant an autonomous agent that will process untrusted content. Select TWO statements that correctly describe what restricting the agent to a minimal tool set achieves.",
+    "stem": "A platform team is configuring an Agent SDK worker that triages untrusted customer support tickets and opens internal tracking issues. During threat modeling, they compare giving the worker broad repository and shell tools against granting only a read-only ticket lookup and an issue-creation tool. Which TWO statements accurately describe what restricting the agent to a minimal tool set achieves? Select TWO.",
     "options": [
       {
         "id": "a",
-        "text": "The shorter tool list mainly makes the agent respond faster, which is the primary security reason to trim it."
+        "text": "Restricting the tool list prevents prompt-injected text inside a ticket from influencing the model's reasoning or output text."
       },
       {
         "id": "b",
@@ -429,7 +429,7 @@
       },
       {
         "id": "c",
-        "text": "A minimal tool set removes the need to keep untrusted input separated from the agent's trusted instructions."
+        "text": "Scoping the tool set to read-only lookups eliminates data-exfiltration risk even if the agent retains unrestricted outbound network access."
       },
       {
         "id": "d",
@@ -437,22 +437,22 @@
       },
       {
         "id": "e",
-        "text": "With tools restricted, no human-approval step is ever needed, because nothing the agent can do is harmful."
+        "text": "Limiting the agent to task-specific tools substitutes for container or network isolation because the agent cannot invoke arbitrary shell commands."
       }
     ],
     "correct": [
       "b",
       "d"
     ],
-    "explanation": "Least privilege limits the actions available to the agent, so even content that tries to redirect it can only reach the small set of tools it was granted, which caps the blast radius. Trimming tools is not primarily about speed, it does not replace isolating untrusted input, and it reduces but does not eliminate the need for approval on sensitive actions.",
+    "explanation": "Least privilege limits the actions available to the agent, so even content that tries to redirect it can only reach the small set of tools it was granted, which caps the blast radius. Tool scoping does not stop untrusted input from influencing model output, read-only lookups can still leak data if egress is unrestricted, and least privilege complements rather than replaces container and network isolation.",
     "distractorNotes": {
-      "a": "Plausible because fewer options can feel faster, but speed is not the security benefit; least privilege is about limiting what actions exist.",
-      "c": "Least privilege is one layer; you still separate untrusted input from trusted instructions — the two are defense in depth, not substitutes.",
-      "e": "A restricted tool set lowers but does not remove risk; sensitive actions can still warrant an approval step."
+      "a": "Least privilege limits what actions the agent can execute, not whether untrusted input can influence the model's reasoning or generated text.",
+      "c": "Read-only tools can still read sensitive data and exfiltrate it if network egress or other channels remain open; least privilege must be layered with network and boundary controls.",
+      "e": "Tool scoping is one layer of defense in depth; it reduces available actions but does not replace filesystem, credential, or network isolation for high-security deployments."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
     "sourceNote": "Security principles — Least privilege",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-security-and-safety-016",
@@ -463,11 +463,11 @@
     "subdomain": "api-key-and-credential-handling",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An organization is building multiple distinct applications using the Anthropic API. They want to separate each application's resources, manage API keys independently, and set individual spend limits while maintaining centralized billing. Which Anthropic Console feature should they use to achieve this?",
+    "stem": "A company runs three customer-facing API applications under one Anthropic Console account. Currently all three share the default workspace, so a traffic spike in one staging service exhausts the shared spend cap and exposes the other applications' files and keys in the same Console view. The team needs isolated keys, independent spend limits, and one consolidated invoice. Which Console feature addresses this?",
     "options": [
       {
         "id": "a",
-        "text": "Organizations, which provide separate billing accounts for each application."
+        "text": "Separate Organizations linked to the same admin email, which isolate API keys and spend caps while consolidating invoices automatically."
       },
       {
         "id": "b",
@@ -475,11 +475,11 @@
       },
       {
         "id": "c",
-        "text": "Projects, which isolate API keys and prompt templates per team member."
+        "text": "Console Projects, which partition API keys, uploaded files, and per-application monthly spend caps under the default workspace."
       },
       {
         "id": "d",
-        "text": "Environments, which automatically separate development and production traffic."
+        "text": "Service accounts inside the default workspace, which automatically give each application its own isolated file store and monthly spend cap."
       }
     ],
     "correct": [
@@ -487,13 +487,13 @@
     ],
     "explanation": "Workspaces are designed to separate projects, environments, and teams while keeping billing and administration centralized. Each workspace can have its own API keys, rate limits, and monthly spend caps, making them the foundational tool for managing multiple integrations safely within a single organization.",
     "distractorNotes": {
-      "a": "While organizations separate resources, they create entirely separate billing accounts, which does not meet the requirement for centralized billing.",
-      "c": "Projects are a feature within the Claude web interface (Claude.ai) for organizing chats and knowledge, not a console feature for API resource management.",
-      "d": "While workspaces are often used to separate development and production, 'Environments' is not a distinct Anthropic Console feature for resource separation."
+      "a": "Separate Organizations isolate resources, but each Organization is its own billing account rather than consolidating charges under centralized billing.",
+      "c": "Projects are a feature in the Claude.ai web interface for organizing chats and knowledge, not a Console resource boundary for API keys or spend limits.",
+      "d": "Service accounts provide managed non-human identities for credentials, not isolated resource boundaries or per-application spend caps within the default workspace; Workspaces provide that separation."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/workspaces",
     "sourceNote": "Workspaces — project isolation, key scoping, and archiving",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-security-and-safety-017",
@@ -504,11 +504,11 @@
     "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A summariser concatenates the user's fixed instructions with a block of user-submitted article text into one plain-text prompt. Occasionally the model follows directives embedded in the article instead of the real instructions. Which prompt-design change most directly reduces this confusion?",
+    "stem": "A news-digest service builds a single plain-text user prompt by concatenating its fixed summarization instructions directly above raw user-submitted article text with a blank line in between. Traces show that when an article quotes or embeds imperative instructions, Claude sometimes follows the embedded text instead of the summarization rules. Which prompt-design change most directly reduces this confusion?",
     "options": [
       {
         "id": "a",
-        "text": "Shorten the instructions dramatically so the article text clearly dominates the prompt and the model simply focuses on what to summarise."
+        "text": "Move the raw article text above the summarization instructions in the plain-text prompt so the real instructions appear last."
       },
       {
         "id": "b",
@@ -526,14 +526,14 @@
     "correct": [
       "c"
     ],
-    "explanation": "Using structured tags to separate trusted instructions from untrusted content makes each part role explicit and helps the model avoid conflating data with directives. Weakening instructions undermines governance, adding redundancy does not draw a boundary between roles, and changing temperature does nothing to clarify which text is an instruction versus data.",
+    "explanation": "Using structured tags to separate trusted instructions from untrusted content makes each part's role explicit and helps the model avoid conflating data with directives. Reordering plain text or repeating instructions still leaves instructions and untrusted data undifferentiated, and stripping imperative sentences is brittle and can corrupt legitimate article content.",
     "distractorNotes": {
-      "a": "Plausible because concise prompts help generally, but cutting the instructions makes them easier, not harder, to override.",
+      "a": "Reordering plain text relies on recency alone without drawing a structural boundary between instructions and variable input; Anthropic recommends XML tags to make each section's role unambiguous.",
       "b": "Plausible because emphasis can help, but repetition without a structural boundary still mixes instructions and data.",
       "d": "Filtering imperatives is brittle: an injection need not be phrased as an imperative, no filter enumerates every phrasing, and removing sentences damages the article the summary is meant to cover."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags",
     "sourceNote": "Structure prompts with XML tags",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   }
 ]

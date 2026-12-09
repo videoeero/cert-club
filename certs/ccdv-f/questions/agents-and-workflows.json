@@ -295,11 +295,11 @@
     "subdomain": "agent-sdk-construction-and-hooks",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team adds a subagent that audits code for problems and reports them. Reviewers worry it might accidentally change the files it inspects. What is the most reliable way to guarantee it cannot?",
+    "stem": "An Agent SDK service registers a programmatic `code-auditor` subagent in `options.agents` to inspect pull requests, leaving `tools` unset so it inherits the parent's tool set. During a test run, the subagent edits a source file instead of only reporting findings. Which change prevents `code-auditor` from modifying files?",
     "options": [
       {
         "id": "a",
-        "text": "Instruct the subagent in its system prompt to review only and never edit, and rely on it to comply."
+        "text": "Add a strict read-only directive to the subagent's `prompt` field and set `omitClaudeMd: true` to isolate its rules."
       },
       {
         "id": "b",
@@ -307,25 +307,25 @@
       },
       {
         "id": "c",
-        "text": "Give the subagent a more capable model, which is less likely to make an unintended change while reviewing."
+        "text": "Set `background: true` and `maxTurns: 3` on `AgentDefinition` so the subagent reports findings before editing files."
       },
       {
         "id": "d",
-        "text": "Let it run normally, then inspect the resulting diff and revert any edits it should not have made."
+        "text": "Pass `[\"Read\", \"Grep\", \"Glob\"]` in the parent's `allowedTools` list while keeping `tools` unset on `AgentDefinition`."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Restricting the subagent to read and search tools removes any write capability, so modification is impossible by construction rather than by request. Prompt instructions are guidance a model can be steered around, model capability does not remove the write tool, and reverting afterwards is detective rather than preventive.",
+    "explanation": "Restricting the subagent's `tools` field to read and search tools (such as `Read`, `Grep`, and `Glob`) removes write capabilities, so modification is impossible by construction rather than by request. Prompt instructions and `omitClaudeMd` do not remove inherited write tools, `background` and `maxTurns` control execution timing rather than tool availability, and the parent's `allowedTools` list auto-approves tools rather than restricting a subagent whose `tools` field is omitted.",
     "distractorNotes": {
-      "a": "Plausible because a clear instruction usually works, but a system prompt is not an enforceable boundary; the tool stays available if the model chooses it.",
-      "c": "A more capable model can still call a write tool; capability does not remove the ability to edit.",
-      "d": "Reverting after the fact still means the change happened and any side effects already occurred."
+      "a": "A system prompt guides behavior rather than enforcing a boundary, and `omitClaudeMd` only excludes project instruction files; omitting `tools` still leaves write tools available to the subagent.",
+      "c": "`background: true` runs the subagent non-blocking and `maxTurns` caps agentic turns, but neither removes file-editing tools from the subagent's tool set.",
+      "d": "`allowedTools` on the parent auto-approves listed tools; when `tools` is omitted on `AgentDefinition`, the subagent still inherits all tools available to subagents, including write tools."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents",
     "sourceNote": "Benefits of using subagents — Tool restrictions",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-017",
@@ -336,11 +336,11 @@
     "subdomain": "agent-sdk-construction-and-hooks",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Company policy is absolute: the agent must never write to files under a secrets directory, and every attempt must be recorded. The team needs this enforced regardless of what the model decides in any given run. Where should this rule live?",
+    "stem": "An Agent SDK automation runs `Write` and `Edit` tools across a repository containing a `./secrets/` directory. Compliance requires blocking every write targeting `./secrets/` regardless of what the model decides, and recording every attempted write in an audit log. An engineer currently states this restriction only in `CLAUDE.md`, which failed a red-team test. Where should this rule live?",
     "options": [
       {
         "id": "a",
-        "text": "In the system prompt and project memory, worded firmly so the model reliably refuses to write there."
+        "text": "In a `PostToolUse` hook matching `Write|Edit` that logs every attempt and rejects paths under the secrets directory."
       },
       {
         "id": "b",
@@ -352,21 +352,21 @@
       },
       {
         "id": "d",
-        "text": "In a stricter model choice, since a more capable model is better at honoring firm prohibitions in its prompt."
+        "text": "In a `UserPromptSubmit` hook that scans incoming prompts for references to the secrets directory and logs rejections."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "A hook runs deterministic code before a tool call and can deny it outright, so the policy is enforced in the harness rather than left to the model's discretion, and the same hook can log every attempt. Prompt wording and model choice only bias behavior, and temperature affects sampling, none of which guarantee a forbidden action is blocked.",
+    "explanation": "A `PreToolUse` hook runs deterministic code before a tool call executes and can return a deny decision to block it outright, while logging every attempt to the audit trail in the same callback. A deny rule blocks writes without producing a custom audit record, a `PostToolUse` hook fires only after the file has already been written, and a `UserPromptSubmit` hook inspects incoming prompts rather than mid-loop tool calls.",
     "distractorNotes": {
-      "a": "Plausible because instructions usually work, but prompt and memory bias the model without guaranteeing it; an injected or determined instruction can still elicit the write.",
-      "b": "A deny rule does block the write, and for a block alone it would serve. But the policy also requires every attempt to be recorded, and a deny rule leaves no audit record; a pre-tool-use hook both denies the call and logs it.",
-      "d": "Model capability is not an enforcement mechanism; no model choice deterministically prevents a specific tool call."
+      "a": "`PostToolUse` fires after the tool has already executed and returned a result, so it can audit file changes but cannot prevent a write to the secrets directory.",
+      "b": "A deny rule does block the write, and for a block alone it would serve. But the policy also requires every attempt to be recorded, and a deny rule leaves no custom audit record; a pre-tool-use hook both denies the call and logs it.",
+      "d": "`UserPromptSubmit` runs when a prompt is submitted and cannot inspect `Write` or `Edit` tool arguments the model generates mid-loop."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/hooks",
     "sourceNote": "Intercept and control agent behavior with hooks — Block dangerous operations (PreToolUse)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-019",
@@ -375,13 +375,13 @@
     "type": "single",
     "domain": "agents-and-workflows",
     "subdomain": "architecture-and-runtime-selection",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A product team is tempted to build a multi-step agent for a task that a single well-prompted model call with retrieval already handles accurately. According to Anthropic's guidance on building effective agents, what should guide the decision?",
+    "stem": "An internal support assistant uses a single Messages API call with document retrieval and in-context examples. Offline evaluations show 96% answer accuracy at a p95 latency of 1.8 seconds, meeting all product targets. An engineer proposes replacing this setup with a multi-step agentic architecture to prepare for future edge cases. According to Anthropic's guidance on building effective agents, which principle should guide the decision?",
     "options": [
       {
         "id": "a",
-        "text": "Build the agent anyway, because agentic systems always outperform single calls once tools are added."
+        "text": "Adopt an autonomous agent loop up front so the model can dynamically recover if retrieval misses edge cases."
       },
       {
         "id": "b",
@@ -389,25 +389,25 @@
       },
       {
         "id": "c",
-        "text": "Choose a workflow rather than an agent, since a workflow is the simplest possible agentic system by definition."
+        "text": "Replace the single call with a prompt-chaining workflow to gain predictable stages without agent autonomy."
       },
       {
         "id": "d",
-        "text": "Add the agent but leave its tools disabled until traffic grows, so the extra complexity stays dormant for now."
+        "text": "Wrap the single call in an agent framework now so switching to multi-step tool use later requires no rewrite."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "The guidance recommends finding the simplest solution and increasing complexity only when it demonstrably helps, so a single call that already works should not be replaced by an agent. Agents trade latency and cost for performance and are not always warranted, a workflow is still added complexity, and dormant complexity carries cost without benefit.",
+    "explanation": "Anthropic's guidance recommends finding the simplest solution possible and increasing complexity only when needed, noting that optimizing a single model call with retrieval and in-context examples is often enough. Because the current setup already meets accuracy and latency targets, adding an autonomous agent loop, a multi-step workflow, or a framework abstraction introduces latency, cost, and debugging overhead without demonstrated benefit.",
     "distractorNotes": {
-      "a": "The guidance explicitly warns that agents trade latency and cost for performance and are not always the right choice.",
-      "c": "A workflow is still added complexity; the point is to avoid an agentic system entirely when a single call suffices.",
-      "d": "Adding dormant complexity still carries the abstraction and maintenance cost without delivering any benefit."
+      "a": "Autonomous agent loops trade latency and cost for flexibility and are warranted only when simpler approaches cannot meet task requirements.",
+      "c": "A workflow is still added agentic complexity that increases latency and cost when a single augmented call already meets the target.",
+      "d": "Anthropic cautions that agent frameworks add abstraction layers that can obscure prompts and responses and tempt teams to add unnecessary complexity."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "When (and when not) to use agents",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-020",
@@ -592,7 +592,7 @@
     "subdomain": "architecture-and-runtime-selection",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team asks the model to read a raw support email, decide a category, draft a reply, and translate that reply, all inside one large prompt. Accuracy on the categorisation step is poor and hard to debug. What design change best fits this situation?",
+    "stem": "A support pipeline sends each raw customer email to a single prompt that classifies the issue, drafts a policy-compliant reply, and translates that reply into the customer's language. Evaluation logs show classification errors silently cascading into wrong replies and translations, with no point to verify the category before drafting. Which architectural change best addresses this failure mode?",
     "options": [
       {
         "id": "a",
@@ -604,25 +604,25 @@
       },
       {
         "id": "c",
-        "text": "Merge every instruction into one longer paragraph so nothing about the task can be missed by the model."
+        "text": "Run classification, reply drafting, and translation concurrently with parallel sectioning, then merge the three outputs in code."
       },
       {
         "id": "d",
-        "text": "Move all of the logic into tool schemas so the model never has to reason about any of the steps itself."
+        "text": "Keep the single combined prompt and run parallel voting across three identical calls, selecting the majority translated reply."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Decomposing a task into a chain of smaller calls, where each call handles one easier subtask and its output feeds the next, trades a little latency for higher accuracy and lets you insert programmatic checks (gates) between steps for debugging. Adjusting temperature treats a structural problem as a sampling problem, expanding a single prompt makes the overloaded call harder, and adding tools supplies capabilities rather than replacing step-by-step reasoning.",
+    "explanation": "Prompt chaining decomposes a task into a sequence of smaller calls where each call handles one easier subtask and feeds the next, trading a little latency for higher accuracy and allowing programmatic checks (gates) between steps to catch errors before downstream stages run. Labelled sections and parallel voting keep all three stages coupled in a single pass with no intermediate gate, and parallel sectioning requires independent subtasks rather than dependent sequential stages.",
     "distractorNotes": {
       "a": "Labelled sections do make the output easier to read, but every step is still produced in a single pass, so a mis-categorisation flows straight into the reply and the translation with no gate between them.",
-      "c": "Plausible because more explicit instructions sometimes help, but concatenating everything keeps the hard, hard-to-inspect single call intact.",
-      "d": "Plausible because tools add structure, but tools augment the model rather than remove the need to sequence reasoning steps."
+      "c": "Parallel sectioning applies to independent subtasks that can run simultaneously; here reply drafting depends on the category and translation depends on the drafted reply.",
+      "d": "Parallel voting runs the same combined prompt multiple times for diversity, but it does not decompose the subtasks or add a programmatic gate between classification and drafting."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Workflow: Prompt chaining",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-027",

@@ -6,13 +6,13 @@
     "type": "single",
     "domain": "applications-and-integration",
     "subdomain": "messages-api-mechanics",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A chat application sends only the newest user message to the Messages endpoint on each turn. Users report that Claude has no awareness of anything said earlier in the same conversation. What explains this behavior, and what is the correct remedy?",
+    "stem": "A support chat app calls the Messages API with only the newest user turn in `messages`, even though the previous response returned a `msg_...` ID and prompt caching is active on the system prompt. Users report Claude has no awareness of earlier turns. What explains this behavior, and what is the correct remedy?",
     "options": [
       {
         "id": "a",
-        "text": "Conversation state is retained on the server for a limited period, and these requests are arriving after that period has lapsed."
+        "text": "Server-side conversation sessions expire after the 5-minute default prompt-cache TTL, so requests arriving later lose earlier turns."
       },
       {
         "id": "b",
@@ -20,11 +20,11 @@
       },
       {
         "id": "c",
-        "text": "The id returned on a response acts as a conversation handle, and resending it on the next request restores the earlier turns."
+        "text": "The `id` returned on a response acts as a conversation handle, and passing it on the next request restores the earlier turns."
       },
       {
         "id": "d",
-        "text": "History is retained only when a request enables incremental delivery, so the application needs to turn on streaming responses."
+        "text": "Multi-turn history is retained per SDK client, so the app must reuse one `Anthropic` client instance rather than creating a new one per turn."
       }
     ],
     "correct": [
@@ -32,13 +32,13 @@
     ],
     "explanation": "The Messages API is stateless. It keeps no conversation state between calls, so the model can only reference what is present in the request it receives. To build a multi-turn conversation, the client accumulates the prior user and assistant turns and resends the whole messages array each time. A useful corollary is that earlier assistant turns need not be verbatim reproductions of what Claude actually returned; synthetic assistant messages are legal and are a documented technique for steering a conversation. Because the client owns the transcript, it also owns the cost and context consequences of letting that transcript grow unchecked.",
     "distractorNotes": {
-      "a": "There is no server-side conversation store to expire. Prompt caching can make a repeated prefix cheaper to process, but it caches computation rather than conversation state and never supplies history the client did not send.",
-      "c": "The id on a response identifies that one message. It is not a conversation handle, and resending it does not cause the API to rehydrate any earlier turns.",
-      "d": "Streaming changes only how a single response is delivered over the wire. It has no bearing on whether conversation history is retained between requests."
+      "a": "Prompt caching caches prefix computation for 5 minutes (or 1 hour with extended TTL), not server-side conversation state, and never supplies turns the client omitted.",
+      "c": "The `id` on a response identifies that single message. It is not a conversation handle, and passing it back does not cause the API to rehydrate earlier turns.",
+      "d": "The official SDK client does not store or automatically replay conversation transcripts across `messages.create` calls; the application must manage and resend `messages`."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
     "sourceNote": "Using the Messages API — 'Multiple conversational turns'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-002",
@@ -49,7 +49,7 @@
     "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer is reviewing how the Messages API interprets the body of a create-message request. Which statements are correct? Select THREE.",
+    "stem": "During code review of a Messages API request builder, engineers inspect payloads that sometimes append two consecutive `user` entries, pass `content` as a plain string on some turns and an array of blocks on others, and set `max_tokens: 4096`. Which statements about how the API interprets this body are correct? Select THREE.",
     "options": [
       {
         "id": "a",
@@ -73,7 +73,7 @@
       },
       {
         "id": "f",
-        "text": "When a system prompt is supplied, the messages array must begin with an assistant message."
+        "text": "Initial system instructions must be passed as a `role: \"system\"` entry at index 0 of `messages` rather than a top-level field."
       }
     ],
     "correct": [
@@ -85,11 +85,11 @@
     "distractorNotes": {
       "a": "Strict alternation is not enforced. Consecutive same-role turns are merged into a single turn, which is precisely why this class of client bug is easy to miss.",
       "d": "max_tokens is an absolute maximum, not a target. The model may and often does stop before reaching it, which is reported as a stop_reason of end_turn rather than max_tokens.",
-      "f": "No such requirement exists. The system prompt is supplied through its own top-level field and does not constrain which role opens the messages array."
+      "f": "Initial system prompts belong in the top-level `system` parameter, not as a leading `role: \"system\"` entry in the `messages` array."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/messages/create",
     "sourceNote": "Messages API reference — 'Body parameters' (messages and max_tokens)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-003",
@@ -264,11 +264,11 @@
     "subdomain": "integration-resilience",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A production integration currently classifies failures by matching substrings of error messages and wraps every failure in its own fixed-interval retry loop. Which change aligns with the documented guidance?",
+    "stem": "A production service wraps official SDK calls in a fixed 2-second retry loop and inspects substrings of `error.message` to classify failures. After a traffic spike and a minor wording change in API error text, logs show repeated retries on 400 validation errors while 429 responses ignore server cooldown hints. Which change aligns with the documented guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Keep matching strings, but branch on the human-readable message text rather than on the error type raised by the SDK."
+        "text": "Catch the base `APIError` class before specific subclasses, branch on `error.message` text, and keep the fixed-interval loop."
       },
       {
         "id": "b",
@@ -276,11 +276,11 @@
       },
       {
         "id": "c",
-        "text": "Retry every failure indefinitely with backoff, since each of the documented error types represents a transient condition."
+        "text": "Disable the SDK's built-in retries and wrap 4xx and 5xx HTTP responses in a custom exponential backoff loop without inspecting error types."
       },
       {
         "id": "d",
-        "text": "Disable the SDK's retries and treat any non-success status as permanent, escalating at once instead of attempting recovery."
+        "text": "Keep the SDK's default retries active, layer the custom fixed-interval retry loop around it, and catch `APIConnectionError` for HTTP failures."
       }
     ],
     "correct": [
@@ -288,13 +288,13 @@
     ],
     "explanation": "Two documented practices apply. First, the official SDKs raise typed exceptions rather than returning raw payloads, and the guidance is to catch those classes from most specific to least specific instead of string-matching messages, whose wording is free to change without breaking the version contract. Second, the SDKs already retry transient failures such as connection errors, rate limits, and server errors with exponential backoff, honoring a retry-after header when one is present, and the retry count is configurable per client. A bespoke fixed-interval loop layered on top duplicates that behavior, ignores the server's own guidance about when to retry, and can amplify load during an incident. Capturing the request identifier from each response completes the picture, since support investigations depend on it.",
     "distractorNotes": {
-      "a": "Message wording is not part of the compatibility contract and may change at any time. Branching on it is the fragile practice the guidance advises replacing, not a refinement of it.",
-      "c": "Many failures are permanent, including authentication, permission, and validation errors. Retrying those indefinitely converts a clear failure into a silent hang and wastes quota.",
-      "d": "Some conditions genuinely are transient and are expected to be retried with backoff. Escalating all of them immediately discards recovery behavior the SDK already implements correctly."
+      "a": "Catching the base `APIError` first shadows specific subclasses, `error.message` wording is not a stable compatibility contract, and a fixed-interval loop ignores `retry-after`.",
+      "c": "Retrying all 4xx responses wastes quota on permanent validation, authentication, and permission errors, and disabling SDK retries discards built-in `retry-after` handling.",
+      "d": "Layering a custom retry loop over the SDK's retries multiplies attempts during outages, and `APIConnectionError` covers network failures rather than typed HTTP status errors."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
     "sourceNote": "Claude API errors — automatic SDK retries and error types",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-026",
@@ -309,7 +309,7 @@
     "options": [
       {
         "id": "a",
-        "text": "The parser should keep adding regexes to repair whatever malformed shapes the model happens to emit each release."
+        "text": "Placing the JSON schema and few-shot examples in the system prompt provides the same decoding guarantee as structured outputs."
       },
       {
         "id": "b",
@@ -317,7 +317,7 @@
       },
       {
         "id": "c",
-        "text": "Schema constraints are only cosmetic, so the downstream code must still assume arbitrary free-form text on every call."
+        "text": "Structured outputs guarantee that every field value is factually accurate, removing any need to validate business rules downstream."
       },
       {
         "id": "d",
@@ -328,14 +328,14 @@
       "b",
       "d"
     ],
-    "explanation": "Structured outputs constrain the response to a declared schema so calling code gets valid, typed, parseable results and can drop bespoke retry-on-bad-JSON handling, specifically fitting cases where downstream software consumes the output directly. Relying on markdown blocks describes the brittle pattern the feature exists to replace, and schema constraints materially enforce what the model can emit rather than being cosmetic.",
+    "explanation": "Structured outputs constrain the response to a declared schema so calling code gets valid, typed, parseable results and can drop bespoke retry-on-bad-JSON handling, specifically fitting cases where downstream software consumes the output directly. Prompting with examples alone does not enforce constrained decoding, and schema conformance guarantees structure and types rather than factual accuracy or domain business rules.",
     "distractorNotes": {
-      "a": "Plausible because defensive parsing is common, but the design point is to constrain generation upstream instead of endlessly patching the parser.",
-      "c": "Plausible-sounding caution, but incorrect: constrained decoding actually restricts the output shape, so treating it as arbitrary text misses the guarantee."
+      "a": "Few-shot prompting can improve formatting consistency, but it does not constrain token sampling and can still emit malformed JSON or omit required keys.",
+      "c": "Structured outputs enforce schema shape and JSON validity, not factual truth or application-level business invariants."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
     "sourceNote": "Why use structured outputs",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-035",
@@ -344,13 +344,13 @@
     "type": "single",
     "domain": "applications-and-integration",
     "subdomain": "messages-api-mechanics",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team is adding image understanding to an application that already calls the Messages API. They want to know how images are supplied to a request and how to arrange them relative to the accompanying question. Which statement is correct?",
+    "stem": "An inspection service is adding defect-photo analysis to its Messages API pipeline. Early prototypes place a long checklist text block before the photo and engineers are debating how image bytes can be supplied and how many images a single turn accepts. Which statement matches the documented vision guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Images must be trained into a custom model beforehand; the request body itself cannot carry image data of any kind."
+        "text": "Images are passed in the top-level `system` field as base64 strings so they remain separate from user text turns."
       },
       {
         "id": "b",
@@ -358,25 +358,25 @@
       },
       {
         "id": "c",
-        "text": "A single image per request is the documented limit, and it belongs after the text content."
+        "text": "Requests accept at most one `image` content block, and placing the question text before the image improves visual focus."
       },
       {
         "id": "d",
-        "text": "Images can be sent only as public URLs, since embedding image bytes directly in the request is not supported."
+        "text": "Images are referenced by public HTTPS URLs in `image` blocks because inline base64 payloads are rejected by the endpoint."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Vision requests supply images as image content blocks (via base64, a URL, or a Files API file_id), and guidance notes that Claude works best when the image comes before the text. Requests carry images directly rather than as metadata, there is no image-last restriction, and base64 and file_id sources are fully supported alongside URLs.",
+    "explanation": "Vision requests supply images as image content blocks (via base64, a URL, or a Files API file_id), and guidance notes that Claude works best when the image comes before the text. Requests carry images in message content blocks rather than the top-level system field, multiple images are supported per request, and base64 and file_id sources are fully supported alongside URLs.",
     "distractorNotes": {
-      "a": "Plausible to someone thinking of fine-tuning, but vision is a request-time capability and the body carries the image.",
-      "c": "Plausible as a guessed constraint, but multiple images are allowed and image-before-text is preferred, not the reverse.",
-      "d": "Plausible because URL sources exist, but base64 and file_id sources are equally supported ways to pass an image."
+      "a": "Images belong in `image` content blocks inside `messages`, not in the top-level `system` prompt field.",
+      "c": "Multiple images are supported in a single request, and placing images before the accompanying text generally produces better results.",
+      "d": "URL sources are supported, but inline base64 payloads and Files API `file_id` references are equally valid ways to supply images."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/vision",
     "sourceNote": "Send images to Claude",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-037",
@@ -387,7 +387,7 @@
     "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A data team is integrating the Message Batches API to process a large evaluation set and needs to design how their code submits work and collects answers. Which statements about how the batch workflow behaves are correct? Select TWO.",
+    "stem": "A data team is designing a worker for 5,000 mixed evaluation prompts—some with tool definitions, some plain text—using the Message Batches API and reviewing the design doc before implementation. Which statements about how the batch workflow behaves are correct? Select TWO.",
     "options": [
       {
         "id": "a",
@@ -395,7 +395,7 @@
       },
       {
         "id": "b",
-        "text": "The client streams tokens back for every batched request as it runs, exactly as with a synchronous call."
+        "text": "Every request inside a single batch must share the same `system` prompt and `tools` schema, or the submission fails validation."
       },
       {
         "id": "c",
@@ -403,21 +403,21 @@
       },
       {
         "id": "d",
-        "text": "A batch holds its connection open until finished, blocking the caller until all responses are ready to return."
+        "text": "Setting `stream: true` inside each batch item's `params` lets the worker consume partial token deltas while the batch is in progress."
       }
     ],
     "correct": [
       "a",
       "c"
     ],
-    "explanation": "Each batched request is handled independently, allowing a mix of request types in one batch, and the workflow is asynchronous, so callers submit, poll for status, and retrieve results after processing ends. Streaming is not supported inside a batch, and batching is explicitly asynchronous rather than blocking.",
+    "explanation": "Each batched request is handled independently, allowing a mix of request types in one batch, and the workflow is asynchronous, so callers submit, poll for status, and retrieve results after processing ends. Heterogeneous system prompts and tool definitions are allowed within a batch, and streaming is not supported inside batch requests.",
     "distractorNotes": {
-      "b": "Plausible by analogy to synchronous calls, but stream is unsupported in batch requests and results are returned as a file.",
-      "d": "Plausible if you picture a long request, but batching is asynchronous and does not block the caller on an open connection."
+      "b": "Batches do not require uniform `system` prompts or `tools` across items; each request in a batch is independent and can carry its own parameters.",
+      "d": "Streaming is unsupported in Message Batches requests; results are retrieved asynchronously from the batch results file after processing ends."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
     "sourceNote": "How the Message Batches API works",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-047",
@@ -428,11 +428,11 @@
     "subdomain": "configuration-and-sdlc-integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer is deciding where a new instruction belongs. It is a build-and-test convention every teammate on the project should follow. Which placement fits the intended scope, and why?",
+    "stem": "A repository requires every contributor to run a custom `npm run test:unit` wrapper and a schema check before opening pull requests. A developer wants Claude Code to follow this convention across the whole team and is choosing which memory file to update. Which placement fits the intended scope, and why?",
     "options": [
       {
         "id": "a",
-        "text": "The personal user memory file, because instructions are said to load more reliably from the home directory."
+        "text": "The user memory file `~/.claude/CLAUDE.md`, because it takes precedence over project files and shares standards with teammates."
       },
       {
         "id": "b",
@@ -440,25 +440,25 @@
       },
       {
         "id": "c",
-        "text": "A git-ignored local file, so each teammate maintains a personal copy and keeps them aligned by hand."
+        "text": "A git-ignored `CLAUDE.local.md` at the repository root, because repository-level local files share project standards with collaborators."
       },
       {
         "id": "d",
-        "text": "The personal user memory file, so the convention automatically applies across every project the developer opens."
+        "text": "An organization managed `CLAUDE.md` policy file, because project build commands belong across every repository in the org."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "A convention the whole team must follow belongs in the project memory file, which is shared through source control so everyone gets it. User files are personal per-developer, and a git-ignored local file is not shared at all, forcing brittle manual syncing.",
+    "explanation": "A convention the whole team must follow belongs in the project memory file, which is shared through source control so everyone gets it. User files (`~/.claude/CLAUDE.md`) are personal per-developer, `CLAUDE.local.md` is git-ignored and personal to one workspace, and organization managed policy files are meant for company-wide rules rather than a single repository's build commands.",
     "distractorNotes": {
-      "a": "Load reliability does not depend on the home directory; the deciding factor is scope, and a team standard is project-scoped.",
-      "c": "A local, ignored file is explicitly personal; using it for a team standard means it never reaches teammates automatically.",
-      "d": "The user file would leak this project's convention into unrelated projects, which is broader than the intended scope."
+      "a": "User `~/.claude/CLAUDE.md` is personal to one developer, is not shared via the repo, and does not distribute team standards to collaborators.",
+      "c": "`CLAUDE.local.md` is git-ignored for personal per-project preferences, so placing a team convention there never reaches teammates.",
+      "d": "Organization managed `CLAUDE.md` applies across all projects org-wide, which over-scopes a convention specific to this single repository."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory",
     "sourceNote": "Memory — 'Choose where to put CLAUDE.md files'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-049",
@@ -469,7 +469,7 @@
     "subdomain": "configuration-and-sdlc-integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team finds that regenerating a year-old report yields different results over time from identical inputs, and traces it to the model their configuration resolves to. Which practice most directly addresses this?",
+    "stem": "A quarterly audit pipeline calls the Messages API using a rolling model alias in its deployment YAML. When engineers regenerate a year-old report from the exact same input snapshot, the classifications and phrasing shift after a newer model release ships. Which practice most directly addresses this drift?",
     "options": [
       {
         "id": "a",
@@ -477,29 +477,29 @@
       },
       {
         "id": "b",
-        "text": "Raise the output ceiling so the model has more room to return a complete answer on each run."
+        "text": "Pin the `anthropic-version` request header so the API freezes the underlying model weights behind rolling aliases."
       },
       {
         "id": "c",
-        "text": "Switch to whichever model is newest on every run so results always reflect the latest quality."
+        "text": "Keep the rolling alias in config and enable prompt caching so unchanged inputs return identical completions."
       },
       {
         "id": "d",
-        "text": "Remove the model from configuration and let each environment resolve its own default instead."
+        "text": "Use a convenience alias without pinning a version ID so Anthropic freezes its snapshot for existing API keys."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Pinning an explicit model version keeps behaviour stable across runs, so results are reproducible until the team chooses to migrate. Output token ceilings do not govern which model answers, always taking the newest model guarantees drift rather than stability, and deferring to environment defaults makes results vary across machines.",
+    "explanation": "Pinning an explicit model ID (dated on pre-4.6 models, or a canonical dateless snapshot ID from the 4.6 generation onward) keeps the underlying model weights constant for the lifetime of that ID, so runs stay reproducible until a deliberate upgrade. The `anthropic-version` header pins REST API schema compatibility rather than model snapshots, prompt caching reuses input prefix computation rather than caching completions, and pre-4.6 convenience aliases resolve to newer snapshots rather than freezing weights.",
     "distractorNotes": {
-      "b": "The output ceiling changes how much text can return, not which model runs, so it does not stop version-driven drift.",
-      "c": "Chasing the newest model on every run is the opposite of reproducibility; it introduces exactly the variation being seen.",
-      "d": "Letting each environment pick a default makes outputs depend on the environment, worsening rather than fixing the drift."
+      "b": "The `anthropic-version` header controls REST API request/response schema versioning, not which dated model snapshot a rolling alias resolves to.",
+      "c": "Prompt caching caches computed input prefixes to reduce latency and cost within a short TTL; it does not cache outputs or freeze model versions.",
+      "d": "Convenience aliases resolve to the latest dated snapshot for a minor version rather than freezing weights; reproducibility requires pinning an explicit model ID."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-    "sourceNote": "Model deprecations — lifecycle overview and replacement migration",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+    "sourceNote": "Model IDs and versioning — pinned snapshots vs. convenience aliases",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-055",
@@ -510,11 +510,11 @@
     "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team adds streaming so the UI can show Claude's answer as it is produced. Which TWO statements about how streaming works with the SDKs are accurate? Select TWO.",
+    "stem": "A web app requests long document syntheses with `max_tokens: 32000` and hits HTTP gateway timeouts before users see any output. The team enables streaming through the official SDK and is reviewing transport and billing behavior. Which TWO statements about how streaming works with the SDKs are accurate? Select TWO.",
     "options": [
       {
         "id": "a",
-        "text": "Streaming returns the whole response in a single final event, so the interface still waits for generation to finish before it can show anything."
+        "text": "Enabling streaming lowers per-token output billing because partial deltas are excluded from the final `usage` accounting."
       },
       {
         "id": "b",
@@ -533,14 +533,14 @@
       "b",
       "c"
     ],
-    "explanation": "Streaming delivers the response as incremental server-sent events the client renders progressively, and the SDKs recommend streaming for very large max_tokens generations so long responses do not exceed HTTP timeouts. Streaming uses server-sent events over the standard HTTP connection rather than requiring websockets.",
+    "explanation": "Streaming delivers the response as incremental server-sent events the client renders progressively, and the SDKs recommend streaming for very large max_tokens generations so long responses do not exceed HTTP timeouts. Streaming uses server-sent events over the standard HTTP connection rather than requiring websockets, and it bills the same input and output tokens reported in the stream's usage events.",
     "distractorNotes": {
-      "a": "Streaming exists precisely so the UI does not wait for the full response; events arrive during generation.",
+      "a": "Streaming does not discount token pricing; cumulative token usage is reported in stream events (`message_start` and `message_delta`) and billed at standard rates.",
       "d": "Streaming uses server-sent events on the standard request, not a persistent websocket the team must manage."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/streaming",
     "sourceNote": "Streaming messages (SSE deltas; streaming recommended for large max_tokens to avoid timeouts)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-056",
@@ -563,7 +563,7 @@
       },
       {
         "id": "c",
-        "text": "The API reconstructs missing history from the API key's recent activity, so prior turns need not be resent on each request."
+        "text": "Enabling prompt caching on the opening turn stores prior messages on Anthropic's servers so later requests need only send the newest turn."
       },
       {
         "id": "d",
@@ -573,15 +573,15 @@
     "correct": [
       "d"
     ],
-    "explanation": "Each request input must contain all previous conversation history plus the current user message, because the Messages API does not persist state between calls; the client owns the transcript and resends it each turn. The API does not provide automatic server-side conversational memory keyed to an API key or session ID.",
+    "explanation": "Each request input must contain all previous conversation history plus the current user message, because the Messages API does not persist state between calls; the client owns the transcript and resends it each turn. The API does not provide automatic server-side conversational memory keyed to an API key, session timeout, or prompt cache.",
     "distractorNotes": {
       "a": "There is no per-key server session; omitting earlier turns really does drop that context.",
       "b": "The API does not automatically retain recent turns, so no timeout setting brings them back.",
-      "c": "History is not reconstructed from account activity; it must be resent explicitly in messages."
+      "c": "Prompt caching reuses computed prefixes when the client resends them, but it does not store or replay omitted turns on the client's behalf."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
     "sourceNote": "Input-output flow (input phase contains all previous conversation history plus the current user message)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-057",
@@ -596,11 +596,11 @@
     "options": [
       {
         "id": "a",
-        "text": "Transient failures should be retried as fast as possible with no delay, since any backoff only slows the recovery down."
+        "text": "Setting `max_tokens` to the model maximum on every call avoids 429 errors because rate limits count requests per minute rather than tokens."
       },
       {
         "id": "b",
-        "text": "A single failed request means the workload must halt, because retrying any request risks duplicate side effects in every case."
+        "text": "The official SDKs automatically retry every 4xx client error, including 400 validation failures, until the request succeeds."
       },
       {
         "id": "c",
@@ -615,14 +615,14 @@
       "c",
       "d"
     ],
-    "explanation": "Rate-limit responses return a retry-after header indicating how long to wait, so transient errors should be retried after backing off, and the official SDKs perform automatic retries so teams need not hand-roll that logic. A tight no-delay retry loop worsens rate limiting, and transient rate limits should be handled with backoff rather than terminating the workload.",
+    "explanation": "Rate-limit responses return a retry-after header indicating how long to wait, so transient errors should be retried after backing off, and the official SDKs perform automatic retries so teams need not hand-roll that logic. Rate limits enforce token-per-minute budgets (ITPM and OTPM) alongside RPM—and `max_tokens` does not factor into OTPM calculations, which count actual generated tokens—so raising `max_tokens` does not avoid 429s, and the SDK retries transient status codes rather than 400 validation errors.",
     "distractorNotes": {
-      "a": "Immediate no-delay retries hammer the API and prolong rate limiting; backoff is the correct response.",
-      "b": "Transient rate-limit and server errors are safely retried; halting the whole workload is not required."
+      "a": "Rate limits enforce input and output tokens per minute (ITPM and OTPM) in addition to RPM, and `max_tokens` does not factor into OTPM calculations (which count actual output tokens generated), so raising `max_tokens` does not avoid 429s.",
+      "b": "The official SDKs automatically retry transient errors (connection errors, 408, 409, 429, and 5xx), not permanent 400 validation errors."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
     "sourceNote": "429 handling (retry-after header; SDKs' automatic retries)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-applications-and-integration-058",

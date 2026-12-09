@@ -89,7 +89,7 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Enterprise organization must gate supported text chats on a DLP service before inference. It accepts blocked work during DLP outages, forbids endpoint agents and TLS proxies, and needs denials in the Activity Feed. After settings propagate, which deployment meets these requirements?",
+    "stem": "A Claude Enterprise organization is moving its DLP policy from pilot to production across claude.ai, Claude Desktop, and Claude Code without deploying endpoint agents or TLS proxies. Security requires every supported text chat—including admin sessions—to stop before reaching Claude when flagged, wants denials logged in the Activity Feed, and treats uninspected prompts during a DLP outage as a compliance breach. Which deployment meets these requirements?",
     "options": [
       {
         "id": "a",
@@ -97,7 +97,7 @@
       },
       {
         "id": "b",
-        "text": "Run Inference hooks in shadow mode with full inspection and no excluded roles, logging denials for audit."
+        "text": "Keep Inference hooks in shadow mode at 100% rollout with no excluded roles, reviewing logged verdicts in the Activity Feed."
       },
       {
         "id": "c",
@@ -105,7 +105,7 @@
       },
       {
         "id": "d",
-        "text": "Enforce Inference hook verdicts with full inspection and no excluded roles, with fail-open handling during DLP outages."
+        "text": "Enforce Inference hook verdicts at 100% rollout with no excluded roles, configuring fail-open so the circuit breaker preserves uptime."
       }
     ],
     "correct": [
@@ -113,13 +113,13 @@
     ],
     "explanation": "Inference hooks can block a governed request before the model runs. Full inspection without exclusions closes rollout gaps, and fail-closed handling blocks requests when the policy service is unavailable. Shadow mode observes without blocking; fail-open permits uninspected requests. The Compliance API audits after the fact. Coverage is limited to supported Enterprise surfaces and transcript content, not Platform API traffic or raw image-only attachments.",
     "distractorNotes": {
-      "b": "Shadow mode is useful for tuning policy, but both denial verdicts and service failures allow inference to proceed.",
+      "b": "Shadow mode observes live verdicts without blocking inference, so flagged prompts still reach Claude even at 100% rollout with no exclusions.",
       "c": "Deletion after retrieval is a lifecycle control, not a pre-inference gate. It cannot undo the model having processed the content.",
-      "d": "Fail-open prioritizes availability, which is a reasonable alternative in another setting but violates this organization's explicit outage policy."
+      "d": "When the DLP server fails or trips the circuit breaker, fail-open lets uninspected prompts reach inference, violating the organization's breach policy."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/inference-hooks",
     "sourceNote": "How Inference hooks work; failure handling, rollout, exclusions, and current limitations",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "guardrail-placement"
   },
   {
@@ -212,7 +212,7 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team is creating a new Claude Platform workspace for sensitive retained content. It needs customer-controlled encryption keys and a runbook to revoke Anthropic's access. Reviewers reject promises of instant cutoff or coverage of every record. Which design and runbook accurately reflect the control?",
+    "stem": "An enterprise is provisioning a new Claude Platform workspace to store sensitive retained prompts and files under a cloud KMS key it controls. Security also needs an incident-response runbook detailing what happens when the team disables or revokes Anthropic's access to that key, including which workspace records are covered and how quickly decryption stops. Which design and runbook accurately reflect CMEK behavior?",
     "options": [
       {
         "id": "a",
@@ -224,7 +224,7 @@
       },
       {
         "id": "c",
-        "text": "Use platform-managed encryption and delete affected records through compliance workflows to act as key revocation."
+        "text": "Attach CMEK before sending data; document that detaching or replacing the key later re-encrypts retained data under a new key."
       },
       {
         "id": "d",
@@ -234,15 +234,15 @@
     "correct": [
       "a"
     ],
-    "explanation": "CMEK provides customer control of the key for covered data written after the key takes effect; existing data is not retroactively re-encrypted. Revocation can take up to one hour because of key caching, and in-flight requests may succeed during that window. Platform Activity Feed, audit logs, and other documented exclusions are not protected by that key. Key loss or destruction risks irrecoverable data, so the runbook should not promise a reversible recovery path.",
+    "explanation": "CMEK provides customer control of the key for covered data written after the key takes effect; existing data is not retroactively re-encrypted. Revocation can take up to one hour to apply, and in-flight requests may succeed during that window. Platform Activity Feed, audit logs, and other documented exclusions are not protected by that key. Key loss or destruction risks irrecoverable data, so the runbook should not promise a reversible recovery path.",
     "distractorNotes": {
       "b": "CMEK does not migrate pre-existing data under the customer's key. Attaching a key after the pilot leaves historical data outside that control.",
-      "c": "Content deletion is a real lifecycle mechanism, but it does not give the customer control over the platform-managed encryption key.",
-      "d": "The documented cache delay prevents an instantaneous-cutoff promise, and Platform audit records are intentionally outside the customer's key coverage."
+      "c": "Once a CMEK key is attached to a workspace, it cannot be removed or replaced, and existing data is not retroactively re-encrypted under a different key.",
+      "d": "The documented up-to-one-hour revocation delay prevents an instantaneous-cutoff promise, and Platform audit records are intentionally outside the customer's key coverage."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/cmek",
     "sourceNote": "How it works; what CMEK protects; no retroactive encryption; revocation delay and key-loss warnings",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "architectural-controls-for-compliance"
   },
   {
@@ -422,15 +422,15 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research agent labels external sources, JSON-encodes tool results, and uses narrow tools, yet retrieved pages still attempt prompt injection. The team wants a screen before the primary model sees raw retrieved text, while still passing unflagged pages through. Which design fits?",
+    "stem": "A research agent already tags external provenance, JSON-encodes tool_result payloads, and restricts itself to read-only tools. Red-team traces show that adversarial directives embedded in fetched web pages still occasionally steer the primary model's synthesis once raw page text enters its context. Analysts still need verbatim text for clean pages. Which additional defense layer matches Anthropic's indirect prompt-injection guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Expand the primary model's untrusted-content policy and keep returning raw pages for it to check during reasoning."
+        "text": "Apply a static keyword blocklist to fetched pages before returning tool results, stripping matched phrases from the raw text."
       },
       {
         "id": "b",
-        "text": "Run a classifier in parallel with the primary model and suppress the final answer if flagged."
+        "text": "Run a lightweight injection classifier in parallel with the primary model and suppress the final response if flagged."
       },
       {
         "id": "c",
@@ -438,7 +438,7 @@
       },
       {
         "id": "d",
-        "text": "Have the primary model flag suspicious tool results after reading them and gate sensitive actions with permissions."
+        "text": "Return raw pages in tool_result blocks while tightening the system prompt's untrusted-content policy and gating sensitive actions."
       }
     ],
     "correct": [
@@ -446,13 +446,13 @@
     ],
     "explanation": "The guidance recommends screening raw tool output with a lightweight classifier before returning it to Claude. A structured verdict lets the application replace flagged output with an error or stripped summary. This adds a pre-consumption layer; an unflagged result is not proof that the content is safe, so least privilege, red-teaming, and monitoring remain relevant.",
     "distractorNotes": {
-      "a": "An explicit untrusted-content policy is recommended, but improving it does not add the requested separate decision before the model receives the page.",
-      "b": "Parallel inspection can protect delivery of the final answer, but it lets the primary model consume raw text before the verdict is available.",
-      "d": "Permissions limit the consequences of attempted actions. They do not implement the requested screen before raw retrieved content enters the primary context."
+      "a": "A static keyword blocklist misses paraphrased or novel indirect injections; the guidance recommends a lightweight LLM classifier with structured output to screen tool results before Claude sees them.",
+      "b": "Parallel screening can withhold a final answer, but it still lets the primary model ingest raw untrusted text before the classifier verdict returns.",
+      "d": "Strengthening the untrusted-content policy and gating actions are valuable layers, but they still expose the primary model's context to raw injected pages."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Indirect prompt injection — screen tool outputs before Claude acts; least privilege and continuous monitoring",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "prompt-injection-surface-and-controls"
   },
   {
@@ -471,15 +471,15 @@
       },
       {
         "id": "b",
-        "text": "Test the classifier on the injection phrasings it was built from, treating high scores as proof of generalization."
+        "text": "Benchmark the tool-output classifier offline against a fixed set of known jailbreak strings before approving launch."
       },
       {
         "id": "c",
-        "text": "Treat the launch red-team run as standing assurance, since structural controls cannot regress when prompts or models change."
+        "text": "Run one pre-launch red-team exercise with poisoned documents and treat sign-off as valid until the next annual audit."
       },
       {
         "id": "d",
-        "text": "Test only the user-facing input screen, relying on the model's trained skepticism to handle tool_result instructions."
+        "text": "Red-team user chat inputs and trade confirmations pre-launch, relying on the classifier and tool_result framing for documents."
       }
     ],
     "correct": [
@@ -487,13 +487,13 @@
     ],
     "explanation": "The page closes its indirect-injection guidance with the validation step: 'Red-team your own agent. Before deploying, test your workflow with documents, emails, and tool outputs that deliberately contain injection attempts, and confirm that Claude ignores them and that your screening and confirmation steps catch the rest.' It pairs that with continuous monitoring: 'Regularly analyze outputs for signs of successful injection. Use this monitoring to iteratively refine your prompts, validation, and filtering strategies.' Controls that were never exercised against a real attempt are an assumption; red-teaming before launch and monitoring after it are what turn them into evidence.",
     "distractorNotes": {
-      "b": "Scoring well on the phrasings the screen was built from measures memorisation, not generalisation. The page suggests using an LLM to build a generalized validation screen precisely because fixed pattern sets do not cover phrasings nobody thought of.",
-      "c": "Red-teaming is scoped to the workflow as it stands, and the page treats monitoring as an ongoing practice that keeps refining the screens. A launch-day result says nothing about a prompt, tool or model that changed afterwards.",
-      "d": "Trained skepticism toward tool-result content is one layer, not the whole defence, which is why the page also tells you to screen tool outputs and to red-team with poisoned tool outputs specifically."
+      "b": "Offline classifier scores on a fixed string set do not exercise the full workflow with poisoned documents and tool outputs or cover post-launch drift.",
+      "c": "A one-time launch exercise is not enough; Anthropic pairs pre-launch red-teaming with continuous production monitoring to refine prompts, validation, and filtering.",
+      "d": "User-input testing and tool_result framing do not verify that the workflow resists poisoned documents and tool outputs or catch emerging injections in production."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Red-team the workflow before deploying with deliberately poisoned tool outputs; monitor outputs for successful injection and refine screens.",
-    "sourceCheckedAt": "2026-09-17",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "prompt-injection-surface-and-controls"
   },
   {

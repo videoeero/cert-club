@@ -7,19 +7,19 @@
     "domain": "stakeholder-communication-and-lifecycle-management",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support assistant must return a complete response within 1.5 seconds at p95. A streaming pilot meets quality targets with 0.7-second p95 time to first token and 3.8-second p95 completion time. Stakeholders may consider progressive display, but the criterion is unchanged. What should the architect recommend?",
+    "stem": "A support assistant's release gate specifies a complete response within 1.5 seconds at p95. A streaming pilot meets diagnostic quality targets with 0.7-second p95 time to first token and 3.8-second p95 baseline completion latency. Product leads note that progressive text display feels fast in demos, while the written release criterion has not been revised. What should the architect recommend?",
     "options": [
       {
         "id": "a",
-        "text": "Approve launch against the existing criterion using the measured 0.7-second time to first token."
+        "text": "Treat the 0.7-second p95 time to first token as clearing the 1.5-second gate through progressive streaming display."
       },
       {
         "id": "b",
-        "text": "Approve launch with a tighter output-token cap as evidence that completion time will meet the target."
+        "text": "Ship with a tighter max_tokens cap to bring completion under 1.5 seconds without re-running the quality evaluation."
       },
       {
         "id": "c",
-        "text": "Approve launch after switching the dashboard to first-token latency while keeping the original wording."
+        "text": "Add an exact word-count limit to the prompt and sign off, expecting shorter outputs to clear the 1.5-second gate."
       },
       {
         "id": "d",
@@ -31,13 +31,13 @@
     ],
     "explanation": "The documentation distinguishes time to first token from total response generation and describes streaming as improving perceived responsiveness by exposing output before completion. The measured 0.7-second TTFT therefore does not satisfy a 1.5-second full-response criterion when completion takes 3.8 seconds. Progressive display is an alternative acceptance design that stakeholders must agree to, not evidence that the unchanged criterion passes. The source does not guarantee subsecond TTFT.",
     "distractorNotes": {
-      "a": "Streaming changes when users start seeing output, not what the existing full-response criterion measures.",
-      "b": "Output limits can reduce generation work, but they can truncate responses. A cap alone is not measured evidence of either completion latency or preserved diagnostic quality.",
-      "c": "Changing the instrumented metric silently changes the meaning of success; the stakeholders have not approved that change."
+      "a": "Streaming improves perceived responsiveness by surfacing early tokens, but time to first token measures first-token arrival rather than the full-response latency required by the unrevised gate.",
+      "b": "Setting max_tokens enforces a hard cutoff that can truncate responses mid-sentence; applying it without re-evaluating leaves both completion latency and diagnostic quality unverified.",
+      "c": "Because LLMs count tokens rather than words, exact word-count limits are less effective than paragraph or sentence guidance, and shipping without re-testing leaves latency and quality unverified."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
     "sourceNote": "How to measure latency; Optimize prompt and output length; Stream responses",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "unsupportable-commitments"
   },
   {
@@ -89,15 +89,15 @@
     "domain": "stakeholder-communication-and-lifecycle-management",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An archive job sends 500,000 transcripts through Message Batches, split within batch limits. Operations wants to promise every transcript will succeed within 24 hours, without tested capacity for synchronous recovery. Which commitment can the architect justify from documented batch behavior?",
+    "stem": "An archive pipeline submits 500,000 transcripts through the Message Batches API, split into five 100,000-request batches under the 256 MB limit. After a small test batch finishes in 40 minutes, operations wants to guarantee clients that every transcript will succeed within 24 hours, falling back to standard Messages API calls for any leftovers on unbenchmarked workspace quotas. Which commitment can the architect justify from documented batch behavior?",
     "options": [
       {
         "id": "a",
-        "text": "Promise successful analysis within 24 hours, treating the batch processing window as a completion guarantee."
+        "text": "Commit to 24-hour completion across the five batches, treating the batch window as an execution SLA."
       },
       {
         "id": "b",
-        "text": "Promise completion within one hour by splitting into smaller batches to match typical processing times."
+        "text": "Split the workload into smaller batches to hold typical sub-hour turnaround as a firm delivery target."
       },
       {
         "id": "c",
@@ -105,7 +105,7 @@
       },
       {
         "id": "d",
-        "text": "Promise the 24-hour deadline by synchronously resubmitting unfinished transcripts right before batch expiry."
+        "text": "Backstop the 24-hour commitment by replaying unfinished transcripts synchronously right before batch expiry."
       }
     ],
     "correct": [
@@ -113,13 +113,13 @@
     ],
     "explanation": "The batch documentation distinguishes successful results from errored, canceled, and expired requests. A batch can expire at 24 hours before requests have been processed. That boundary supports explaining when processing expires and why recovery may be needed, not guaranteeing successful analysis of every transcript. Most batches finishing sooner is a typical observation, not a completion SLA. The proposed recovery path needs its own evidence before supporting the business commitment.",
     "distractorNotes": {
-      "a": "The documented 24-hour boundary includes expiry of unprocessed requests, so it cannot establish universal successful completion.",
-      "b": "Partitioning can improve manageability, but processing also depends on demand and request volume; it does not convert a typical duration into a guarantee.",
-      "d": "A synchronous fallback is a possible architecture, but its untested capacity and remaining deadline budget do not justify the promised outcome in this scenario."
+      "a": "Batches expire if processing does not finish within 24 hours, and individual requests can end as errored, canceled, or expired rather than succeeded.",
+      "b": "Most batches finish within one hour, but throughput depends on current demand and request volume; smaller batches do not turn a typical duration into a guarantee.",
+      "d": "Synchronous replay requires verified standard-API rate-limit headroom and deadline budget, and batch results are only downloadable once the batch ends or expires."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
     "sourceNote": "Batch limitations; Retrieving batch results; How long does it take for a batch to process?",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "unsupportable-commitments"
   },
   {

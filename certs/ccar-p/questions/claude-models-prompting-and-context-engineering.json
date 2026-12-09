@@ -130,7 +130,7 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An insurance prompt mixes unlabeled adjuster instructions, a policy record, examples, and a live repair estimate. Claude sometimes treats an example as the live claim. The examples and full policy must stay in one call. Which change directly fixes this?",
+    "stem": "An insurance claims prompt concatenates adjuster instructions, a full policy document, three worked claim examples, and the live repair estimate as plain text separated only by blank lines. Evaluation traces show Claude quoting dollar figures from a worked example instead of the live estimate. All four sections must stay in one call. Which change directly fixes this?",
     "options": [
       {
         "id": "a",
@@ -138,15 +138,15 @@
       },
       {
         "id": "b",
-        "text": "Enforce a JSON Schema with separate policy and estimate output fields on the existing unlabeled prompt."
+        "text": "Enforce a JSON Schema with separate policy, example, and live-estimate output fields in the response."
       },
       {
         "id": "c",
-        "text": "Add contrasting examples of policy and estimate handling while keeping their current unlabeled placement."
+        "text": "Add two contrasting examples showing how to ignore earlier samples when extracting live repair figures."
       },
       {
         "id": "d",
-        "text": "Move the adjuster role to the system prompt and tell Claude to prioritize the latest claim."
+        "text": "Move the adjuster role to the system prompt and instruct Claude to extract figures from the final section."
       }
     ],
     "correct": [
@@ -154,13 +154,13 @@
     ],
     "explanation": "The documented XML pattern separates instructions, context, examples, and variable input so Claude can distinguish their roles. The observed error concerns which input is live, not the syntax of the generated answer. Descriptive boundaries address that source ambiguity while retaining the required material. Tags are a clarity technique, not an enforcement boundary for untrusted instructions.",
     "distractorNotes": {
-      "b": "Structured outputs constrain answer shape but do not identify which unmarked source passage supplies a field.",
-      "c": "Examples can teach behavior, but adding more unlabeled examples leaves the specific example-versus-live-input ambiguity unresolved.",
-      "d": "A role can focus behavior and tone, but it does not give the interleaved input sections clear boundaries."
+      "b": "Structured outputs constrain answer shape, but separate output fields do not identify which unmarked input passage supplies the live estimate.",
+      "c": "Contrasting examples teach decision boundaries, but adding more plain-text examples does not establish explicit boundaries between sample data and the live claim.",
+      "d": "A system role and positional cue focus behavior, but without structural delimiters Claude can still conflate interleaved examples with the live estimate."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags",
     "sourceNote": "Structure prompts with XML tags / Give Claude a role / Use examples effectively",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "system-prompt-diagnosis-and-revision"
   },
   {
@@ -171,19 +171,19 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A financial assistant must explain general investment concepts but refer personalized advice requests to an adviser. Its prompt says to avoid discussing investments, causing refusals on educational questions. The referral rule must stay intact. Which prompt revision should be tested first?",
+    "stem": "A financial assistant must explain general investment concepts while referring personalized portfolio questions to a licensed adviser. Its system prompt instructs Claude never to discuss investment topics, and staging traces show refusals on basic questions about index funds and bond yields. Compliance requires the adviser referral rule to stay intact. Which prompt revision should be tested first?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the broad restriction and prepend the research department role and user access entitlement."
+        "text": "Prepend a financial educator persona and user tier metadata while leaving the existing refusal rule untouched."
       },
       {
         "id": "b",
-        "text": "Keep the broad restriction and add educational answer examples so Claude infers when to override it."
+        "text": "Append three educational Q&A examples so Claude infers an exception to the existing refusal rule."
       },
       {
         "id": "c",
-        "text": "Replace the restriction with a general instruction to be helpful and append an adviser disclaimer."
+        "text": "Allow all investment answers in the prompt and append a standard disclaimer recommending a licensed adviser."
       },
       {
         "id": "d",
@@ -195,13 +195,13 @@
     ],
     "explanation": "Clear instructions should specify the desired behavior and constraints; relevant, diverse examples can illustrate the boundary. Replacing the contradictory broad ban with an explicit educational scope and referral rule targets the observed prompt failure while preserving the business requirement. The revision still needs evaluation: clearer instructions do not guarantee the elimination of false refusals or enforce a safety boundary by themselves.",
     "distractorNotes": {
-      "a": "Role and entitlement context do not resolve the prompt's prohibition on the very topic the assistant is supposed to explain.",
-      "b": "Examples are useful, but keeping the conflicting broad instruction makes the intended precedence implicit rather than clear.",
-      "c": "A disclaimer can accompany an answer but does not preserve the requirement to refer personalized recommendations instead of providing them."
+      "a": "Adding a persona and entitlement metadata does not resolve the explicit prohibition on the very topic the assistant is supposed to explain.",
+      "b": "Examples help illustrate boundaries, but leaving the conflicting blanket prohibition in place makes precedence implicit rather than clear.",
+      "c": "A disclaimer can accompany an answer, but allowing all investment answers violates the compliance requirement to refer personalized advice."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct",
     "sourceNote": "Be clear and direct / Use examples effectively / Tell Claude what to do instead of what not to do",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "system-prompt-diagnosis-and-revision"
   },
   {
@@ -212,7 +212,7 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support classifier handles routine defects but misses minor-sounding defects that pose a safety risk. The prompt already states the escalation rule and has room for four examples. Evaluation data shows varying wording and product types. Which four-example set best fixes this?",
+    "stem": "A product-support classifier flags obvious hazards reliably, but evaluation traces across three appliance lines show it misclassifies subtle overheating and frayed-cord reports as routine defects. The prompt already states the safety-escalation policy and has budget for four few-shot examples, and customer phrasing varies widely. Which four-example set best fixes this?",
     "options": [
       {
         "id": "a",
@@ -220,29 +220,29 @@
       },
       {
         "id": "b",
-        "text": "Use the four most frequent routine defects to match the class proportions seen in production traffic."
+        "text": "Mirror production class ratios with three common routine defects and one clear hazard from the top product line."
       },
       {
         "id": "c",
-        "text": "Use four missed safety cases from one product family with uniform wording to highlight repeated terms."
+        "text": "Select four previously missed safety escalations from the highest-volume appliance line using a standardized template."
       },
       {
         "id": "d",
-        "text": "Use four paraphrases of one key safety case, keeping its label and product fixed to reinforce it."
+        "text": "Use four distinct safety-escalation tickets spanning different customer phrasings, omitting routine defects to maximize recall."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Anthropic recommends relevant examples that cover edge cases and vary enough to avoid unintended patterns, with explicit example boundaries. Contrasting cases around the failure boundary teach the relevant distinction, while variation in product and wording discourages shortcuts. The documentation does not require exposing an internal reasoning trace for few-shot classification.",
+    "explanation": "Anthropic recommends relevant examples that cover edge cases and vary enough to avoid unintended patterns, with explicit example boundaries. Contrasting cases around the failure boundary teach the relevant distinction, while variation across product lines and customer phrasings discourages label or template shortcuts.",
     "distractorNotes": {
-      "b": "Production frequency is useful for evaluation, but these four routine cases spend the limited demonstration budget away from the known failure boundary.",
-      "c": "Missed cases are relevant, but a single label and product family can teach product or wording cues instead of the safety distinction.",
-      "d": "Paraphrasing improves wording variety without adding the contrasting labels or product diversity needed to distinguish risk from superficial similarity."
+      "b": "Production class ratios belong in evaluation sets; spending three of four slots on routine defects and one on an obvious hazard leaves the subtle boundary unaddressed.",
+      "c": "Missed cases are relevant, but drawing all four from one appliance line with uniform formatting can teach product or template shortcuts instead of the safety distinction.",
+      "d": "Varying customer phrasing helps, but an all-positive set omits contrasting routine cases near the boundary and risks over-escalating similar non-safety defects."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
     "sourceNote": "Use examples effectively: relevant, diverse, structured examples covering edge cases without unintended patterns",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "prompting-technique-selection"
   },
   {
@@ -421,7 +421,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Keep the default lifetime and switch to request-level automatic caching on the last cacheable block."
+        "text": "Switch to request-level automatic caching on the final block so sliding lookback renews the catalog prefix."
       },
       {
         "id": "b",
@@ -429,11 +429,11 @@
       },
       {
         "id": "c",
-        "text": "Keep the default lifetime and add more breakpoints inside the catalog for shorter fallback prefixes."
+        "text": "Add explicit breakpoints across catalog sections so partial prefixes remain warm across off-peak gaps."
       },
       {
         "id": "d",
-        "text": "Keep the default lifetime and send scheduled catalog requests between inquiries to refresh the prefix."
+        "text": "Schedule lightweight off-peak catalog pings every four minutes to reset the default cache timer."
       }
     ],
     "correct": [
@@ -441,13 +441,13 @@
     ],
     "explanation": "The default cache lifetime is five minutes and is refreshed when the cached content is used. A fifteen-minute gap exceeds it. The documented one-hour option is intended for reuse beyond five minutes, including latency-sensitive follow-ups, at a higher write price. Prefix matching is already verified, so changing the lifetime addresses the failure without synthetic traffic.",
     "distractorNotes": {
-      "a": "Automatic caching manages breakpoint placement; its default lifetime is still five minutes and does not bridge these gaps.",
-      "c": "Multiple breakpoints help with prefix structure and lookback, but entries with the same expired lifetime are not rescued by additional markers.",
-      "d": "Using the prefix can refresh its lifetime, but scheduled refresh traffic violates the scenario's explicit prohibition on synthetic calls."
+      "a": "Automatic caching manages breakpoint placement, but its default lifetime is still five minutes and lookback does not renew expired entries.",
+      "c": "Multiple breakpoints help with prefix structure and lookback, but entries under the default five-minute lifetime still expire during 15-minute gaps.",
+      "d": "Sending requests every four minutes refreshes the five-minute lifetime, but scheduled pings violate the explicit prohibition on synthetic keep-alive calls."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
     "sourceNote": "Cache lifetime and refresh / 1-hour cache duration / When to use the 1-hour cache",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "cache-breakpoints-and-reusable-packaging"
   },
   {

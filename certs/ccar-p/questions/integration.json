@@ -130,7 +130,7 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A local MCP server uses Streamable HTTP, binds to loopback, and authenticates its desktop client. A DNS-rebinding test sends browser requests with an untrusted Origin. The team must keep HTTP. Which change adds the missing transport control?",
+    "stem": "A local MCP server on revision 2026-07-28 uses Streamable HTTP, binds exclusively to 127.0.0.1, and requires bearer authentication from its desktop client. During a security review, a malicious webpage reaches the local POST endpoint through DNS rebinding despite the loopback binding. The team must keep Streamable HTTP. Which transport control closes this exposure?",
     "options": [
       {
         "id": "a",
@@ -138,15 +138,15 @@
       },
       {
         "id": "b",
-        "text": "Rotate client credentials more often while keeping the current Origin header policy."
+        "text": "Require MCP-Protocol-Version headers on POST requests and reject mismatches."
       },
       {
         "id": "c",
-        "text": "Check Origin headers on tool calls, but exempt discovery and resource requests."
+        "text": "Validate Origin headers on tools/call requests while exempting discovery reads."
       },
       {
         "id": "d",
-        "text": "Reject non-loopback requests to separate approved clients from browser callers."
+        "text": "Enforce strict Content-Type checks and require JSON-RPC error bodies on 400s."
       }
     ],
     "correct": [
@@ -154,13 +154,13 @@
     ],
     "explanation": "Streamable HTTP requires Origin validation on incoming connections and HTTP 403 when a present Origin is invalid. The specification separately recommends loopback binding for local servers and proper authentication. Those existing controls do not replace the mandated Origin check, and the check is not limited to mutating tool requests.",
     "distractorNotes": {
-      "b": "Credential rotation maintains authentication hygiene but does not implement the missing Origin-validation requirement.",
-      "c": "The transport requirement applies to incoming connections, not merely requests that modify records.",
-      "d": "Loopback limits network exposure, but the specification explicitly warns about remote websites reaching local servers through DNS rebinding."
+      "b": "Protocol-version headers support transport routing and compatibility checks, not browser DNS-rebinding defense.",
+      "c": "The transport specification requires Origin validation on all incoming connections, not only on tools/call requests.",
+      "d": "Content-Type and 400 error rules handle malformed payloads, but they do not replace the mandated Origin check returning HTTP 403."
     },
     "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
     "sourceNote": "Streamable HTTP / Security & Endpoint (Origin validation, localhost binding, authentication)",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "authentication-and-authorization-posture"
   },
   {
@@ -294,7 +294,7 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Two new MCP integrations target revision 2026-07-28. Host A launches a local subprocess and cannot open a listening socket. Service B runs independently on Kubernetes and serves many remote clients without per-client server launches. Which transport pairing fits both?",
+    "stem": "An enterprise is building two new MCP integrations on revision 2026-07-28. Integration A is a desktop IDE plugin whose sandboxed host spawns a local helper process and forbids binding any local port. Integration B is a multi-tenant analytics server on Kubernetes serving concurrent remote IDE clients behind one endpoint. Which standard transport pairing fits both?",
     "options": [
       {
         "id": "a",
@@ -306,11 +306,11 @@
       },
       {
         "id": "c",
-        "text": "Use stdio for A's subprocess, and deprecated HTTP+SSE as the default for B."
+        "text": "Use stdio for A's subprocess, and HTTP+SSE with a GET stream endpoint for B."
       },
       {
         "id": "d",
-        "text": "Use stdio for A, and launch remote subprocesses over SSH for each B client."
+        "text": "Use custom Unix-socket framing for A, and a shared stdio daemon for B."
       }
     ],
     "correct": [
@@ -318,13 +318,13 @@
     ],
     "explanation": "The standard transports fit different process relationships: stdio carries messages over a client-launched subprocess's streams, while Streamable HTTP serves independently operated network endpoints. A explicitly requires the former without a listening socket; B requires the latter without per-client server launch. HTTP+SSE is the deprecated predecessor, not the default for a new current-revision integration.",
     "distractorNotes": {
-      "a": "Loopback HTTP still needs a listening endpoint, violating A's explicit socket restriction.",
-      "c": "Legacy compatibility can justify supporting HTTP+SSE, but this scenario is a new current-revision deployment with no legacy-client requirement.",
-      "d": "A subprocess per remote client changes B's stated shared-service lifecycle rather than connecting to its independently operated endpoint."
+      "a": "Loopback Streamable HTTP still requires a listening port, violating Integration A's sandbox restriction.",
+      "c": "HTTP+SSE was replaced by Streamable HTTP, and revision 2026-07-28 removed the GET stream endpoint for new deployments.",
+      "d": "Custom Unix sockets are not a standard binding, and stdio is designed for client-launched subprocesses rather than a shared multi-tenant Kubernetes service."
     },
     "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports",
     "sourceNote": "Transports / Overview (stdio and Streamable HTTP as the standard bindings)",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "connection-mechanism-selection"
   },
   {
@@ -463,7 +463,7 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An MCP server offers an incident-review procedure. A user must launch it from a menu; the host attaches incident records, and the model requests diagnostics. The model should not choose the procedure itself. Which design fits MCP's interaction models?",
+    "stem": "An on-call MCP server currently exposes its post-incident review workflow as a tool, causing Claude to trigger the review template unprompted during active triage. Engineers want to launch the review explicitly from a slash menu, have the host IDE automatically attach active incident records as context, and let Claude invoke live diagnostic queries. Which design fits?",
     "options": [
       {
         "id": "a",
@@ -479,7 +479,7 @@
       },
       {
         "id": "d",
-        "text": "Expose the procedure as a user prompt, records as resources, and diagnostics as prompt templates."
+        "text": "Expose the procedure as a user prompt, records as resources, and diagnostics as resource templates."
       }
     ],
     "correct": [
@@ -487,13 +487,13 @@
     ],
     "explanation": "MCP's intended mapping is user-selected prompts for reusable procedures, application-driven resources for context, and model-requested tools for operations. It matches the three distinct initiation points in the scenario. Hosts retain discretion over interfaces and approval; the mapping does not mean tools bypass human oversight or that prompt templates themselves execute diagnostic operations.",
     "distractorNotes": {
-      "a": "A confirmation-gated tool still makes the procedure available for model selection rather than providing the requested user-selected template.",
-      "b": "Automatic attachment supplies context but does not represent the explicit user launch of a reusable procedure.",
-      "d": "Additional prompt templates supply instructions; executable diagnostic operations need tool interfaces."
+      "a": "A confirmation-gated tool remains model-controlled, so Claude can still propose the review workflow unprompted during triage.",
+      "b": "Exposing the review as a startup resource attaches passive context automatically rather than providing an explicit user-invoked menu workflow.",
+      "d": "Resource templates are application-controlled passive data sources; live diagnostic operations invoked by the model belong behind tools."
     },
     "sourceUrl": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts",
     "sourceNote": "Server concepts / Tools, Resources and Prompts user interaction models",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "connection-mechanism-selection"
   },
   {
@@ -627,15 +627,15 @@
     "domain": "integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A stable 150,000-token runbook library fits in the context window. Queries span many sections. A cached full-context prototype already meets accuracy, latency, and cost targets. The team has little ops capacity and no near-term growth. Which production plan fits?",
+    "stem": "An SRE assistant queries a 150,000-token runbook library updated quarterly, with incident questions frequently cross-referencing multiple sections. A prototype passing the full library with prompt caching scored 94% on the evaluation suite (target 90%), met p95 latency SLAs, and stayed under the monthly token budget. The platform team has two engineers and no planned corpus expansion. Which production plan fits?",
     "options": [
       {
         "id": "a",
-        "text": "Build a hybrid RAG pipeline now, treating smaller retrieved context as proof of better quality."
+        "text": "Build a hybrid BM25 and vector RAG pipeline now to cut per-request input tokens across all queries."
       },
       {
         "id": "b",
-        "text": "Build hierarchical retrieval and reranking now for future growth, even though targets are met."
+        "text": "Stand up hierarchical chunking and reranking before launch to avoid re-architecting if volume grows."
       },
       {
         "id": "c",
@@ -643,7 +643,7 @@
       },
       {
         "id": "d",
-        "text": "Replace the library with a cached summary now, treating smaller input as proof details remain."
+        "text": "Compress the runbooks into a 20,000-token cached digest before launch to lower cache-write overhead."
       }
     ],
     "correct": [
@@ -651,13 +651,13 @@
     ],
     "explanation": "The Contextual Retrieval article presents a full-knowledge-base prompt as a simple option when the material fits, with caching reducing repeated processing cost and latency. Here the scenario supplies the crucial evidence: the full-context design meets measured targets and infrastructure capacity is limited. That justifies deploying it, not claiming whole-context input is universally more accurate than RAG. Growth or changed evaluation results could justify retrieval later.",
     "distractorNotes": {
-      "a": "Fewer input tokens do not establish better end-to-end results; a retrieval pipeline must also find the information the query needs.",
-      "b": "Hierarchical retrieval may become appropriate, but adding it now spends scarce operating capacity without a demonstrated unmet requirement.",
-      "d": "A summary reduces context but may omit required details; its smaller size is not a substitute for the prototype's measured task performance."
+      "a": "Cutting input tokens with hybrid RAG adds indexing and retrieval failure risk when the cached full-context prototype already meets budget and accuracy targets.",
+      "b": "Standing up hierarchical retrieval and reranking spends scarce engineering capacity on speculative growth that is not planned.",
+      "d": "Compressing the runbooks into a digest risks dropping cross-referenced details to optimize cache-write costs that are already within budget."
     },
     "sourceUrl": "https://www.anthropic.com/research/contextual-retrieval",
     "sourceNote": "When to use RAG vs In-Context Retrieval with Prompt Caching",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "retrieval-architecture-selection"
   },
   {
@@ -764,15 +764,15 @@
     "options": [
       {
         "id": "a",
-        "text": "Log model and tool timestamps separately without turn IDs, then align nearby times to reconstruct failing turns."
+        "text": "Export independent model and tool timing logs from each service, correlating concurrent turns using timestamp windows."
       },
       {
         "id": "b",
-        "text": "Export full prompt and tool-result bodies as events per turn, then reconstruct call sequences by matching content."
+        "text": "Enable OpenTelemetry event logging with prompt and tool-result capture to reconstruct turn sequences across services."
       },
       {
         "id": "c",
-        "text": "Add fleet-wide latency histograms for model and tool calls, blaming timeouts on whichever percentile is higher."
+        "text": "Export Prometheus p95 latency histograms per model and MCP server endpoint to isolate which tier causes turn timeouts."
       },
       {
         "id": "d",
@@ -782,15 +782,15 @@
     "correct": [
       "d"
     ],
-    "explanation": "The documented trace hierarchy links an interaction to its model requests and tool executions. These spans supply the timing and causal relationships needed to inspect a failing turn. Prompt text, tool inputs, and tool content are redacted by default, so enabling tracing does not require enabling their collection. Correlated logs can also be useful; the specific log option here lacks that correlation and therefore cannot reliably separate concurrent turns.",
+    "explanation": "The documented trace hierarchy links an interaction to its model requests and tool executions. These spans supply the timing and causal relationships needed to inspect a failing turn. Prompt text, tool inputs, and tool content are redacted by default, so enabling tracing does not require enabling their collection. Correlated logs can also be useful, but uncorrelated service logs cannot reliably separate concurrent turns, and event logging that captures prompts and tool payloads violates the data-minimization requirement.",
     "distractorNotes": {
-      "a": "Timestamp proximity is not a causal relationship when turns overlap. Logs with explicit correlation could help, but this design omits it.",
-      "b": "Payload collection violates the stated data-minimization constraint. The documented span hierarchy provides correlation without needing the content.",
-      "c": "Histograms can identify a fleet-wide bottleneck, but the component with the worst aggregate percentile need not be the slow component in this particular turn."
+      "a": "Timestamp-window matching across separate service logs cannot establish causal parent-child relationships when concurrent turns overlap.",
+      "b": "Capturing prompt and tool-result payloads violates the data-minimization constraint; OpenTelemetry tracing correlates spans with content redacted by default.",
+      "c": "Per-endpoint p95 histograms measure fleet-wide tier latency, not whether a specific timed-out turn waited on the model or an MCP tool."
     },
     "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
     "sourceNote": "Traces (beta): interaction/model/tool span hierarchy; prompt text, tool input details, and tool content redacted by default.",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "instrumentation-and-monitoring-gaps"
   },
   {
@@ -842,7 +842,7 @@
     "domain": "integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A gateway's transport-error dashboard misses safety-classifier refusals returned by valid Messages API calls. Compliance wants those interventions recorded separately from malformed requests and ordinary completions, without depending on the wording of generated text. Which change best meets that observability requirement?",
+    "stem": "During a compliance audit, reviewers find Messages API responses containing safety-classifier refusals that returned HTTP 200 and never incremented the gateway's 4xx/5xx error dashboard. Regex matching on refusal phrases also broke after a model update. Compliance needs provider classifier interventions tracked separately from malformed requests and ordinary completions without parsing response prose. Which instrumentation change fits?",
     "options": [
       {
         "id": "a",
@@ -850,7 +850,7 @@
       },
       {
         "id": "b",
-        "text": "Count HTTP client errors as policy refusals and HTTP successes as completions using transport status."
+        "text": "Track HTTP 400 invalid_request_error and 403 permission_error responses separately from 5xx failures."
       },
       {
         "id": "c",
@@ -858,7 +858,7 @@
       },
       {
         "id": "d",
-        "text": "Count responses with a normal turn-ending signal and no tool call as possible classifier interventions."
+        "text": "Filter HTTP 200 responses returning stop_reason end_turn with zero tool calls as classifier interventions."
       }
     ],
     "correct": [
@@ -866,13 +866,13 @@
     ],
     "explanation": "Safety classifiers can produce stop_reason: refusal in a normal successful HTTP response. The response schema includes structured stop_details for refusals. Inspecting the completed response therefore distinguishes this provider signal from transport errors without parsing generated wording. This metric measures signaled classifier interventions, not a guarantee that every unsafe request was detected.",
     "distractorNotes": {
-      "b": "A classifier refusal can arrive with HTTP 200. Transport-error monitoring alone misses the event being measured.",
-      "c": "An independent classifier can assess response content, but its judgment is not the provider's structured record that a safety classifier intervened.",
-      "d": "A normal end_turn means the model finished its turn. It is not equivalent to the distinct refusal stop reason."
+      "b": "Separating 400 and 403 errors isolates malformed or unauthorized requests, but safety-classifier refusals arrive in HTTP 200 responses.",
+      "c": "A secondary classifier parses generated prose and reflects its own judgment rather than the provider's structured classifier refusal signal.",
+      "d": "Normal text replies without tool calls return stop_reason end_turn; provider safety interventions use the distinct refusal stop reason."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/messages",
     "sourceNote": "Response fields — stop_reason, refusal, and structured stop_details",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "instrumentation-and-monitoring-gaps"
   },
   {

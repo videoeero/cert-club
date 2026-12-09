@@ -647,13 +647,13 @@ test("reproduces ccdv-f's hand-computed adversarial baselines", async () => {
   // which of the two is actually wrong before touching either.
   const absolutes = metrics.baselines.eliminateAbsoluteQualifiers;
   assert.equal(absolutes.sampleSize, 105);
-  assert.ok(Math.abs(absolutes.expectedScore - 0.266) < 0.005);
+  assert.ok(Math.abs(absolutes.expectedScore - 0.246) < 0.005);
   assert.equal(absolutes.uniqueIdentifyCount, 0);
 
-  // Same file records the longest-option tell at 16.2% after Phase 3 expansion
-  // (20.6% after Phase 2, 22% post-pruning, 19% after the rewrite pass).
+  // Same file records the longest-option tell at 10.5% after Phase 5 hardening
+  // (16.2% after Phase 3, 20.6% after Phase 2, 22% post-pruning, 19% after rewrite).
   assert.equal(metrics.longestOptionIsKey.sampleSize, 105);
-  assert.ok(Math.abs(metrics.longestOptionIsKey.share - 0.162) < 0.005);
+  assert.ok(Math.abs(metrics.longestOptionIsKey.share - 0.105) < 0.005);
 });
 
 test("buildRepositoryMetrics reports every bank when no slug is given", async () => {

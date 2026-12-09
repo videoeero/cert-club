@@ -6,9 +6,9 @@
     "type": "single",
     "domain": "model-selection-and-optimization",
     "subdomain": "model-tier-selection-and-release-planning",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team is prototyping a high-volume, latency-sensitive classification feature and has not yet established a quality bar for it. They want to follow the path that Anthropic's model-selection guidance labels as starting efficiency-first. Which sequence matches that path?",
+    "stem": "An engineering team is prototyping a high-volume support-ticket router that processes 40,000 tickets daily under a 600 ms p95 latency target, and they have not yet established a quality baseline. Following Anthropic's efficiency-first model-selection path, which sequence should the team use to pick their production model?",
     "options": [
       {
         "id": "a",
@@ -16,11 +16,11 @@
       },
       {
         "id": "b",
-        "text": "Route production traffic to every available model in parallel for a week, then keep whichever one draws the fewest complaints from users."
+        "text": "Implement with a mid-tier model at its highest effort setting, establish a baseline on production tickets, and lock the tier once latency targets pass."
       },
       {
         "id": "c",
-        "text": "Choose whichever model exposes the largest context window, on the basis that more available context reliably raises accuracy on any workload and leaves room to grow."
+        "text": "Select whichever model provides the largest context window and fast mode support, then benchmark it on synthetic prompts before writing application code."
       },
       {
         "id": "d",
@@ -33,12 +33,12 @@
     "explanation": "The efficiency-first path is a four-step loop: begin implementation with a faster, more cost-effective model, test the use case thoroughly, evaluate whether performance meets your requirements, and upgrade only if necessary for specific capability gaps. It is named as the better opening move for initial prototyping, applications with tight latency requirements, cost-sensitive implementations, and high-volume straightforward tasks, all of which describe this team. It also allows quick iteration and lower development costs while the quality bar is still being discovered.",
     "distractorNotes": {
       "a": "This is the capability-first path, the documented alternative rather than the one the question asks about. It is recommended for complex reasoning, scientific or mathematical work, nuanced understanding, and cases where accuracy outweighs cost.",
-      "b": "The documented way to choose between models is to create benchmark tests specific to the use case and compare candidates on accuracy, response quality, and edge-case handling. A production shootout scored by complaint volume is neither documented starting approach.",
-      "c": "Context window size is not a proxy for accuracy. The guidance states that more context is not automatically better, because accuracy and recall degrade as token count grows, which makes curating what sits in context as important as how much room exists."
+      "b": "Starting on a heavier tier at maximum effort trades away the fast iteration and lower development costs of the efficiency-first path. Anthropic's efficiency-first sequence begins with a faster, lower-cost model and upgrades only if testing reveals a specific capability gap.",
+      "c": "Context window size and fast mode do not substitute for testing a fast, cost-effective model on the actual use case. The efficiency-first path starts with implementation and evaluation against real workload requirements rather than sizing by maximum window or synthetic prompts."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
     "sourceNote": "Choosing a model — 'Choose the best model to start with'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-002",
@@ -49,11 +49,11 @@
     "subdomain": "model-tier-selection-and-release-planning",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An existing integration comfortably meets its latency budget but is failing quality checks on inputs that need multi-step reasoning. The team's first instinct is to jump to a more capable model tier. What does Anthropic's model-selection guidance advise instead?",
+    "stem": "A production workflow finishes every request with stop_reason end_turn and stays well below its 3-second p95 latency budget, yet accuracy on multi-step reasoning test cases sits at 74% against a 90% target. The team is debating an immediate move to a higher model tier. Which step best aligns with Anthropic's model-selection guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Raise max_tokens substantially, since shortfalls on multi-step reasoning are nearly always caused by responses being truncated before completion."
+        "text": "Raise max_tokens on every request and enable fast mode so the current model has a larger output budget and lower latency for multi-step reasoning chains."
       },
       {
         "id": "b",
@@ -61,11 +61,11 @@
       },
       {
         "id": "c",
-        "text": "Disable prompt caching while evaluating, since serving a prefix from cache alters the text the model generates and would therefore skew the comparison."
+        "text": "Switch to a higher model tier immediately and lower its effort to low to hold latency steady without first building a use-case evaluation set to compare."
       },
       {
         "id": "d",
-        "text": "Move up a model tier immediately, since the effort parameter shifts only response latency and has no bearing whatsoever on reasoning quality."
+        "text": "Lower temperature to 0 and disable prompt caching during staging runs to eliminate response variance before deciding whether a model upgrade is needed."
       }
     ],
     "correct": [
@@ -73,13 +73,13 @@
     ],
     "explanation": "Two pieces of guidance combine. Deciding whether to upgrade or change models begins with creating benchmark tests specific to the use case; having a good evaluation set is called the most important step in the process, followed by testing with actual prompts and data and comparing accuracy, response quality, and edge-case handling. Separately, effort appears among the key selection criteria with the explicit note that tuning effort is often a better lever than switching models, because it trades intelligence against latency and cost inside a single model. With latency not the binding constraint here, raising effort is the cheaper experiment to run first.",
     "distractorNotes": {
-      "a": "max_tokens is a hard ceiling on total output covering thinking plus response text. Exhausting it surfaces as a max_tokens stop reason and visibly cut-off text, a different symptom from answers that terminate normally but reason poorly.",
-      "c": "Prompt caching has no effect on output token generation; the response received is identical to what would be returned without caching. Disabling it during an evaluation removes a cost saving without improving the fidelity of the comparison.",
-      "d": "Effort is not a latency-only control. It governs how many tokens the model spends across the entire response, including thinking and tool calls, so it is a direct lever on reasoning depth rather than a neutral speed dial."
+      "a": "Responses already finish with end_turn rather than max_tokens, so output truncation is not causing the quality gap. Fast mode raises output speed at premium pricing without improving reasoning accuracy.",
+      "c": "Anthropic's guidance names creating a use-case evaluation set as the most important step before switching models, and notes that tuning effort on the current model is often a better lever than changing model tiers.",
+      "d": "Prompt caching has no effect on generated output tokens, and temperature 0 does not guarantee determinism or add multi-step reasoning depth compared to raising effort and running use-case evals."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
     "sourceNote": "Choosing a model — 'Establish key criteria' (Effort level)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-006",
@@ -90,7 +90,7 @@
     "subdomain": "cost-diagnosis-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team enables prompt caching for a large reference document that now hits cache on almost every request. Which statement about what changes for a cache hit is accurate?",
+    "stem": "A document-analysis service caches a 140,000-token reference manual in the system prompt, and usage logs confirm cache_read_input_tokens around 140,000 on nearly every call. Despite the high cache hit rate, multi-turn sessions still fail with 400 invalid_request_error for exceeding the context window. Which statement accurately describes what changes on a cache hit?",
     "options": [
       {
         "id": "a",
@@ -98,15 +98,15 @@
       },
       {
         "id": "b",
-        "text": "The cached tokens no longer count against the context window, since the server holds them separately and only the new content occupies the window."
+        "text": "The cached tokens are subtracted from the active context window once written, leaving the full window capacity free for new conversation turns and generated output tokens."
       },
       {
         "id": "c",
-        "text": "The client can omit the cached tokens from the request entirely, since the server reconstructs the full prompt from its own stored copy."
+        "text": "The client can omit the cached reference block after the initial cache-write call and pass only a cache reference, while the server restores the full prompt prefix."
       },
       {
         "id": "d",
-        "text": "The cached tokens are billed at the same input rate as uncached tokens, since caching only improves latency and has no effect on cost."
+        "text": "The cached tokens count toward the context window only on the initial cache write; subsequent cache-read hits bill at the discounted rate and bypass window accounting."
       }
     ],
     "correct": [
@@ -114,13 +114,13 @@
     ],
     "explanation": "Caching changes price, not transmission or context accounting. The full prompt, including the cached prefix, is still sent on every request and still occupies the context window exactly as it would uncached; what changes on a hit is that the matched portion is billed at the cache-read rate instead of the base input rate. This is the misconception that catches teams tracking down why a heavily cached, near-context-limit application still hits context errors: caching lowers cost and time to first token, but it is not a substitute for context management.",
     "distractorNotes": {
-      "b": "Cached prefixes still occupy the context window at full size. Nothing about caching reduces the token count a request consumes against the window's capacity.",
-      "c": "The full prompt is retransmitted on every request; caching matches a prefix against server-side storage rather than letting the client send a partial prompt.",
-      "d": "Cache-read tokens are billed at a small fraction of the base input rate, which is the entire cost benefit caching offers. Only cache-write tokens carry a premium over base input pricing."
+      "b": "Cached prefixes still occupy the context window at full size. input_tokens, cache_read_input_tokens, and cache_creation_input_tokens all count toward the window limit.",
+      "c": "The Messages API still requires the client to send the full prompt prefix on every request; prompt caching matches prefixes against server-side state rather than letting the client omit cached blocks.",
+      "d": "Cache-read tokens receive the discounted cache-read rate, but they still count toward the context window on every turn, not only on the initial cache write."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
     "sourceNote": "Prompt caching — token breakdown and cache read/creation usage",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-007",
@@ -469,11 +469,11 @@
     "subdomain": "generation-mechanics-and-model-options",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team is deciding which features should run with thinking enabled. They want to spend the extra thinking tokens only where they actually change the outcome. Which TWO statements reflect sound use of thinking? Select TWO.",
+    "stem": "An application runs two endpoints: a high-volume invoice-date extractor with low ambiguity and a contract-review assistant that reconciles conflicting clauses across multi-page agreements. Both endpoints currently run with high thinking effort, and monthly output-token spend has tripled. Which TWO statements reflect sound use of thinking across these workloads? Select TWO.",
     "options": [
       {
         "id": "a",
-        "text": "Thinking should be enabled everywhere, because spending more thinking tokens reliably raises answer quality on every kind of task."
+        "text": "Keep high thinking effort on both endpoints, as extra thinking tokens improve extraction accuracy on simple lookups at no latency cost."
       },
       {
         "id": "b",
@@ -481,7 +481,7 @@
       },
       {
         "id": "c",
-        "text": "Thinking tokens are free in practice, since they are not billed as output and do not count toward the context window."
+        "text": "Leave thinking enabled on the extractor because thinking tokens are excluded from output billing and context window usage accounting."
       },
       {
         "id": "d",
@@ -494,12 +494,12 @@
     ],
     "explanation": "Thinking earns its cost on genuinely hard, multi-step problems, while on simple tasks it mainly adds latency and spend, so match thinking depth to difficulty. More thinking is not universally better and wastes budget on easy tasks, and thinking tokens count toward the context window as billed output tokens.",
     "distractorNotes": {
-      "a": "Plausible because thinking helps on hard problems, but enabling it globally pays cost on tasks that gain nothing from it.",
-      "c": "Thinking tokens are billed as output and count toward the context window, so treating them as free misjudges the tradeoff."
+      "a": "Extra thinking on simple, low-ambiguity extraction adds latency and token spend without a meaningful accuracy gain; thinking depth should match task difficulty.",
+      "c": "Thinking tokens are billed as output tokens and count toward the context window and rate limits, so keeping heavy thinking on simple tasks increases both spend and context consumption."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
     "sourceNote": "The context window with thinking (thinking tokens billed as output, count toward the window)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-021",
@@ -508,21 +508,21 @@
     "type": "single",
     "domain": "model-selection-and-optimization",
     "subdomain": "generation-mechanics-and-model-options",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer new to Claude assumes one token equals one character and sizes their limits by counting characters, then is surprised the numbers do not line up with reported usage. Which understanding of tokens is correct?",
+    "stem": "A service enforces a local preflight guard by dividing each prompt's UTF-8 character count by 4 to estimate input tokens before calling the Messages API. In production, English prose stays under budget, while Japanese tickets and dense JSON payloads regularly report far higher usage.input_tokens than predicted. Which understanding of tokens explains this discrepancy?",
     "options": [
       {
         "id": "a",
-        "text": "A token is always exactly one whole word, so the token count simply equals the number of space-separated words present in the text."
+        "text": "Each whitespace-delimited word maps to a single token across languages, so punctuation and non-Latin text count as single words."
       },
       {
         "id": "b",
-        "text": "A token is always a fixed number of bytes, so dividing the byte length by that constant yields the exact token count."
+        "text": "Every Claude model applies the same fixed characters-per-token ratio across languages, so one constant yields exact token counts."
       },
       {
         "id": "c",
-        "text": "Tokens map one-to-one onto characters, so character count and token count are interchangeable for sizing purposes."
+        "text": "Tokens correspond to fixed-length byte chunks in UTF-8 encoding, so dividing byte length by a fixed factor predicts exact usage."
       },
       {
         "id": "d",
@@ -534,13 +534,13 @@
     ],
     "explanation": "Tokens are the model smallest units and may correspond to words, subwords, characters, or bytes, so a token roughly maps to a few characters and the ratio shifts with the language and content. Assuming a fixed one-to-one mapping to words, bytes, or characters leads to incorrect sizing.",
     "distractorNotes": {
-      "a": "Tokens are not whole words; common words may be one token while others split into several.",
-      "b": "There is no fixed bytes-per-token constant; tokenization depends on the text.",
-      "c": "Tokens do not map one-to-one to characters, which is exactly why the counts diverged."
+      "a": "Tokens are not whole whitespace-delimited words; common words may be one token while punctuation, structured JSON, or non-English text often split into multiple tokens.",
+      "b": "The characters-per-token ratio varies by model (newer tokenizers produce roughly 30% more tokens for the same text) as well as by language and content type; exact counts require the token counting API.",
+      "c": "Tokenization does not slice UTF-8 streams into fixed-size byte chunks; tokens are variable-length units that can represent words, subwords, characters, or bytes depending on the text."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/glossary",
     "sourceNote": "Tokens (smallest units: words, subwords, characters, or bytes)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-029",
@@ -551,11 +551,11 @@
     "subdomain": "model-tier-selection-and-release-planning",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team upgrades to a newer Claude model expecting a drop-in improvement and reuses prompts tuned for the previous generation. Some outputs regress in format and length. What does Anthropic's guidance advise about selecting or moving between models?",
+    "stem": "After switching a staging extraction pipeline from an earlier Claude model to a newer release while reusing existing prompts, the team observes that strict JSON compliance drops from 98% to 84% and responses add unrequested explanatory text. An engineer questions whether a newer model should require prompt re-evaluation. What does Anthropic's model-selection guidance advise when moving between models?",
     "options": [
       {
         "id": "a",
-        "text": "Newer models are strict supersets of older ones, so a regression points to an infrastructure bug rather than a model difference."
+        "text": "Rely on published capability benchmarks as proof of drop-in compatibility and investigate the API client for serialization bugs instead."
       },
       {
         "id": "b",
@@ -563,11 +563,11 @@
       },
       {
         "id": "c",
-        "text": "Prompt wording never interacts with the model version, so re-testing prompts after an upgrade is wasted effort that can be skipped."
+        "text": "Pin temperature to 0 and keep the prior prompts unchanged, because format drift between generations stems from sampling randomness alone."
       },
       {
         "id": "d",
-        "text": "Always pick the largest available model to eliminate behavior differences, since capability gaps are the only real source of any regressions."
+        "text": "Move up to the highest-capability model tier without re-running task evaluations, because higher capability eliminates cross-release drift."
       }
     ],
     "correct": [
@@ -575,13 +575,13 @@
     ],
     "explanation": "Anthropic advises deciding whether to upgrade or change models by creating benchmark tests specific to your use case and testing with your actual prompts and data, because behavior can change across releases and prompts tuned for one model may need adjustment on another. Model versions are not universally drop-in replacements, and model size alone does not guarantee identical behavior.",
     "distractorNotes": {
-      "a": "Newer models are not guaranteed supersets; behavior genuinely shifts across releases, so regressions can be real model differences.",
-      "c": "Prompts often interact with model version, so re-evaluating after an upgrade is exactly what is recommended.",
-      "d": "Choosing the largest model does not neutralize cross-release behavior changes and ignores cost and latency tradeoffs."
+      "a": "Newer releases are not guaranteed drop-in equivalents for prompts tuned on earlier models; Anthropic advises evaluating with your actual prompts and data rather than relying on general benchmarks alone.",
+      "c": "Output style, verbosity, and instruction adherence can shift between model generations independent of sampling temperature, so prompts often need validation and adjustment after a model change.",
+      "d": "Moving to a larger or more capable tier does not neutralize cross-release behavioral differences and ignores cost and latency tradeoffs without running use-case benchmarks."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
     "sourceNote": "Decide whether to upgrade or change models (benchmark with your actual prompts and data)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-030",
@@ -674,7 +674,7 @@
     "subdomain": "model-tier-selection-and-release-planning",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A model that an application depends on has been announced for retirement. Which actions are supported by the documented migration guidance? Select THREE.",
+    "stem": "An organization runs several production services across both the Claude API and a partner-operated cloud platform, using multiple API keys that reference a model ID just announced for retirement in 60 days. The platform team is building its migration checklist. Which THREE actions are supported by Anthropic's documented model deprecation guidance? Select THREE.",
     "options": [
       {
         "id": "a",
@@ -694,7 +694,7 @@
       },
       {
         "id": "e",
-        "text": "Treat advance notice as unavailable for planning purposes, since retirements are announced without any notice period."
+        "text": "Wait for an Anthropic retirement email before checking cloud-platform schedules, because email alerts cover every hosted deployment."
       },
       {
         "id": "f",
@@ -710,11 +710,11 @@
     "distractorNotes": {
       "a": "Retirement is a hard cutoff rather than a throttle. Requests to a retired model fail outright, so there is no degraded window to coast through.",
       "d": "Identifiers do not repoint to a successor. Where an alias exists at all it resolves to a specific snapshot of the same model, never to a different replacement model, and silent substitution would change behavior untested.",
-      "e": "Customers running affected deployments receive advance notice of a retirement, and that notice period is exactly what makes an orderly migration plan possible."
+      "e": "Anthropic emails customers with active Claude API deployments, but explicitly advises cloud-platform users—even on Anthropic-operated cloud platforms—to check the published retirement schedules rather than relying on an email."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
     "sourceNote": "Model deprecations — migration, notification, and partner schedules",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-033",
@@ -725,15 +725,15 @@
     "subdomain": "model-tier-selection-and-release-planning",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "In a production support system, most incoming questions are simple and repetitive while a small fraction are genuinely complex. The team wants strong quality on the hard cases without paying top-tier cost on every request. Which architecture best fits the constraint?",
+    "stem": "A user-facing support assistant handles 85% routine order-status lookups and 15% multi-policy billing disputes. Running a flagship model across incoming traffic exceeds the monthly token budget by 3x, while moving the workload to the fastest lower-cost tier drops dispute-resolution accuracy below the release bar. Which architecture best meets both the cost and quality constraints for this live workload?",
     "options": [
       {
         "id": "a",
-        "text": "Send every request to the smallest model and accept whatever quality it produces on the difficult minority of cases."
+        "text": "Keep the flagship model across incoming traffic and submit support tickets through the Message Batches API for the 50% discount."
       },
       {
         "id": "b",
-        "text": "Send every request to the largest model so quality is uniformly high across the easy and the hard traffic."
+        "text": "Keep the flagship model across incoming traffic and reduce max_tokens to cap output spend on routine and dispute responses."
       },
       {
         "id": "c",
@@ -741,21 +741,21 @@
       },
       {
         "id": "d",
-        "text": "Alternate between a cheap and an expensive model on a fixed schedule to average the per-request spend over time."
+        "text": "Run the lower-cost tier for the support workload and enable prompt caching so repeated policy text closes the accuracy gap."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "A routing step that classifies input and directs each class to the appropriately sized model captures most of the cost savings while preserving quality where it matters, a documented multi-model strategy for the cost-to-intelligence tradeoff. Standardizing on a single small model underserves difficult tasks, standardizing on the largest model overpays on straightforward requests, and round-robin distribution ignores difficulty entirely.",
+    "explanation": "Combining models so routine requests run on a lower-cost model while complex disputes go to a more capable one captures cost savings while preserving quality where it matters—an application of Anthropic's model-choice and multimodel tradeoff guidance. Routing interactive traffic through the asynchronous Batch API breaks live latency requirements, lowering max_tokens risks truncating complex disputes without avoiding flagship costs on routine traffic, and prompt caching cuts input cost without improving reasoning accuracy.",
     "distractorNotes": {
-      "a": "Plausible as a cost play, but it sacrifices exactly the complex cases the team cares about.",
-      "b": "Plausible as a quality play, but it spends top-tier cost on the easy majority the requirement wants to economise.",
-      "d": "Plausible because it mixes models, but a schedule uncorrelated with difficulty routes hard cases to the weak model by chance."
+      "a": "The Message Batches API cuts cost by 50% only for asynchronous work that can wait up to 24 hours; it cannot serve a live, user-facing support assistant.",
+      "b": "Lowering max_tokens caps output length at the risk of truncating complex billing disputes rather than avoiding flagship input and reasoning costs on the 85% routine traffic.",
+      "d": "Prompt caching reduces input cost and latency without changing generated outputs or adding reasoning capability, so it cannot close the quality shortfall on complex disputes."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
     "sourceNote": "Tradeoffs: model choice and multi-model architectures",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-034",
@@ -766,7 +766,7 @@
     "subdomain": "model-tier-selection-and-release-planning",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A stakeholder gives only the business aim to pick a model that keeps costs sane while handling the hardest tickets. Which criteria should the team derive to turn this into something decidable? Select TWO.",
+    "stem": "Before evaluating candidate Claude models for a new enterprise ticket-triage service, a product stakeholder provides only a high-level goal: keep operating costs sustainable while reliably resolving the hardest escalations. Following Anthropic's guidance on establishing key model-selection criteria, which TWO criteria should the team define first to make the decision testable? Select TWO.",
     "options": [
       {
         "id": "a",
@@ -774,7 +774,7 @@
       },
       {
         "id": "b",
-        "text": "The exact per-token price of every model the vendor has ever published, held from memory."
+        "text": "A fixed max_tokens ceiling to apply identically across routine lookups and hard escalations."
       },
       {
         "id": "c",
@@ -782,21 +782,21 @@
       },
       {
         "id": "d",
-        "text": "The colour theme and editor mode each developer happens to prefer during the evaluation."
+        "text": "The largest available context window size, chosen before measuring actual ticket token counts."
       }
     ],
     "correct": [
       "a",
       "c"
     ],
-    "explanation": "The documented starting criteria for choosing a model are the capabilities the task demands and the cost budget for development and production; both turn a vague aim into decidable requirements. Memorising every historical price is trivia rather than a selection criterion, and personal UI preferences are irrelevant to model selection.",
+    "explanation": "The documented starting criteria for choosing a model are the capabilities the task demands and the cost budget for development and production (alongside speed and effort); both turn a vague aim into decidable requirements. Picking a uniform max_tokens cap or defaulting to the largest context window before measuring ticket inputs are premature implementation choices rather than selection criteria.",
     "distractorNotes": {
-      "b": "A precise recall of all historical prices is not a decision criterion; the relevant factor is a cost budget the model must fit.",
-      "d": "Theme and editor preferences have nothing to do with matching a model to business needs; they are unrelated to the requirement."
+      "b": "Choosing a uniform max_tokens cap is a premature runtime parameter rather than a model-selection criterion, and risks truncating complex escalations before capability and budget requirements are set.",
+      "d": "Maximizing context window size without checking workload needs is not a documented selection criterion; Anthropic's key criteria are capabilities, speed, cost budget, and effort."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
     "sourceNote": "Establish key criteria: capabilities, speed, and cost when choosing a model",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-035",
@@ -805,13 +805,13 @@
     "type": "single",
     "domain": "model-selection-and-optimization",
     "subdomain": "model-tier-selection-and-release-planning",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A service has run in production for a year on a model that was just marked deprecated with a retirement date. Which operate-and-maintain action best fits managing the system across the model lifecycle?",
+    "stem": "A production billing-summary service has called a pinned Claude model ID on the Claude API for a year. Anthropic marks that model ID deprecated with a retirement date 60 days out and names a recommended replacement. Which operational action aligns with Anthropic's model lifecycle guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Wait until requests start failing, then swap models reactively once the outage becomes visible."
+        "text": "Keep calling the deprecated model ID in production as an active deployment grandfathered past retirement."
       },
       {
         "id": "b",
@@ -819,24 +819,24 @@
       },
       {
         "id": "c",
-        "text": "Assume deprecated status is merely cosmetic and keep the current model indefinitely without change."
+        "text": "Swap to the recommended replacement on the retirement date without running pre-migration application tests."
       },
       {
         "id": "d",
-        "text": "Pin the deprecated model harder so the platform is unable to move the workload off it later on."
+        "text": "Keep the pinned model ID configured so the Claude API automatically routes calls to the new replacement."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "The documented maintenance practice is to test a recommended replacement ahead of the retirement date and migrate before requests to the retired model start failing. Waiting for failures invites an avoidable outage, treating deprecation as cosmetic ignores scheduled retirement, and requests to retired models simply fail.",
+    "explanation": "The documented maintenance practice is to test a recommended replacement thoroughly well ahead of the retirement date and migrate before requests to the retired model start failing. Active deployments are not grandfathered past retirement, swapping blindly on the cutoff date risks unvalidated regressions, and retired model IDs fail with 404 not_found_error rather than auto-redirecting.",
     "distractorNotes": {
-      "a": "Reacting only after failures means an outage that the notice period and pre-retirement testing were meant to prevent.",
-      "c": "Deprecation is not cosmetic; a retirement date is set, after which requests to the model fail, so inaction is unsafe.",
-      "d": "No configuration keeps a retired model alive; once retired, requests fail regardless of how firmly it was pinned."
+      "a": "Active deployments are not grandfathered past retirement. Once a model is retired, requests to it fail with a 404 not_found_error on the Claude API.",
+      "c": "Replacement models are not guaranteed drop-in equivalents; Anthropic advises thoroughly testing applications against the replacement well before the retirement date.",
+      "d": "Retired model IDs do not automatically redirect to a successor; requests to a retired model fail until the caller updates to an active model ID."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
     "sourceNote": "Model deprecations — replacement testing and retirement dates",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   }
 ]

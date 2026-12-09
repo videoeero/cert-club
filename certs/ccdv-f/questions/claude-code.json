@@ -6,13 +6,13 @@
     "type": "single",
     "domain": "claude-code",
     "subdomain": "claude-code-operation",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A platform team keeps its build commands, review checklist, and naming conventions in a Claude Code instruction file. The guidance must reach everyone who clones the payments-api repository, travel with that repository in version control, and have no effect when the same developers work in their other repositories. Where should the file live?",
+    "stem": "A newly onboarded engineer cloned the payments-api repository and ran Claude Code, but the session missed the team's make verify command and error-handling checklist. The team wants those instructions to travel with payments-api in version control so every clone loads them automatically, without affecting developers when they work in other repositories. Where should the team store this file?",
     "options": [
       {
         "id": "a",
-        "text": "~/.claude/CLAUDE.md on each developer's machine, kept in step across the team by hand"
+        "text": "~/.claude/CLAUDE.md in the user's home directory, synchronized from an internal template"
       },
       {
         "id": "b",
@@ -20,11 +20,11 @@
       },
       {
         "id": "c",
-        "text": "CLAUDE.local.md at the repository root, listed in .gitignore so it stays out of commits"
+        "text": "CLAUDE.local.md at the repository root, placed alongside the repository's README file"
       },
       {
         "id": "d",
-        "text": "A managed-policy CLAUDE.md deployed by IT to the operating system's system-wide location"
+        "text": "Managed-policy CLAUDE.md deployed under /etc/claude-code/ or macOS Application Support"
       }
     ],
     "correct": [
@@ -32,13 +32,13 @@
     ],
     "explanation": "Project scope is the only scope that is both repository-bound and shareable through source control. Claude Code loads CLAUDE.md from the working directory and every directory above it at launch, so a file committed at the repository root reaches every clone of that repository and nothing else. Project instructions are where build and test commands, coding standards, architectural decisions, and common workflows belong, because those are the things a new teammate would otherwise have to be told.",
     "distractorNotes": {
-      "a": "This is user scope: it applies to one person across every project on that machine, and it cannot be version-controlled alongside the repository.",
-      "c": "This is local scope: personal, project-specific preferences that are deliberately gitignored, so teammates never receive them.",
-      "d": "Managed policy is organization-wide and applies in every repository. It also requires IT or device-management deployment, which is far broader than one repository's conventions."
+      "a": "User scope (`~/.claude/CLAUDE.md`) applies to one developer across every project on that machine rather than staying isolated to `payments-api`, and it lives outside the repository's version control.",
+      "c": "`CLAUDE.local.md` is local scope for personal, project-specific preferences intended to be gitignored rather than committed and shared with every teammate who clones the repository.",
+      "d": "Managed-policy `CLAUDE.md` is organization-wide and applies across every repository for all users on the machine, rather than staying scoped to `payments-api` in version control."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory",
     "sourceNote": "Memory — CLAUDE.md file locations and loading precedence",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-claude-code-003",
@@ -90,7 +90,7 @@
     "subdomain": "claude-code-operation",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A development team is integrating Claude Code into their Continuous Integration (CI) pipeline to automate routine codebase tasks. Which TWO capabilities represent foundational features of Claude Code's headless operation that enable this automation? (Select TWO.)",
+    "stem": "A platform team is adding a pull-request triage job to GitHub Actions that invokes claude -p against each PR diff and feeds a pass-or-fail verdict into a downstream shell script. The job runs on ephemeral Linux runners with no attached terminal. Which TWO capabilities of Claude Code's headless mode enable this CI integration? (Select TWO.)",
     "options": [
       {
         "id": "a",
@@ -98,7 +98,7 @@
       },
       {
         "id": "b",
-        "text": "It requires a developer to authenticate via an interactive browser prompt during every pipeline run."
+        "text": "It automatically persists conversation state across separate CI invocations without passing a resume or continue flag."
       },
       {
         "id": "c",
@@ -106,26 +106,26 @@
       },
       {
         "id": "d",
-        "text": "It relies on a desktop graphical interface to orchestrate background CI tasks."
+        "text": "It auto-approves every file-edit and shell-execution tool by default so pipelines need no tool permission configuration."
       },
       {
         "id": "e",
-        "text": "It automatically bypasses all organizational repository security constraints when run in CI environments."
+        "text": "It starts an embedded HTTP webhook server that listens for repository events and triggers pipeline runs on its own."
       }
     ],
     "correct": [
       "a",
       "c"
     ],
-    "explanation": "Claude Code can operate in a 'headless' mode designed for automated environments like CI/CD pipelines. In this mode, it executes autonomously without requiring human interaction or interactive approvals (such as workspace trust dialogs). To facilitate integration, it can output structured, machine-readable formats like JSON, allowing downstream pipeline steps to easily parse and utilize the response. Non-interactive authentication is natively supported via environment variables.",
+    "explanation": "Claude Code can operate in a 'headless' mode (`claude -p`) designed for automated environments like CI/CD pipelines. In this mode, it executes autonomously without requiring human interaction or interactive approvals (such as workspace trust dialogs). To facilitate integration, it can output structured, machine-readable formats like JSON (`--output-format json`), allowing downstream pipeline steps to easily parse and utilize the response.",
     "distractorNotes": {
-      "b": "In automated environments, Claude Code uses non-interactive authentication methods (like environment variables containing API keys) rather than requiring an interactive browser login on every run.",
-      "d": "Claude Code is a CLI tool and its headless operation does not require a desktop graphical interface.",
-      "e": "Claude Code does not bypass security constraints; it operates securely within the permissions granted to the credentials or environment it runs under."
+      "b": "Each `claude -p` invocation starts a fresh session unless you explicitly pass `--continue` or `--resume` against persisted session state, rather than carrying conversation history across separate CI runs automatically.",
+      "d": "Headless `claude -p` does not auto-approve tools that require permission by default; in manual mode, calls requiring approval are denied unless pre-approved (for example with `--allowedTools`) or permitted by configuration.",
+      "e": "Headless mode is a CLI invocation (`claude -p`) driven by the CI runner or script rather than an embedded webhook server that listens for repository events."
     },
     "sourceUrl": "https://code.claude.com/docs/en/headless",
     "sourceNote": "Headless — bare mode and '--output-format' structured options",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-claude-code-006",
@@ -136,7 +136,7 @@
     "subdomain": "claude-code-customization-and-extension",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team keeps re-typing the same project conventions to Claude Code every session, and also needs one rule that must never be violated regardless of what the model decides. How should responsibility for these two needs be split in the design? Select TWO.",
+    "stem": "Engineers on a payments service repeatedly remind Claude Code of their Go error-wrapping conventions at the start of each session, and they also need a strict guardrail that prevents Claude from editing files under db/migrations/ under any circumstance. How should responsibility for these two requirements be split in Claude Code? Select TWO.",
     "options": [
       {
         "id": "a",
@@ -144,7 +144,7 @@
       },
       {
         "id": "b",
-        "text": "Both the conventions and the hard rule should be pasted fresh into the chat every session to guarantee they take effect."
+        "text": "Both the project conventions and the hard guardrail belong in auto memory so Claude enforces them from learned corrections."
       },
       {
         "id": "c",
@@ -152,21 +152,21 @@
       },
       {
         "id": "d",
-        "text": "A hard rule can be guaranteed simply by writing it more firmly in the instructions file, since loaded context is binding."
+        "text": "The hard guardrail belongs in a managed-policy CLAUDE.md file, which Claude Code treats as binding runtime enforcement."
       }
     ],
     "correct": [
       "a",
       "c"
     ],
-    "explanation": "Persistent instruction files carry project context into every session so it need not be re-explained, but the model treats loaded instructions as context rather than enforced configuration, so a rule that must always hold should be enforced with a deterministic hook. Re-pasting ignores the persistence mechanism, and stronger wording does not make context binding, which is why a hook is needed.",
+    "explanation": "Persistent instruction files (`CLAUDE.md`) carry project context into every session so conventions need not be re-explained, while Claude treats both `CLAUDE.md` files and auto memory as context rather than enforced configuration. A rule that must always hold regardless of what the model decides should therefore be enforced with a deterministic hook such as `PreToolUse`.",
     "distractorNotes": {
-      "b": "Plausible as a brute-force habit, but it defeats the purpose of a persistent file and still does not make any rule binding.",
-      "d": "Plausible because firm wording feels authoritative, but instructions are guidance, not enforcement, so a hard guarantee needs a hook."
+      "b": "Auto memory stores notes Claude writes itself as context rather than enforced configuration; shared project conventions belong in a committed `CLAUDE.md`, and hard blocks require a deterministic hook.",
+      "d": "Claude Code treats all `CLAUDE.md` files — including managed-policy files — as context rather than binding runtime enforcement, so a hard guarantee requires a deterministic hook."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory",
     "sourceNote": "CLAUDE.md vs auto memory",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-claude-code-007",
@@ -218,15 +218,15 @@
     "subdomain": "claude-code-operation",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Two developers want to run separate Claude sessions against the same repository at the same time without their edits colliding. What is the recommended setup?",
+    "stem": "An engineer wants to run two interactive Claude Code sessions concurrently against the same local repository — one refactoring token verification in auth/ while another fixes a race condition in billing/. When both terminals run in the same checkout directory, uncommitted edits and staged changes overwrite each other. What is the recommended Claude Code workflow to isolate these parallel sessions?",
     "options": [
       {
         "id": "a",
-        "text": "Point both sessions at one shared working copy and coordinate by taking turns editing the files."
+        "text": "Launch the second terminal with `claude --continue` in the same repository directory to isolate its edits."
       },
       {
         "id": "b",
-        "text": "Run only one session at a time, since concurrent sessions on a repository always corrupt its state."
+        "text": "Check out a different git branch in the second terminal while keeping both sessions in the same working copy."
       },
       {
         "id": "c",
@@ -234,21 +234,21 @@
       },
       {
         "id": "d",
-        "text": "Disable file writes in one of the two sessions so that only a single session ever changes code."
+        "text": "Run the second session in `--permission-mode plan` in the same directory so its file edits stay isolated."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Git worktrees give each session an isolated checkout, letting parallel work proceed without colliding edits. Sharing one working copy invites collisions, serialising to one session needlessly forgoes parallelism, and muting writes defeats the goal of concurrent developers.",
+    "explanation": "Git worktrees (for example via `claude --worktree <name>`) give each session its own isolated checkout and branch, letting parallel work proceed without colliding edits. Resuming with `--continue` or switching branches inside one shared working copy still shares the same files on disk, and plan mode blocks edits rather than isolating concurrent modifications.",
     "distractorNotes": {
-      "a": "A single shared checkout is exactly what causes the collisions; taking turns just serialises the work by hand.",
-      "b": "Concurrent sessions do not inevitably corrupt a repo; worktrees are the documented way to run them safely in parallel.",
-      "d": "Blocking one session's writes removes the parallelism the developers wanted rather than enabling it."
+      "a": "`claude --continue` resumes the most recent conversation in the current directory rather than creating an isolated working tree, so both terminals still share the same checkout.",
+      "b": "A single working copy can only have one active branch checked out at a time; switching branches in one terminal mutates the files and git index seen by the other session.",
+      "d": "Plan mode restricts Claude to read-only exploration until a plan is approved rather than giving the second session an isolated checkout where it can apply edits concurrently."
     },
     "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
     "sourceNote": "Run parallel sessions with worktrees so concurrent edits don't collide",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-claude-code-009",
@@ -259,11 +259,11 @@
     "subdomain": "claude-code-customization-and-extension",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A developer keeps adding rules to the project memory file expecting them to be enforced like hard constraints, and is surprised when Claude occasionally deviates. Which statements reflect how these files are designed to work? Select TWO.",
+    "stem": "A team added a rule in their repository's root CLAUDE.md stating not to modify generated files under proto/gen/, alongside several style guidelines. During a multi-file refactor, Claude edited a file in proto/gen/ anyway, even though /context all confirmed CLAUDE.md was loaded. Which TWO statements accurately describe how Claude Code memory files work in this situation? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Memory-file entries are enforced constraints, so any deviation from one is always a parsing bug."
+        "text": "Moving the rule into CLAUDE.local.md or auto memory turns it into an enforced runtime constraint."
       },
       {
         "id": "b",
@@ -282,14 +282,14 @@
       "b",
       "c"
     ],
-    "explanation": "Memory files are treated as context that guides Claude rather than enforced configuration, and blocking an action regardless of the model choice is a job for a hook. Deviation is not a parsing bug but a consequence of context not being a hard constraint, and load order runs broadest-first with no guarantee that a narrower entry strictly overrides a broader one.",
+    "explanation": "Memory files — including `CLAUDE.md`, `CLAUDE.local.md`, and auto memory — are treated as context that guides Claude rather than enforced configuration, and blocking an action regardless of what the model decides is a job for a hook such as `PreToolUse`. Moving a rule to another memory file does not make it enforced, and load order runs broadest-first (concatenated into context) with no strict override guarantee.",
     "distractorNotes": {
-      "a": "Because entries are guidance rather than enforced rules, occasional deviation is expected behaviour, not evidence of a parse error.",
+      "a": "Claude Code treats `CLAUDE.md`, `CLAUDE.local.md`, and auto memory alike as context rather than enforced configuration; none of those memory locations hard-blocks an action.",
       "d": "Files load from broadest to most specific, and since they are context rather than strict precedence, a narrow rule is not guaranteed to override a broad one."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory",
     "sourceNote": "Memory — 'CLAUDE.md vs auto memory' (context vs enforcement)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-claude-code-010",
@@ -298,21 +298,21 @@
     "type": "single",
     "domain": "claude-code",
     "subdomain": "claude-code-customization-and-extension",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer keeps pasting the same multi-step release checklist into Claude Code at the start of every deployment session. They want the procedure available on demand without carrying it in every conversation. What should they create?",
+    "stem": "An engineer maintains a 120-line release checklist covering version tagging, changelog verification, and smoke tests. Previously, keeping it in the root CLAUDE.md bloated context during everyday bug fixes, so the engineer started pasting it manually before each release. They want Claude Code to load the checklist on demand when releasing without carrying its full body in every session. What should they create?",
     "options": [
       {
         "id": "a",
-        "text": "A new MCP server whose single job is to return the fixed checklist text over the network whenever the deployment session happens to ask for it."
+        "text": "A separate markdown file imported via `@docs/release-checklist.md` in the root CLAUDE.md so it stays modular on disk."
       },
       {
         "id": "b",
-        "text": "A custom API tool that does nothing but echo the fixed checklist steps back into the model's context on request."
+        "text": "A `SessionStart` hook in `.claude/settings.json` that prints the release checklist into context whenever Claude Code launches."
       },
       {
         "id": "c",
-        "text": "A permanent block in the system prompt holding the whole checklist so it is loaded on absolutely every turn."
+        "text": "An MCP server registered in `.mcp.json` that exposes a tool returning the static release checklist text when called."
       },
       {
         "id": "d",
@@ -322,15 +322,15 @@
     "correct": [
       "d"
     ],
-    "explanation": "A Skill is specifically designed for a repeated procedure or checklist: its body loads only when relevant, so the long reference costs almost nothing until needed. Standing up an MCP server or custom tool to serve static text is unnecessary overhead when no external system is involved, and pinning the checklist in the system prompt pays full token cost on every turn.",
+    "explanation": "A Skill (`SKILL.md`) is specifically designed for a repeated procedure or checklist: its body loads only when relevant (or invoked via `/<skill-name>`), so long reference material costs almost nothing until needed. `@` imports in `CLAUDE.md` still load at session start alongside `CLAUDE.md`, a `SessionStart` hook injects the checklist into every session, and an MCP server adds unnecessary external-integration infrastructure for static local instructions.",
     "distractorNotes": {
-      "a": "MCP is for connecting to external systems and data; wrapping a static checklist in a networked server adds infrastructure with no live integration to justify it.",
-      "b": "A custom tool implies real execution against a system. Using one merely to re-emit fixed text is unnecessary machinery for what is just reusable instructions.",
-      "c": "Putting the checklist in the system prompt loads it every turn even when no deployment is happening, which is the context bloat a Skill is designed to avoid."
+      "a": "`@` imports in `CLAUDE.md` are expanded and loaded into context together with `CLAUDE.md` at session start, so they organize the file on disk without reducing context cost on non-release sessions.",
+      "b": "A `SessionStart` hook runs at the launch of every session, injecting the checklist into everyday bug-fix conversations instead of loading it only on demand when releasing.",
+      "c": "MCP servers connect Claude to external systems and live data; standing up an MCP server solely to return a static local checklist adds unnecessary server infrastructure when a Skill is designed for reusable on-demand procedures."
     },
     "sourceUrl": "https://code.claude.com/docs/en/skills",
     "sourceNote": "Extend Claude with skills — a skill's body loads only when used; create one for a repeated multi-step procedure",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-claude-code-011",

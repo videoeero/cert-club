@@ -561,7 +561,7 @@ Authoring briefs: the v1.1 sub-topics with no coverage today.
 
 ## Phase 5: Calibrate to the v1.1 floor (both banks)
 
-Status: PENDING
+Status: COMPLETE (2026-12-09)
 
 Run `skills/harden-domain-questions` per domain, using the v1.1 sample
 parameters above as the anchor, then follow `orchestrate-bank` Stage 7 and

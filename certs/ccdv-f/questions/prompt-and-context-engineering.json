@@ -47,21 +47,21 @@
     "type": "single",
     "domain": "prompt-and-context-engineering",
     "subdomain": "prompt-revision",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support team is adding examples to a ticket classification prompt to make the output format and label choices more consistent. Which approach best matches Anthropic's published guidance on using examples?",
+    "stem": "A support team's ticket-classification prompt currently includes one sample ticket embedded in prose instructions. QA reviews show that Claude copies incidental phrasing from that single ticket and mislabels billing-dispute edge cases with inconsistent formatting. Which revision to the prompt's examples most directly aligns with Anthropic's guidance on using examples effectively?",
     "options": [
       {
         "id": "a",
-        "text": "Include one carefully polished example, since additional examples mainly consume tokens without changing behaviour."
+        "text": "Keep a single canonical ticket inside an example tag and expand the prose rules below it to describe each billing-dispute edge case separately."
       },
       {
         "id": "b",
-        "text": "Enumerate every edge case the team has ever seen as its own example, so that no scenario is left unrepresented."
+        "text": "Add fifteen to twenty historical tickets covering every edge case seen in the past quarter as an unlabelled bulleted list ahead of the prompt."
       },
       {
         "id": "c",
-        "text": "Omit examples and instead describe the desired output in prose at length, because examples steer tone and voice but have little bearing on the structure of the output."
+        "text": "Supply three to five generic placeholder tickets written in a numbered list inside the instructions so the classifier learns the label schema cleanly."
       },
       {
         "id": "d",
@@ -73,13 +73,13 @@
     ],
     "explanation": "Examples are described as one of the most reliable levers for steering output format, tone, and structure, and the guidance names three qualities to aim for: relevance, so the examples mirror the actual use case; diversity, so edge cases are covered and the model does not pick up an unintended pattern; and structure, achieved by wrapping each example in an example tag and the whole set in an enclosing tag so examples are distinguishable from instructions. The documentation gives a concrete target of three to five examples for best results, and notes that the model can be asked to assess a draft example set for relevance and diversity or to generate additional examples from an initial set.",
     "distractorNotes": {
-      "a": "A single example gives the model no signal about which features of the example are essential and which are incidental. The published target is three to five, and diversity across them is part of the point.",
-      "b": "Exhaustive enumeration works against the diversity criterion and bloats the prompt. A small curated set that spans the space is what the guidance calls for.",
-      "c": "This contradicts the guidance, which presents examples as a primary tool for steering output format and structure, not merely tone."
+      "a": "A single example gives no diversity signal across cases, so Claude can still overfit to incidental wording from that ticket. The published target is three to five diverse examples rather than one example plus expanded prose.",
+      "b": "Stuffing a large laundry list of edge cases bloats the prompt without curating diversity, and placing examples in an unlabelled bulleted list fails to separate them from instructions with XML example tags.",
+      "c": "Generic placeholder tickets fail the relevance criterion of mirroring real production tickets, and embedding them in a numbered list inside the instructions omits the XML example tags recommended to separate examples from directives."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
     "sourceNote": "Prompting best practices — 'Use examples effectively'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-prompt-and-context-engineering-005",
@@ -141,11 +141,11 @@
     "subdomain": "context-management-for-long-running-sessions",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An agent runs multi-hour codebase migrations whose cumulative token count far exceeds the context window, and it must stay coherent and goal-directed across the whole task. Select THREE techniques that let it work past the window limit while preserving the context that still matters.",
+    "stem": "An agent runs multi-hour codebase migrations whose cumulative tool outputs and file reads exceed the context window after forty minutes, causing it to lose track of earlier module changes and migration goals. Select THREE techniques that let the agent work past the window limit while preserving the context that still matters.",
     "options": [
       {
         "id": "a",
-        "text": "Raise the sampling temperature so the agent improvises whatever earlier state has scrolled out of the window."
+        "text": "Enable prompt caching on the growing message history so cached earlier turns no longer count toward the context window."
       },
       {
         "id": "b",
@@ -153,7 +153,7 @@
       },
       {
         "id": "c",
-        "text": "Keep the entire raw message history verbatim on every turn so that no earlier detail is ever discarded."
+        "text": "Move older file reads and raw tool outputs into the system prompt so the migration history stays pinned across turns."
       },
       {
         "id": "d",
@@ -165,7 +165,7 @@
       },
       {
         "id": "f",
-        "text": "Wait for a larger context window, since a big enough window removes any need to curate what the agent sees."
+        "text": "Switch to a larger context window and replay the full raw transcript verbatim, removing the need to curate prior turns."
       }
     ],
     "correct": [
@@ -173,15 +173,15 @@
       "d",
       "e"
     ],
-    "explanation": "For long-horizon tasks Anthropic describes three complementary techniques: compaction (summarise near the limit and continue from the summary), structured note-taking to memory outside the window that is read back later, and sub-agent architectures that isolate focused work in clean contexts. Raising temperature does nothing to recover lost state, keeping all raw history causes context rot, and waiting for larger windows does not solve context pollution and relevance decay.",
+    "explanation": "For long-horizon tasks Anthropic describes three complementary techniques: compaction (summarise near the limit and continue from the summary), structured note-taking to memory outside the window that is read back later, and sub-agent architectures that isolate focused work in clean contexts. Prompt caching reduces cost without freeing context window capacity, moving raw history into the system prompt still consumes the same window and attention budget, and a larger window does not remove context pollution or relevance decay.",
     "distractorNotes": {
-      "a": "Temperature controls randomness of sampling, not memory. It cannot restore information that has already left the window and only makes behaviour less predictable.",
-      "c": "Carrying the full raw history is the failure mode these techniques address; unbounded accumulation degrades recall long before any hard limit is reached.",
-      "f": "A larger window is not a substitute for curation. Context rot and relevance decay affect windows of all sizes, so the strongest agents still manage what they carry."
+      "a": "Prompt caching lowers latency and input token cost for repeated prefixes, but cached tokens still occupy the context window and do not let a session run past its limit.",
+      "c": "The system prompt shares the same finite context window and attention budget as the message array, so moving raw history there still overflows the window and accelerates context rot.",
+      "f": "A larger window is not a substitute for curation. Context rot and relevance decay affect windows of all sizes, so long-horizon agents still manage what they carry rather than replaying verbatim transcripts."
     },
     "sourceUrl": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
     "sourceNote": "Context engineering for long-horizon tasks — compaction, structured note-taking, sub-agent architectures",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-prompt-and-context-engineering-014",
@@ -192,11 +192,11 @@
     "subdomain": "context-management-for-long-running-sessions",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An agent works across many sessions and must remember project state, decisions, and progress that would otherwise be lost as the conversation is summarised or scrolls out of the context window. Where should that durable information live?",
+    "stem": "A multi-session coding agent tracks database migration progress, open blockers, and architectural decisions across several days of work. After context resets and compaction runs, the agent repeatedly forgets which schema changes were already verified and re-runs completed steps. Where should this durable project state live so it survives across sessions?",
     "options": [
       {
         "id": "a",
-        "text": "Entirely inside the running conversation, since anything already in the message history is guaranteed to stay available to the model."
+        "text": "Inside a prompt-cached prefix of the prior session's message history, letting the API restore earlier turns across fresh sessions."
       },
       {
         "id": "b",
@@ -204,25 +204,25 @@
       },
       {
         "id": "c",
-        "text": "In the summaries compaction produces, since compaction exists to carry forward the decisions and progress that matter."
+        "text": "Inside the conversation summaries produced by compaction, carrying forward a condensed record of earlier decisions and completed work."
       },
       {
         "id": "d",
-        "text": "Copied into the system prompt again on every turn, letting it grow without bound as the project accumulates more state."
+        "text": "Appended to the system prompt at the start of each session, keeping all completed migration milestones pinned ahead of new user turns."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Structured note-taking, or agentic memory, persists critical facts outside the context window and reads them back when needed, giving continuity across sessions and summarisation steps. Leaving durable state only in the conversation is unsafe because compaction and window limits can discard it, temperature is unrelated to memory, and appending state to the system prompt bloats the context window.",
+    "explanation": "Structured note-taking, or agentic memory, persists critical facts outside the context window and reads them back when needed, giving continuity across sessions and summarisation steps. Prompt caching does not persist state across new sessions, repeated compaction summaries are lossy, and appending accumulated state to the system prompt bloats the context window.",
     "distractorNotes": {
-      "a": "Message history is not permanent: compaction summarises older turns and long conversations fall out of the window, so facts kept only there can silently disappear.",
+      "a": "Prompt caching is a short-lived server-side optimization for repeated prefixes sent by the client; it does not persist project state across new sessions or replace external storage.",
       "c": "Compaction does carry a condensed history forward, but summarising is lossy and each pass summarises the previous summary, so details that matter only later are progressively dropped. Notes written outside the conversation are not subject to that.",
-      "d": "Continuously growing the system prompt trades one window problem for another; persistent facts belong in an external store that is consulted on demand, not re-injected every turn."
+      "d": "Continuously appending accumulated state to the system prompt bloats the context window and degrades attention; persistent facts belong in an external store consulted on demand rather than re-injected every turn."
     },
     "sourceUrl": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
     "sourceNote": "Context engineering — 'Structured note-taking' (external memory)",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-prompt-and-context-engineering-015",
@@ -233,11 +233,11 @@
     "subdomain": "context-management-for-long-running-sessions",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A developer is deciding whether to let a long conversation keep accumulating turns or to summarise older ones as it approaches the window limit. Select TWO statements that correctly describe the tradeoff involved.",
+    "stem": "A long-running refactoring agent shows degraded recall of early constraints after sixty turns, yet when the team tests an aggressive compaction prompt, the agent drops a subtle API compatibility requirement that only matters twenty turns later. Select TWO statements that accurately describe the tradeoff between keeping raw history and compacting it.",
     "options": [
       {
         "id": "a",
-        "text": "Carrying the full untrimmed history always yields better answers, because the model attends equally well to every token no matter how long the context grows."
+        "text": "Keeping the full untrimmed transcript preserves recall uniformly across all turns as long as the cumulative token count stays comfortably below the model's context limit."
       },
       {
         "id": "b",
@@ -245,7 +245,7 @@
       },
       {
         "id": "c",
-        "text": "Compaction removes any need to persist information elsewhere, since the summary is guaranteed to retain every fact the agent could later require."
+        "text": "Running compaction on a detailed system prompt eliminates the need for external note-taking, because a high-fidelity summary retains the constraints needed for later steps."
       },
       {
         "id": "d",
@@ -253,22 +253,22 @@
       },
       {
         "id": "e",
-        "text": "Summarising conversation history is a lossless operation, so there is no real decision about what to keep versus what to discard."
+        "text": "Tuning a compaction prompt should prioritize brevity first and then expand recall later, because discarding extra history up front prevents early context rot without risk."
       }
     ],
     "correct": [
       "b",
       "d"
     ],
-    "explanation": "Compaction distils the window into a summary so the agent can continue with a smaller, higher-signal context, but the art lies in choosing what to keep: too-aggressive compaction loses subtle context whose importance appears only later. Because summarisation is lossy, durable facts are safer in external notes than in a conversation that can be compacted away. Long context is not uniformly attended, summaries are not guaranteed lossless, and compaction inherently sacrifices detail.",
+    "explanation": "Compaction distils the window into a summary so the agent can continue with a smaller, higher-signal context, but the art lies in choosing what to keep: too-aggressive compaction loses subtle context whose importance appears only later. Because summarisation is lossy, durable facts are safer in external notes than in a conversation that can be compacted away. Recall degrades across long untrimmed transcripts even inside the window limit, compaction does not replace external persistence, and compaction prompts should be tuned by maximizing recall first before trimming for precision.",
     "distractorNotes": {
-      "a": "Attention is not uniform across a long window; recall degrades as tokens accumulate, which is the whole reason to summarise rather than carry everything.",
-      "c": "A summary is a lossy distillation, not a guarantee. Critical facts can be dropped, which is why external persistence is recommended alongside compaction.",
-      "e": "Summarisation necessarily discards content, so deciding what to preserve versus drop is the central design choice, not a non-issue."
+      "a": "Attention is not uniform across a long window; recall degrades as tokens accumulate (context rot) even when the total stays inside the hard context limit.",
+      "c": "Even high-fidelity compaction is a lossy distillation and cannot anticipate every subtle detail that will matter later, so external persistence is still recommended alongside compaction.",
+      "e": "Anthropic's guidance recommends the opposite tuning order: start by maximizing recall so the compaction prompt captures every relevant detail from the trace, then iterate to improve precision by trimming superfluous content."
     },
     "sourceUrl": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
     "sourceNote": "Context engineering for long-horizon tasks — 'Compaction' (the art of what to keep vs discard)",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-prompt-and-context-engineering-016",
@@ -320,11 +320,11 @@
     "subdomain": "prompt-revision",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer is struggling to get consistent output formatting from an assistant and is iterating on the prompt. Select THREE techniques that Anthropic recommends for steering output format.",
+    "stem": "A developer is iterating on a customer-facing release-notes prompt written with markdown headings and bullet points. Even after adding 'Do not use markdown' to the instructions, Claude still emits bulleted lists and bold labels in production outputs. Select THREE techniques Anthropic recommends for steering output format in this situation.",
     "options": [
       {
         "id": "a",
-        "text": "Raise the sampling temperature so that the model adheres to the requested output format more strictly and predictably."
+        "text": "Keep the markdown layout in the prompt and expand the negative prohibition list to enumerate every disallowed markdown token explicitly."
       },
       {
         "id": "b",
@@ -340,7 +340,7 @@
       },
       {
         "id": "e",
-        "text": "State the formatting rule once and never revisit it, since iterating on the wording of a prompt rarely changes the output."
+        "text": "Lower the effort parameter and reduce max_tokens until the model stops emitting markdown bullets and falls back to plain paragraphs."
       },
       {
         "id": "f",
@@ -352,15 +352,15 @@
       "d",
       "f"
     ],
-    "explanation": "The recommended levers for output formatting are stating what to do instead of what to avoid, using XML tags or format indicators to delineate output, and matching prompt style to the desired output. Temperature governs randomness rather than format adherence, prefilling is not supported on current 4.6-and-later models, and refusing to iterate contradicts the core practice of iterative refinement.",
+    "explanation": "The recommended levers for output formatting are stating what to do instead of what to avoid, using XML tags or format indicators to delineate output, and matching prompt style to the desired output (such as removing markdown from the prompt itself). Expanding negative rules while keeping markdown in the prompt fights style matching, prefilling is not supported on current 4.6-and-later models, and reducing effort or max_tokens does not steer formatting conventions.",
     "distractorNotes": {
-      "a": "Temperature affects randomness of sampling, not whether the model follows a format. It is not a formatting control.",
+      "a": "Keeping markdown formatting in the prompt works against style matching, and expanding negative 'do not' lists is less effective than describing the desired prose format positively.",
       "c": "Prefilled assistant responses are unsupported on current models and return a 400 error; structured outputs or explicit instructions replace that technique.",
-      "e": "Iterative refinement is central to prompt engineering; adjusting wording and examples based on failures is how formatting reliability improves."
+      "e": "Lowering the effort parameter or capping max_tokens does not steer output formatting conventions and risks truncating responses rather than producing clean prose."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
     "sourceNote": "Prompting best practices — 'Control the format of responses' (say what to do; XML indicators; match prompt style)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-prompt-and-context-engineering-018",
@@ -453,7 +453,7 @@
     "subdomain": "structured-output-and-defensive-parsing",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team is hardening the code that consumes Claude's output before an audit. Select TWO practices that genuinely improve robustness rather than merely appearing to.",
+    "stem": "A claims-triage service uses structured outputs with a strict JSON schema to extract payout amounts and eligibility codes before writing records to a downstream ledger. Ahead of a compliance audit after an untraced extraction error, the team is hardening its response-handling code. Select TWO practices that genuinely improve robustness.",
     "options": [
       {
         "id": "a",
@@ -469,11 +469,11 @@
       },
       {
         "id": "d",
-        "text": "Discard any response the parser rejects without recording it, to keep malformed content out of the audit trail entirely."
+        "text": "Store only the final parsed JSON fields after schema validation passes and discard the raw API payload to keep audit logs compact."
       },
       {
         "id": "e",
-        "text": "Infer confidence from how assertively the response is phrased, and route the least hedged answers through review."
+        "text": "Skip secondary review whenever a schema-valid response uses assertive, unhedged phrasing in its rationale field rather than cautious language."
       }
     ],
     "correct": [
@@ -483,12 +483,12 @@
     "explanation": "Constrained generation guarantees that output parses and that fields carry the declared types, and nothing beyond that. A well-formed response can still be wrong, so semantic validation against business rules remains the caller's job. Retaining the raw response next to the parsed result is what makes a failure investigable after the fact, which is precisely what an audit needs.",
     "distractorNotes": {
       "a": "This is the error the skill is named for. Schema compliance is a structural guarantee; it is silent on whether the values are accurate.",
-      "d": "Exactly inverts the goal. The rejected responses are the most diagnostic evidence available, and discarding them removes the audit trail rather than protecting it.",
-      "e": "Assertive phrasing is not a confidence signal. Fluent, confident wording accompanies wrong answers as readily as right ones, so routing on tone selects almost arbitrarily."
+      "d": "Retaining only post-processed fields destroys evidence of what the model actually returned (such as raw text and stop reasons), preventing root-cause investigation during an audit.",
+      "e": "Assertive phrasing is not a reliable confidence signal. Fluent, confident wording accompanies wrong answers as readily as right ones, so skipping review on tone misses real extraction errors."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
     "sourceNote": "Structured outputs — the stated guarantees are schema-level: valid JSON, guaranteed field types and required fields",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-prompt-and-context-engineering-021",
@@ -540,7 +540,7 @@
     "subdomain": "prompt-revision",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team debates whether every prompt should carry examples. They want a principled rule for when examples earn their place versus a plain zero-shot prompt. Which TWO statements are sound? Select TWO.",
+    "stem": "An engineering team is reviewing two production prompts: a straightforward date-normalization helper and a multi-field support-routing classifier with strict formatting rules. They want a principled team standard for when few-shot examples earn their token cost versus keeping a prompt zero-shot. Which TWO statements accurately reflect Anthropic's guidance? (Select TWO.)",
     "options": [
       {
         "id": "a",
@@ -548,7 +548,7 @@
       },
       {
         "id": "b",
-        "text": "Examples are always required, because a zero-shot prompt cannot produce usable output for any non-trivial task at all."
+        "text": "Even for simple formatting tasks, few-shot examples should replace written directives because Claude infers rules more reliably from examples alone."
       },
       {
         "id": "c",
@@ -556,21 +556,21 @@
       },
       {
         "id": "d",
-        "text": "More examples strictly improve results, so packing in dozens is always better than including only a few of them."
+        "text": "When few-shot examples are needed for classification, supplying twenty or more historical tickets yields steadier output than curating three to five."
       }
     ],
     "correct": [
       "a",
       "c"
     ],
-    "explanation": "Examples shine when format or structure matters, but a clear zero-shot prompt can be enough for simple, well-handled tasks, and it avoids extra tokens. Zero-shot prompts routinely succeed for straightforward tasks, and when providing examples, the guidance recommends a concise set (around three to five) rather than dozens.",
+    "explanation": "Examples shine when format or structure matters, but a clear zero-shot prompt can be enough for simple, well-handled tasks, and it avoids extra tokens. Written instructions work well on their own for straightforward tasks rather than needing replacement by examples, and when providing examples, the guidance recommends a concise set (around three to five) rather than dozens.",
     "distractorNotes": {
-      "b": "Zero-shot prompts work well for many clear tasks, so examples are not universally required.",
-      "d": "Guidance is to include a few strong examples, not dozens; more is not monotonically better."
+      "b": "Clear, direct written instructions work well on their own for simple tasks; examples complement instructions rather than replacing them, and zero-shot prompts avoid unnecessary input tokens when the task is straightforward.",
+      "d": "Guidance is to curate three to five relevant, diverse examples rather than twenty or more; adding dozens increases token cost without reliably improving formatting consistency."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
     "sourceNote": "Use examples effectively (include 3-5 examples; examples steer consistency)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-prompt-and-context-engineering-023",

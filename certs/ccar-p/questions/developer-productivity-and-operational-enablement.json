@@ -130,15 +130,15 @@
     "domain": "developer-productivity-and-operational-enablement",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team put a large audit checklist in root CLAUDE.md, bloating coding sessions. Audits need repository search without the main conversation history, must allow only read and search tools, and must return findings without polluting the main context. Which restructuring meets these constraints?",
+    "stem": "A team placed a 400-line security audit checklist in root CLAUDE.md. Routine coding sessions now hit compaction early, mid-session audits fill the conversation with raw grep output, and one audit accidentally modified a config file while checking compliance. Audits do not need the coding conversation's history, must be restricted to read and search tools, and should return only concise findings. Which restructuring meets these constraints?",
     "options": [
       {
         "id": "a",
-        "text": "Move the checklist to an on-demand skill in the main conversation, keeping existing session tools to inspect and fix findings."
+        "text": "Move the checklist to a standard project skill in .claude/skills/, invoking it on demand rather than loading it at startup."
       },
       {
         "id": "b",
-        "text": "Move the checklist to path-scoped rules for audited directories, loading it on file access and searching in the main conversation."
+        "text": "Move the checklist into path-scoped .claude/rules/ files targeting the audited directories for automatic loading on file access."
       },
       {
         "id": "c",
@@ -146,21 +146,21 @@
       },
       {
         "id": "d",
-        "text": "Fork the coding conversation per audit, inheriting full history and tools while instructing it not to edit files."
+        "text": "Fork the current session with /fork for each audit and instruct Claude to perform a read-only repository review and summarize findings."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "A custom subagent combines a dedicated system prompt, its own context, and an explicitly scoped tool set. The documentation recommends subagents for self-contained work with verbose output and specific tool restrictions. Here, the audit's checklist and intermediate searches belong in that separate context, with findings returned to the main conversation. Ordinary skills provide on-demand instructions but need not isolate execution; a skill configured to run through an appropriately restricted subagent could also meet the requirements, unlike the main-conversation skill offered here.",
+    "explanation": "A custom subagent combines a dedicated system prompt, its own context, and an explicitly scoped tool set. The documentation recommends subagents for self-contained work with verbose output and specific tool restrictions. Here, the audit's checklist and intermediate searches belong in that separate context, with findings returned to the main conversation. Ordinary skills provide on-demand instructions but need not isolate execution; a skill configured to run through an appropriately restricted subagent could also meet the requirements, unlike the standard project skill offered here.",
     "distractorNotes": {
-      "a": "An ordinary skill reduces always-loaded instructions but runs its exploration in the main conversation. This option also retains editing tools rather than enforcing the required read/search-only tool set.",
-      "b": "Path-scoped rules reduce irrelevant instruction loading, but do not create a separate worker context or restrict that worker's tools. The audit's intermediate searches still occupy the coding conversation.",
-      "d": "A conversation fork keeps its output separate but inherits the main conversation's tools and history. A request not to edit is not the scoped read/search tool set the scenario requires."
+      "a": "A standard project skill loads its body on demand rather than at startup, but it executes inline in the main conversation and retains the session's editing tools instead of isolating search output and enforcing a read/search-only tool set.",
+      "b": "Path-scoped rules prevent loading the checklist when working outside audited directories, but they still inject into the main conversation and neither isolate intermediate search output nor restrict the session's tools.",
+      "d": "Forking a session keeps audit output out of the original thread, but it inherits the parent conversation's full history and tools; an instruction to stay read-only does not enforce a read/search-only tool restriction."
     },
     "sourceUrl": "https://code.claude.com/docs/en/sub-agents",
     "sourceNote": "Choose between subagents and main conversation; Write subagent files; Fork the current conversation",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "agent-sdk-and-claude-code-configuration"
   },
   {
@@ -171,19 +171,19 @@
     "domain": "developer-productivity-and-operational-enablement",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineer is editing an API feature with staged and uncommitted changes. Claude Code must concurrently modify an unrelated migration and its tests without mixing file edits or git staging. The migration does not need the API history. Which setup provides this isolation?",
+    "stem": "An engineer is mid-refactor on an API feature with staged and unstaged edits across several files in the main checkout. An urgent schema migration and its tests must be written and committed concurrently by Claude Code without altering the API files or mixing commits with the engineer's staged index. The migration does not need the API conversation history. Which setup provides this isolation?",
     "options": [
       {
         "id": "a",
-        "text": "Delegate the migration to a default-directory subagent with a separate context and instructions to avoid the API feature files."
+        "text": "Delegate the migration to a custom subagent in .claude/agents/ with its own context window, scoping its prompt to migration and test files."
       },
       {
         "id": "b",
-        "text": "Fork the conversation into a second session in the same checkout, giving the migration separate history over the same files."
+        "text": "Launch a forked session with --fork-session in the repository, running the migration in a separate conversation transcript."
       },
       {
         "id": "c",
-        "text": "Pause API work, stash current changes, and finish the migration in the checkout before restoring the feature work."
+        "text": "Start a second interactive Claude Code session in another terminal tab in the same repository for concurrent migration work."
       },
       {
         "id": "d",
@@ -193,15 +193,15 @@
     "correct": [
       "d"
     ],
-    "explanation": "Worktrees provide separate files and branches while sharing repository history and remote configuration, allowing the two workstreams to proceed without sharing a checkout's edits and staging state. Subagent context isolation or a forked conversation does not by itself supply this filesystem separation. Subagents can also be configured with isolation: worktree, but the default-directory subagent offered here is not configured that way. A new worktree may need its own development-environment setup.",
+    "explanation": "Worktrees provide separate files and branches while sharing repository history and remote configuration, allowing the two workstreams to proceed without sharing a checkout's edits and staging state. Subagent context isolation or a forked conversation does not by itself supply this filesystem separation. Subagents can also be configured with isolation: worktree, but the custom subagent without worktree isolation offered here is not configured that way. A new worktree may need its own development-environment setup.",
     "distractorNotes": {
-      "a": "A default subagent starts in the main conversation's current directory. Separate context and cooperative file ownership do not separate the checkout or staging state.",
-      "b": "Forking separates conversation state, not the files in the launch directory. Running both sessions in that checkout retains the collision the scenario needs to avoid.",
-      "c": "Serializing work through a stash can avoid simultaneous edits, but it pauses the API workstream and therefore fails the concurrency requirement."
+      "a": "A custom subagent without isolation: worktree starts in the main conversation's working directory. Separate context and prompt instructions do not isolate the working tree or git staging index.",
+      "b": "Forking with --fork-session separates conversation history, not the working directory or git index. The forked session starts in the launch directory and still collides with the main checkout.",
+      "c": "A second Claude Code session in the same repository checkout has a fresh context window, but both sessions share the same working tree, branch, and git staging index, risking mixed edits and commits."
     },
     "sourceUrl": "https://code.claude.com/docs/en/worktrees",
     "sourceNote": "Start Claude in a worktree; Resume a worktree session; Isolate subagents with worktrees",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "agent-sdk-and-claude-code-configuration"
   },
   {
@@ -299,7 +299,7 @@
     "domain": "developer-productivity-and-operational-enablement",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Several teams will use Claude Code on a shared repository. Build commands and architecture rules must be reviewed with code changes and load automatically in repo sessions, without affecting developers' other projects. These are guidance, not security controls. Where should these instructions live?",
+    "stem": "Several teams share a monorepo where recent pull requests used outdated build commands and broke module boundaries. Conventions copied into personal setups drifted whenever architecture changed and leaked into developers' other projects. The team wants one place for build commands and architecture rules that is reviewed with code changes, loads automatically at startup in this repository only, and acts as guidance rather than enforcement. Where should these instructions live?",
     "options": [
       {
         "id": "a",
@@ -307,29 +307,29 @@
       },
       {
         "id": "b",
-        "text": "Put the instructions in each developer's user-level CLAUDE.md so they load automatically at session startup."
+        "text": "Distribute a shared template for each developer's ~/.claude/CLAUDE.md to load the build commands and architecture rules at startup."
       },
       {
         "id": "c",
-        "text": "Put the instructions in an on-demand project skill that developers load when a task needs guidance."
+        "text": "Commit the build commands and architecture rules as a version-controlled project skill under .claude/skills/ for pull-request review."
       },
       {
         "id": "d",
-        "text": "Teach conventions through onboarding corrections and rely on auto memory to preserve them across sessions."
+        "text": "Maintain the build commands and architecture rules in CLAUDE.local.md or per-project auto memory, keeping them scoped to this repository."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "The memory documentation identifies project CLAUDE.md files as team-shared instructions distributed through source control, suitable for build commands, common workflows, and architecture. User instructions span projects, skills are on demand, and auto memory records Claude's learnings. CLAUDE.md supplies context rather than an enforced security boundary, matching the stem's limited requirement.",
+    "explanation": "The memory documentation identifies project CLAUDE.md files as team-shared instructions distributed through source control, suitable for build commands, common workflows, and architecture. User instructions span projects, CLAUDE.local.md is for personal gitignored notes, skills load on demand, and auto memory records Claude's local learnings. CLAUDE.md supplies context rather than an enforced security boundary, matching the stem's limited requirement.",
     "distractorNotes": {
-      "b": "User-level instructions are personal and apply across projects, creating the scope conflict the scenario explicitly needs to avoid.",
-      "c": "A skill is useful for a task-specific procedure, but on-demand loading does not satisfy the requirement for ambient guidance in ordinary sessions.",
-      "d": "Auto memory can retain useful learnings, but it does not replace explicit team-reviewed instructions versioned with architectural changes."
+      "b": "User-level ~/.claude/CLAUDE.md is personal and loads across every project on the machine, causing the cross-project leakage and missing pull-request review with code changes.",
+      "c": "A project skill is version-controlled and scoped to the repository, but its full instructions load on demand for task-specific procedures rather than automatically at startup for every session.",
+      "d": "CLAUDE.local.md is intended for personal gitignored preferences and auto memory stores Claude's local learnings per user; neither provides team-shared instructions reviewed alongside code changes in source control."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory",
     "sourceNote": "CLAUDE.md vs auto memory; Choose where to put CLAUDE.md files; Set up a project CLAUDE.md",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "agent-sdk-and-claude-code-configuration"
   },
   {

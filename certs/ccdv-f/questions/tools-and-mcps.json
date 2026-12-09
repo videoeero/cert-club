@@ -6,13 +6,13 @@
     "type": "single",
     "domain": "tools-and-mcps",
     "subdomain": "tool-design-and-response-shaping",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An internal assistant exposes a tool named lookup_account whose entire description reads \"Gets account data.\" In testing, Claude often calls a neighbouring reporting tool instead, or calls lookup_account with parameters that make no sense for the request. According to Anthropic's tool design guidance, which change has the largest effect on tool selection performance?",
+    "stem": "An internal assistant exposes a lookup_account tool whose entire description reads \"Gets account data.\" alongside a run_account_report tool with a similarly terse description. In evaluation traces, Claude frequently calls run_account_report for single-account lookups, or invokes lookup_account with invalid filter parameters. According to Anthropic's tool design guidance, which change has the largest effect on tool selection performance?",
     "options": [
       {
         "id": "a",
-        "text": "Break the tool apart into a family of single-purpose tools so that each one covers exactly one action and its name alone makes the right choice obvious to the model."
+        "text": "Break lookup_account apart into a family of single-purpose tools so that each one covers one action and its name alone distinguishes it from the reporting tool."
       },
       {
         "id": "b",
@@ -20,11 +20,11 @@
       },
       {
         "id": "c",
-        "text": "Leave the description as it is and move all of the explanatory detail about the tool, including when to prefer it over the neighbouring reporting tool, into the shared system prompt instead."
+        "text": "Keep the short tool description to save schema tokens and add a dedicated routing section to the shared system prompt explaining when to prefer lookup_account over run_account_report."
       },
       {
         "id": "d",
-        "text": "Force the tool to be used on every turn so that the model no longer has to choose between the available tools and always produces a call the application can handle."
+        "text": "Enable strict: true on lookup_account and attach input_examples so grammar-constrained sampling enforces valid parameter shapes without expanding the tool's top-level description."
       }
     ],
     "correct": [
@@ -33,12 +33,12 @@
     "explanation": "Anthropic's guidance is explicit that the description is by far the strongest lever on tool performance, and it recommends aiming for at least three or four sentences, more for a complex tool. A strong description covers behaviour, the conditions under which the tool applies, the meaning and effect of each parameter, and caveats such as information the tool deliberately omits. The failure described here is a selection and argument-construction failure, which is precisely what a thorough description addresses.",
     "distractorNotes": {
       "a": "The published guidance points the other way: it recommends consolidating related operations into fewer, more capable tools, often behind an action parameter, because a sprawling surface of near-identical tools increases selection ambiguity rather than reducing it.",
-      "c": "The tool description is the context attached to the tool itself and is what the model weighs when choosing among tools. Relocating that detail into the system prompt leaves the decision point under-specified and wastes the field designed to carry it.",
-      "d": "Forcing tool use guarantees that a call happens, but it does nothing to make the arguments correct or the choice appropriate, and it suppresses the model's ability to answer without a tool when that is the right outcome."
+      "c": "The tool description is the context attached to the tool itself and is what the model weighs when choosing among tools. Relocating routing guidance to the system prompt while leaving the description under-specified wastes the field designed to carry it.",
+      "d": "Strict mode and input_examples improve schema conformance for complex inputs, but Anthropic's guidance explicitly prioritizes detailed descriptions as by far the most important factor in tool selection and usage performance."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
     "sourceNote": "Define tools — 'Best practices for tool definitions'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-004",
@@ -49,15 +49,15 @@
     "subdomain": "tool-design-and-response-shaping",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A client tool that queries an internal pricing service times out after Claude calls it. The developer wants the assistant to recover gracefully and, where possible, adapt rather than stall. What is the documented way to continue the conversation?",
+    "stem": "During a Messages API turn, Claude responds with stop_reason \"tool_use\" and a tool_use block (id \"toolu_01Pricing\") calling a client-side get_quote tool. The internal pricing service times out after 10 seconds with an HTTP 504 error. The developer wants Claude to recover gracefully and adapt rather than stall. What is the documented way to continue the conversation?",
     "options": [
       {
         "id": "a",
-        "text": "Omit the tool_result block for the failed call so that Claude notices the gap in the exchange and reissues the request on the next turn without being told what went wrong."
+        "text": "Omit the tool_result block for toolu_01Pricing and resend the conversation history with the same tools array so Claude detects the unanswered call and reissues get_quote."
       },
       {
         "id": "b",
-        "text": "Skip the result block and instead send a plain user text message explaining that the pricing service is unavailable and stating what Claude should do next."
+        "text": "Skip the tool_result block for toolu_01Pricing and send a user text block explaining that the pricing service returned HTTP 504 and stating what Claude should do next."
       },
       {
         "id": "c",
@@ -65,21 +65,21 @@
       },
       {
         "id": "d",
-        "text": "Remove the failing tool from the tools array on the follow-up request so Claude cannot attempt it again, and let it answer from what it already has in context."
+        "text": "Remove get_quote from the tools array on the follow-up request and append a user text message so Claude answers from existing context instead of retrying the timed-out call."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Failures are reported through the same result channel as successes: a tool_result block with is_error set to true. Claude then incorporates the failure into its reply, and the guidance is to write instructive error text rather than a bare failure token, because that message is the only context Claude has for deciding whether to retry, choose a different approach, or explain the limitation to the user. The same pattern covers calls the application deliberately declines to run.",
+    "explanation": "Failures are reported through the same result channel as successes: a tool_result block with is_error set to true. Claude then incorporates the failure into its reply, and the guidance is to write instructive error text rather than a bare failure token, because that message is the only context Claude has for deciding whether to retry, choose a different approach, or explain the limitation to the user. The same pattern also covers invalid tool calls.",
     "distractorNotes": {
-      "a": "A missing result leaves the tool call unanswered, which violates the requirement that results follow their calls immediately and produces a request error rather than a retry.",
-      "b": "Text in place of a result does not resolve the outstanding tool call. Text may accompany results in the same message, but only after every result block, and it cannot substitute for one.",
-      "d": "Withdrawing the tool changes the available surface mid-conversation without answering the outstanding call, and it removes the option of a legitimate retry once the service recovers."
+      "a": "Omitting the tool_result block leaves toolu_01Pricing unanswered, which violates the requirement that every tool_use block be followed immediately by a matching tool_result block and causes a 400 request error.",
+      "b": "A user text block cannot substitute for a missing tool_result block. Text may accompany results in the same user message, but only after every tool_result block.",
+      "d": "Removing get_quote from the tools array and sending plain text still leaves toolu_01Pricing unanswered and also prevents a legitimate retry once the pricing service recovers."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
     "sourceNote": "Handle tool calls — 'Handling errors with is_error', 'Tool execution error'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-006",
@@ -131,11 +131,11 @@
     "subdomain": "tool-design-and-response-shaping",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A booking agent keeps receiving a passenger count as a string rather than an integer, and occasionally a required field is missing entirely. A colleague suggests enabling strict tool use. Select TWO statements that are accurate about strict tool use.",
+    "stem": "A flight-booking agent defines a book_flight tool whose input_schema marks flight_id and passengers (type integer) as required. Production logs show Claude occasionally emitting {\"passengers\": \"2\"} as a string or omitting flight_id, breaking the client parser. A colleague proposes setting strict: true on the tool definition. Select TWO statements that are accurate about strict tool use.",
     "options": [
       {
         "id": "a",
-        "text": "The value the tool returns is validated against a schema before Claude is allowed to read it."
+        "text": "The tool_result payload returned by the booking handler is also validated against a response schema before Claude can read it in the next turn."
       },
       {
         "id": "b",
@@ -143,7 +143,7 @@
       },
       {
         "id": "c",
-        "text": "The underlying operation is guaranteed to succeed at runtime once the call has been made."
+        "text": "The grammar constraint validates semantic business rules at generation time, preventing values such as a past departure date or an unbooked flight_id from being emitted."
       },
       {
         "id": "d",
@@ -161,12 +161,12 @@
     "explanation": "Strict tool use constrains token sampling to outputs the schema permits, a technique known as grammar-constrained sampling. The resulting guarantees are narrow and precise: the tool input conforms to the schema, and the tool name is always one that genuinely exists. That removes the class of failures described here without any validate-and-retry loop of the developer's own. It says nothing about what happens once the developer's code runs, and it is not accepted on every kind of entry in the tools array.",
     "distractorNotes": {
       "a": "Strict mode acts on what the model generates, which is the tool call. Whatever a tool returns is produced by the developer's own code and is not schema-checked by this feature.",
-      "c": "Well-formed arguments are not the same as a successful operation. A call with perfect inputs can still fail on a network timeout or a rejected business rule, which is why error results remain necessary.",
+      "c": "Grammar-constrained sampling enforces structural JSON Schema conformance only; it cannot verify domain or runtime business rules such as whether a flight_id exists or whether a date is in the past.",
       "e": "Strict mode is not among the properties available on a Model Context Protocol toolset entry. Restricting or shaping which of a server's tools are exposed is done through that toolset's own configuration instead."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
     "sourceNote": "Strict tool use — 'Guarantees' and tool definition properties",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-008",
@@ -300,11 +300,11 @@
     "subdomain": "capability-mechanism-selection",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team is matching several capabilities to the right customization approach among built-in tools, custom tools, Skills, and MCP servers. Select THREE statements that correctly pair a use case with an approach.",
+    "stem": "An engineering team maintains both a shared Claude Code setup and a custom Messages API service. They are deciding whether to implement four planned capabilities—shared ticketing access, a repo-specific release checklist, a single-app billing action, and internal ERP queries—using built-in tools, custom tools, Skills, or MCP servers. Select THREE statements that correctly pair a use case with an approach.",
     "options": [
       {
         "id": "a",
-        "text": "Built-in tools are the right default for any private internal REST service, because they can reach any such endpoint with no extra integration."
+        "text": "Anthropic's built-in server tools can be configured to call a private internal REST service directly without writing custom tool handlers."
       },
       {
         "id": "b",
@@ -312,7 +312,7 @@
       },
       {
         "id": "c",
-        "text": "An MCP server should be chosen for every integration, since prompts and Skills are unable to trigger any external system at all."
+        "text": "An MCP server is required before a Claude Code Skill can instruct Claude to run CLI commands or call existing tools."
       },
       {
         "id": "d",
@@ -320,7 +320,7 @@
       },
       {
         "id": "e",
-        "text": "A Skill is the right choice whenever you need live authenticated access to an external database on every single request."
+        "text": "A Skill should be used to host live authenticated database connections and execute parameterized SQL queries directly on each request."
       },
       {
         "id": "f",
@@ -334,13 +334,13 @@
     ],
     "explanation": "The recommended customization approaches match specific use cases: MCP for a capability shared and independently maintained across apps, a Skill for a reusable multi-step procedure that loads on demand, and a custom tool for an app-specific action against your own system with no built-in equivalent. Built-in tools do not reach arbitrary internal APIs, MCP is not mandatory for every integration, and live per-request database querying is handled by tools or MCP servers rather than Skills.",
     "distractorNotes": {
-      "a": "Built-in tools are a fixed set and do not automatically connect to arbitrary private endpoints, so they are not a universal default for internal services.",
-      "c": "This overstates MCP's necessity and wrongly claims Skills cannot invoke external systems; the choice depends on reuse and ownership, not an absolute rule.",
-      "e": "Skills package instructions that load on demand; they are not the mechanism for live authenticated data access, which belongs to a tool or an MCP server."
+      "a": "Anthropic's built-in server tools run fixed Anthropic-operated capabilities and cannot be pointed at arbitrary private internal REST services without custom client tools or an MCP server.",
+      "c": "Skills can instruct Claude to use built-in CLI tools or already-connected tools without requiring an MCP server; MCP is chosen for shared external connectivity and ownership.",
+      "e": "Skills package instructions and reference procedures that load on demand; they do not host live authenticated database connections, which belong to a custom tool or an MCP server."
     },
     "sourceUrl": "https://code.claude.com/docs/en/skills",
     "sourceNote": "Extend Claude with skills; compare with MCP servers and plugins for selecting the appropriate approach",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-015",
@@ -351,23 +351,23 @@
     "subdomain": "capability-mechanism-selection",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A single application needs Claude to run one specific transformation on values the app already holds, with no external system involved and no reuse expected anywhere else. Considering built-in tools, custom tools, Skills, and MCP servers, which approach is most appropriate?",
+    "stem": "A single Messages API underwriting service already holds an applicant's policy JSON in memory and needs Claude to invoke one deterministic proprietary risk-scoring calculation on those fields. No external system is queried, and no other application will consume the scoring logic. Considering built-in tools, custom tools, Skills, and MCP servers, which approach best matches Anthropic's guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Implement it as a custom tool in the application, since the action is local, specific, and does not need to be shared or independently maintained."
+        "text": "Implement the scoring calculation as a custom client tool defined in the application's tools array and executed locally on tool_use."
       },
       {
         "id": "b",
-        "text": "Stand up a dedicated MCP server for the transformation so that it could in theory be reused later, even though no other application is expected to ever consume it."
+        "text": "Package the scoring function as a standalone Streamable HTTP MCP server so the underwriting service invokes it through a standard tool protocol."
       },
       {
         "id": "c",
-        "text": "Package it as a Skill so the steps load on demand, even though this is one deterministic computation rather than a reusable procedure."
+        "text": "Package the proprietary risk-scoring formula as a Claude Code Skill so the model loads the calculation steps on demand during evaluation."
       },
       {
         "id": "d",
-        "text": "Assume a built-in tool already covers this application-specific computation and wire the app to call that instead of writing anything."
+        "text": "Declare an Anthropic built-in tool schema so Anthropic's platform handles the proprietary scoring calculation without maintaining custom tool definitions."
       }
     ],
     "correct": [
@@ -375,13 +375,13 @@
     ],
     "explanation": "Guidance advises choosing the simplest approach that fits and adding complexity only when needed. A local, single-app action with no external system and no reuse is precisely what a custom tool is for. An MCP server adds shared infrastructure where no reuse is expected, Skills are for procedures rather than single computations, and built-in tools do not cover arbitrary application-specific logic.",
     "distractorNotes": {
-      "b": "MCP earns its overhead when a capability is shared and independently maintained. Building a server for a one-app, no-reuse action is over-engineering.",
-      "c": "Skills package multi-step procedures that load when relevant; a single deterministic transformation is not that shape and gains nothing from being a Skill.",
-      "d": "Built-in tools are a fixed set and do not cover arbitrary application-specific computation, so assuming one exists leaves the requirement unmet."
+      "b": "MCP earns its operational overhead when a capability is shared across applications and independently maintained. Standing up a Streamable HTTP server for one local, single-app function is unnecessary complexity.",
+      "c": "Skills package reusable procedural instructions for Claude Code sessions rather than executing deterministic in-memory application functions in a Messages API service.",
+      "d": "Anthropic built-in tools cover a fixed set of general capabilities and do not encapsulate proprietary underwriting logic defined by your application."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "When (and when not) to use agents — find the simplest solution and add complexity only when needed",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-017",
@@ -392,11 +392,11 @@
     "subdomain": "tool-design-and-response-shaping",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team is designing the tool set for an agent that spans several internal services and keeps mis-selecting tools and passing over-large results back into context. Select THREE tool-set construction practices Anthropic recommends.",
+    "stem": "An internal agent connects to CRM, billing, and ticketing services through 45 flatly named tools (get_user, fetch_user, list_records, and similar). Evaluation traces show Claude frequently calling the wrong service's lookup tool while raw 8 KB backend JSON payloads rapidly fill the context window. Select THREE tool-set construction practices Anthropic recommends to address these problems.",
     "options": [
       {
         "id": "a",
-        "text": "Create one narrowly scoped tool per action so the surface is as large and finely granular as it can possibly be."
+        "text": "Split multi-step workflows into one dedicated tool per REST endpoint so each tool schema stays small and single-purpose."
       },
       {
         "id": "b",
@@ -404,7 +404,7 @@
       },
       {
         "id": "c",
-        "text": "Rely on the model to disambiguate heavily overlapping tools, on the assumption that adding more tools always improves coverage."
+        "text": "Keep overlapping tools registered across services and add system-prompt examples teaching Claude which synonym to pick."
       },
       {
         "id": "d",
@@ -412,7 +412,7 @@
       },
       {
         "id": "e",
-        "text": "Return every field the backend produces in each response, so that the model can never be short of information."
+        "text": "Forward unmodified backend JSON responses in tool_result blocks so Claude can inspect raw metadata and audit timestamps if needed."
       },
       {
         "id": "f",
@@ -426,13 +426,13 @@
     ],
     "explanation": "The recommended practices are consolidating related operations behind an action parameter, namespacing tool names by service so selection stays unambiguous, and returning only high-signal fields and stable identifiers. In contrast, sprawling single-action tools and overlapping definitions increase selection ambiguity, and returning full backend payloads bloats the context window.",
     "distractorNotes": {
-      "a": "A maximally granular surface of near-identical tools is what causes the mis-selection described; guidance is to consolidate, not proliferate.",
-      "c": "If a human cannot say which overlapping tool applies, the model cannot either; more tools do not automatically help and often hurt selection.",
-      "e": "Returning every field wastes context and makes it harder for the model to extract the signal; responses should be trimmed to what is needed."
+      "a": "Creating one tool per REST endpoint proliferates near-identical tools and worsens selection ambiguity; Anthropic's guidance is to consolidate related operations into fewer, more capable tools.",
+      "c": "Retaining overlapping tools and compensating in the system prompt leaves the root ambiguity in the tool surface intact instead of consolidating and namespacing the definitions.",
+      "e": "Forwarding raw backend JSON payloads wastes context tokens and buries the relevant fields; responses should be shaped to high-signal fields and stable identifiers."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
     "sourceNote": "Define tools — 'Best practices for tool definitions' (consolidate operations, namespacing, high-signal responses)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-018",
@@ -443,7 +443,7 @@
     "subdomain": "tool-design-and-response-shaping",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A growing integration exposes many narrow, terse tools (create_pr, review_pr, merge_pr, and dozens more), and the model increasingly picks the wrong one or calls tools at the wrong time. Which design moves are aligned with the guidance on defining tools? Select THREE.",
+    "stem": "A growing repository-automation integration exposes 40+ flatly named, single-action tools (create_pr, review_pr, merge_pr, comment_pr, and similar), each with a five-word description. Traces show Claude calling merge_pr before checks complete or confusing review_pr with comment_pr. Which design moves align with Anthropic's guidance on defining tools? Select THREE.",
     "options": [
       {
         "id": "a",
@@ -455,11 +455,15 @@
       },
       {
         "id": "c",
-        "text": "Rely on the tool names alone and trust the model to infer behaviour, keeping descriptions minimal to save tokens."
+        "text": "Trim tool descriptions to concise one-line summaries and omit parameter descriptions so the catalog uses fewer input tokens."
       },
       {
         "id": "d",
         "text": "Use meaningful namespacing in tool names so selection stays unambiguous as the library of tools grows."
+      },
+      {
+        "id": "e",
+        "text": "Keep separate flatly named single-action tools and set tool_choice to any so Claude never skips a required repository step."
       }
     ],
     "correct": [
@@ -467,13 +471,14 @@
       "b",
       "d"
     ],
-    "explanation": "Detailed descriptions are the single biggest factor in tool performance, consolidating related actions into fewer capable tools reduces selection ambiguity, and namespaced names keep selection clear as the surface grows. Skimping on descriptions to save tokens is the opposite of the guidance, removing context the model needs to choose and invoke tools correctly.",
+    "explanation": "Detailed descriptions are the single biggest factor in tool performance, consolidating related actions into fewer capable tools reduces selection ambiguity, and namespaced names keep selection clear as the surface grows. Skimping on descriptions to save tokens or keeping flat single-action tools with tool_choice: any fails to address the selection and timing confusion.",
     "distractorNotes": {
-      "c": "Plausible because token thrift is a real concern, but starving tools of descriptions directly causes the wrong-tool selection the scenario describes."
+      "c": "Plausible because token thrift is a real concern, but starving tools of detailed descriptions directly causes the wrong-tool selection and mistimed calls the scenario describes.",
+      "e": "Setting tool_choice to any forces a tool call on every turn without resolving which tool to pick, and keeping dozens of flat single-action tools preserves the selection ambiguity."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
     "sourceNote": "Best practices for tool definitions",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-019",

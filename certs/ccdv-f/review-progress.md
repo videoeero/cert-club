@@ -222,3 +222,22 @@ Phase 1 of `plans/claude-guides-v1.1-update.md` (2026-12-09):
 - **Independent cold evaluation (`orchestrate-bank` Stage B)**: Fresh per-domain evaluators cold-solved all 64 `draft` items against live cited documentation (HTTP 200 across all URLs). Outcome: 56 confirmed as written, 8 refined against docs (`agents-035`, `applications-008/064/065/069`, `claude-code-007`, `eval-017/021`), 0 miskeys, 0 demotions. All **144/144 items are `reviewed`**.
 - **Metrics after Phase 3**: 105 single-select (24 A / 29 B / 27 C / 25 D, max 27.6%), 39 multi-select; length delta mean +1.53 chars (median +1.50); longest-is-key 17/105 (16.2%); eliminate-absolutes 26.6% (uniquely solves 0/105); 61 distinct source pages; all three bias guards PASS. Four surplus trims (`model -3`, `security -1`) are deferred to Phase 6.
 
+#### Phase 5: Difficulty calibration hardening and cold re-evaluation (2026-12-09)
+
+- **Hardening (`harden-domain-questions`, all 8 domains)**: Calibrated carried-over items against the v1.1 sample floor (mean 66w stems, 24.5w plausible partial-fix options). **55 items hardened**, **89 items `calibrated — no change`**:
+  - `agents-and-workflows`: 4 hardened (`-014`, `-017`, `-019` `easy→medium`, `-026`), 20 no change.
+  - `applications-and-integration`: 11 hardened (`-001` `easy→medium`, `-002`, `-014`, `-026`, `-035` `easy→medium`, `-037`, `-047`, `-049`, `-055`, `-056`, `-057`), 17 no change.
+  - `claude-code`: 6 hardened (`-001` `easy→medium`, `-005`, `-006`, `-008`, `-009`, `-010` `easy→medium`), 5 no change.
+  - `eval-testing-and-debugging`: 4 hardened (`-009`, `-010`, `-011`, `-012`), 10 no change.
+  - `model-selection-and-optimization`: 10 hardened (`-001`/`-021`/`-035` `easy→medium`, `-002`, `-006`, `-018`, `-029`, `-032`, `-033`, `-034`), 10 no change (`-008` deferred to Phase 6 trim).
+  - `prompt-and-context-engineering`: 7 hardened (`-003` `easy→medium`, `-013`, `-014`, `-015`, `-017`, `-020`, `-022`), 14 no change.
+  - `security-and-safety`: 6 hardened (`-001`, `-009`, `-014`, `-015`, `-016`, `-017`), 6 no change (`-006` `easy` deferred to Phase 6 trim).
+  - `tools-and-mcps`: 7 hardened (`-002` `easy→medium`, `-004`, `-007`, `-014`, `-015`, `-017`, `-018`), 7 no change.
+- **Cold re-evaluation (`evaluate-questions` on edited IDs)**: Fresh per-domain evaluators cold-solved all 55 hardened items against live docs — 49 confirmed as written, 6 refined (`applications-049/-057`, `eval-012`, `model-033`, `security-001`, `tools-004`), 0 miskeys; all **144/144 items are `reviewed`**.
+- **Calibration parameters (before → after)**:
+  - `easy`: 11 (39.3w stem / 20.9w opt) → 1 (34.0w / 29.5w — `security-and-safety-006`, Phase 6 trim candidate)
+  - `medium`: 91 (48.1w / 20.5w) → 101 (54.7w / 20.5w)
+  - `hard`: 42 (48.7w / 19.5w) → 42 (53.5w / 19.4w)
+  - **Total**: 144 (47.6w / 20.2w) → 144 (54.2w / 20.3w)
+- **Metrics after Phase 5**: 105 single-select (24 A / 29 B / 27 C / 25 D), 39 multi-select; length delta mean -3.16 chars (median -2.67); longest-is-key 11/105 (10.5%); eliminate-absolutes 24.6% (uniquely solves 0/105); all three bias guards PASS.
+

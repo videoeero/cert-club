@@ -265,4 +265,31 @@ single-select samples (parameters only, per the calibration firewall):
   longest-is-key 24/131 (18.3%); eliminate-absolutes 25.5% (uniquely solves
   0/131); 64 distinct source pages; all three bias guards PASS. Seven surplus
   trims (`models -5`, `eval -2`) are deferred to Phase 6.
+- **2026-12-09 — Phase 5 difficulty calibration hardening and cold
+  re-evaluation**: Ran `harden-domain-questions` across all 7 domains against
+  the v1.1 sample floor (84w multi-constraint stems, 24w trade-off options).
+  **28 items hardened**, **119 items `calibrated — no change`**:
+  - `solution-design-and-architecture`: 5 hardened (`-001`, `-016`, `-017`,
+    `-024`, `-027`), 20 no change.
+  - `claude-models-prompting-and-context-engineering`: 4 hardened (`-004`,
+    `-005`, `-006`, `-011`), 19 no change (`-018` deferred to Phase 6 trim).
+  - `integration`: 6 hardened (`-004`, `-010`, `-018`, `-022`, `-025`, `-027`),
+    23 no change.
+  - `evaluation-testing-and-optimization`: 4 hardened (`-002`, `-016`, `-024`
+    `hard→medium`, `-025`), 22 no change.
+  - `governance-safety-and-risk-management`: 4 hardened (`-003`, `-007`,
+    `-016`, `-019`), 19 no change.
+  - `stakeholder-communication-and-lifecycle-management`: 2 hardened (`-004`,
+    `-010`), 8 no change.
+  - `developer-productivity-and-operational-enablement`: 3 hardened (`-004`,
+    `-006`, `-011`), 8 no change.
+  Fresh independent evaluators cold-solved all 28 hardened items against live
+  docs: 24 confirmed as written, 4 tightened (`sda-017`, `models-006`,
+  `integration-025`, `gov-007`), 0 miskeys; all **147/147 items are
+  `reviewed`**. Calibration parameters (before → after): `medium` 59
+  (49.0w / 16.4w) → 60 (53.2w / 16.6w); `hard` 88 (54.2w / 16.8w) → 87
+  (55.8w / 16.9w); **Total** 147 (52.1w / 16.6w) → 147 (54.7w / 16.8w).
+  Metrics: length delta mean -3.09 chars (median -3.00); longest-is-key
+  20/131 (15.3%); eliminate-absolutes 25.3% (uniquely solves 0/131); all three
+  bias guards PASS.
 

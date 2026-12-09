@@ -49,11 +49,11 @@
     "subdomain": "failure-mode-diagnosis",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A nightly job that extracts fields from documents has started failing. On some runs the API returns a client error before the model is invoked; on others the call succeeds but the extracted values are wrong. An engineer wants to isolate where the fault lies before changing anything. What best separates the two cases?",
+    "stem": "A nightly pipeline that extracts invoice fields from PDFs has started failing. Logs show some runs aborting with HTTP 400 `invalid_request_error` before generation begins, while other runs return HTTP 200 with `stop_reason: \"end_turn\"` but output wrong dollar amounts and vendor names. An engineer wants to isolate where the fault lies before changing prompts or code. Which triage step best separates the two failure classes?",
     "options": [
       {
         "id": "a",
-        "text": "Group every failure by HTTP status code, treating each 4xx as an integration fault and each 5xx as a fault in the model's output."
+        "text": "Group failed runs by non-2xx HTTP status codes, routing 4xx responses to client-side payload debugging and 5xx responses to prompt and extraction-output investigation."
       },
       {
         "id": "b",
@@ -61,11 +61,11 @@
       },
       {
         "id": "c",
-        "text": "Compare the failure rate against the previous week, and treat any increase as a service-side regression that should be raised with the provider."
+        "text": "Compare the combined nightly failure rate against the previous week and escalate a sustained spike with sample request IDs to Anthropic support before inspecting logs."
       },
       {
         "id": "d",
-        "text": "Retry the failures with backoff, and treat the ones that eventually succeed as transient so that the permanent failures are the ones investigated."
+        "text": "Increase the SDK `max_retries` setting with exponential backoff across failed runs so transient issues recover automatically and remaining persistent failures are investigated."
       }
     ],
     "correct": [
@@ -73,13 +73,13 @@
     ],
     "explanation": "The two failure classes have different origins and different fixes. A request the API refuses never reached generation, so the fault is in how the integration assembled the call. A call that returns successfully but with wrong content did reach generation, so the fault lies in the prompt, the context supplied, or the handling of the output. Sorting by that boundary tells the engineer which half of the system to open first.",
     "distractorNotes": {
-      "a": "Grouping by status does separate caller faults from service faults, but the wrong-value runs return 200 and so never appear in the grouping at all, and a 5xx is a service or transport fault rather than a defect in what the model produced.",
-      "c": "Rate comparison detects that something changed without indicating where, and it prematurely attributes the change to the provider rather than to the caller.",
-      "d": "Backoff is the right response to transient errors once identified, but it treats a whole mixed population as transient and hides the invalid requests it silently retries."
+      "a": "Grouping by non-2xx status codes separates caller errors from server errors, but wrong-value runs return HTTP 200 and never appear in that grouping, and 5xx responses indicate service or transport faults rather than model-output defects.",
+      "c": "Escalating a rate spike with request IDs prematurely treats a mixed local failure pattern as a provider incident without separating client-side `invalid_request_error` rejections from successful calls that produced wrong fields.",
+      "d": "SDK retries handle transient errors such as 429 or 5xx, not 400 `invalid_request_error` payloads or HTTP 200 wrong-output responses, so raising `max_retries` fails to separate integration bugs from output defects."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
     "sourceNote": "Errors — request-level errors versus response content",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-eval-testing-and-debugging-010",
@@ -90,7 +90,7 @@
     "subdomain": "evaluation-design",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A stakeholder asks only that the assistant should give good answers to billing questions. The team must turn that into a usable success criterion. Which restatement best satisfies the documented properties of being specific, measurable, achievable, and relevant?",
+    "stem": "A prototype billing assistant currently resolves 78 percent of historical tickets without escalation. Before the team begins prompt tuning, a stakeholder submits a product brief asking only that the assistant should give good answers to billing questions. Which restatement turns that goal into a success criterion that satisfies the documented properties of being specific, measurable, achievable, and relevant?",
     "options": [
       {
         "id": "a",
@@ -98,15 +98,15 @@
       },
       {
         "id": "b",
-        "text": "Answer billing questions accurately and helpfully in the large majority of the cases that customers actually raise in practice."
+        "text": "Keep customer satisfaction high on billing threads by aiming for roughly 90 percent positive reviewer impressions during weekly spot checks."
       },
       {
         "id": "c",
-        "text": "Outperform every competing product on all billing tasks by a margin that stakeholders agree is clearly wide enough to matter."
+        "text": "Outperform the leading competing billing assistant by at least 15 percentage points on complex account disputes within the next quarter."
       },
       {
         "id": "d",
-        "text": "Never produce an incorrect billing answer under any input at all, including inputs that are adversarial or badly malformed."
+        "text": "Achieve 100 percent factual accuracy with zero escalations across the 2,000 billing tickets, including malformed and adversarial inputs."
       }
     ],
     "correct": [
@@ -114,13 +114,13 @@
     ],
     "explanation": "Good success criteria are specific, measurable, achievable, and relevant. The strong restatement names the exact behavior being judged, attaches a number to it, evaluates it on a held-out set of a stated size so the result generalizes rather than reflecting memorized examples, and anchors the target to a measured baseline so the goal is grounded in demonstrated performance rather than invented. The weak versions each fail on a different axis, which is what makes comparing them instructive. Note also that most real applications need several such criteria at once, spanning dimensions such as task fidelity, latency, and cost, since optimizing a single number in isolation usually degrades another.",
     "distractorNotes": {
-      "b": "This restates the original vague request in slightly more words. Neither accurate, helpful, nor large majority is defined, so no one can determine whether the criterion has been met.",
-      "c": "This is neither measurable nor achievable as written. All billing tasks is unbounded, the margin is defined only by agreement, and competitor performance cannot be measured reliably.",
-      "d": "A demand for perfection under any input is not achievable and gives the team no usable target, since the criterion fails on the first edge case regardless of overall quality."
+      "b": "High satisfaction and informal reviewer impressions during spot checks are neither specific about the resolution behavior nor consistently measurable on a fixed held-out benchmark.",
+      "c": "Comparing against a competing assistant on internal account disputes is neither reliably measurable nor grounded in an achievable baseline.",
+      "d": "Demanding 100 percent accuracy with zero escalations across malformed and adversarial inputs is unachievable and fails on the first edge case regardless of overall quality."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
     "sourceNote": "Develop tests — 'Define your success criteria' (SMART criteria)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-eval-testing-and-debugging-011",
@@ -131,7 +131,7 @@
     "subdomain": "evaluation-design",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team is building an evaluation suite for a Claude-based feature before it ships. Which practices match the documented evaluation design principles? Select THREE.",
+    "stem": "An engineering team is replacing an ad-hoc 15-prompt spreadsheet used to manually review a support-triage assistant before release. Production logs show truncated tickets, ambiguous refund requests, and latency-versus-accuracy trade-offs alongside routine inquiries, and the team needs an evaluation suite it can re-run on every prompt change as a regression gate. Which practices match the documented evaluation design principles? Select THREE.",
     "options": [
       {
         "id": "a",
@@ -139,7 +139,7 @@
       },
       {
         "id": "b",
-        "text": "Keep the suite small and exclusively human-graded, on the basis that human judgment is the only trustworthy signal available."
+        "text": "Limit the pre-release suite to 25 hand-graded tickets reviewed by senior support leads to maximize per-case grading precision."
       },
       {
         "id": "c",
@@ -151,11 +151,11 @@
       },
       {
         "id": "e",
-        "text": "Exclude ambiguous and adversarial inputs from the suite so that the resulting scores stay straightforward to interpret."
+        "text": "Filter out truncated, ambiguous, and adversarial tickets from the suite so pass rates reflect clean everyday customer traffic."
       },
       {
         "id": "f",
-        "text": "Reduce the suite to a single aggregate metric, since multidimensional criteria make results harder to compare across runs."
+        "text": "Combine accuracy, latency, and token cost into a single weighted composite score so every prompt change yields one pass/fail figure."
       }
     ],
     "correct": [
@@ -165,13 +165,13 @@
     ],
     "explanation": "Three principles govern evaluation design. Evaluations should be task-specific, mirroring the distribution of work the system will actually face and deliberately including edge cases such as irrelevant or missing input, excessively long input, hostile user input, and cases ambiguous enough that human graders would themselves disagree. Grading should be automated wherever the question can be structured to allow it. Most counterintuitively, volume should be prioritized over per-case quality: a larger automatically graded set beats a smaller hand-graded one even though each individual case carries slightly less signal, because the aggregate is more informative and, critically, can be re-run cheaply on every change. That last property is what turns an evaluation suite into a regression gate rather than a one-off study.",
     "distractorNotes": {
-      "b": "This inverts the stated priority. Hand-graded suites are too small and too slow to re-run, so they cannot serve as an ongoing regression signal.",
-      "e": "Ambiguous and adversarial inputs are named as edge cases worth including. Excluding them produces a comfortable score that says nothing about behavior where failure is most likely.",
-      "f": "Most use cases require multidimensional evaluation across several criteria. Collapsing to one number hides trade-offs, such as accuracy gains bought with unacceptable latency or cost."
+      "b": "This inverts the documented volume-over-quality principle: a 25-ticket hand-graded suite is too small and slow to re-run as a regression gate on every prompt change.",
+      "e": "Truncated, ambiguous, and adversarial tickets are documented edge cases that belong in the suite; filtering them out hides failures where production risk is highest.",
+      "f": "Most applications require multidimensional evaluation across separate criteria; collapsing accuracy, latency, and cost into one composite figure masks trade-offs between them."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
     "sourceNote": "Develop tests — 'Eval design principles' (task specificity and volume)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-eval-testing-and-debugging-012",
@@ -182,7 +182,7 @@
     "subdomain": "evaluation-design",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team is about to start tuning prompts and swapping models to improve a classification feature, but different engineers disagree about whether the current output is even 'good enough'. What should the design put in place before this optimisation work begins?",
+    "stem": "Two engineers reviewing a 20-ticket sample from a new support-classification feature disagree on whether the current outputs are ready to ship. One proposes rewriting the system prompt with few-shot examples, while the other wants to upgrade to a larger model tier immediately. What should the team put in place before starting either optimization pass?",
     "options": [
       {
         "id": "a",
@@ -190,29 +190,29 @@
       },
       {
         "id": "b",
-        "text": "A larger model chosen immediately, because raw capability is what ultimately settles disagreements about quality."
+        "text": "A comparison running the current prompt on a larger model tier to check whether higher capability resolves disputed tickets."
       },
       {
         "id": "c",
-        "text": "A production rollout to real users first, on the assumption that live feedback replaces the need for defined criteria."
+        "text": "A limited canary rollout to live traffic to gather real user corrections before defining formal quality requirements."
       },
       {
         "id": "d",
-        "text": "A longer system prompt that describes quality in rich prose, so the model can self-assess whether it did well."
+        "text": "A quality rubric in the system prompt instructing Claude to output a self-assessed confidence score on each ticket."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Defining specific, measurable success criteria and building evaluations to measure against them is the starting point of the develop-and-refine cycle; without a fixed target, prompt and model changes cannot be judged objectively. Optimising before knowing what better means, shipping without a yardstick, or confusing a verbose prompt with an actual measurement method all fail to establish objective metrics.",
+    "explanation": "Defining specific, measurable success criteria and building evaluations to measure against them is the starting point of the develop-and-refine cycle; without a fixed target, prompt and model changes cannot be judged objectively. Optimising before knowing what better means, shipping without a yardstick, or embedding a self-assessment rubric in the prompt instead of running an external evaluation all fail to establish objective metrics.",
     "distractorNotes": {
-      "b": "Plausible because bigger models can help, but choosing one before defining the target is optimising blind.",
-      "c": "Plausible because real feedback is valuable, but it is not a substitute for measurable criteria and can expose users to a poor feature.",
-      "d": "Plausible because clear prompts matter, but prose describing quality is not an evaluation and does not measure performance."
+      "b": "Testing a larger model tier before defining success criteria still optimizes blind because the engineers have no agreed metric for whether disputed tickets improved.",
+      "c": "Live user corrections are useful post-launch signals, but shipping a canary before defining measurable criteria exposes users to an unmeasured feature without a fixed target.",
+      "d": "Adding a rubric and self-assessed confidence score to the prompt is not an external evaluation and cannot objectively measure classification performance across changes."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
     "sourceNote": "Define your success criteria",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-eval-testing-and-debugging-013",

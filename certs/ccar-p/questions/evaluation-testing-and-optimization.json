@@ -48,7 +48,7 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team is building an evaluation harness for a financial research agent that calls market APIs and writes a risk brief. They must grade programmatic correctness (valid tickers, API payloads, JSON schema conformance) and qualitative synthesis (reasoning, tone, structure). Which grader architecture should they use?",
+    "stem": "A team is building a CI evaluation harness for a financial research agent that calls market APIs and writes a risk brief. Pull requests run the suite on every commit, and release gates must verify both programmatic correctness (valid tickers, API payloads, JSON schema conformance) and qualitative synthesis (reasoning, tone, structure). Which grader architecture should they use?",
     "options": [
       {
         "id": "a",
@@ -60,11 +60,11 @@
       },
       {
         "id": "c",
-        "text": "Grade both API execution and document synthesis using only n-gram metrics like ROUGE-L and BLEU against reference briefs."
+        "text": "Use code assertions for API payloads and schema conformance, and exact string matching against reference briefs for synthesis."
       },
       {
         "id": "d",
-        "text": "Route every evaluation run to human financial analysts for end-to-end scoring instead of using automated graders."
+        "text": "Use code assertions for API payloads and schema conformance, and require human financial analysts to score every PR brief."
       }
     ],
     "correct": [
@@ -73,12 +73,12 @@
     "explanation": "Anthropic recommends deterministic graders where possible and model-based graders for judgments that need their flexibility. Here, code assertions can verify payload structure, ticker validity against the test's reference data, and schema conformance, while an LLM judge applies clear rubrics to reasoning, tone, and synthesis. Human review remains useful for calibrating those qualitative judgments rather than replacing the automated harness.",
     "distractorNotes": {
       "b": "Using an LLM judge for programmatic schema validation introduces unnecessary cost, latency, and non-deterministic scoring where fast code-based assertions excel.",
-      "c": "Reference-text overlap is not an assertion about API payload validity or a rubric-based assessment of the brief's reasoning. Using it for both does not implement the two required checks.",
-      "d": "Human evaluation does not scale for continuous automated testing in development and CI pipelines, though human spot-checks remain valuable for calibrating automated graders."
+      "c": "Deterministic assertions fit payload and schema checks, but exact string matching against reference briefs penalizes valid alternative phrasing and cannot grade reasoning quality, tone, or structure.",
+      "d": "Human financial analysts are valuable for calibrating automated rubrics, but requiring manual review on every commit does not scale for continuous CI evaluation pipelines."
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Types of graders for agents: code-based, model-based, and human",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
@@ -517,15 +517,15 @@
       },
       {
         "id": "b",
-        "text": "Cache the stable prompt prefix to cut prefill work while still buffering the full reply on the client."
+        "text": "Cache the stable billing prompt prefix to cut prefill work, returning the completed JSON payload once generation finishes."
       },
       {
         "id": "c",
-        "text": "Lower the max output tokens to shorten buffering, then show whatever explanation fits within the budget."
+        "text": "Set a tighter `max_tokens` ceiling to cap generation duration, keeping the current model and synchronous response handler."
       },
       {
         "id": "d",
-        "text": "Consume the API stream on the server and send one completed response to the browser as before."
+        "text": "Enable streaming on the backend Messages API call, assemble the full text server-side, and send one response to the browser."
       }
     ],
     "correct": [
@@ -533,13 +533,13 @@
     ],
     "explanation": "The latency guidance recommends streaming so applications can process and display output before generation finishes. In this scenario, the first generated text is already available promptly; the avoidable delay is buffering before browser rendering. Incremental display addresses that delay without requiring shorter content or a different model. Streaming improves perceived responsiveness here, not necessarily total generation time.",
     "distractorNotes": {
-      "b": "Prompt caching can reduce prefill, but the first text is already timely. Retaining full-response buffering leaves the identified display delay in place.",
-      "c": "The guidance warns that a hard token limit can truncate an answer. That conflicts with preserving the complete explanation.",
-      "d": "Streaming to the server does not help visible responsiveness when the server still waits for completion before sending text to the browser."
+      "b": "Prompt caching reduces prefill latency, but first tokens already arrive quickly here; waiting for the completed JSON payload leaves the UI wait time intact.",
+      "c": "A tighter `max_tokens` ceiling can truncate billing explanations mid-sentence, violating the requirement to preserve the full reply without altering content.",
+      "d": "Enabling streaming between the backend and the Messages API does not reduce user wait time when the server still buffers the full reply before responding to the browser."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
     "sourceNote": "Streaming responses and Time to First Token (TTFT) optimization",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "cost-and-latency-optimization"
   },
   {
@@ -840,17 +840,17 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "evaluation-testing-and-optimization",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A hospital updates its discharge-summary rules. Clinicians approve a new prompt, but the regression suite fails it because some expected answers reflect old rules. Unchanged medication-reconciliation cases still matter. Which evaluation plan separates real regressions from obsolete requirements?",
+    "stem": "A hospital updates its discharge-summary formatting rules, and clinicians sign off on a revised prompt during spot checks. In CI, however, the 180-case regression suite drops from 99% to 74%; trace inspection shows 38 failures matching the superseded discharge template alongside 9 failures on unchanged medication-reconciliation checks. Which evaluation plan separates real regressions from obsolete requirements?",
     "options": [
       {
         "id": "a",
-        "text": "Keep all historical expected answers unchanged and block release until the new prompt matches them."
+        "text": "Freeze the 180-case regression baseline unchanged and block release until the revised prompt restores the 99% pass rate."
       },
       {
         "id": "b",
-        "text": "Replace the regression suite with clinician-approved discharge examples as the sole release gate."
+        "text": "Retire the failing CI suite and gate the release on a new clinician-approved discharge-summary eval set."
       },
       {
         "id": "c",
@@ -858,7 +858,7 @@
       },
       {
         "id": "d",
-        "text": "Combine old and new cases into one score and release if the total pass rate improves."
+        "text": "Append the new clinician-approved cases to the unchanged suite and release once the combined pass rate exceeds 90%."
       }
     ],
     "correct": [
@@ -866,13 +866,13 @@
     ],
     "explanation": "Anthropic recommends unambiguous tasks, expert-aligned graders, investigation of unexpected failures, and ongoing evaluation-suite maintenance. Regression suites protect capabilities that should still work; obsolete expectations should not penalize valid behavior under revised requirements. Updating the changed expectations while retaining unaffected cases tests both the new policy and the existing medication-reconciliation behavior.",
     "distractorNotes": {
-      "a": "Stable tests are useful when requirements remain stable; preserving superseded expectations misgrades the requested new behavior as a failure.",
-      "b": "Discarding the unaffected historical cases removes protection for medication reconciliation and other still-required behavior.",
-      "d": "A higher combined score can conceal a regression on an unchanged requirement and leaves contradictory expected answers unresolved."
+      "a": "Freezing a regression baseline preserves comparability only when requirements are stable; enforcing superseded discharge expectations blocks valid behavior under the updated rules.",
+      "b": "Retiring the existing suite removes coverage for the unchanged medication-reconciliation checks, leaving those 9 real regressions unguarded.",
+      "d": "Diluting superseded failures with new passing cases leaves contradictory expectations in the suite and can mask the 9 real medication-reconciliation regressions behind an aggregate threshold."
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Capability vs. regression evals; Steps 2, 5, 6 and 8: task clarity, graders, transcripts and maintenance",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
@@ -883,11 +883,11 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A medical coding team already caches identical submissions. Compliance now requires reliable semantic correctness on unseen claims, not identical wording or replay. Production runs one automatic extraction per claim, and uncached trials show occasional wrong secondary codes. Which acceptance plan fits this requirement?",
+    "stem": "A medical coding team's response cache already delivers 100% repeatability on duplicate claim submissions. Compliance now requires reliable semantic correctness on unseen claims, where production runs a single automatic extraction per claim without human selection. Uncached multi-trial staging runs match primary codes consistently but emit occasional wrong secondary codes. Which acceptance plan fits this requirement?",
     "options": [
       {
         "id": "a",
-        "text": "Expand cache replay tests on duplicate submissions and use identical outputs as release evidence."
+        "text": "Verify exact output repeatability on cached duplicate claims and gate release on zero wording drift across replays."
       },
       {
         "id": "b",
@@ -907,13 +907,13 @@
     ],
     "explanation": "Anthropic distinguishes pass@k, at least one success in k attempts, from pass^k, success in all k trials, and recommends grading the intended outcome. First-attempt success matches the single-extraction production path; pass^k adds evidence about consistency across repeated trials. Approved semantic codes distinguish correctness from repeated wording or repeated mistakes. Output caching can satisfy identical-submission replay, but neither proves novel-input correctness nor makes the underlying inference deterministic.",
     "distractorNotes": {
-      "a": "The cache legitimately solves duplicate replay, but the remaining requirement explicitly concerns unseen claims and the correctness of their initial extraction.",
+      "a": "Cache-replay checks confirm repeatability on duplicate inputs, but they do not test semantic correctness on unseen claims or catch occasional wrong secondary codes.",
       "b": "A successful result somewhere among several attempts overstates readiness for a production process that performs one extraction and has no selection stage.",
       "d": "Consistent agreement can repeat the same incorrect codes; without reference grading this measures self-consistency rather than the required correctness."
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "How to think about non-determinism; Steps 2, 4 and 5: reference solutions, isolated trials and graders",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "deriving-evaluations-from-business-processes"
   },
   {

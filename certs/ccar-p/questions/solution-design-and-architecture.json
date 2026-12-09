@@ -7,7 +7,7 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An invoice service extracts fields from varied PDF layouts using Claude. Every invoice needs vendor-master validation before posting to the accounting API. Extraction meets quality targets. Posting must be unreachable if validation fails, with minimal extra model work. Which design best fits?",
+    "stem": "An invoice service uses Claude to extract fields from varied PDF layouts. Extraction already meets accuracy targets, but during testing an agentic prototype occasionally called the accounting posting API before checking the vendor-master database on unusual layouts. Compliance requires that posting be unreachable when vendor validation fails, without adding unnecessary model calls. Which design best fits?",
     "options": [
       {
         "id": "a",
@@ -19,7 +19,7 @@
       },
       {
         "id": "c",
-        "text": "Have an orchestrator assign extraction, validation, and posting to specialist workers and combine reports."
+        "text": "Use an orchestrator to delegate extraction and validation to specialist workers, then invoke posting after reconciling reports."
       },
       {
         "id": "d",
@@ -32,12 +32,12 @@
     "explanation": "The workflow can accommodate varied input layouts without giving the model control over posting. Anthropic distinguishes predefined workflow paths from agent-directed tool use and describes programmatic gates between prompt-chain steps. Here application code can enforce the known validation prerequisite, while another planning or judging call adds no necessary capability.",
     "distractorNotes": {
       "a": "An instruction about order leaves the transition under model control. The requirement is an application-enforced gate, not merely an agent that usually follows the sequence.",
-      "c": "Specialist delegation can help with unpredictable subtasks, but collecting worker reports does not establish the required validation gate before posting.",
+      "c": "Orchestrator-workers helps with unpredictable subtasks, but delegating a fixed sequence adds unnecessary model calls and leaves the posting gate under orchestrator judgment rather than code.",
       "d": "A model review can assess ambiguous quality criteria, but it substitutes another judgment for the available vendor-master validation and still leaves posting to the model."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "What are agents?; Workflow: Prompt chaining — predefined paths and programmatic gates",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "pattern-selection"
   },
   {
@@ -540,7 +540,7 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A project is converting 200 stored procedures into services. Some share transactions and temporary tables; others are independent. One worker per procedure produced incompatible contracts. The team wants parallel specialist work with cross-procedure decisions settled before coding. Which decomposition fits best?",
+    "stem": "A team is migrating 200 stored procedures into services. Several procedures share transactions and temporary tables, while others are independent. An initial prototype running one worker per procedure generated conflicting data models and broke shared transaction boundaries. The team wants parallel specialist implementation with cross-procedure contracts settled before coding begins. Which decomposition fits best?",
     "options": [
       {
         "id": "a",
@@ -552,7 +552,7 @@
       },
       {
         "id": "c",
-        "text": "Split procedures into equal worker batches by name and reconcile incompatible contracts after coding finishes."
+        "text": "Partition procedures into fixed static modules up front and run an integration worker to reconcile contract mismatches afterward."
       },
       {
         "id": "d",
@@ -565,12 +565,12 @@
     "explanation": "Orchestrator-workers supports input-dependent decomposition, delegation, and synthesis. Here dependency analysis determines useful work units rather than procedure count alone. Settling shared contracts before delegation addresses the prototype's failure while retaining parallel work where appropriate. The post does not prescribe a global DAG or a specific migration algorithm; those would be additional implementation choices.",
     "distractorNotes": {
       "b": "Giving each worker more information does not give shared contract decisions a single owner; independently inferred interfaces can remain incompatible.",
-      "c": "Equal-sized partitions balance counts but do not respect transaction and shared-table dependencies, postponing the required decisions until after implementation.",
+      "c": "Static module partitions do not reflect discovered transaction and temporary-table dependencies, and reconciling mismatches afterward violates the requirement to settle shared contracts before coding.",
       "d": "Whole-system independent attempts can provide alternatives, but duplicate the full implementation instead of coordinating complementary specialist work under agreed contracts."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Workflow: Orchestrator-workers — dynamic decomposition, delegation, and synthesis",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "orchestrator-subagent-decomposition"
   },
   {
@@ -597,7 +597,7 @@
       },
       {
         "id": "d",
-        "text": "Buffer document analyses in local container scratch storage and upload the archive at the end of the 8-hour run."
+        "text": "Save completed document outputs externally, then start a fresh SDK session on replacement and replay all prior documents into context."
       }
     ],
     "correct": [
@@ -607,11 +607,11 @@
     "distractorNotes": {
       "a": "Session files are local to the machine that created them, so continue on a fresh container finds no session to resume. The documentation routes cross-host resume to a session store or to relocating the session file.",
       "c": "Prompt caching accelerates a repeated prefix within its cache lifetime, measured in minutes rather than hours. It is a cost and latency optimization, not a durable record of which documents are done.",
-      "d": "Deferring persistence to the end of an 8-hour window means preemption at hour 7 destroys every intermediate result and wastes the accumulated token spend."
+      "d": "Saving outputs externally preserves finished results, but starting a fresh session and replaying all prior documents into context repeats API token costs on finished work instead of resuming a mirrored transcript via a session-store adapter."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/sessions",
     "sourceNote": "Resume across hosts: session files are local to their machine; a session-store adapter mirrors transcripts so another host can resume.",
-    "sourceCheckedAt": "2026-09-17",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "deployment-surface-and-agent-runtime"
   },
   {
@@ -800,7 +800,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Choose the cheaper model for its smaller pilot invoice, and budget unresolved filings separately."
+        "text": "Choose the lower-priced model to keep total pilot invoice spend lower and cap retries on unresolved filings."
       },
       {
         "id": "b",
@@ -808,11 +808,11 @@
       },
       {
         "id": "c",
-        "text": "Choose the cheaper model by comparing first-attempt successes without retry or verifier costs."
+        "text": "Choose the lower-priced model based on per-token rates and first-attempt success cost, excluding verifier spend."
       },
       {
         "id": "d",
-        "text": "Choose the cheaper model using cost per submitted filing, counting unresolved attempts as processed."
+        "text": "Choose the higher-priced model and standardize on it across other workflows as the lower-cost option."
       }
     ],
     "correct": [
@@ -820,13 +820,13 @@
     ],
     "explanation": "Anthropic recommends comparing cost per completed task rather than per-token price. The scenario's lower-priced workflow spends $80 for 80 successes, or $1 per success; the higher-priced workflow spends $90 for 100 successes, or $0.90 per success. Since quality and latency already pass, the second workflow meets the stated financial objective. This is a conclusion from the pilot, not a general claim that larger models are cheaper.",
     "distractorNotes": {
-      "a": "The smaller invoice buys fewer completed filings. Moving unresolved work to another budget hides rather than removes its economic effect.",
-      "c": "Excluding retry and verification costs removes precisely the workflow effects that can reverse a per-token price comparison.",
-      "d": "Submitted attempts and successful completions are different denominators. Counting unresolved work as completion does not measure the agreed business outcome."
+      "a": "The smaller invoice buys fewer completed filings ($1.00 each versus $0.90), and capping retries reduces completions rather than lowering cost per completed filing.",
+      "c": "Comparing per-token rates or first-attempt costs while excluding retry and verifier spend omits the workflow overhead that reverses the cost-per-task comparison.",
+      "d": "The pilot establishes lower cost per completed filing for this workflow, not a general rule that higher-priced models reduce total cost across other workflows."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
     "sourceNote": "Start here; Compare models on cost per task",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "value-based-architectural-decisions"
   },
   {
@@ -919,7 +919,7 @@
     "domain": "solution-design-and-architecture",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Stakeholders want Claude to coordinate ledger math across 10 million daily transactions. An existing service already handles the known transaction types and rules. The unmet need is interpreting free-text explanations for exceptions. Where should the architect place the model boundary?",
+    "stem": "A deterministic ledger service already processes 10 million daily transactions across known fee and tax rules within strict latency budgets. Roughly 0.5% of transactions fail validation with free-text adjustment memos that analysts currently review manually. Stakeholders propose introducing Claude to unify transaction coordination and exception handling across the pipeline. Where should the architect place the model boundary?",
     "options": [
       {
         "id": "a",
@@ -931,11 +931,11 @@
       },
       {
         "id": "c",
-        "text": "Use an orchestrator to batch transactions and delegate calculator-tool calls to worker agents."
+        "text": "Route transaction batches through an orchestrator that classifies known rules and calls the ledger service as a tool."
       },
       {
         "id": "d",
-        "text": "Keep math in code but have Claude review every ordinary transaction before posting."
+        "text": "Keep deterministic math in code, but run a lightweight Claude validation check on ordinary postings before settlement."
       }
     ],
     "correct": [
@@ -944,12 +944,12 @@
     "explanation": "Anthropic's simplicity principle recommends increasing complexity when needed and considering whether agentic cost and latency buy useful task performance. In this scenario, code already selects and executes the known calculations; the unmet need is interpreting free text. Retaining that boundary avoids model coordination without a demonstrated benefit. This does not claim that ordinary software is inherently perfectly accurate or that tools are unsuitable for genuinely agentic tasks.",
     "distractorNotes": {
       "a": "Tool-backed arithmetic can be appropriate when a model needs to choose actions, but here the transaction type and calculation path are already known to application code.",
-      "c": "Grouping work may reduce coordination overhead, but it still introduces model-driven decomposition for a processing plan the application already knows.",
-      "d": "Reviewing ordinary transactions adds a model call to the successful path without evidence of a review gap there; the discovery findings locate the gap in exceptions."
+      "c": "Batching reduces per-call overhead, but still introduces model-driven routing for known transaction rules that deterministic application code already dispatches.",
+      "d": "Adding a model validation check to ordinary postings imposes latency and token cost on the 99.5% path that already passes deterministic rules, without addressing a measured review gap."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "When (and when not) to use agents; Combining and customizing these patterns",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "pattern-selection"
   },
   {
