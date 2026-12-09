@@ -203,7 +203,7 @@ _Checked 2026-09-03 · bank: `az-900`_
 
 ## AWS
 
-_Checked 2026-12-09 · banks: `aws-clf-c02`, `aws-dva-c02`, `aws-dva-c03` (`aws-aif-c01` checked 2026-10-14)_
+_Checked 2026-12-09 · banks: `aws-clf-c02`, `aws-dva-c03` (`aws-aif-c01` checked 2026-10-14)_
 
 - **Exam guides** are HTML on the AWS docs site:
   `https://docs.aws.amazon.com/aws-certification/latest/<guide-slug>/<guide-slug>.html`

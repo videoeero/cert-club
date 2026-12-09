@@ -100,7 +100,7 @@ is omitted from `manifest.json`.
 - **Distractor closeness & floor:** Typically 1–2 clearly wrong options (anti-pattern, wrong service tier, or unsupported feature) and 2 close options separated by one specific AWS mechanic (e.g., least-privilege vs broad policy, masking vs encryption at rest, resource policy vs execution role). Practice set skews easy-to-medium; treated as a **difficulty floor**, keeping the 24 net-new C03 items slightly above it using parallel 2-lever options and plain English.
 - **Aggregate C03 signal:** Confirms that core serverless/API/security/caching/observability items remain representative of the exam, and that new AI-service and AI-security items follow the same developer-facing AWS mechanic style (IAM, logging/masking, service configuration) rather than ML theory.
 
-Historical anchor: the 10 public AWS DVA-C02 sample items recorded in `certs/aws-dva-c02/review-progress.md` remain a secondary depth reference.
+Historical anchor: the 10 public AWS DVA-C02 sample items recorded in the retired `aws-dva-c02` review record (preserved in git history) remain a secondary depth reference.
 
 ## Migration from `aws-dva-c02` (completed 2026-12-09)
 
