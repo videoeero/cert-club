@@ -951,5 +951,87 @@
     "sourceNote": "When (and when not) to use agents; Combining and customizing these patterns",
     "sourceCheckedAt": "2026-11-21",
     "subdomain": "pattern-selection"
+  },
+  {
+    "id": "ccar-p-solution-design-and-architecture-028",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "solution-design-and-architecture",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A B2B billing team handles merchant payout disputes in three stages: (1) gather ledger records, invoices, and ticket logs; (2) draft a reconciliation summary with cited evidence; and (3) issue wire reversals or freeze payout accounts. Gathering takes analysts hours, while reversals and freezes are irreversible and carry financial liability. Conflicting records also cause agents to loop repeatedly. The team wants lower analyst workload while keeping human accountability on irreversible actions and bounding runaway loops. Which task-delegation design fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep ledger gathering, reconciliation drafting, and payout execution with human analysts, limiting Claude to formatting completed dispute summaries for review."
+      },
+      {
+        "id": "b",
+        "text": "Delegate ledger gathering, reconciliation drafting, and payout execution to an autonomous agent under iteration caps, verified by a second-model rubric evaluation."
+      },
+      {
+        "id": "c",
+        "text": "Have Claude run read-only gathering and evidence drafting under iteration caps, pausing at a human approval checkpoint before irreversible reversals or freezes."
+      },
+      {
+        "id": "d",
+        "text": "Let an autonomous agent execute reversals under an iteration cap and route completed payout actions to analysts for post-execution audit and recovery."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Anthropic describes agents operating independently on bounded investigation while pausing for human feedback at checkpoints or blockers, paired with stopping conditions such as a maximum number of iterations to maintain control. Delegating read-only evidence gathering and drafting to Claude addresses the analyst bottleneck, while a human approval checkpoint preserves accountability before irreversible wire reversals or account freezes.",
+    "distractorNotes": {
+      "a": "Restricting Claude to template formatting leaves the hours-long record gathering with analysts, missing the primary workload-reduction goal without addressing why read-only tool use would be unsafe.",
+      "b": "A second-model rubric check can evaluate draft quality, but it replaces human oversight with another model judgment and does not preserve human accountability on irreversible financial actions.",
+      "d": "Post-execution audit review happens after wire reversals and account freezes have already taken effect, which fails the requirement for human approval before irreversible actions."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
+    "sourceNote": "Agents; Appendix 1: Agents in practice — human checkpoints, stopping conditions, and meaningful human oversight",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "task-delegation-between-claude-and-humans"
+  },
+  {
+    "id": "ccar-p-solution-design-and-architecture-029",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "solution-design-and-architecture",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An operations team deploys a Claude Managed Agents triage agent connected to an MCP server (`ops-mcp`) that exposes reversible read tools (`get_logs`, `get_metrics`) and irreversible action tools (`drain_node`, `revoke_keys`). The MCP server periodically adds new tools. Security requires human approval before any irreversible or newly added MCP tool executes, while on-call engineers want `get_logs` and `get_metrics` to run autonomously without approval prompts so triage stays fast. Which Managed Agents permission-policy configuration fits these constraints?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set `ops-mcp` `default_config.permission_policy` to `always_allow` and add `configs` overrides setting `drain_node` and `revoke_keys` to `always_ask`."
+      },
+      {
+        "id": "b",
+        "text": "Set `ops-mcp` `default_config.permission_policy` to `auto` without per-tool `configs` overrides so the server evaluates each call's risk and intent."
+      },
+      {
+        "id": "c",
+        "text": "Keep `ops-mcp` `default_config.permission_policy` at `always_ask` without per-tool `configs` overrides and have engineers approve triage tool calls."
+      },
+      {
+        "id": "d",
+        "text": "Keep `ops-mcp` `default_config.permission_policy` at `always_ask` and add `configs` overrides setting `get_logs` and `get_metrics` to `always_allow`."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "In Claude Managed Agents, MCP toolsets default to `always_ask`, and setting `default_config.permission_policy` to `always_ask` ensures that tools the MCP server adds later also pause for human confirmation. Per-tool `configs` entries override that default so specific reversible read tools (`get_logs` and `get_metrics`) run automatically under `always_allow` while irreversible and newly added tools remain gated on human approval.",
+    "distractorNotes": {
+      "a": "Setting the toolset default to `always_allow` lets any tool added later by the MCP server execute without confirmation, violating the security requirement for newly added tools.",
+      "b": "Under the `auto` policy, the server evaluates each call and can run it without pausing or deny it without client override, so it does not guarantee human approval before irreversible actions.",
+      "c": "Leaving `always_ask` with no per-tool overrides blocks autonomous execution of `get_logs` and `get_metrics`, failing the on-call triage requirement."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/managed-agents/permission-policies",
+    "sourceNote": "Permission policy types; MCP toolset permissions; Override an individual tool policy; Let the server evaluate each call with auto",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "task-delegation-between-claude-and-humans"
   }
 ]

@@ -331,5 +331,122 @@
     "sourceNote": "CLAUDE.md vs auto memory; Choose where to put CLAUDE.md files; Set up a project CLAUDE.md",
     "sourceCheckedAt": "2026-09-25",
     "subdomain": "agent-sdk-and-claude-code-configuration"
+  },
+  {
+    "id": "ccar-p-developer-productivity-and-operational-enablement-012",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "developer-productivity-and-operational-enablement",
+    "subdomain": "packaging-and-distributing-workflows",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A platform team distributes shared skills, subagents, and hooks through a private GitHub plugin marketplace. Security requires blocking unapproved external marketplaces and preventing developers from sideloading local plugin folders via CLI flags. Product teams must still enable optional approved plugins from the internal marketplace and maintain their own repo-level `.claude/skills/` procedures. After setting `strictKnownMarketplaces` to the internal repo in managed settings, a test still loads an unreviewed local folder via `--plugin-dir`. Which managed-settings design satisfies every constraint?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add strictPluginOnlyCustomization: true alongside strictKnownMarketplaces in managed settings, restricting customizations to approved marketplace plugins across teams."
+      },
+      {
+        "id": "b",
+        "text": "Pair strictKnownMarketplaces with disableSideloadFlags in managed settings, omitting strictPluginOnlyCustomization to retain repo skills and optional internal plugins."
+      },
+      {
+        "id": "c",
+        "text": "Add blockedMarketplaces for public hosts alongside strictKnownMarketplaces and allowManagedHooksOnly, relying on marketplace source matching to reject local plugin paths."
+      },
+      {
+        "id": "d",
+        "text": "Force-enable the internal catalog in managed enabledPlugins and set strictKnownMarketplaces to an empty array, blocking external installs while distributing required workflows."
+      }
+    ],
+    "correct": ["b"],
+    "explanation": "In managed settings, strictKnownMarketplaces allowlists marketplace sources before downloads and at session start, but it does not block local sideloading via --plugin-dir. Pairing it with disableSideloadFlags rejects --plugin-dir, --plugin-url, --agents, and CLAUDE_CODE_PLUGIN_DIRS at startup. Leaving strictPluginOnlyCustomization unset preserves plain repo-level .claude/skills/ SKILL.md procedures (which are not blocked by strictKnownMarketplaces) and lets product teams enable optional plugins from the allowed internal marketplace.",
+    "distractorNotes": {
+      "a": "Setting strictPluginOnlyCustomization to true blocks user and project skills, agents, hooks, and MCP servers—breaking team repo-level skills—and still does not reject CLI sideloading flags such as --plugin-dir.",
+      "c": "blockedMarketplaces matches marketplace sources rather than --plugin-dir sideloading, and allowManagedHooksOnly does not trust hooks from plugins that developers enable themselves.",
+      "d": "An empty strictKnownMarketplaces array blocks every marketplace source, including the internal marketplace, and enabledPlugins does not install a plugin whose marketplace is not allowed; it also leaves --plugin-dir unblocked."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/plugins/org",
+    "sourceNote": "Pre-install and require plugins; Restrict what users can install; Control matrix",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccar-p-developer-productivity-and-operational-enablement-013",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "developer-productivity-and-operational-enablement",
+    "subdomain": "accountability-for-ai-generated-code",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A regulated engineering organization deploys Claude Code on developer workstations. Policy requires developers to explicitly approve file edits and non-read-only shell commands in interactive sessions, and prohibits delegating approval decisions to the background classifier or skipping prompts. Developers still need interactive approval prompts when a new shell command is required rather than silent denials. Setting `permissions.defaultMode` to `default` in managed settings starts sessions in Manual mode, yet developers still switch modes mid-session with Shift+Tab. Which managed permission configuration enforces this policy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set permissions.defaultMode to dontAsk in managed settings with explicit allow rules for safe commands, denying unapproved edits and shell calls automatically."
+      },
+      {
+        "id": "b",
+        "text": "Set permissions.defaultMode to acceptEdits with disableBypassPermissionsMode set to disable, deferring edit review to diffs while prompting on non-filesystem commands."
+      },
+      {
+        "id": "c",
+        "text": "Set defaultMode to default with disableAutoMode and disableBypassPermissionsMode set to disable, keeping interactive prompts without classifier or bypass modes."
+      },
+      {
+        "id": "d",
+        "text": "Set permissions.defaultMode to plan in managed settings, blocking source edits during exploration and requiring explicit plan approval before implementation starts."
+      }
+    ],
+    "correct": ["c"],
+    "explanation": "Setting permissions.defaultMode to default in managed settings starts sessions in Manual mode, where file edits and non-read-only shell commands prompt for explicit human approval, but developers can still switch to auto mode. Setting permissions.disableAutoMode to disable removes auto from the Shift+Tab cycle and forces --permission-mode auto sessions into Manual mode, while setting permissions.disableBypassPermissionsMode to disable blocks bypassPermissions. Interactive prompts remain active for new commands.",
+    "distractorNotes": {
+      "a": "dontAsk auto-denies every call that would otherwise prompt and is meant for locked-down CI and scripts, failing the requirement for interactive approval prompts when new commands are needed.",
+      "b": "acceptEdits auto-approves file edits and common filesystem commands in the working directory without prompting, and omitting disableAutoMode still permits switching into auto mode.",
+      "d": "plan mode blocks edits only until a plan is approved, after which approving the plan exits plan mode; while auto mode stays enabled, the classifier also evaluates shell commands during planning."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
+    "sourceNote": "Available modes; Which mode a session starts in; Start in a different permission mode; Eliminate permission prompts with auto mode",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccar-p-developer-productivity-and-operational-enablement-014",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "developer-productivity-and-operational-enablement",
+    "subdomain": "accountability-for-ai-generated-code",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An engineering team runs unattended headless Claude Code tasks (`claude -p`) to handle dependency upgrades and flaky tests across repositories. One run pushed directly to `main` after printing a passing summary without running the typecheck, because `CLAUDE.md` only asked Claude to open pull requests and verify types. Leadership requires deterministic controls that keep human engineers accountable for every merged change, ensure builds and tests actually run, and isolate unattended edits from `main`. Which workflow architecture enforces these controls?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run tasks in isolated worktrees on feature branches with CI tests, Stop hooks, and branch protection requiring human PR approval before merging to main."
+      },
+      {
+        "id": "b",
+        "text": "Add strict rules in CLAUDE.md requiring typecheck output, and run a fresh /code-review subagent to approve changes before the task merges to main."
+      },
+      {
+        "id": "c",
+        "text": "Run headless tasks in auto mode with a /goal condition for passing tests, relying on the background classifier to block unreviewed pushes to main."
+      },
+      {
+        "id": "d",
+        "text": "Cap unattended runs with --max-turns and --max-budget-usd, using a prompt hook to verify test summaries and CLAUDE.md rules to require feature-branch PRs."
+      }
+    ],
+    "correct": ["a"],
+    "explanation": "Deterministic harness and repository controls enforce requirements regardless of what the model decides. Running unattended tasks in isolated worktrees on feature branches separates edits from main, Stop hooks and CI deterministically verify builds and tests instead of trusting a model summary, and non-bypassable branch protection ensures a human engineer reviews and approves every pull request before merge.",
+    "distractorNotes": {
+      "b": "CLAUDE.md instructions and /code-review are non-deterministic model steps; strengthening wording in CLAUDE.md does not guarantee execution, and an AI subagent review does not replace branch protection and human merge approval.",
+      "c": "Both auto mode's classifier and /goal rely on model judgment rather than deterministic enforcement; the classifier can err and does not substitute for branch protection, CI checks, and human merge sign-off.",
+      "d": "--max-turns and --max-budget-usd limit turn count and spend rather than verifying code correctness, prompt hooks are non-deterministic because another model decides, and CLAUDE.md PR rules are non-deterministic guidelines rather than enforced branch protection."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/best-practices",
+    "sourceNote": "Deterministic and non-deterministic instructions; Give Claude a check to run; Let Claude run without you",
+    "sourceCheckedAt": "2026-12-09"
   }
 ]

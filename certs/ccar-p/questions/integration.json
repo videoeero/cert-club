@@ -502,39 +502,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "integration",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An MCP host caches telemetry resources whose URIs stay fixed while contents change. Polling every five seconds wastes traffic. Under revision 2026-07-28, the host needs change-driven cache invalidation and a fresh read on updates. Which design fits?",
+    "stem": "An enterprise runs an internal billing integration on MCP revision 2026-07-28 serving 40 agent pods behind a layer-7 load balancer without sticky sessions. Ops forbids launching local subprocesses inside agent containers and requires gateway routing based on HTTP headers without JSON body parsing. Most calls return short JSON replies, while reconciliation jobs stream progress updates before the final result. Each agent needs the same standard tool interface without custom per-client SDK adapters. Which connection mechanism meets these deployment constraints?",
     "options": [
       {
         "id": "a",
-        "text": "Subscribe to resource-list changes and reread cached resources when the catalog changes."
+        "text": "Run MCP over stdio inside each agent pod, trading horizontal gateway routing for per-pod subprocess isolation and local stream framing."
       },
       {
         "id": "b",
-        "text": "Subscribe to watched URIs, invalidate cache on update notifications, and reread them."
+        "text": "Expose MCP over Streamable HTTP on a single POST endpoint, accepting stateless per-request HTTP handling to gain header-based routing and scoped SSE."
       },
       {
         "id": "c",
-        "text": "Subscribe to watched URIs and replace cached content directly from update notifications."
+        "text": "Replace MCP with a direct REST API client per agent, trading standard tool discovery for sticky load-balancer sessions across reconciliation jobs."
       },
       {
         "id": "d",
-        "text": "Subscribe to resource-list changes and keep cached content while each URI stays listed."
+        "text": "Route billing calls through an agent-to-agent handoff workflow, trading deterministic tool schemas for stateful cross-pod session affinity on the gateway."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Resource subscriptions identify watched URIs through notifications.resourceSubscriptions in a subscriptions/listen request. A server advertising resource subscriptions sends notifications/resources/updated when watched content changes. The notification identifies the resource; the documented flow then reads updated contents with resources/read. Resource-list notifications instead concern changes to the catalog, which can remain unchanged while telemetry values change.",
+    "explanation": "In MCP revision 2026-07-28, Streamable HTTP operates as an independent multi-client process exposing a single HTTP endpoint that accepts POST requests without protocol-level sessions. Each request receives either a single JSON object or a request-scoped SSE stream carrying progress notifications followed by the final response. The transport also mirrors selected protocol metadata into HTTP headers such as MCP-Protocol-Version so load balancers and gateways can route and inspect requests without parsing JSON bodies.",
     "distractorNotes": {
-      "a": "A catalog notification does not track content changes to an existing resource with the same URI.",
-      "c": "The update notification identifies the changed URI rather than carrying replacement resource contents.",
-      "d": "Stable resource identity does not establish content freshness; the watched telemetry can change without catalog additions or removals."
+      "a": "The stdio transport launches a client-owned subprocess over standard streams, violating the ban on local subprocesses inside agent containers and providing no HTTP header routing.",
+      "c": "A direct REST client drops the standard MCP tool interface shared across agents, and requiring sticky sessions conflicts with the non-sticky load-balancer constraint.",
+      "d": "An agent-to-agent handoff omits the shared MCP tool contract and depends on stateful session affinity that the layer-7 load balancer does not provide."
     },
-    "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/server/resources",
-    "sourceNote": "Resources / Subscriptions (subscriptions/listen and notifications/resources/updated)",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
+    "sourceNote": "Streamable HTTP (2026-07-28) — stateless POST endpoint, request-scoped SSE, and HTTP header metadata mirroring",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "connection-mechanism-selection"
   },
   {
@@ -543,39 +543,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "integration",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An MCP server receives a valid call to a known customer-lookup tool, but the CRM cannot find the customer ID. The contract treats this as a tool failure, and the model should retry without reconnecting. Which error boundary fits?",
+    "stem": "During a peak launch, traces from a streaming Messages API gateway show three failure patterns: HTTP 429 responses carrying enforced_spend_limit_reached with no retry-after header that exhaust five retry attempts, HTTP 529 overloaded_error bursts across all workspaces, and SSE error events arriving after HTTP 200 headers that terminate without SDK retries. The gateway currently applies one uniform retry loop to every 429 and 5xx response. Which production reliability control addresses these trace findings?",
     "options": [
       {
         "id": "a",
-        "text": "Return a top-level JSON-RPC request error, matching how an unknown MCP tool is reported."
+        "text": "Raise SDK max_retries to cover mid-stream SSE error events and spend-cap 429s, accepting longer tail latency during temporary overload bursts."
       },
       {
         "id": "b",
-        "text": "Return a transport failure so the client's reconnection policy retries after reconnecting."
+        "text": "Treat 429 and 529 errors identically with fixed backoff and honor x-should-retry on mid-stream events, accepting slower recovery during spikes."
       },
       {
         "id": "c",
-        "text": "Return a successful tool result with an empty customer object and leave failure unset."
+        "text": "Fail over immediately on any 429 without inspecting error_code and disable backoff on 529 responses, accepting higher request volume on retries."
       },
       {
         "id": "d",
-        "text": "Return a JSON-RPC result with isError: true and details so the model can recover."
+        "text": "Fail fast on spend-cap 429 error codes, back off or reroute on 529 overload, and add application-level recovery for mid-stream SSE errors."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "MCP distinguishes request/protocol problems, such as an unknown tool, from execution problems such as external API and business-logic failures. Here the MCP call was valid and the failure occurred during execution, so the server reports it inside a tool result with isError: true. Clients should provide execution errors to the model for recovery. A JSON-RPC error does not inherently mean that a transport must crash or disconnect.",
+    "explanation": "The Claude API errors documentation separates monthly spend-cap 429 responses (identified on the Messages API by error.details.error_code set to enforced_spend_limit_reached and no retry-after header) from transient rate limits and HTTP 529 overloaded_error spikes. Spend-cap 429s keep failing until access resumes, so retrying wastes attempts, whereas 529 signals temporary API-wide overload suited to backoff or fallback routing. Mid-stream SSE error events arrive after HTTP 200 and are not retried by the SDK, requiring application-level handling.",
     "distractorNotes": {
-      "a": "The request named a known tool and was well formed; classifying its business failure as a request-structure error uses the wrong boundary.",
-      "b": "Reconnecting addresses transport availability, not the supplied identifier that caused this lookup failure.",
-      "c": "The stated contract classifies a missing customer as failure, so an empty success object hides information needed for correction."
+      "a": "Raising max_retries neither retries mid-stream SSE error events nor resolves an enforced monthly spend cap that keeps failing until access resumes.",
+      "b": "Treating spend-cap 429s like transient 529 overload wastes retries, and x-should-retry is an HTTP response header rather than a mid-stream SSE retry mechanism.",
+      "c": "Ignoring error_code conflates transient throttling with an organization spend-cap block, and removing backoff on 529 overload amplifies traffic during temporary platform congestion."
     },
-    "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
-    "sourceNote": "Tools / Error Handling (Protocol Errors vs Tool Execution Errors)",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
+    "sourceNote": "HTTP errors, Retries, and Error codes — spend-cap 429, 529 overloaded_error, and mid-stream SSE errors",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "production-reliability-controls"
   },
   {
@@ -1084,5 +1084,128 @@
     "sourceNote": "Types of limits; Setting lower limits for Workspaces; organization-wide limits remain applicable",
     "sourceCheckedAt": "2026-09-25",
     "subdomain": "production-reliability-controls"
+  },
+  {
+    "id": "ccar-p-integration-033",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "integration",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An Agent SDK release-automation workflow runs in acceptEdits mode with allowedTools set to Bash(git *) and mcp__deploy__promote, plus a canUseTool callback meant to enforce change-window approval on promotions and block writes under /secrets. Audit logs show production mcp__deploy__promote calls and /secrets file edits executed without invoking canUseTool, and a Write(/secrets/**) deny rule never fired. Which permission redesign enforces both boundaries while preserving auto-approved edits elsewhere in the workspace?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep canUseTool for both checks and add Write(//secrets/**) to disallowedTools, accepting manual approval prompts for routine workspace file edits."
+      },
+      {
+        "id": "b",
+        "text": "Move approval enforcement to a PreToolUse hook or remove the allow rule, and deny Edit(//secrets/**), accepting hook maintenance for enforced checks."
+      },
+      {
+        "id": "c",
+        "text": "Switch to bypassPermissions mode with allowedTools restricted to workspace files, accepting broader read access to keep canUseTool active for promotions."
+      },
+      {
+        "id": "d",
+        "text": "Add a PreToolUse hook that returns allow for valid change windows, accepting that hook approval bypasses any downstream ask or deny rules."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "In the Agent SDK permission flow, calls auto-approved by acceptEdits or an allowedTools entry skip the canUseTool callback entirely. Moving enforcement into a PreToolUse hook (which runs first even for auto-approved calls) or removing the promotion allow rule ensures promotions are checked. For file writes, Edit(path) rules govern all built-in file-writing tools including Write and NotebookEdit, with // denoting an absolute path (Edit(//secrets/**)), whereas Write(path) rules match no call.",
+    "distractorNotes": {
+      "a": "Write(path) deny rules match no tool call in Claude Code, and keeping mcp__deploy__promote in allowedTools still bypasses the canUseTool callback.",
+      "c": "allowedTools pre-approves listed tools rather than constraining bypassPermissions mode, which auto-approves unlisted tools and still skips canUseTool for promotions.",
+      "d": "A PreToolUse hook returning allow does not skip downstream deny or ask rules, and this design leaves the broken Write(/secrets/**) deny rule unresolved."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/permissions",
+    "sourceNote": "How permissions are evaluated, Allow and deny rules, and Path patterns — PreToolUse precedence and Edit(//path)",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "least-privilege-tool-configuration"
+  },
+  {
+    "id": "ccar-p-integration-034",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "integration",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A Messages API agent uses the SDK tool runner to execute local database tools alongside Anthropic's server-side web_search tool. Engineering enabled Anthropic SDK OpenTelemetry tracing in metadata_only mode. Traces show outer anthropic.messages.create client spans and anthropic.custom_tool_use spans for database queries, but a 14-second request appears as one opaque client span with no breakdown of server-side web_search latency or individual model runs. Which instrumentation change closes this observability gap without double-counting tokens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch SDK tracing from metadata_only to content mode, accepting larger payload exports so server-side tool spans appear inside SDK traces."
+      },
+      {
+        "id": "b",
+        "text": "Replace SDK tracing with Console API tracing alone, accepting the loss of anthropic.custom_tool_use spans to capture server-side tool and model runs."
+      },
+      {
+        "id": "c",
+        "text": "Enable Console API tracing alongside SDK tracing and sum tokens from one span source per request, accepting admin setup to unify both sides."
+      },
+      {
+        "id": "d",
+        "text": "Enable both SDK and Console API tracing and sum token attributes across every anthropic.messages.create span, accepting higher trace storage volume."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "SDK tracing emits client request spans and anthropic.custom_tool_use spans for tool-runner tools, but does not emit spans for server tools run by the API or individual model runs within a request. API tracing configured in the Claude Console adds those server-side spans and nests them under the SDK client spans in one trace. Because both SDK and API spans carry token usage for the same request, summing tokens from one source per request (the API spans when both exist) prevents double-counting.",
+    "distractorNotes": {
+      "a": "Content mode controls whether prompts and responses are attached to existing spans; it does not emit API-side server tool or per-model-run spans.",
+      "b": "API tracing alone omits client-side tool-runner spans, creating a blind spot for the local database tool latency that SDK tracing already captures.",
+      "d": "Both the SDK client span and the API server span record token usage for the same anthropic.messages.create request, so summing across all of them double-counts tokens."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
+    "sourceNote": "OpenTelemetry tracing for the Claude API — SDK vs API tracing coverage, example traces, and Counting tokens",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "instrumentation-and-monitoring-gaps"
+  },
+  {
+    "id": "ccar-p-integration-035",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "integration",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A document-operations agent handles 18 specialized workflows—such as tax forms, contract redlines, and invoice validation—each backed by detailed schemas and Python validators totaling 140,000 tokens. Each user request uses one or two workflows, and the platform does not require zero data retention. Putting every workflow and validator script into the system prompt blows the per-request token budget, while dynamically swapping system-prompt sections per request breaks prefix caching. Which architecture satisfies both token-budget and cache-stability constraints?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep a monolithic system prompt containing the 18 workflows and validator scripts, accepting full context consumption to preserve a static cached prefix."
+      },
+      {
+        "id": "b",
+        "text": "Package workflows as Agent Skills with static startup metadata, loading SKILL.md, references, and script outputs on demand, accepting extra bash turns."
+      },
+      {
+        "id": "c",
+        "text": "Rewrite the system prompt before each request with only the predicted workflow instructions and scripts, accepting cache misses to keep tokens low."
+      },
+      {
+        "id": "d",
+        "text": "Embed the validation scripts directly inside SKILL.md Level 2 instructions so code loads alongside guidance on trigger, accepting higher token cost."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Agent Skills use filesystem-based progressive disclosure: Level 1 metadata (name and description, roughly 100 tokens per Skill) stays fixed in the system prompt at startup, preserving prefix cache stability across requests. When a request matches a Skill, Claude reads Level 2 SKILL.md instructions and any needed Level 3 reference files via bash, and runs bundled validator scripts through bash so only script output enters context rather than the script source code.",
+    "distractorNotes": {
+      "a": "Loading all 18 workflows and validator scripts upfront violates the per-request token-budget constraint even when the prefix is cached.",
+      "c": "Mutating the system prompt per request invalidates the cached prefix, violating the cache-stability constraint.",
+      "d": "Inlining validator scripts inside SKILL.md pulls script source code into context whenever a Skill triggers, forfeiting the Level 3 script-execution token savings."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+    "sourceNote": "Agent Skills — How Skills work (Level 1 metadata, Level 2 SKILL.md, Level 3 resources and scripts)",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "progressive-discovery-vs-monolithic"
   }
 ]

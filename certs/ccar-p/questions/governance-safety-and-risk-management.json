@@ -7,37 +7,37 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A healthcare provider has HIPAA-readiness arrangements for the first-party Claude API. Counsel now requires that eligible prompts and responses not be stored at rest after the response returns, subject to documented legal and trust-and-safety exceptions. Which additional deployment decision meets this requirement?",
+    "stem": "A regulated enterprise uses the first-party Claude API and must ensure eligible prompts and responses are not stored at rest after inference returns, subject to documented legal and safety exceptions. One analytics team also needs a Covered Model that requires 30-day retention, while other teams must stay non-retaining. An audit shows the Default Workspace handles mixed traffic and no request filter blocks stateful features. Which architecture meets these data-handling obligations?",
     "options": [
       {
         "id": "a",
-        "text": "Rely on the HIPAA-enabled organization and its BAA lifecycle safeguards for post-response non-retention."
+        "text": "Enable 30-day retention on the Default Workspace for the Covered Model while keeping Legacy ZDR active on the rest of that workspace."
       },
       {
         "id": "b",
-        "text": "Verify organization ZDR enablement, use eligible models and features, and avoid workspace retention overrides."
+        "text": "Verify org Legacy ZDR, isolate the Covered Model in a separate 30-day workspace, and block non-ZDR features in app middleware."
       },
       {
         "id": "c",
-        "text": "Attach a customer-managed encryption key before sending requests to satisfy non-retention via ciphertext."
+        "text": "Enable org Legacy ZDR and rely on the API to reject requests to stateful features with a 400 error before storing data."
       },
       {
         "id": "d",
-        "text": "Restrict workspace storage and inference to the US as proof that content is not retained after responses."
+        "text": "Rely on HIPAA readiness across the shared organization to enforce immediate post-response deletion for both the standard and Covered Model workloads."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "ZDR addresses post-response storage of eligible prompts and responses. Enablement is per organization, eligibility depends on the model and features, and a workspace retention override can change the applicable handling. HIPAA readiness provides broader lifecycle safeguards rather than requiring immediate deletion. The documented legal and trust-and-safety retention exceptions still apply; ZDR is not an unconditional promise that no data can ever be retained.",
+    "explanation": "Legacy ZDR is enabled per organization and prevents post-response storage of eligible prompts and responses, subject to documented legal and trust-and-safety exceptions. Because Covered Models require 30-day retention and the Default Workspace follows the organization setting, the analytics workload must run in a separate workspace with a 30-day retention override while other workspaces retain Legacy ZDR. Under Legacy ZDR, the API does not automatically block stateful features marked ineligible, so application middleware must prevent accidental use of non-ZDR features.",
     "distractorNotes": {
-      "a": "HIPAA readiness and ZDR address different requirements. A signed BAA and HIPAA safeguards do not themselves establish post-response non-retention.",
-      "c": "The CMEK documentation describes encryption of data stored at rest, not elimination of that storage. Key ownership addresses a different control objective.",
-      "d": "The data-residency documentation separates storage and inference geography. Geographic restrictions do not establish a retention duration."
+      "a": "The Default Workspace follows the organization's retention setting; isolating a 30-day Covered Model override requires a separate workspace so other workloads keep Legacy ZDR.",
+      "c": "Automatic 400 rejection of ineligible features is documented for HIPAA readiness, not Legacy ZDR; under Legacy ZDR, calling an ineligible feature steps outside the arrangement.",
+      "d": "HIPAA readiness applies lifecycle safeguards rather than immediate post-response deletion and does not remove the 30-day retention requirement for Covered Models."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
-    "sourceNote": "Zero data retention; HIPAA readiness; feature eligibility; retention regardless of arrangement",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceNote": "Legacy ZDR; workspace 30-day override for Covered Models; feature eligibility enforcement",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "architectural-controls-for-compliance"
   },
   {
@@ -381,37 +381,37 @@
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "Counsel approves deleting selected chats and retiring a shared Claude Enterprise project, while keeping unrelated chats in that project. The compliance integration has read and delete permissions, and an admin can move chats in claude.ai. Which plan respects both project dependency rules and authorized scope?",
+    "stem": "An enterprise compliance pipeline automates erasure of Claude Enterprise chats that used code execution and created code artifacts and assistant-generated files. Security mandates separate credentials for read-only eDiscovery versus hard deletion, and legal requires that no orphaned code artifacts or file copies survive an erasure job. Which erasure control architecture satisfies these requirements?",
     "options": [
       {
         "id": "a",
-        "text": "Delete the shared project first, then review remaining chats after project deletion separates them."
+        "text": "Authenticate with an Admin API key to delete chats first, then query chat messages afterward to sweep remaining generated files and code artifacts."
       },
       {
         "id": "b",
-        "text": "List and delete all attached chats under the retired project, then delete the project."
+        "text": "Call Delete file on uploaded files and issue Delete chat under read:compliance_user_data to cascade erasure to code-execution copies and code artifacts."
       },
       {
         "id": "c",
-        "text": "Delete selected chats and project documents, then delete the project while leaving unrelated retained chats attached."
+        "text": "Delete target chats immediately with a Compliance Access Key, then rely on the platform recovery window to inventory any surviving files before purge."
       },
       {
         "id": "d",
-        "text": "List attached chats, delete authorized ones, move retained ones out in claude.ai, then delete the project."
+        "text": "Use a separate delete:compliance_user_data key, record claude_file_ IDs before deleting chats, and delete collected files and code artifacts."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "A project cannot be deleted while chats remain attached. The documented resolution is to delete those chats or move them out from claude.ai, then retry project deletion. Because successful deletes are permanent and immediate, this scenario requires deleting the approved subset and detaching the retained remainder, not widening the erasure scope to satisfy the dependency.",
+    "explanation": "Compliance API deletion requires a Compliance Access Key with the separate delete:compliance_user_data scope, preserving least privilege from read-only exports. Deleting a chat removes its messages and code-execution file copies, but does not delete code artifacts and leaves no endpoint to list remaining assistant-generated files afterward. Collecting claude_file_ IDs from Get chat messages before deleting the chat, then deleting the chat, collected files, and code artifacts explicitly, prevents orphaned records.",
     "distractorNotes": {
-      "a": "Project deletion is blocked while chats remain attached; it does not automatically make the retention decision for each conversation.",
-      "b": "Deleting attached chats satisfies the mechanical prerequisite but violates the explicitly limited authorization and preservation requirement.",
-      "c": "Deleting project documents does not resolve the remaining chat attachments. The retained chats must be moved out before project deletion."
+      "a": "Admin API keys return 403 Forbidden on Compliance content endpoints, and Get chat messages does not return file IDs after a chat is deleted.",
+      "b": "Deletion requires delete:compliance_user_data rather than the read scope, Delete file does not remove code-execution copies, and Delete chat does not remove code artifacts.",
+      "c": "Every successful Compliance API delete is permanent and immediate with no recovery window, so metadata cannot be recovered after deletion."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/compliance-content-data",
-    "sourceNote": "Delete content; detach chats before deleting a project",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceNote": "Delete content; separate delete scope; content that remains after a delete",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "architectural-controls-for-compliance"
   },
   {
@@ -582,5 +582,384 @@
     "sourceNote": "ZDR scope exclusions: CORS; Feature-specific data retention: prompt caching and batch processing",
     "sourceCheckedAt": "2026-09-25",
     "subdomain": "architectural-controls-for-compliance"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-022",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An enterprise operates a customer-support service on the Claude Platform API alongside internal staff using Claude Enterprise. Policy requires redacting customer PII before prompts reach Claude on the support API, and blocking unredacted regulated text before inference on Enterprise chats, including users who upload document screenshots. A proposal routes both workloads through Enterprise Inference hooks to scrub PII inline. Which guardrail placement satisfies these requirements?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deploy Enterprise Inference hooks in enforcing mode to redact PII inline across both Enterprise chats and Claude Platform API requests."
+      },
+      {
+        "id": "b",
+        "text": "Run Enterprise Inference hooks in shadow mode to inspect extracted text and raw screenshot bytes before inference without disrupting users."
+      },
+      {
+        "id": "c",
+        "text": "Poll the Compliance API to scrub PII from completed Enterprise chats and Platform API transcripts after responses return to callers."
+      },
+      {
+        "id": "d",
+        "text": "Redact PII in the support API gateway before Messages, use Enterprise hooks for text allow/deny, and gate screenshots separately."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Inference hooks apply to Claude Enterprise surfaces and leave Claude Platform API organizations out of scope. Hook verdicts are strictly allow or deny—rewriting or redacting prompts is not supported—and prompt frames omit raw image bytes, so image-only screenshots are not inspected by prompt checks. Placing PII redaction in the support application's gateway, enforcing allow/deny hooks on Enterprise text, and adding a separate control for image-only uploads matches each surface's documented boundary.",
+    "distractorNotes": {
+      "a": "Inference hooks do not support prompt rewriting or redaction, and Claude Platform API traffic is explicitly out of scope for Enterprise Inference hooks.",
+      "b": "Shadow mode observes without blocking inference, and prompt frames never include raw image bytes, leaving screenshot uploads uninspected.",
+      "c": "The Compliance API operates after the fact on Enterprise content only; it does not prevent PII from reaching inference or cover Platform API traffic."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/inference-hooks",
+    "sourceNote": "Inference hooks — allow/deny only, no redaction, no raw image bytes, Platform API out of scope",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "guardrail-placement"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-023",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A B2B SaaS platform serves multiple enterprise tenants on the Claude API, where each tenant uploads Files, runs Message Batches, and reuses cached prefixes. Security requires hard isolation of stored API resources and prompt caches between tenants, plus blast-radius limits so one noisy tenant cannot exhaust the organization's throughput or monthly budget. The team wants enforcement at the platform layer rather than relying solely on application headers. Which TWO architectural controls satisfy these requirements? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run all tenants in the default workspace and tag each request's system prompt with a tenant identifier to separate Files and caches."
+      },
+      {
+        "id": "b",
+        "text": "Provision a dedicated workspace per tenant with workspace-scoped Developer API keys to isolate Files, Message Batches, Skills, and prompt caches."
+      },
+      {
+        "id": "c",
+        "text": "Share one organization-scoped API key across tenant workers and inspect the anthropic-workspace-id response header to block cross-tenant access."
+      },
+      {
+        "id": "d",
+        "text": "Configure per-workspace spend limits and per-workspace rate limits to cap each tenant below the organization's overall ceiling."
+      },
+      {
+        "id": "e",
+        "text": "Host all tenants in one Google Cloud Anthropic-managed project with separate workspaces, relying on project IAM roles to block cross-workspace reads."
+      }
+    ],
+    "correct": [
+      "b",
+      "d"
+    ],
+    "explanation": "On the Claude API, Files, Message Batches, Skills, and prompt caches are isolated per workspace, and workspace-scoped Developer API keys restrict requests to a single workspace. Setting per-workspace spend limits and rate limits caps each tenant below the organization's limits so one tenant cannot consume the entire org budget or throughput. Prompt tags and post-call headers do not enforce resource isolation, and on Google Cloud (Anthropic managed) IAM roles apply to every workspace in a project.",
+    "distractorNotes": {
+      "a": "Putting tenants in the default workspace shares Files, Batches, and Skills across them; system-prompt tags do not create workspace resource boundaries.",
+      "c": "The anthropic-workspace-id response header reports which workspace handled a completed call; it does not prevent an organization-scoped key from targeting another workspace.",
+      "e": "On Claude Models on Google Cloud (Anthropic managed), IAM roles grant access across every workspace in the project, so separate projects are required for IAM isolation."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+    "sourceNote": "API keys and resource scoping; workspace spend and rate limits; Google Cloud IAM scope",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "guardrail-placement"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-024",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A platform team uploads a third-party Agent Skill through the Skills API (/v1/skills) for a production workflow. The Skill's instructions reference an external MCP server (crm:update_record) and fetch templates from a vendor URL. Security warns that adversarial directives inside bundled files or a changed external URL could redirect Claude into unauthorized MCP writes. The organization already has Enterprise Skill content scanning enabled for claude.ai. Which control plan addresses this injection surface?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Rely on Enterprise Skill content scanning and omit the Skill version parameter so API calls automatically pull vendor security fixes."
+      },
+      {
+        "id": "b",
+        "text": "Audit only SKILL.md metadata and depend on the Skills API container's lack of network access to block adversarial MCP writes."
+      },
+      {
+        "id": "c",
+        "text": "Audit bundled files and external URLs, pin a Skill version with checksums, and treat Skills API uploads as unscanned."
+      },
+      {
+        "id": "d",
+        "text": "Deploy the Skill unpinned in production after confirming the referenced MCP server passed Anthropic Directory listing review."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Enterprise Skill content scanning applies only to custom Skills uploaded in claude.ai and Cowork, not to Skills uploaded through the Skills API or Console. Because Skills can carry instruction manipulation, reference MCP tools that extend access beyond the Skill container, and fetch external URLs that may change, production API deployments require auditing every bundled file and dependency, pinning an explicit Skill version, and verifying checksums before promoting updates.",
+    "distractorNotes": {
+      "a": "Skill content scanning does not cover Skills API uploads, and omitting version causes production requests to execute newly uploaded versions immediately without review.",
+      "b": "Reviewing only YAML frontmatter misses adversarial instructions in bundled scripts or markdown, and MCP server references extend agent access beyond the Skill's container.",
+      "d": "Directory listing review is not a security audit of an MCP server, and running an unpinned Skill allows silent instruction changes in production."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise",
+    "sourceNote": "Skills risk tier assessment; review checklist; Skill content scanning limits; version pinning",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "prompt-injection-surface-and-controls"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-025",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An architect ranks four quota-exhaustion risks for a Build-tier production Claude API service: (1) a runaway agent loop crossing the organization's monthly spend cap, (2) a sudden launch spike triggering a ramp-limit 429, (3) an 80%-cache-hit workflow sending 8M cached input tokens per minute under a 5M ITPM limit, and (4) setting a high max_tokens ceiling on brief classification calls. Which risk poses the highest availability exposure, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The runaway loop crossing the monthly spend cap, because organization API access pauses until the next month with no retry-after recovery."
+      },
+      {
+        "id": "b",
+        "text": "The sudden launch spike hitting the ramp limit, because ramp-limit 429 responses pause organization access until the next billing cycle."
+      },
+      {
+        "id": "c",
+        "text": "The 8M cached-token workload, because cache_read_input_tokens consume ITPM quota at the same rate as uncached input tokens."
+      },
+      {
+        "id": "d",
+        "text": "The high max_tokens ceiling, because the API reserves the full max_tokens budget against OTPM before generating any response tokens."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Crossing the tier's monthly spend cap pauses organization-wide API usage until 00:00 UTC on the first day of the next month unless a higher tier is granted; requests return HTTP 429 with error_code enforced_spend_limit_reached and no retry-after header, so retries keep failing. Ramp limits are transient and rise with sustained usage, cache_read_input_tokens do not count toward ITPM rate limits, and max_tokens does not factor into OTPM calculations.",
+    "distractorNotes": {
+      "b": "Ramp limits throttle sharp usage increases temporarily and step upward as successful usage grows; they do not lock out the organization for the rest of the month.",
+      "c": "Under cache-aware ITPM, only input_tokens and cache_creation_input_tokens count toward the ITPM limit; cache_read_input_tokens are excluded.",
+      "d": "OTPM rate limits count only actual output tokens generated in real time; setting a higher max_tokens value has no rate-limit downside."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
+    "sourceNote": "Reaching your spend cap; cache-aware ITPM; OTPM and max_tokens; ramp limits",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "risk-assessment-and-ranking"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-026",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A security architect reviews four Claude Code enterprise configurations to rank third-party MCP supply-chain exposure: Team 1 deploys only deniedMcpServers for known-bad servers; Team 2 sets allowedMcpServers without allowManagedMcpServersOnly; Team 3 audits repository .mcp.json files in CI without managed MCP controls; Team 4 permits any Anthropic Directory connector without internal vetting. Which assessment correctly identifies the shared gap and selects the strongest enforcement control?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Team 4 has the lowest risk because Anthropic security-audits and manages every MCP server listed in the Anthropic Directory."
+      },
+      {
+        "id": "b",
+        "text": "Team 2 already enforces strict supply-chain control because user settings cannot broaden an organization's allowedMcpServers list."
+      },
+      {
+        "id": "c",
+        "text": "Team 3 closes third-party exposure because repository .mcp.json files are the sole mechanism for loading session MCP servers."
+      },
+      {
+        "id": "d",
+        "text": "All four leave unvetted servers reachable; enforce approved servers via managed-mcp.json or allowManagedMcpServersOnly."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Each of the four setups leaves unvetted third-party MCP servers reachable: denylists block only known-bad entries, allowedMcpServers without allowManagedMcpServersOnly is a soft allowlist that users can broaden, .mcp.json audits miss user-scoped configs and plugins, and Anthropic reviews Directory connectors against listing criteria without security-auditing or managing them. Deploying managed-mcp.json for exclusive control or pairing allowedMcpServers with allowManagedMcpServersOnly: true enforces an approved server set.",
+    "distractorNotes": {
+      "a": "Anthropic checks listing criteria before adding connectors to the Directory, but explicitly states it does not security-audit or manage any MCP server.",
+      "b": "Without allowManagedMcpServersOnly set to true, allowedMcpServers acts as a soft allowlist that users can expand in their own settings.",
+      "c": "Users can still connect servers via ~/.claude.json, plugins, and connectors outside the repository, so CI checks on .mcp.json do not bound session servers."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/managed-mcp",
+    "sourceNote": "Control MCP server access — managed-mcp.json, allowManagedMcpServersOnly, soft allowlists, Directory scope",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "risk-assessment-and-ranking"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-027",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An engineering team runs autonomous Claude Code agents on developer machines with sandbox.enabled set to true and assumes filesystem and network blast radius is fully bounded to the repo. A risk review finds four residual exposures: local MCP servers and command hooks run outside the Bash sandbox, default reads still reach ~/.ssh, blocked commands can request unsandboxed retries, and missing Linux bubblewrap falls back to unsandboxed execution. Which TWO controls directly reduce this blast-radius exposure? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch the sandbox to auto-allow mode so sandboxed shell commands run without prompts and cannot trigger unsandboxed retries."
+      },
+      {
+        "id": "b",
+        "text": "Add filesystem.denyRead entries to prevent the built-in Read tool and local MCP servers from reading host credential directories."
+      },
+      {
+        "id": "c",
+        "text": "Set allowUnsandboxedCommands to false and sandbox.failIfUnavailable to true so blocked commands and missing dependencies fail closed."
+      },
+      {
+        "id": "d",
+        "text": "Configure network.allowedDomains in the Bash sandbox to block WebFetch and local MCP servers from contacting unapproved hosts."
+      },
+      {
+        "id": "e",
+        "text": "Run the entire Claude Code process inside a container or virtual machine to place file tools, hooks, and local MCP servers behind one boundary."
+      }
+    ],
+    "correct": [
+      "c",
+      "e"
+    ],
+    "explanation": "The built-in Bash sandbox isolates shell commands, but built-in file/web tools, command hooks, local MCP servers, and mods run outside it. Setting allowUnsandboxedCommands to false closes the unsandboxed retry escape hatch, and sandbox.failIfUnavailable: true makes Claude Code exit at startup instead of running unsandboxed when dependencies are missing. Running the whole Claude Code process inside a container or VM places file tools, hooks, and local MCP servers behind a single isolation boundary.",
+    "distractorNotes": {
+      "a": "Auto-allow mode removes permission prompts for sandboxed commands; it does not disable unsandboxed retries or isolate processes that run outside the sandbox.",
+      "b": "The sandbox documentation explicitly notes that filesystem.denyRead does not stop the built-in Read tool, and local MCP servers run outside the Bash sandbox.",
+      "d": "The Bash sandbox's network.allowedDomains proxy does not govern WebFetch or local MCP servers, both of which execute outside the Bash sandbox."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/sandboxing",
+    "sourceNote": "What runs outside the sandbox; allowUnsandboxedCommands; failIfUnavailable; container/VM isolation",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "risk-assessment-and-ranking"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-028",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A loan-triage assistant flags legitimate self-employed applicants as high-risk at twice the rate of salaried applicants. Trace inspection confirms that retrieved applicant records are balanced across groups and the held-out evaluation suite represents both employment types equally with calibrated scoring. However, all four few-shot examples embedded as plain prose in the system prompt show salaried applicants approved and self-employed applicants rejected. Which bias source and mitigation match this failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Evaluation-design bias in the held-out suite; rebalance employment types in the benchmark before modifying the system prompt."
+      },
+      {
+        "id": "b",
+        "text": "Prompt-framing bias from skewed few-shot examples; supply 3–5 diverse examples covering edge cases inside XML examples tags."
+      },
+      {
+        "id": "c",
+        "text": "Retrieval-data bias in the document context; move applicant records to the end of the prompt after instructions and examples."
+      },
+      {
+        "id": "d",
+        "text": "Grader-design bias in triage scoring; replace rubric evaluation with exact-match checks to remove subjective scoring drift."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "When few-shot examples lack diversity and correlate one demographic or employment group with a single label, Claude picks up that unintended pattern from the prompt itself. Anthropic's prompting best practices recommend 3–5 relevant, diverse examples that cover edge cases and vary enough to prevent unintended pattern pickup, wrapped in <examples> tags to separate them from instructions. Because the retrieved records and held-out eval are already balanced, the defect sits in prompt framing.",
+    "distractorNotes": {
+      "a": "The held-out evaluation suite already represents both employment types equally and surfaced the disparity; changing the benchmark does not fix the skewed prompt.",
+      "c": "Retrieved records are balanced, and Anthropic's long-context guidance places documents near the top of the prompt above instructions rather than at the end.",
+      "d": "Changing the grader alters how outputs are measured, not why the model over-flags self-employed applicants when guided by skewed in-context examples."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    "sourceNote": "Use examples effectively — relevant, diverse edge-case examples in <examples> tags to avoid unintended patterns",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "bias-source-identification-and-mitigation"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-029",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "After three prompt-tuning iterations driven by an automated benchmark, a compliance assistant escalates 85% of routine employee questions to legal counsel, whereas human reviewers escalate only 12%. Reviewing traces shows neutral system instructions and accurate retrieved policy excerpts. Auditing the benchmark reveals 45 test cases where the agent should escalate and only 2 cases where it should answer directly. Which bias source explains the over-escalation, and what is the matching mitigation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Evaluation-design bias from a class-imbalanced suite; add negative cases so tuning balances overtriggering against undertriggering."
+      },
+      {
+        "id": "b",
+        "text": "Prompt-framing bias in the neutral instructions; rewrite the system prompt to discourage escalation while keeping the existing 47-case benchmark."
+      },
+      {
+        "id": "c",
+        "text": "Data-retrieval bias in the policy index; rerank knowledge-base chunks so routine policy answers appear ahead of escalation rules."
+      },
+      {
+        "id": "d",
+        "text": "Grader-flexibility bias in outcome checks; enforce a fixed sequence of tool calls so every escalation follows an identical path."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Anthropic's agent evaluation guidance warns that one-sided, class-imbalanced evals create one-sided optimization: testing almost exclusively when a behavior should trigger pushes the agent to trigger on nearly everything. Building balanced problem sets that cover both cases where escalation should occur and cases where the agent should answer directly lets prompt refinement balance overtriggering against undertriggering.",
+    "distractorNotes": {
+      "b": "Tuning the prompt against the same one-sided benchmark gives no reliable signal on when not to escalate and risks swinging blindly to undertriggering.",
+      "c": "Retrieved policy excerpts are already accurate; the over-escalation resulted from hill-climbing a class-imbalanced evaluation suite rather than missing context.",
+      "d": "Anthropic advises grading outcomes rather than rigid tool-call sequences, and path checks do not address the class-imbalanced task distribution."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Step 3: Build balanced problem sets — avoid class-imbalanced evals that cause one-sided optimization",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "bias-source-identification-and-mitigation"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-030",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A ticket-sentiment classifier scores 94% exact-match accuracy in pre-launch testing, but post-launch accuracy falls to 61% on regional customers who submit terse, sarcastic, or mixed-sentiment messages. Auditing the pipeline confirms the system prompt is clear and neutral, the case-normalized exact-match grader works as intended, and latency is unchanged. However, the 1,000-ticket benchmark was sampled solely from formal English enterprise accounts. Which bias source and mitigation address this drop?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Prompt-framing bias in the classifier instructions; add a stricter persona role while keeping the same 1,000 enterprise benchmark tickets."
+      },
+      {
+        "id": "b",
+        "text": "Grader-rigidity bias in exact-match scoring; replace exact-match checks with an LLM judge over the same formal enterprise dataset."
+      },
+      {
+        "id": "c",
+        "text": "Latency-budget bias in production inference; relax the response-time SLA so the classifier can spend more tokens on formal tickets."
+      },
+      {
+        "id": "d",
+        "text": "Data-distribution bias in the benchmark; rebuild a held-out set mirroring real traffic and edge cases like sarcasm."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Anthropic's evaluation design guidance emphasizes building task-specific held-out test sets that mirror the real-world input distribution and explicitly include edge cases such as sarcasm, mixed sentiment, and ambiguous or noisy inputs. Because the prompt and deterministic grader are sound, the pre-launch score reflects a skewed data sample that omitted regional linguistic patterns; fixing the data distribution in the held-out suite is the matching mitigation.",
+    "distractorNotes": {
+      "a": "Adjusting persona wording without fixing the skewed benchmark cannot measure or validate performance on the missing regional edge cases.",
+      "b": "Exact-match scoring is unambiguous for fixed categorical labels; switching graders on the same unrepresentative dataset leaves the distribution gap untouched.",
+      "c": "The stem states latency is unchanged and the accuracy drop correlates with regional language patterns, not response-time constraints."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "sourceNote": "Eval design principles — mirror real-world task distribution, held-out test sets, sarcasm and mixed-sentiment edge cases",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "bias-source-identification-and-mitigation"
   }
 ]

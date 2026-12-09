@@ -586,37 +586,37 @@
     "domain": "claude-models-prompting-and-context-engineering",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A legal assistant generates narrative findings from plain-text agreements for human review. Reviewers need clickable links to cited passages, as prompted references sometimes invent locations. Integrity and legal accuracy are checked separately, and the team will not build a custom matching service. Which design fits?",
+    "stem": "A multi-turn financial advisory agent runs on Claude Opus 5.5 with prompt caching enabled across 20-turn sessions. Request traces show routine status confirmations trigger extended reasoning, pushing p95 latency over target, while portfolio rebalancing turns need deep reasoning to pass accuracy checks. Engineering must keep prompt cache reads intact across turns and avoid operating separate model endpoints. Toggling top-level `output_config.effort` between turns broke cache hits in staging. Which thinking-steering approach satisfies both latency and accuracy?",
     "options": [
       {
         "id": "a",
-        "text": "Require quote and character-offset fields in a JSON schema to establish where each finding came from."
+        "text": "Disable native thinking and prompt Claude to write step-by-step `<scratchpad>` reasoning on rebalancing turns, accepting extra output tokens."
       },
       {
         "id": "b",
-        "text": "Give source paragraphs stable IDs, add citation examples, and link the IDs returned by Claude."
+        "text": "Toggle top-level `output_config.effort` between `low` on confirmations and `high` on rebalancing turns, accepting periodic cache-write spikes."
       },
       {
         "id": "c",
-        "text": "Request verbatim quotes and build a search service to locate them and resolve repeated passages."
+        "text": "Keep one top-level effort level and steer individual turns with per-message prompting or per-message effort, accepting workload verification."
       },
       {
         "id": "d",
-        "text": "Enable native document citations, render their character locations, and keep human review of findings."
+        "text": "Add a global system-prompt rule telling Claude to answer directly when in doubt, accepting reduced reasoning depth on rebalancing turns."
       }
     ],
     "correct": [
-      "d"
+      "c"
     ],
-    "explanation": "Native document citations return structured references containing cited text, a document index, and source locations. Plain-text documents use character locations. This supplies source pointers for the review interface without a custom citation-matching layer. Valid pointers are not cryptographic document-integrity evidence or proof that a legal interpretation follows from the cited passage; those remain separate checks.",
+    "explanation": "Adaptive thinking evaluates each request independently, with top-level effort rendered into the prompt prefix. Changing top-level `output_config.effort` between turns can invalidate cached prefixes. To vary reasoning depth within one cached session on Claude Opus 5.5, keep a single top-level effort level and use per-message prompting or beta per-message effort changes, both of which leave earlier cache breakpoints intact. Because prompt-based steering changes model behavior, Anthropic recommends measuring thinking frequency, latency, and quality on a representative workload sample before shipping.",
     "distractorNotes": {
-      "a": "A schema can require an offset-shaped value, but it does not ground the generated value in a real source location.",
-      "b": "Identifiers and examples guide citation behavior, but the returned references still depend on prompt compliance rather than native source pointers.",
-      "c": "A custom quote-matching and disambiguation service could support verification, but the scenario explicitly rules out building that additional layer."
+      "a": "Claude Opus 5.5 keeps adaptive thinking always on and rejects `thinking: {\"type\": \"disabled\"}` with an HTTP 400 error, and a manual reasoning scratchpad conflicts with native thinking.",
+      "b": "Changing top-level `output_config.effort` between turns alters the rendered prompt prefix and invalidates earlier cache breakpoints, violating the requirement to preserve cache reads.",
+      "d": "Global system-prompt guidance shifts the thinking threshold across the entire conversation rather than targeting routine confirmations, risking degraded accuracy on complex rebalancing turns."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/citations",
-    "sourceNote": "How citations work / Valid citations / Plain text document character locations",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+    "sourceNote": "Steering how often Claude thinks / Per-message steering / Prompt caching / Verify steering on your workload",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "prompting-technique-selection"
   },
   {
@@ -671,39 +671,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "claude-models-prompting-and-context-engineering",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "During a refactor, Claude Code stops with an auto-compaction thrashing error. Compaction succeeds, but another full read of a generated bundle immediately refills the context. The engineer must keep the current plan and diff while still inspecting the bundle. Which recovery fixes both issues?",
+    "stem": "A long-running coding agent on Claude Opus 5.5 regularly exceeds 150,000 tokens over multi-hour sessions. Traces show users notice multi-second stalls whenever summarization runs synchronously inside an active turn. The team wants older turns summarized automatically without blocking active replies, while keeping the latest turns verbatim along with their preserved thinking blocks so Claude does not re-create prior reasoning or fail prefix checks. Which context-lifecycle strategy satisfies these constraints?",
     "options": [
       {
         "id": "a",
-        "text": "Run /clear, repeat the refactoring request, and have Claude read the full bundle again before rebuilding the plan."
+        "text": "Use threshold compaction with pause-after-compaction to reinsert recent turns verbatim, accepting synchronous summarization pauses at the trigger."
       },
       {
         "id": "b",
-        "text": "Run /compact focusing on the plan and diff, then read smaller bundle ranges or delegate large files to a subagent."
+        "text": "Run a custom client-side summarizer in the background and prepend its summary before recent turns, accepting higher orchestration code."
       },
       {
         "id": "c",
-        "text": "Run /compact focusing on the plan and diff before each retry, keeping full-bundle reads so every call has complete source."
+        "text": "Use server-side compaction on demand in the background while keeping recent turns verbatim, accepting the added compaction-loop code."
       },
       {
         "id": "d",
-        "text": "Add the generated directory to .gitignore to cut search noise, then repeat the full-bundle read in the same conversation."
+        "text": "Rewrite older tool results client-side into one-line extracts at task boundaries instead of compacting, accepting less historical detail."
       }
     ],
     "correct": [
-      "b"
+      "c"
     ],
-    "explanation": "The troubleshooting guide describes this loop as successful compaction followed by immediate refilling from a file or tool output. It recommends reading smaller ranges, compacting with a focus that drops the large output, or moving large-file work to a subagent. Combining focused compaction with a changed inspection strategy retains useful task state and avoids immediately recreating the problem. /clear is a documented fallback when the earlier conversation is no longer needed, which is not this scenario.",
+    "explanation": "Compaction on demand lets the application control when summarization occurs, run compaction in the background without pausing the conversation, keep recent turns word for word, and preserve thinking blocks in those kept turns under the documented preserved-thinking conditions. In exchange, the application implements a compaction loop that requests the summary block and swaps it in ahead of kept turns. Neither threshold compaction nor a client-side summarizer preserves thinking blocks on kept turns.",
     "distractorNotes": {
-      "a": "Clearing is appropriate when the prior conversation is dispensable. Here it discards needed conversational state, and the repeated whole-bundle read recreates the input pattern that caused thrashing.",
-      "c": "Focused compaction addresses the accumulated output, but repeating the same oversized read immediately refills the window. Recovery also needs a narrower read or separate exploration context.",
-      "d": "The guide recommends ignoring large build directories for broader performance and search issues. That does not reduce the explicit whole-file read identified here or compact the output already in context."
+      "a": "Compaction at a token threshold runs inside the request that reaches the trigger rather than in the background, and kept turns cannot retain their preserved thinking blocks.",
+      "b": "A client-side summarizer can run in the background and retain recent turns, but reinserted thinking blocks from kept turns fail the prefix check on preserved-thinking models.",
+      "d": "Rewriting earlier tool results client-side invalidates every subsequent thinking block in history on preserved-thinking models and can cause requests to fail prefix checks."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/troubleshooting",
-    "sourceNote": "Performance and stability; Auto-compaction stops with a thrashing error",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+    "sourceNote": "Choose how to compact / Compaction on demand / On-demand compaction options (background, keep recent turns, preserved thinking)",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "reasoning-effort-and-context-lifecycle"
   },
   {
@@ -910,5 +910,46 @@
     "sourceNote": "Tune effort; Re-run failures at higher effort; Set budgets and output caps",
     "sourceCheckedAt": "2026-09-25",
     "subdomain": "reasoning-effort-and-context-lifecycle"
+  },
+  {
+    "id": "ccar-p-claude-models-prompting-and-context-engineering-023",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "claude-models-prompting-and-context-engineering",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An automated code-migration pipeline runs deterministic unit tests after each pull-request attempt, with prompt caching already enabled. Staging traces show Claude Sonnet 5.5 at `high` effort passes 84% of migrations with fast per-token latency, whereas Claude Opus 5.5 at `low` effort passes 85% and at `medium` effort passes 92% despite higher per-token pricing. Failed attempts bill full tokens, trigger retries, and delay merges. Finance caps spend per merged PR. How should the team choose its tier and effort setup?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compare tiers by cost per completed task across the hardest tail, testing low-effort runs with verifier-gated higher-effort retries."
+      },
+      {
+        "id": "b",
+        "text": "Deploy the cheapest per-token tier at default effort across every pull request, accepting extra retry cycles to keep unit token rates low."
+      },
+      {
+        "id": "c",
+        "text": "Route migrations directly to Claude Fable 5.2 at `max` effort to minimize retries, assuming higher first-pass accuracy will cut total spend."
+      },
+      {
+        "id": "d",
+        "text": "Pick the tier with the lowest median-case cost per pull request, excluding the hardest tenth of migrations as unrepresentative outliers."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Anthropic recommends comparing models on cost per completed task rather than per token, because failed runs bill their tokens plus retries and downstream delay. Evaluation should focus on the workload tail — the hardest tenth of tasks — where spend and failures concentrate. Because the pipeline has a deterministic unit-test verifier, running at `low` effort and re-running failures at higher effort is also a documented cost-intelligence lever to measure against single-pass tier options on the team's own workload.",
+    "distractorNotes": {
+      "b": "Per-token pricing ignores completion rate and retry spend; a higher-tier model that finishes in fewer failed attempts can cost less per completed task.",
+      "c": "Jumping straight to the frontier model at `max` effort assumes fewer retries will offset much higher per-task cost, skipping measurement of whether lower tiers or effort levels already solve tasks for less.",
+      "d": "Median-case cost hides the hardest tenth of tasks, which drive retry bills and a disproportionate share of total spend."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+    "sourceNote": "Compare models on cost per task / Price the tail of your workload / Re-run failures at higher effort",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "model-tier-selection"
   }
 ]

@@ -39,14 +39,14 @@ single-select and multi-select.
 
 | Domain                                             | Slug                                                 |   Weight | 2× (140) | Bank | Delta |
 | -------------------------------------------------- | ---------------------------------------------------- | -------: | -------: | ---: | ----: |
-| Solution Design and Architecture                   | `solution-design-and-architecture`                   |      18% |       25 |   23 |    -2 |
-| Claude Models, Prompting, and Context Engineering  | `claude-models-prompting-and-context-engineering`    |      13% |       18 |   22 |    +4 |
-| Integration                                        | `integration`                                        |      21% |       29 |   26 |    -3 |
-| Evaluation, Testing, and Optimization              | `evaluation-testing-and-optimization`                |      17% |       24 |   23 |    -1 |
-| Governance, Safety, and Risk Management            | `governance-safety-and-risk-management`              |      16% |       23 |   14 |    -9 |
-| Stakeholder Communication and Lifecycle Management | `stakeholder-communication-and-lifecycle-management` |       7% |       10 |    3 |    -7 |
-| Developer Productivity and Operational Enablement  | `developer-productivity-and-operational-enablement`  |       8% |       11 |    8 |    -3 |
-| **Total**                                          |                                                      | **100%** |  **140** | **119** | **-25 / +4** |
+| Solution Design and Architecture                   | `solution-design-and-architecture`                   |      18% |       25 |   25 |     0 |
+| Claude Models, Prompting, and Context Engineering  | `claude-models-prompting-and-context-engineering`    |      13% |       18 |   23 |    +5 |
+| Integration                                        | `integration`                                        |      21% |       29 |   29 |     0 |
+| Evaluation, Testing, and Optimization              | `evaluation-testing-and-optimization`                |      17% |       24 |   26 |    +2 |
+| Governance, Safety, and Risk Management            | `governance-safety-and-risk-management`              |      16% |       23 |   23 |     0 |
+| Stakeholder Communication and Lifecycle Management | `stakeholder-communication-and-lifecycle-management` |       7% |       10 |   10 |     0 |
+| Developer Productivity and Operational Enablement  | `developer-productivity-and-operational-enablement`  |       8% |       11 |   11 |     0 |
+| **Total**                                          |                                                      | **100%** |  **140** | **147** |  **+7** |
 
 ## Composition and coverage audit
 
@@ -250,4 +250,19 @@ single-select samples (parameters only, per the calibration firewall):
 | `ccar-p-stakeholder-communication-and-lifecycle-management-016` | `ccar-p-evaluation-testing-and-optimization-025` | `deriving-evaluations-from-business-processes` |
 | `ccar-p-stakeholder-communication-and-lifecycle-management-017` | `ccar-p-integration-032` | `production-reliability-controls` |
 | `ccar-p-stakeholder-communication-and-lifecycle-management-018` | `ccar-p-evaluation-testing-and-optimization-026` | `deriving-evaluations-from-business-processes` |
+
+- **2026-12-09 — Phase 4 rewrites, expansion, and cold evaluation**: Executed
+  all 8 planned rewrites + HIPAA-framing update (`gov-001`) + 28 new items
+  across all 7 domains (`sda +2`, `models +1`, `integration +3`, `eval +3`,
+  `gov +9`, `stakeholder +7`, `devprod +3`), lifting the bank from 119 to
+  **147 items** with all 39 v1.1 skills at ≥ 2 items. Independent fresh
+  per-domain evaluators cold-solved all 37 `draft` items against live cited
+  docs (HTTP 200 across all URLs): 30 confirmed as written, 7 distractor/stem
+  refinements (`sda-028/-029`, `models-023`, `gov-011`, `stake-006`,
+  `devprod-012/-014`), 0 miskeys, 0 demotions. All **147/147 items are
+  `reviewed`**. Metrics: 131 single-select (35 A / 34 B / 32 C / 30 D, max
+  26.7%), 16 select-TWO; length delta mean -1.55 chars (median -2.33);
+  longest-is-key 24/131 (18.3%); eliminate-absolutes 25.5% (uniquely solves
+  0/131); 64 distinct source pages; all three bias guards PASS. Seven surplus
+  trims (`models -5`, `eval -2`) are deferred to Phase 6.
 

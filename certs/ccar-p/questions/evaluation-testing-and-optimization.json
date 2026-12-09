@@ -258,37 +258,37 @@
     "domain": "evaluation-testing-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An architect is deploying a major prompt overhaul for a high-traffic support agent. Offline evals on historical data show a 5% accuracy gain, and leadership wants proof that real user outcomes improve before declaring success. Which evaluation sequence matches Anthropic's lifecycle guidance?",
+    "stem": "A team is comparing two system prompts for a support agent on 40 customer tasks. In a quick check, one prompt scored 34/40 and the other 31/40 on single runs using different task subsets, a shared staging database, and a judge rubric edited mid-test. Leadership wants to know whether the new prompt truly improves accuracy by at least 5% before investing in rollout. Which experimental design best separates the prompt effect from run-to-run noise?",
     "options": [
       {
         "id": "a",
-        "text": "Treat the offline gain as sufficient proof, relying on reproducible automated evals run at scale on every commit."
+        "text": "Expand to 400 tasks and run one trial per prompt in the shared staging database, relying on higher task volume to average out environment flakiness."
       },
       {
         "id": "b",
-        "text": "Gate the change on CI automated evals, validate with live A/B testing, and monitor production post-launch for drift."
+        "text": "Keep the separate 40-task subsets and run ten trials per case on each prompt, refining the judge rubric whenever unexpected edge cases appear."
       },
       {
         "id": "c",
-        "text": "Skip automated evals and go straight to live A/B testing to measure real user retention and task completion."
+        "text": "Run both prompts once on the same 40 tasks in clean isolated environments with a fixed judge, treating environment isolation as sufficient to remove run variance."
       },
       {
         "id": "d",
-        "text": "Replace automated evals with manual transcript review to catch subtle quality issues that automated checks miss."
+        "text": "Run both prompts across multiple isolated trials on the same paired task set with one fixed judge, accepting higher eval cost for cleaner attribution."
       }
     ],
     "correct": [
-      "b"
+      "d"
     ],
-    "explanation": "Anthropic positions automated evaluations as a first line of defense before launch and in CI/CD, A/B testing as validation of significant changes once traffic suffices, and production monitoring as detection of drift and unexpected real-world failures. Combining these methods supplies complementary evidence: an offline improvement alone does not establish better live user outcomes, and a live experiment does not replace a predeployment regression gate.",
+    "explanation": "Anthropic notes that agent behavior varies between runs, so multiple trials per task are needed for consistent results, and each trial should be isolated in a clean environment so shared state does not introduce correlated failures. Comparing both prompts on the same paired task set under one fixed, calibrated judge holds task difficulty and scoring criteria constant while multi-trial execution separates the prompt's true effect from sampling and multi-turn variance.",
     "distractorNotes": {
-      "a": "Automated evaluations can create false confidence when they do not match real usage patterns. The historical gain is useful evidence, but insufficient to establish the requested live-outcome improvement.",
-      "c": "A/B testing measures real user outcomes but requires sufficient traffic and a deployed change. Dropping the CI gate removes the earlier defense against known regressions.",
-      "d": "Manual transcript review is an ongoing practice that builds intuition for failure modes, but the post records that it is time-intensive, does not scale, has inconsistent coverage, and typically yields qualitative signal rather than clear quantitative grading. It supplements automated evals rather than replacing them."
+      "a": "Adding tasks does not remove correlated failures caused by shared state in the staging database, and single trials still conflate per-task variance with prompt quality.",
+      "b": "Evaluating each prompt on different task subsets confounds task difficulty with prompt performance, and changing the judge rubric mid-experiment makes scores incomparable.",
+      "c": "Clean isolated environments eliminate shared-state flakiness, but a single trial per task cannot separate non-deterministic model and multi-turn variance from a small prompt effect."
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
-    "sourceNote": "Stage mapping: automated evals pre-launch and in CI, A/B testing once traffic suffices, production monitoring post-launch.",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceNote": "Trials and non-determinism; Step 0 (sample size vs effect size); Step 4 (isolated trials in a clean environment); calibrated graders.",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "experimental-design-for-configuration-comparison"
   },
   {
@@ -715,46 +715,41 @@
     "id": "ccar-p-evaluation-testing-and-optimization-021",
     "cert": "ccar-p",
     "schemaVersion": 1,
-    "type": "multi",
+    "type": "single",
     "domain": "evaluation-testing-and-optimization",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A database operations agent confuses similarly named cluster tools and repeatedly submits an invalid region identifier after a tool rejects it. The team wants to improve selection and recovery without adding another model call before each operation. Which TWO changes address the observed failures? (Select TWO.)",
+    "stem": "A coding agent's pass rate on a new 30-task billing suite stalls at 35%, with 12 tasks failing every attempt across 20 trials. Inspecting the execution traces shows the agent calls the right tools, writes valid code that computes the exact rounded dollar amounts requested in the prompt, and passes unit tests, yet the harness marks those trials failed because an assertion checks unrounded six-decimal strings at a filepath omitted from the prompt. What is the primary root cause to fix first?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the brief tool specs and add a planning-model call to pick the operation and format arguments."
+        "text": "Upgrade the agent to a more capable model tier, accepting higher token cost to overcome the 0% pass rate on those 12 tasks."
       },
       {
         "id": "b",
-        "text": "Clarify each tool's purpose, parameter meanings, and valid input examples in its definition."
+        "text": "Add detailed tool-use examples and stricter step-by-step formatting rules to the system prompt, trading prompt brevity for tighter output matching."
       },
       {
         "id": "c",
-        "text": "Combine all operations into one generic command tool and move operation and region rules into a separate manual."
+        "text": "Replace deterministic code assertions with an LLM-as-a-judge rubric for the whole billing suite, accepting higher grading latency for flexible scoring."
       },
       {
         "id": "d",
-        "text": "Return a validation error naming the rejected argument and showing how to pass a valid region."
-      },
-      {
-        "id": "e",
-        "text": "Have the wrapper retry rejected calls unchanged and log validation diagnostics only for operators."
+        "text": "Fix the ambiguous task specifications and rigid grader assertions, and verify them with reference solutions before changing the agent or prompt."
       }
     ],
     "correct": [
-      "b",
       "d"
     ],
-    "explanation": "Anthropic recommends explicit tool descriptions, unambiguous input parameters, and error responses that explain actionable improvements. Distinct descriptions address selection confusion, while a meaningful validation response gives the agent information needed to repair the region argument. Both improve the existing tool interface rather than adding a planning stage.",
+    "explanation": "Anthropic notes that a 0% pass rate across many trials with frontier models is most often a signal of a broken task or grader rather than an incapable agent, and that reading transcripts reveals when graders reject valid solutions. Because the traces show the agent following the stated prompt while failing on an unstated filepath and overly rigid numeric string matching, the team should fix the task specifications and grader assertions and confirm them with reference solutions before modifying the agent.",
     "distractorNotes": {
-      "a": "A separate planning call can help some workflows, but violates the stated call constraint and leaves the ambiguous interface unchanged.",
-      "c": "Consolidation can be useful for coherent workflows, but a generic command plus detached conventions moves the ambiguity into the arguments rather than explaining it.",
-      "e": "Retries can recover transient execution failures. An invalid region requires changed input, and operator-only diagnostics do not help the agent make that change."
+      "a": "Changing models will not resolve a 0% pass rate caused by missing filepath requirements and buggy assertions; a stronger model following the same prompt will still be penalized.",
+      "b": "Encoding undocumented grader quirks into the production system prompt overfits the agent to a broken test rather than correcting the underlying evaluation defect.",
+      "c": "Deterministic code graders remain the natural choice for coding and billing correctness; replacing them with an LLM judge adds cost and non-determinism without fixing the ambiguous specifications."
     },
-    "sourceUrl": "https://www.anthropic.com/research/writing-tools-for-agents",
-    "sourceNote": "Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions",
-    "sourceCheckedAt": "2026-11-21",
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Step 2 (unambiguous tasks, reference solutions, 0% across trials); Step 5 (grading bugs); Step 6 (reading transcripts).",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "root-cause-isolation"
   },
   {
@@ -961,5 +956,128 @@
     "sourceNote": "Steps 1, 2, 6 and 8; How evals fit with other methods for a holistic understanding of agents",
     "sourceCheckedAt": "2026-11-21",
     "subdomain": "deriving-evaluations-from-business-processes"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-027",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A team is comparing a candidate model against its current baseline on 150 open-ended customer-advisory tasks where automated string matching cannot capture quality. They set up an LLM-as-a-judge using the candidate model itself with a brief 'pick the better response' prompt and no thinking enabled. The candidate wins by 14 points, but spot checks by domain reviewers show no real improvement. Which judge design best controls for evaluation bias before comparing the two models at scale?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the candidate model as judge, run five grading passes per output, and average the scores to smooth out judge non-determinism."
+      },
+      {
+        "id": "b",
+        "text": "Switch the judge to the baseline model with the same brief prompt, relying on the incumbent model to offset any candidate favoritism."
+      },
+      {
+        "id": "c",
+        "text": "Use a separate grader model with a specific rubric and thinking enabled, and validate its reliability against human labels before scaling."
+      },
+      {
+        "id": "d",
+        "text": "Replace the LLM judge with exact string matching against reference advisories, trading nuance for deterministic scores across all 150 tasks."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Anthropic's evaluation guide notes that it is generally best practice to evaluate with a different model from the one that generated the output, to use detailed, clear, empirical rubrics, to enable thinking on the grader model so it reasons before scoring, and to test LLM-based grader reliability before scaling. Combining an independent grader, structured criteria, reasoning, and human-label validation directly addresses the observed divergence from domain reviewers.",
+    "distractorNotes": {
+      "a": "Averaging repeated passes reduces scoring variance but preserves the same-model preference and vague criteria that caused the judge to diverge from domain reviewers.",
+      "b": "Using the baseline model as the judge reverses rather than removes same-model bias, and keeping a brief prompt leaves the grading criteria ambiguous.",
+      "d": "Exact string matching suits categorical outputs with one expected form, but open-ended advisories can be valid in many phrasings, making string matching brittle here."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "sourceNote": "Grade your evaluations; Tips for LLM-based grading (clear rubrics, thinking, reliability); different grader model.",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "experimental-design-for-configuration-comparison"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-028",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An enterprise runs a high-volume claims workflow on the Claude API using a model that Anthropic just marked Deprecated with a 60-day retirement window and a recommended active replacement. Early staging runs on the replacement model show 3% lower extraction recall under the existing prompt and slightly different latency. Leadership asks whether to stay pinned to the current snapshot until after peak season in 90 days or migrate now. Which migration plan matches the documented lifecycle constraints?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stay pinned to the deprecated model ID through the 90-day peak season, accepting lower reliability in exchange for unchanged prompt behavior."
+      },
+      {
+        "id": "b",
+        "text": "Audit API usage by key, re-tune prompts and re-baseline metrics on the active replacement, and cut over before the 60-day retirement."
+      },
+      {
+        "id": "c",
+        "text": "Cut over immediately to the active replacement with the unchanged prompt, accepting the 3% recall drop to eliminate retirement risk early."
+      },
+      {
+        "id": "d",
+        "text": "Defer migration until Anthropic sends a second retirement reminder, relying on the pinned dated snapshot to keep serving existing traffic."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Anthropic gives at least 60 days' notice before retiring a publicly released model, warns that deprecated models are likely to be less reliable, and states that requests to retired models fail on the Claude API with a 404 `not_found_error`. Auditing API usage in Claude Console locates every key still calling the deprecated model, while testing, re-tuning prompts, and re-baselining metrics on the recommended active replacement well before the retirement date avoids both an outage and an unmitigated recall regression.",
+    "distractorNotes": {
+      "a": "A 90-day hold exceeds the 60-day retirement window; once retired on the Claude API, requests to that model ID fail with a 404 error rather than continuing at lower reliability.",
+      "c": "Cutting over immediately with an un-tuned prompt accepts an avoidable 3% recall drop when the 60-day window exists specifically for thorough testing and prompt adaptation.",
+      "d": "Pinning a dated snapshot does not extend a model's lifetime past its retirement date, and waiting past the published retirement schedule risks a hard service failure."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "sourceNote": "Overview (lifecycle states, 404 on retirement); Migrating to replacements; Notifications (60-day notice); Auditing model usage.",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "model-version-migration"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-029",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A security team is migrating a vulnerability-triage assistant to a newer Claude model that includes safety classifiers. The legacy prompt asks for a `<thinking>` scratchpad before each verdict, and staging tests show clean HTTP 200 status codes alongside dropped verdicts and truncated streams. Before cutting over production traffic, the team must evaluate safety and behavioral regressions without silently serving incomplete analyses. Which pre-cutover evaluation and mitigation plan addresses these failure modes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable default server-side fallback for every refusal category and retain the `<thinking>` scratchpad prompt, letting the API retry declined security turns automatically."
+      },
+      {
+        "id": "b",
+        "text": "Gate cutover on HTTP 4xx error rates across the staging suite, treating clean HTTP 200 responses as evidence that safety classifiers did not block traffic."
+      },
+      {
+        "id": "c",
+        "text": "Preserve partial text streamed before a mid-stream refusal so analysts keep early vulnerability findings, logging the refusal category for later review."
+      },
+      {
+        "id": "d",
+        "text": "Eval `stop_reason: \"refusal\"` by category, replace scratchpad prompts triggering reasoning-extraction declines, discard partial refused text, and verify fallback."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "On Claude models with safety classifiers, a refusal returns HTTP 200 with `stop_reason: \"refusal\"` and a `stop_details.category` rather than an HTTP error. Benign cybersecurity work can trigger `\"cyber\"` refusals, and prompts requesting `<thinking>` or scratchpad tags can trigger `\"reasoning_extraction\"` refusals, which have no recommended fallback model and require changing the prompt (using adaptive thinking with `display: \"summarized\"` when summaries are needed). Because refusals can arrive mid-stream, partial output must be treated as incomplete and discarded, while fallback behavior is validated for categories that support it.",
+    "distractorNotes": {
+      "a": "Default server-side fallback only retries categories with a recommended fallback model. Reasoning-extraction refusals have no recommended fallback and stand until the prompt stops requesting reasoning in output.",
+      "b": "Classifier refusals are returned as successful HTTP 200 responses with `stop_reason: \"refusal\"`. Monitoring only HTTP 4xx errors misses silent drops in staging and production.",
+      "c": "The refusal documentation instructs applications to treat any partial output returned before a mid-stream refusal as incomplete and discard it rather than serving it to users."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+    "sourceNote": "What a refusal looks like (HTTP 200, stop_details categories); Keep reasoning in thinking blocks; Server-side fallback.",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "model-version-migration"
   }
 ]

@@ -48,37 +48,37 @@
     "domain": "stakeholder-communication-and-lifecycle-management",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A proof of concept misses key exceptions after the team switched to a smaller Claude model, removed examples, and shortened outputs to hit a draft latency target. The target is still negotiable. Stakeholders want to know if the task is feasible. Which next experiment helps most?",
+    "stem": "Discovery notes for a claims-triage pipeline commit that enabling output_config.format with a JSON schema guarantees every HTTP 200 Messages API response will parse into the downstream billing table with no fallback handler. The team sets max_tokens to 1024 for verbose adjuster notes and sends unscreened claimant attachments directly in the prompt. During architecture review, which commitment in the discovery notes should the architect flag as unsupportable?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the smaller model and short output limit fixed, vary prompt wording, and report the best score."
+        "text": "Expecting valid JSON on the first request without pre-warming, assuming grammar compilation fails until the schema cache populates."
       },
       {
         "id": "b",
-        "text": "Test shorter prompts on the smaller model and report the fastest variant's failure rate as the ceiling."
+        "text": "Promising every HTTP 200 response matches the schema without fallback handling, despite safety refusals and max_tokens truncation."
       },
       {
         "id": "c",
-        "text": "Measure a quality baseline without model or prompt limits, then test latency reductions against it."
+        "text": "Relying on output_config.format with raw JSON schemas to enforce field types, assuming only SDK parse helpers enforce schemas."
       },
       {
         "id": "d",
-        "text": "Enable streaming on the current setup and repeat demos to see if the quality gap matters."
+        "text": "Counting on prompt-cache reuse across turns with a fixed schema, assuming structured outputs disable caching for every conversation."
       }
     ],
     "correct": [
-      "c"
+      "b"
     ],
-    "explanation": "Anthropic advises first engineering a prompt that works well without model or prompt constraints, then applying latency-reduction strategies. This discovers attainable quality before trading it away. The baseline is an experiment, not permission to ignore production latency: later configurations must be measured against both the baseline and the agreed service requirements.",
+    "explanation": "Structured outputs use constrained decoding to enforce schema compliance in most cases, but the documentation explicitly identifies HTTP 200 outcomes where the response might not match the schema, including safety refusals (stop_reason: \"refusal\"), where the refusal message takes precedence over schema constraints, and token-limit cutoffs (stop_reason: \"max_tokens\"), where output may be incomplete. Promising zero fallback handling for HTTP 200 responses is therefore unsupportable; the application must inspect stop_reason and handle both cases.",
     "distractorNotes": {
-      "a": "The retained constraints may be responsible for the failures, so this experiment cannot establish the task's unconstrained quality baseline.",
-      "b": "Further compression explores speed before determining whether removed information accounts for the missing exceptions.",
-      "d": "Streaming improves perceived responsiveness, but does not establish whether a less constrained prompt and model can recognize the missing exceptions."
+      "a": "The first request with a new schema incurs additional latency while the grammar compiles, but it succeeds rather than failing; compiled grammars are then cached for 24 hours from last use.",
+      "c": "Constrained decoding enforces the JSON schema on raw output_config.format requests directly; SDK helpers add client-side parsing and transformation for unsupported constraints.",
+      "d": "Structured outputs do not disable prompt caching globally; changing the output_config.format parameter invalidates the prompt cache for that conversation thread."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
-    "sourceNote": "Opening guidance on premature latency optimization; Stream responses",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+    "sourceNote": "Why use structured outputs; Grammar compilation and caching; Invalid outputs",
+    "sourceCheckedAt": "2026-12-09",
     "subdomain": "unsupportable-commitments"
   },
   {
@@ -121,5 +121,292 @@
     "sourceNote": "Batch limitations; Retrieving batch results; How long does it take for a batch to process?",
     "sourceCheckedAt": "2026-09-25",
     "subdomain": "unsupportable-commitments"
+  },
+  {
+    "id": "ccar-p-stakeholder-communication-and-lifecycle-management-019",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "stakeholder-communication-and-lifecycle-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A launch plan for a Monday-morning marketing campaign commits to absorbing a sudden 10x traffic spike within seconds using the organization's Build-tier ITPM and OTPM quotas, with zero 429 throttling whenever per-minute averages stay below the published tier limits. The plan omits gradual traffic warm-up, pacing, and fallback queues because peak minute volume fits under the tier ceiling. Which assumption in the launch commitment is unsupportable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treating published tier ITPM and OTPM limits as burst-proof guarantees despite short-interval enforcement and ramp limits."
+      },
+      {
+        "id": "b",
+        "text": "Expecting prompt caching to expand effective throughput, assuming cache_read_input_tokens count toward Build-tier ITPM quotas."
+      },
+      {
+        "id": "c",
+        "text": "Leaving max_tokens high during the campaign spike, assuming OTPM rate limits reserve the full max_tokens budget upfront."
+      },
+      {
+        "id": "d",
+        "text": "Relying on continuous token-bucket replenishment, assuming API rate limits reset strictly at fixed one-minute boundaries."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Anthropic documents that published rate limits represent maximum allowed usage rather than guaranteed minimums, and that limits can be enforced over shorter intervals where short bursts trigger 429 errors. In addition, ramp limits cap how quickly an organization's token usage on a model can grow; a sharp increase or a burst within a few seconds can return 429 errors even while total usage remains below the tier's ITPM and OTPM limits.",
+    "distractorNotes": {
+      "b": "Default ITPM rate limits count only uncached input_tokens and cache_creation_input_tokens; cache_read_input_tokens do not count toward ITPM limits.",
+      "c": "OTPM rate limits are evaluated in real time against actual output tokens generated, and the max_tokens parameter does not factor into OTPM calculations.",
+      "d": "The API uses the token bucket algorithm, which continuously replenishes capacity up to the maximum limit rather than resetting at fixed intervals."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
+    "sourceNote": "About rate limits; Cache-aware ITPM; Ramp limits",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "unsupportable-commitments"
+  },
+  {
+    "id": "ccar-p-stakeholder-communication-and-lifecycle-management-020",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "stakeholder-communication-and-lifecycle-management",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A financial services team drafts an ADR pinning an active Claude model snapshot across both the Claude API and Amazon Bedrock to freeze model behavior for a three-year audit cycle. The draft states that pinning removes unplanned migration work and that Anthropic will email the team before any retirement on either platform. When revising the ADR, which binding trade-off and residual risk should the architect record?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pinning prevents behavioral drift until retirement, accepting automatic rerouting to the recommended replacement after 60 days."
+      },
+      {
+        "id": "b",
+        "text": "Pinning holds reliability constant through deprecation, accepting that Amazon Bedrock mirrors the Claude API retirement calendar."
+      },
+      {
+        "id": "c",
+        "text": "Pinning avoids prompt re-evaluation across releases, accepting unified Anthropic retirement emails across Claude API and Bedrock."
+      },
+      {
+        "id": "d",
+        "text": "Pinning avoids silent drift until deprecation, accepting re-evaluation within a 60-day notice window and separate Bedrock tracking."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Anthropic regularly deprecates and retires older models, providing at least 60 days' notice before retirement for publicly released models, and recommends thoroughly testing replacement models before the retirement date. Deprecated models are likely to be less reliable than active ones, and requests to retired models fail (returning 404 not_found_error on the Claude API). Furthermore, Anthropic emails customers with active Claude API deployments, while partner-operated platforms such as Amazon Bedrock set their own retirement schedules and require separate tracking.",
+    "distractorNotes": {
+      "a": "Retired models are not automatically rerouted to replacements; requests to retired models fail, returning a 404 not_found_error on the Claude API.",
+      "b": "The documentation warns that deprecated models are likely to be less reliable than active models, and notes that Amazon Bedrock sets its own retirement schedule.",
+      "c": "Anthropic emails customers with active deployments on the Claude API, and explicitly advises cloud platform users to check applicable retirement dates rather than relying on email."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "sourceNote": "Overview; Migrating to replacements; Notifications",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "architecture-decision-records"
+  },
+  {
+    "id": "ccar-p-stakeholder-communication-and-lifecycle-management-021",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "stakeholder-communication-and-lifecycle-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A legal-tech team drafts an ADR adopting a Legacy ZDR organization on the Claude API for a document-review system using the Messages API, the Batch API for overnight indexing, and the Files API for reusable exhibits. The draft claims that organization-level ZDR automatically blocks ineligible features and keeps all customer content unstored at rest. How should the architect revise the ADR to capture the real trust boundary and residual risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "State that Legacy ZDR does not block ineligible endpoints, so Batch and Files traffic retain data unless gated in code."
+      },
+      {
+        "id": "b",
+        "text": "State that Legacy ZDR rejects Batch and Files requests with HTTP 400 errors, requiring direct browser calls for indexing."
+      },
+      {
+        "id": "c",
+        "text": "State that Legacy ZDR covers Batch and Files APIs once enabled on the organization, excluding only Claude Console usage."
+      },
+      {
+        "id": "d",
+        "text": "State that Legacy ZDR propagates to new organizations automatically, accepting 29-day retention on standard Messages calls."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Under Legacy ZDR, Anthropic advises not relying on the API to block ineligible features: any data sent through an ineligible feature falls outside the ZDR arrangement and follows that feature's retention policy. Both Batch processing (29-day retention for async storage) and the Files API (retained until deleted or expired) are ineligible for Legacy ZDR, so architectural and gateway controls must restrict their use rather than assuming server-side enforcement.",
+    "distractorNotes": {
+      "b": "Automatic HTTP 400 blocking of ineligible features applies to HIPAA readiness, not Legacy ZDR; additionally, organizations with ZDR cannot call the Claude API directly from browsers because CORS requests are rejected.",
+      "c": "Neither Batch processing nor the Files API is eligible for Legacy ZDR; while Claude Console is also excluded, claiming Batch and Files are covered misstates the retention boundary.",
+      "d": "Legacy ZDR is enabled per organization and does not automatically extend to new organizations under the same account, and eligible Messages API prompts are not stored at rest under Legacy ZDR."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    "sourceNote": "Legacy zero data retention (Legacy ZDR); Feature eligibility",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "architecture-decision-records"
+  },
+  {
+    "id": "ccar-p-stakeholder-communication-and-lifecycle-management-022",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "stakeholder-communication-and-lifecycle-management",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An engineering team drafts an ADR adding explicit 1-hour cache_control breakpoints to a research agent whose shared policy block is 600 tokens and whose tool definitions are generated dynamically per request. The draft claims prompt caching guarantees lower input costs and lower latency on every request with no financial downside on a cache miss. Which binding trade-off and residual risk must the revised ADR document?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Document the 2x 1-hour cache-write surcharge, noting that changing tool definitions leaves system and message caches valid."
+      },
+      {
+        "id": "b",
+        "text": "Document the 2x 1-hour cache-write surcharge and full-cache invalidation on tool changes, accepting higher cost on misses."
+      },
+      {
+        "id": "c",
+        "text": "Document that prompts below a model's minimum cacheable length return HTTP 400 errors, requiring fallback marker stripping."
+      },
+      {
+        "id": "d",
+        "text": "Document that cache lifetimes start after streaming completes, allowing long responses to reuse the 5-minute tier safely."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Prompt caching charges 2 times the base input token price for 1-hour cache writes (and 1.25 times for 5-minute writes), so prefixes that miss or are rarely reused can cost more than uncached requests. Because the cache hierarchy runs tools -> system -> messages, dynamically modifying tool definitions invalidates the entire cache across tools, system prompts, and messages.",
+    "distractorNotes": {
+      "a": "Tool definitions sit at the top of the tools -> system -> messages cache hierarchy, so modifying tool definitions invalidates the tool, system, and message caches.",
+      "c": "Prompts shorter than a model's minimum cacheable token length are processed without caching and return no error; callers detect this via zero cache_creation_input_tokens and cache_read_input_tokens.",
+      "d": "Cache lifetime is measured from the start of the request that writes or reads the entry, not from the end of its response, so response generation time counts against the TTL."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "sourceNote": "How prompt caching works; Pricing; Cache limitations; What invalidates the cache",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "architecture-decision-records"
+  },
+  {
+    "id": "ccar-p-stakeholder-communication-and-lifecycle-management-023",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "stakeholder-communication-and-lifecycle-management",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An architecture team hands over a streaming Claude API service on Claude Platform on AWS to SRE. The runbook applies uniform exponential retries to every HTTP 429 and 5xx response, relies on SDK defaults to recover mid-stream errors, and logs only HTTP status codes for incident tickets. Before SRE accepts operational ownership, which missing runbook elements should be added to the handoff package?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disable retries on HTTP 529 overloaded errors, treat HTTP 200 as stream success, and log only x-amzn-requestid for Anthropic support."
+      },
+      {
+        "id": "b",
+        "text": "Retry HTTP 429 responses until retry-after resets, match error message strings for spend caps, and ignore x-should-retry headers."
+      },
+      {
+        "id": "c",
+        "text": "Separate enforced_spend_limit_reached 429s, add stream-error handling, honor x-should-retry, and log request-id and x-amzn-requestid."
+      },
+      {
+        "id": "d",
+        "text": "Retry HTTP 400 workspace spend limits as transient throttling, rely on SDK 5xx retries for SSE errors, and drop retry-after delays."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "On the Messages API, a tier monthly spend cap returns HTTP 429 with error.details.error_code set to enforced_spend_limit_reached and no retry-after header; retries keep failing until access resumes. Clients must also honor x-should-retry when false, implement application-level handling for mid-stream SSE error events because the SDK does not retry errors inside a stream, and log both x-amzn-requestid (for CloudTrail) and request-id (for Anthropic support tickets) on Claude Platform on AWS.",
+    "distractorNotes": {
+      "a": "HTTP 529 overloaded_error is transient and retryable, SSE streams can emit an error event after an initial HTTP 200, and Anthropic support tickets require Anthropic's request-id rather than x-amzn-requestid.",
+      "b": "Spend-cap 429 responses have no retry-after header, the documentation advises against matching error message strings in code, and clients should follow x-should-retry when set to false.",
+      "d": "HTTP 400 user-set spend limits require raising or removing the limit rather than retrying, the SDK does not retry mid-stream SSE errors, and clients should wait for the retry-after duration when present."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
+    "sourceNote": "HTTP errors; Retries; Error codes; Request ID",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "operational-handoff-completeness"
+  },
+  {
+    "id": "ccar-p-stakeholder-communication-and-lifecycle-management-024",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "stakeholder-communication-and-lifecycle-management",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A product team hands an autonomous customer-support agent to operations with a CI suite of 40 automated capability evals passing at 98%, scored solely by an uncalibrated LLM judge. The handoff package omits production telemetry thresholds, a transcript review cadence, and a workflow for maintaining the suite after launch. Which operational handoff gap leaves the team exposed to silent post-launch quality regressions?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Missing production monitoring, transcript review with human grader calibration, and graduating saturated tasks into regression evals."
+      },
+      {
+        "id": "b",
+        "text": "Missing replacement of the automated CI suite with live user thumbs-down feedback, gaining reproducible coverage with lower maintenance."
+      },
+      {
+        "id": "c",
+        "text": "Missing conversion of every model-based grader into exact string-match assertions, capturing subjective conversational quality cleanly."
+      },
+      {
+        "id": "d",
+        "text": "Missing immediate deletion of the 98%-passing capability tasks from CI, preventing high-pass tasks from masking future regressions."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Anthropic's agent evaluation guidance treats evaluation as a layered system: automated evals alone miss live distribution drift and unanticipated real-world failures. Model-based graders require calibration against human graders, teams need regular transcript review to verify grader fairness, and capability evals nearing saturation should graduate into a continuously run regression suite while new harder capability tasks are added.",
+    "distractorNotes": {
+      "b": "User feedback is sparse, self-selected, reactive, and rarely explains why a failure occurred; it supplements automated evals rather than replacing them.",
+      "c": "Code-based string matching is fast and deterministic, but it is brittle to valid variations and limited for subjective conversational behaviors.",
+      "d": "High-pass-rate capability tasks should graduate into a regression suite to protect against backsliding, rather than being deleted from CI."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Capability vs. regression evals; Maintain and use the eval long-term; How evals fit with other methods",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "operational-handoff-completeness"
+  },
+  {
+    "id": "ccar-p-stakeholder-communication-and-lifecycle-management-025",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "stakeholder-communication-and-lifecycle-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "Platform engineering hands over an Anthropic organization running three production services and a company-wide Claude Code rollout. The operational handoff assigns contractors Workspace Limited Developer to block API access to Managed Agents and files, places two services in the default workspace for future archival, and includes archiving the auto-created Claude Code workspace once pilot testing ends. Which handoff defects must be corrected before go-live?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Assign contractors Workspace Billing for read-only API access, rename the default workspace, and manually mint Claude Code keys."
+      },
+      {
+        "id": "b",
+        "text": "Treat Workspace Limited Developer as Console-only, move services out of the unarchivable default workspace, and never archive Claude Code."
+      },
+      {
+        "id": "c",
+        "text": "Keep services in the default workspace for isolated member lists, keep Limited Developer for API blocks, and unarchive Claude Code later."
+      },
+      {
+        "id": "d",
+        "text": "Assign contractors Workspace User to mint restricted keys, archive the default workspace post-migration, and delete Claude Code to reset caps."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "The Workspaces documentation specifies that Workspace Limited Developer restricts only the Claude Console interface—not the API—and is not a security control, because an API key or ant auth login grants the same access as a Workspace Developer. The default workspace has no member list of its own and cannot be renamed, archived, or deleted. Finally, archiving any workspace cannot be undone, and archiving the Claude Code workspace disables Claude Code sign-in through Console billing for the entire organization.",
+    "distractorNotes": {
+      "a": "Workspace Billing is inherited from the organization billing role and cannot be manually assigned, the default workspace cannot be renamed, and keys cannot be manually created in the Claude Code workspace.",
+      "c": "The default workspace follows each member's organization role rather than holding its own member list, Workspace Limited Developer does not restrict API access, and workspace archiving is irreversible.",
+      "d": "Workspace User grants playground-only access without API key creation, the default workspace cannot be archived, and archiving the Claude Code workspace breaks Console-billed Claude Code sign-in organization-wide."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+    "sourceNote": "How workspaces work; Claude Code workspace; Workspace roles and permissions; Archive a workspace",
+    "sourceCheckedAt": "2026-12-09",
+    "subdomain": "operational-handoff-completeness"
   }
 ]

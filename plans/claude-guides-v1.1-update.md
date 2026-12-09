@@ -451,7 +451,7 @@ first within each skill's quota.
 
 ## Phase 4: CCAR-P rewrites, new items, cold evaluation
 
-Status: PENDING
+Status: COMPLETE (2026-12-09)
 
 Same procedure and authoring floor as Phase 3. The CCAR-P stem target is
 roughly 70–90 words, with options that name the binding constraint and the
