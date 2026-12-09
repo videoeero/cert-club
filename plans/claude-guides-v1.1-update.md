@@ -593,7 +593,7 @@ Option hints (`add-option-hints`) are **out of scope**. Neither bank uses
 
 ## Phase 6: Reconcile, trim, audit, promote
 
-Status: PENDING
+Status: COMPLETE (2026-12-09)
 
 ### Changes
 

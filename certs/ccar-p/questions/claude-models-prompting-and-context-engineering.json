@@ -41,47 +41,6 @@
     "subdomain": "cache-breakpoints-and-reusable-packaging"
   },
   {
-    "id": "ccar-p-claude-models-prompting-and-context-engineering-002",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "claude-models-prompting-and-context-engineering",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A service pinned to Claude Sonnet 4.5 routes independent requests into two classes: balance summaries and portfolio stress tests. Tests show balance summaries pass latency and quality targets with thinking disabled, while stress tests need extended thinking for accuracy. Which configuration preserves both outcomes in one call?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Disable thinking for balance summaries; give stress tests a manual thinking budget and output room for answers."
-      },
-      {
-        "id": "b",
-        "text": "Use the stress-test thinking budget for both classes, and stream balance replies so answers appear sooner."
-      },
-      {
-        "id": "c",
-        "text": "Use one small thinking budget for both classes, and raise only the final-answer allowance for stress tests."
-      },
-      {
-        "id": "d",
-        "text": "Disable thinking for both classes and prompt stress tests to include step-by-step reasoning in their report."
-      }
-    ],
-    "correct": [
-      "a"
-    ],
-    "explanation": "Sonnet 4.5 supports manual extended thinking, with a per-request budget for reasoning before the final answer. The two independently evaluated request classes need different settings: disabled thinking preserves the measured balance behavior, while the validated stress-test budget preserves the accuracy gate. The output allowance must accommodate thinking and the answer. This is a Sonnet 4.5 configuration, not a recommendation to use manual budgets on newer models that require adaptive thinking.",
-    "distractorNotes": {
-      "b": "Streaming changes delivery but does not remove the reasoning that precedes a final answer; the balance latency result was measured with thinking disabled.",
-      "c": "More room for the final answer does not restore the larger thinking budget under which stress tests passed validation.",
-      "d": "Explicit reasoning in an answer is a real prompting technique, but replacing the validated thinking configuration would require new accuracy evidence."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking",
-    "sourceNote": "Manual extended thinking / Thinking budgets / Budget and output limits / Migration to adaptive thinking",
-    "sourceCheckedAt": "2026-09-25",
-    "subdomain": "prompting-technique-selection"
-  },
-  {
     "id": "ccar-p-claude-models-prompting-and-context-engineering-003",
     "cert": "ccar-p",
     "schemaVersion": 1,
@@ -328,47 +287,6 @@
     "subdomain": "prompting-technique-selection"
   },
   {
-    "id": "ccar-p-claude-models-prompting-and-context-engineering-009",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "claude-models-prompting-and-context-engineering",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A contract reviewer fits the full agreement in context but misses liability exceptions in middle schedules. Reviewers require the original wording and cross-schedule links in one call. Only prompt changes are allowed; retrieval and multi-call flows are unavailable. Which prompt change best addresses this?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Replace each schedule with a short summary, title, and cross-reference list to shorten the prompt."
-      },
-      {
-        "id": "b",
-        "text": "Place the question and output instructions first, followed by the complete tagged agreement documents."
-      },
-      {
-        "id": "c",
-        "text": "Move schedules with liability keywords to the top and drop the remaining schedules from the prompt."
-      },
-      {
-        "id": "d",
-        "text": "Put tagged documents first and the question last, asking Claude to quote clauses before answering."
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "The long-context guidance recommends long documents near the top, the query toward the end, and quotation of relevant passages before answering. These changes keep the original package and its relationships available while grounding synthesis in evidence. They are prompting improvements to evaluate, not guarantees that a long-context model will retrieve every relevant clause.",
-    "distractorNotes": {
-      "a": "Summarization reduces context, but replacing the originals violates the requirement to keep original wording available during analysis.",
-      "b": "It retains the source material but reverses the documented long-context arrangement of longform data before the query and task instructions.",
-      "c": "Keyword filtering can reduce noise, but exceptions and cross-references may depend on the schedules it removes; it also violates the full-package requirement."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting",
-    "sourceNote": "Long context prompting / Longform data first / Query last / Ground responses in quotes",
-    "sourceCheckedAt": "2026-09-25",
-    "subdomain": "prompting-technique-selection"
-  },
-  {
     "id": "ccar-p-claude-models-prompting-and-context-engineering-010",
     "cert": "ccar-p",
     "schemaVersion": 1,
@@ -495,47 +413,6 @@
     "sourceNote": "Automatic caching with block-level caching / Writes at breakpoints / Lookback in a growing conversation",
     "sourceCheckedAt": "2026-09-25",
     "subdomain": "cache-breakpoints-and-reusable-packaging"
-  },
-  {
-    "id": "ccar-p-claude-models-prompting-and-context-engineering-013",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "claude-models-prompting-and-context-engineering",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "An email service needs extracted JSON records matching a schema (no string enum or const). A deterministic application layer checks business rules and writes to the database; Claude must not write. Prompt-only responses sometimes omit fields, and refusals or truncation hit an exception path. Which approach enforces the schema?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Define a strict database-insert tool and execute its valid arguments directly without application checks."
-      },
-      {
-        "id": "b",
-        "text": "Keep text extraction, add JSON examples, and retry local schema failures before running business checks."
-      },
-      {
-        "id": "c",
-        "text": "Constrain the JSON response to the schema and skip business checks on schema-valid records."
-      },
-      {
-        "id": "d",
-        "text": "Use JSON structured outputs for the schema, then run business checks before the application writes."
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "JSON outputs constrain the direct response through a supplied JSON Schema, addressing missing required fields and invalid types. Strict tool use instead constrains tool names and inputs. Schema compliance is a structural property, not proof of correct extracted values or satisfied business rules; retaining application-owned validation and writes preserves the required boundary. The scenario excludes string enum and const constraints, whose capitalization is not guaranteed even on a normally completed response.",
-    "distractorNotes": {
-      "a": "Strict tools can constrain arguments, but immediate execution moves write decisions away from the specified application checks.",
-      "b": "Examples and retry validation are legitimate alternatives for some applications, but they do not supply generation-time schema enforcement.",
-      "c": "A valid shape does not establish that values are accurate or that application business rules pass, so bypassing those checks changes the required behavior."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
-    "sourceNote": "JSON outputs versus strict tool use / Schema constraints / Error handling",
-    "sourceCheckedAt": "2026-09-25",
-    "subdomain": "prompting-technique-selection"
   },
   {
     "id": "ccar-p-claude-models-prompting-and-context-engineering-014",
@@ -789,47 +666,6 @@
     "subdomain": "prompting-technique-selection"
   },
   {
-    "id": "ccar-p-claude-models-prompting-and-context-engineering-020",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "claude-models-prompting-and-context-engineering",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A pipeline uses Claude Sonnet 5 without manual extended thinking and provides lookup and record_filing_entity tools. This stage requires calling record_filing_entity with required string and number fields. Refusals and truncations are handled separately. Which design enforces both the tool choice and field structure?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Enable strict schemas with automatic tool choice, and prompt the model to prefer record_filing_entity."
-      },
-      {
-        "id": "b",
-        "text": "Request schema-constrained JSON without tools, then dispatch that output to the recording service."
-      },
-      {
-        "id": "c",
-        "text": "Require any registered tool with strict schemas, letting the model pick the tool from input."
-      },
-      {
-        "id": "d",
-        "text": "Force record_filing_entity via tool_choice and set strict: true on its tool definition."
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "Specific tool choice fixes the operation; strict tool use constrains the completed call to the supported schema's required fields and types. Neither requirement implies the other. Structured JSON output is an alternative integration design, but it does not produce the required model tool call. The explicitly supported model and thinking configuration allow forced tool choice. This claim is limited to the stated field structure and separately handled refusal or truncation cases, not arbitrary schema constraints or the factual correctness of extracted values.",
-    "distractorNotes": {
-      "a": "Strictness governs arguments if a tool is called; automatic choice still permits another tool or a conversational response.",
-      "b": "Structured output can satisfy a JSON contract, but application dispatch is not the required model-generated tool invocation.",
-      "c": "Requiring some tool with strict arguments still permits a lookup instead of the recording operation."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-    "sourceNote": "Define tools / Forcing tool use and Strict tool use",
-    "sourceCheckedAt": "2026-09-25",
-    "subdomain": "prompting-technique-selection"
-  },
-  {
     "id": "ccar-p-claude-models-prompting-and-context-engineering-021",
     "cert": "ccar-p",
     "schemaVersion": 1,
@@ -867,47 +703,6 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
     "sourceNote": "Context editing / Server-side strategies (Tool result clearing)",
-    "sourceCheckedAt": "2026-09-25",
-    "subdomain": "reasoning-effort-and-context-lifecycle"
-  },
-  {
-    "id": "ccar-p-claude-models-prompting-and-context-engineering-022",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "claude-models-prompting-and-context-engineering",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A claims team uses Claude at high effort. Quality passes, but finance needs lower cost; caching and input cleanup are already done. A pilot shows lower effort works for routine claims but hurts difficult ones, and no runtime verifier exists. Which proposal best supports a cost-quality decision?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Sweep effort across routine and difficult claims, lowering it only if both groups still pass quality gates."
-      },
-      {
-        "id": "b",
-        "text": "Run lower effort in production and retry at high effort only when the API call itself returns an error."
-      },
-      {
-        "id": "c",
-        "text": "Keep high effort but add a tight output-token cap to cut spend without changing the effort setting."
-      },
-      {
-        "id": "d",
-        "text": "Deploy lower effort based on aggregate pilot accuracy, letting frequent routine claims offset difficult-case losses."
-      }
-    ],
-    "correct": [
-      "a"
-    ],
-    "explanation": "Anthropic recommends sweeping effort down when costs are high and quality is satisfactory, measuring the tradeoff on the workload. Its low-effort-then-retry strategy depends on being able to check outputs. Here that verifier is missing and difficult-case quality matters, so the proposal should measure both groups rather than promise that lower effort preserves quality. A tight output cap can terminate an attempt rather than make it efficiently successful.",
-    "distractorNotes": {
-      "b": "A successful API response does not establish claim correctness. Without a reliable output check, the retry strategy cannot identify the failures that need higher effort.",
-      "c": "A lower invoice is not evidence of preserved decision quality; output caps can cut off work before it reaches a useful result.",
-      "d": "A favorable aggregate can hide the difficult-case regression already observed, bypassing rather than evaluating the competing quality requirement."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
-    "sourceNote": "Tune effort; Re-run failures at higher effort; Set budgets and output caps",
     "sourceCheckedAt": "2026-09-25",
     "subdomain": "reasoning-effort-and-context-lifecycle"
   },

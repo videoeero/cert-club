@@ -630,47 +630,6 @@
     "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
-    "id": "ccar-p-evaluation-testing-and-optimization-019",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "evaluation-testing-and-optimization",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A firm sends an unchanged, cache-eligible building-code corpus before each dynamic question. Requests arrive 10–20 minutes apart while the corpus stays stable for hours, so the default cache expires between turns. They want better prefix reuse and first-token latency without keepalive calls or delayed answers. What should they evaluate?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Keep the default cache duration and move its breakpoint after each dynamic question to refresh the whole prompt."
-      },
-      {
-        "id": "b",
-        "text": "Use the one-hour cache for the stable prefix and weigh its higher write price against observed cache reuse."
-      },
-      {
-        "id": "c",
-        "text": "Keep the default duration and send periodic prefix-only requests between turns to keep the corpus cache warm."
-      },
-      {
-        "id": "d",
-        "text": "Queue project questions into a Message Batch so more requests share the corpus asynchronously."
-      }
-    ],
-    "correct": [
-      "b"
-    ],
-    "explanation": "Anthropic recommends the one-hour cache for prefixes reused less frequently than every five minutes but more frequently than every hour, especially when latency matters. Its write price is higher than the default five-minute cache, so the team should measure realized reuse and cost rather than assume universal savings. Both durations have the same latency behavior on a hit; the longer duration helps this workload retain its reusable prefix between requests. Dynamic questions should remain after the stable cached content.",
-    "distractorNotes": {
-      "a": "Changing a breakpoint does not extend the default lifetime. Including changing questions also does not turn them into an identical reusable prefix.",
-      "c": "Pre-warming is a documented technique, but artificial keepalive calls are explicitly excluded here. The longer-duration cache fits the stated cadence without them.",
-      "d": "Batching is useful for asynchronous work, but delaying questions conflicts with the requirement to preserve interactive responses."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
-    "sourceNote": "When to use the 1-hour cache; pricing; cache lifetime and pre-warming limitations.",
-    "sourceCheckedAt": "2026-09-25",
-    "subdomain": "cost-and-latency-optimization"
-  },
-  {
     "id": "ccar-p-evaluation-testing-and-optimization-020",
     "cert": "ccar-p",
     "schemaVersion": 1,
@@ -751,47 +710,6 @@
     "sourceNote": "Step 2 (unambiguous tasks, reference solutions, 0% across trials); Step 5 (grading bugs); Step 6 (reading transcripts).",
     "sourceCheckedAt": "2026-12-09",
     "subdomain": "root-cause-isolation"
-  },
-  {
-    "id": "ccar-p-evaluation-testing-and-optimization-022",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "evaluation-testing-and-optimization",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A diagnostic assistant sends the same large manual followed by a changing customer question. Traces show heavy repeated prompt processing, and the UI waits for the full answer before displaying text. The validated model and full manual must stay. Which change improves time to first visible output before re-measuring latency?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Switch to a faster model and shorten explanations, keeping the full manual and returning complete answers."
-      },
-      {
-        "id": "b",
-        "text": "Retrieve a small subset of manual sections per question and stream the answer instead of sending the full manual."
-      },
-      {
-        "id": "c",
-        "text": "Stream from the existing model, placing the changing question before the manual and caching after the manual."
-      },
-      {
-        "id": "d",
-        "text": "Cache the static manual prefix before the question and stream the existing model's response to the UI."
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "Prompt caching can reduce repeated processing when the prefix is unchanged. The companion [Streaming messages documentation](https://platform.claude.com/docs/en/build-with-claude/streaming) describes SSE delivery of generated output incrementally, avoiding a wait for the complete answer before display. These address the two measured delays while preserving the model and manual. Cache misses and other latency components remain, so the target must be re-measured rather than promised.",
-    "distractorNotes": {
-      "a": "Model selection and output length are real latency levers, but this proposal changes the validated model and still buffers the complete response.",
-      "b": "Retrieval can reduce input processing, but discarding manual sections violates the full-context requirement of this scenario.",
-      "c": "Streaming addresses buffering, but changing content before the manual changes the cumulative prefix and prevents the intended reuse across customer questions."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
-    "sourceNote": "How prompt caching works; Structuring your prompt — reusable prefixes before varying content",
-    "sourceCheckedAt": "2026-09-25",
-    "subdomain": "cost-and-latency-optimization"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-023",

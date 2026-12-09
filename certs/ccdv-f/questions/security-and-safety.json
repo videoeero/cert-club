@@ -225,47 +225,6 @@
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-security-and-safety-006",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "security-and-safety",
-    "subdomain": "deterministic-guardrails-and-least-privilege",
-    "difficulty": "easy",
-    "status": "reviewed",
-    "stem": "A team writes in its CLAUDE.md that Claude must never run the project's deployment script. A reviewer asks whether that instruction on its own prevents the tool call from executing. Which assessment is correct?",
-    "options": [
-      {
-        "id": "a",
-        "text": "It does prevent it, because CLAUDE.md is loaded as a system-level instruction that the permission layer consults before approving any tool call proposed during the session, alongside the deny rules"
-      },
-      {
-        "id": "b",
-        "text": "It does prevent it, provided the same instruction is repeated in the first user message of every session so the model sees it before it proposes any tool call"
-      },
-      {
-        "id": "c",
-        "text": "It does not prevent it, and the supported remedy is to run the session inside a container that withholds network access and write access to the repository"
-      },
-      {
-        "id": "d",
-        "text": "It does not prevent it; what Claude Code allows is decided outside the model, so the block has to be expressed as a deny rule, a permission mode, or a PreToolUse hook"
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "Permission rules are enforced by Claude Code itself, not by the model. Instructions in a prompt or in CLAUDE.md shape what Claude tries to do, but they do not change what the tooling allows, so a documented prohibition is guidance rather than a control. To actually grant or revoke access you use the permissions dialog, a permission rule, a permission mode, or a PreToolUse hook, each of which sits outside the model and evaluates the call before it runs. Keeping this separation clear between what steers the model and what gates the tool is the central idea in the Claude Code security model.",
-    "distractorNotes": {
-      "a": "CLAUDE.md is context supplied to the model, not policy consumed by the permission layer. Nothing in the permission evaluation path reads it.",
-      "b": "Repeating an instruction may raise the chance the model follows it but adds no enforcement. A restriction that depends on the model choosing to comply is not a control.",
-      "c": "The first half is right and the second is overstated. A deny rule, a permission mode, or a PreToolUse hook blocks the call directly; container isolation is a separate, coarser layer for limiting damage if something does run."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/permissions",
-    "sourceNote": "Permissions — enforcement boundaries and permission rules",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
     "id": "ccdv-f-security-and-safety-007",
     "cert": "ccdv-f",
     "schemaVersion": 1,

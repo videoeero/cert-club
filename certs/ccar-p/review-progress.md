@@ -8,15 +8,22 @@ Scaffolded on 2026-09-12 from the Claude Certified Architect – Professional
 Exam Guide v1.0 (Effective July 2026, Exam code: CCAR-P). Blueprint updated on
 2026-12-09 to Exam Guide v1.1 (Effective December 7, 2026).
 
-## Bank status: `draft`
+## Bank status: `stable`
 
-`manifest.status` was demoted from `stable` to `draft` on 2026-12-09 during
-the v1.1 blueprint transition (see `plans/claude-guides-v1.1-update.md`, D3).
-Holds 126 `reviewed` questions (0 `draft`). Under the v1.1 blueprint (70 items:
-60 scored, 10 unscored; 2× target = 140), the bank requires re-homing,
-rewrites, and new-objective coverage across all 7 domains before returning to
-`stable` via `audit-coverage`. Coverage status `stable` is not a measured claim
-of live-exam difficulty equivalence.
+Restored to `stable` on 2026-12-09 after completing the v1.1 blueprint
+migration (`plans/claude-guides-v1.1-update.md` Phases 1–6) and passing
+`audit-coverage`:
+
+- **Blueprint alignment**: 140 questions matching the 2× target of the 70-item
+  v1.1 exam with **0 delta** across all 7 domains (`25 / 18 / 29 / 24 / 23 / 10
+  / 11`) and every one of the 39 v1.1 skills at **≥ 2 items**.
+- **Review & source integrity**: 140/140 `reviewed` via independent fresh cold
+  evaluation against live vendor documentation (62 distinct URLs, 0 dead links).
+- **Calibration & guards**: Hardened against the v1.1 sample floor (0 `easy`
+  items); all three bias guards PASS.
+
+Coverage status `stable` is not a measured claim of live-exam difficulty
+equivalence.
 
 ## Recon verdict: `GO-WITH-CONSTRAINTS`
 
@@ -40,28 +47,31 @@ single-select and multi-select.
 | Domain                                             | Slug                                                 |   Weight | 2× (140) | Bank | Delta |
 | -------------------------------------------------- | ---------------------------------------------------- | -------: | -------: | ---: | ----: |
 | Solution Design and Architecture                   | `solution-design-and-architecture`                   |      18% |       25 |   25 |     0 |
-| Claude Models, Prompting, and Context Engineering  | `claude-models-prompting-and-context-engineering`    |      13% |       18 |   23 |    +5 |
+| Claude Models, Prompting, and Context Engineering  | `claude-models-prompting-and-context-engineering`    |      13% |       18 |   18 |     0 |
 | Integration                                        | `integration`                                        |      21% |       29 |   29 |     0 |
-| Evaluation, Testing, and Optimization              | `evaluation-testing-and-optimization`                |      17% |       24 |   26 |    +2 |
+| Evaluation, Testing, and Optimization              | `evaluation-testing-and-optimization`                |      17% |       24 |   24 |     0 |
 | Governance, Safety, and Risk Management            | `governance-safety-and-risk-management`              |      16% |       23 |   23 |     0 |
 | Stakeholder Communication and Lifecycle Management | `stakeholder-communication-and-lifecycle-management` |       7% |       10 |   10 |     0 |
 | Developer Productivity and Operational Enablement  | `developer-productivity-and-operational-enablement`  |       8% |       11 |   11 |     0 |
-| **Total**                                          |                                                      | **100%** |  **140** | **147** |  **+7** |
+| **Total**                                          |                                                      | **100%** |  **140** | **140** | **0** |
 
 ## Composition and coverage audit
 
-Measured after the 2026-11-30 readability pass (126 questions):
+Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
 
-- **Distribution**: 21 / 16 / 24 / 20 / 18 / 18 / 9 (0 delta vs 2× target).
-- **Formats & difficulty**: 110 single-select (55 medium, 55 hard), 16
-  select-TWO (4 medium, 12 hard). 126/126 `reviewed`.
-- **Sourcing**: 59 distinct pages across 5 hosts (`platform.claude.com`,
-  `code.claude.com`, `anthropic.com/research`, `modelcontextprotocol.io`, S3 CDN
-  blueprint).
-- **Bias guards (all PASS)**: Positions 30 A / 30 B / 26 C / 24 D (max 27.3%);
-  length delta mean -1.50 chars (median -2.33); longest-is-key 26/110 (23.6%);
-  "always longest" 25.0%, "eliminate absolutes" 25.6% (uniquely solves 0/110);
-  100% distractor notes.
+- **Distribution**: Exact 0 delta across all 7 domains (`25 / 18 / 29 / 24 / 23
+  / 10 / 11`); all 39 v1.1 skills at ≥ 2 items.
+- **Formats & difficulty**: 124 single-select (56 `medium`, 68 `hard`), 16
+  select-TWO (2 `medium`, 14 `hard`), 0 `easy`. 140/140 `reviewed`.
+- **Sourcing**: 62 distinct authoritative pages across `platform.claude.com`,
+  `code.claude.com`, `anthropic.com/research`, `modelcontextprotocol.io`, and
+  `cc.sj-cdn.net` (all HTTP 200).
+- **Bias guards (all PASS)**:
+  - Single-select positions: 33 A / 33 B / 32 C / 26 D (n=124, max 26.6%).
+  - Option length delta: mean -3.15 chars, median -3.17 chars (n=140).
+  - Longest option is key: 19/124 (15.3%); "always longest" 16.5%.
+  - "Eliminate absolutes then guess": 25.3% expected, uniquely solves 0/124.
+  - `distractorNotes` and `subdomain` coverage: 100% (140/140).
 
 ### Known coverage limits and deliberate boundaries
 
@@ -199,97 +209,23 @@ single-select samples (parameters only, per the calibration firewall):
   set in context (stem median 58→46 words, max 88→55; option median 22→16, max
   30→22) and rebalanced key-longest share to 23.6%. Ids, keys, sources,
   difficulty, and `reviewed` status unchanged.
-- **2026-12-09 — Blueprint revision v1.1 (Dec 7 2026)**: Phase 1 of
-  `plans/claude-guides-v1.1-update.md`. Updated `manifest.json` to canonical
-  `cc.sj-cdn.net` v1.1 Dec 7 PDF, `examQuestionCount: 70` (60 scored, 10
-  unscored), domain names (`&` → `and`), and revised weights
-  (`18 / 13 / 21 / 17 / 16 / 7 / 8`). Demoted `manifest.status` and `README.md`
-  to `draft` during the transition (D3). Individual question doc pages were not
-  re-read in Phase 1; re-homing, rewrites, expansion, and hardening follow in
-  Phases 2–6.
-- **2026-12-09 — Phase 2 re-home, retag, retire**: Re-read all 126 items
-  against `plans/claude-guides-v1.1-update/ccar-p-mapping.csv`. Dispositions:
-  7 retired (dropped topics: `developer-...-007` startup debugging,
-  `developer-...-009` MCP stdio debugging, `gov-...-013` billing override,
-  `gov-...-017` SCIM admin, `integration-006` parallel-tool-use flag,
-  `integration-012` message assembly, `integration-016` eager input streaming),
-  31 moved across domains (renamed per D4a), 88 kept in place; all 119
-  remaining items tagged with v1.1 `subdomain` slugs (8 queued for Phase 4
-  rewrite).
-
-| Old ID | New ID | v1.1 `subdomain` |
-| --- | --- | --- |
-| `ccar-p-developer-productivity-and-operational-enablement-005` | `ccar-p-claude-models-prompting-and-context-engineering-017` | `reasoning-effort-and-context-lifecycle` |
-| `ccar-p-evaluation-testing-and-optimization-009` | `ccar-p-integration-025` | `instrumentation-and-monitoring-gaps` |
-| `ccar-p-evaluation-testing-and-optimization-011` | `ccar-p-claude-models-prompting-and-context-engineering-018` | `context-composition-and-token-economics` |
-| `ccar-p-evaluation-testing-and-optimization-012` | `ccar-p-governance-safety-and-risk-management-019` | `prompt-injection-surface-and-controls` |
-| `ccar-p-governance-safety-and-risk-management-004` | `ccar-p-claude-models-prompting-and-context-engineering-019` | `prompting-technique-selection` |
-| `ccar-p-governance-safety-and-risk-management-012` | `ccar-p-integration-026` | `authentication-and-authorization-posture` |
-| `ccar-p-governance-safety-and-risk-management-014` | `ccar-p-developer-productivity-and-operational-enablement-010` | `agent-sdk-and-claude-code-configuration` |
-| `ccar-p-governance-safety-and-risk-management-015` | `ccar-p-integration-027` | `instrumentation-and-monitoring-gaps` |
-| `ccar-p-governance-safety-and-risk-management-018` | `ccar-p-integration-028` | `authentication-and-authorization-posture` |
-| `ccar-p-integration-005` | `ccar-p-claude-models-prompting-and-context-engineering-020` | `prompting-technique-selection` |
-| `ccar-p-integration-014` | `ccar-p-claude-models-prompting-and-context-engineering-021` | `reasoning-effort-and-context-lifecycle` |
-| `ccar-p-integration-017` | `ccar-p-solution-design-and-architecture-022` | `deployment-surface-and-agent-runtime` |
-| `ccar-p-solution-design-and-architecture-010` | `ccar-p-evaluation-testing-and-optimization-021` | `root-cause-isolation` |
-| `ccar-p-solution-design-and-architecture-011` | `ccar-p-governance-safety-and-risk-management-020` | `human-in-the-loop-checkpoints` |
-| `ccar-p-solution-design-and-architecture-018` | `ccar-p-integration-029` | `relieving-binding-performance-constraint` |
-| `ccar-p-solution-design-and-architecture-019` | `ccar-p-evaluation-testing-and-optimization-022` | `cost-and-latency-optimization` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-001` | `ccar-p-solution-design-and-architecture-023` | `pattern-selection` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-002` | `ccar-p-evaluation-testing-and-optimization-023` | `deriving-evaluations-from-business-processes` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-003` | `ccar-p-solution-design-and-architecture-024` | `value-based-architectural-decisions` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-005` | `ccar-p-solution-design-and-architecture-025` | `orchestrator-subagent-decomposition` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-007` | `ccar-p-governance-safety-and-risk-management-021` | `architectural-controls-for-compliance` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-008` | `ccar-p-developer-productivity-and-operational-enablement-011` | `agent-sdk-and-claude-code-configuration` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-009` | `ccar-p-integration-030` | `authentication-and-authorization-posture` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-011` | `ccar-p-claude-models-prompting-and-context-engineering-022` | `reasoning-effort-and-context-lifecycle` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-012` | `ccar-p-integration-031` | `production-reliability-controls` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-013` | `ccar-p-solution-design-and-architecture-026` | `pattern-selection` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-014` | `ccar-p-evaluation-testing-and-optimization-024` | `deriving-evaluations-from-business-processes` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-015` | `ccar-p-solution-design-and-architecture-027` | `pattern-selection` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-016` | `ccar-p-evaluation-testing-and-optimization-025` | `deriving-evaluations-from-business-processes` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-017` | `ccar-p-integration-032` | `production-reliability-controls` |
-| `ccar-p-stakeholder-communication-and-lifecycle-management-018` | `ccar-p-evaluation-testing-and-optimization-026` | `deriving-evaluations-from-business-processes` |
-
-- **2026-12-09 — Phase 4 rewrites, expansion, and cold evaluation**: Executed
-  all 8 planned rewrites + HIPAA-framing update (`gov-001`) + 28 new items
-  across all 7 domains (`sda +2`, `models +1`, `integration +3`, `eval +3`,
-  `gov +9`, `stakeholder +7`, `devprod +3`), lifting the bank from 119 to
-  **147 items** with all 39 v1.1 skills at ≥ 2 items. Independent fresh
-  per-domain evaluators cold-solved all 37 `draft` items against live cited
-  docs (HTTP 200 across all URLs): 30 confirmed as written, 7 distractor/stem
-  refinements (`sda-028/-029`, `models-023`, `gov-011`, `stake-006`,
-  `devprod-012/-014`), 0 miskeys, 0 demotions. All **147/147 items are
-  `reviewed`**. Metrics: 131 single-select (35 A / 34 B / 32 C / 30 D, max
-  26.7%), 16 select-TWO; length delta mean -1.55 chars (median -2.33);
-  longest-is-key 24/131 (18.3%); eliminate-absolutes 25.5% (uniquely solves
-  0/131); 64 distinct source pages; all three bias guards PASS. Seven surplus
-  trims (`models -5`, `eval -2`) are deferred to Phase 6.
-- **2026-12-09 — Phase 5 difficulty calibration hardening and cold
-  re-evaluation**: Ran `harden-domain-questions` across all 7 domains against
-  the v1.1 sample floor (84w multi-constraint stems, 24w trade-off options).
-  **28 items hardened**, **119 items `calibrated — no change`**:
-  - `solution-design-and-architecture`: 5 hardened (`-001`, `-016`, `-017`,
-    `-024`, `-027`), 20 no change.
-  - `claude-models-prompting-and-context-engineering`: 4 hardened (`-004`,
-    `-005`, `-006`, `-011`), 19 no change (`-018` deferred to Phase 6 trim).
-  - `integration`: 6 hardened (`-004`, `-010`, `-018`, `-022`, `-025`, `-027`),
-    23 no change.
-  - `evaluation-testing-and-optimization`: 4 hardened (`-002`, `-016`, `-024`
-    `hard→medium`, `-025`), 22 no change.
-  - `governance-safety-and-risk-management`: 4 hardened (`-003`, `-007`,
-    `-016`, `-019`), 19 no change.
-  - `stakeholder-communication-and-lifecycle-management`: 2 hardened (`-004`,
-    `-010`), 8 no change.
-  - `developer-productivity-and-operational-enablement`: 3 hardened (`-004`,
-    `-006`, `-011`), 8 no change.
-  Fresh independent evaluators cold-solved all 28 hardened items against live
-  docs: 24 confirmed as written, 4 tightened (`sda-017`, `models-006`,
-  `integration-025`, `gov-007`), 0 miskeys; all **147/147 items are
-  `reviewed`**. Calibration parameters (before → after): `medium` 59
-  (49.0w / 16.4w) → 60 (53.2w / 16.6w); `hard` 88 (54.2w / 16.8w) → 87
-  (55.8w / 16.9w); **Total** 147 (52.1w / 16.6w) → 147 (54.7w / 16.8w).
-  Metrics: length delta mean -3.09 chars (median -3.00); longest-is-key
-  20/131 (15.3%); eliminate-absolutes 25.3% (uniquely solves 0/131); all three
-  bias guards PASS.
+- **2026-12-09 — v1.1 Dec 7 migration (Phases 1–6)**:
+  - *Phase 1*: Updated manifest to canonical `cc.sj-cdn.net` v1.1 Dec 7 PDF,
+    70-item exam, revised weights (`18 / 13 / 21 / 17 / 16 / 7 / 8`), domain
+    names (`&` → `and`), and temporarily demoted to `draft`.
+  - *Phase 2*: Retired 7 dropped-topic items (`developer-007/-009`,
+    `gov-013/-017`, `integration-006/-012/-016`), moved and renamed 31 items
+    per D4a (full old→new ID map in git commit `9ab9914`), tagged all 119
+    remaining items with v1.1 `subdomain`s.
+  - *Phase 4*: 8 rewrites + HIPAA-framing update (`gov-001`) + 28 new items →
+    147 items; fresh independent cold eval confirmed 30, refined 7, 0 miskeys.
+  - *Phase 5*: Hardened 28 carried-over items across all 7 domains (119
+    `calibrated — no change`); fresh cold eval confirmed 24, tightened 4, 0
+    miskeys. Calibration parameters (before → after): `medium` 59 (49.0w /
+    16.4w) → 60 (53.2w / 16.6w); `hard` 88 (54.2w / 16.8w) → 87 (55.8w /
+    16.9w); **Total** 52.1w / 16.6w → **54.7w / 16.8w**.
+  - *Phase 6*: Trimmed 7 surplus/duplicate items (`models-002/-009/-013/-020/-022`,
+    `eval-019/-022`) → **140 exact** (all 39 v1.1 skills ≥ 2); verified all 62
+    live URLs (`check-sources`), passed `audit-coverage`, restored
+    `status: "stable"`.
 
