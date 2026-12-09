@@ -27,15 +27,15 @@ labels):
 
 | Domain                           | Slug                               |   Weight | Target (2× of 70) | Bank Questions | Delta |
 | -------------------------------- | ---------------------------------- | -------: | ----------------: | -------------: | ----: |
-| Applications and Integration     | `applications-and-integration`     |      20% |                28 |             15 |   -13 |
+| Applications and Integration     | `applications-and-integration`     |      20% |                28 |             28 |     0 |
 | Model Selection and Optimization | `model-selection-and-optimization` |      12% |                17 |             20 |    +3 |
-| Agents and Workflows             | `agents-and-workflows`             |      17% |                24 |             17 |    -7 |
-| Prompt and Context Engineering   | `prompt-and-context-engineering`   |      15% |                21 |             13 |    -8 |
-| Tools and MCP                    | `tools-and-mcps`                   |      10% |                14 |             11 |    -3 |
+| Agents and Workflows             | `agents-and-workflows`             |      17% |                24 |             24 |     0 |
+| Prompt and Context Engineering   | `prompt-and-context-engineering`   |      15% |                21 |             21 |     0 |
+| Tools and MCP                    | `tools-and-mcps`                   |      10% |                14 |             14 |     0 |
 | Security and Safety              | `security-and-safety`              |       8% |                11 |             12 |    +1 |
-| Claude Code                      | `claude-code`                      |       8% |                11 |              8 |    -3 |
-| Eval, Testing, and Debugging     | `eval-testing-and-debugging`       |      10% |                14 |              5 |    -9 |
-| **Total**                        |                                    | **100%** |           **140** |        **101** | **-43 / +4** |
+| Claude Code                      | `claude-code`                      |       8% |                11 |             11 |     0 |
+| Eval, Testing, and Debugging     | `eval-testing-and-debugging`       |      10% |                14 |             14 |     0 |
+| **Total**                        |                                    | **100%** |           **140** |        **144** |  **+4** |
 
 Exam specs from v1.1 blueprint:
 
@@ -116,7 +116,7 @@ Practising above the bar is the goal. A learner who scores well here should find
 An audit found correct options originally ran longer than distractors (+24.4 character mean delta; longest option was key in 61% of single-select items).
 
 - **Distractor padding**: Distractors were padded with qualifying clauses leaving their documented reason-for-wrongness intact. Keys were trimmed only where accuracy was unaffected (never trim a key into inaccuracy).
-- **Current state**: Mean delta is +3.1 characters (median +3.0 chars); longest option is key in 20.6% (13/63) of single-select items. Locked in `schemas/question-bank.mjs` via `LENGTH_BIAS_MAX_MEAN_DELTA = 10` and `LENGTH_BIAS_MAX_LONGEST_SHARE = 0.45`.
+- **Current state**: Mean delta is +1.5 characters (median +1.5 chars); longest option is key in 16.2% (17/105) of single-select items. Locked in `schemas/question-bank.mjs` via `LENGTH_BIAS_MAX_MEAN_DELTA = 10` and `LENGTH_BIAS_MAX_LONGEST_SHARE = 0.45`.
 
 ### Distractor quality and temperature elimination
 
@@ -126,7 +126,7 @@ An audit found correct options originally ran longer than distractors (+24.4 cha
 ### Absolute qualifiers
 
 - Absolutes (`always`, `never`, `only`, `must`, `every`, `cannot`, `all`, `any`, `no`) appear in 48% of distractors vs 29% of keys.
-- **Distribution deliberately left alone**: Eliminating absolutes scores 24.5% (random baseline 25%) and uniquely solves 0 of 63 single-select items. Flattening it would require hedged falsehoods or stripping accurate qualifiers from keys.
+- **Distribution deliberately left alone**: Eliminating absolutes scores 26.6% (random baseline 25%) and uniquely solves 0 of 105 single-select items. Flattening it would require hedged falsehoods or stripping accurate qualifiers from keys.
 - **Decisive items fixed**: 7 items where the key was the sole option lacking an absolute were rewritten on 2026-09-12 and are now enforced by `questionSchema`.
 
 ## Architectural and sourcing adjudications
@@ -215,4 +215,10 @@ Phase 1 of `plans/claude-guides-v1.1-update.md` (2026-12-09):
 | `ccdv-f-model-selection-and-optimization-026` | `ccdv-f-applications-and-integration-057` | `integration-resilience` |
 | `ccdv-f-prompt-and-context-engineering-010` | `ccdv-f-agents-and-workflows-028` | `architecture-and-runtime-selection` |
 | `ccdv-f-tools-and-mcps-013` | `ccdv-f-claude-code-010` | `claude-code-customization-and-extension` |
+
+#### Phase 3: Rewrites, expansion, and cold evaluation (2026-12-09)
+
+- **Authoring (`orchestrate-bank` Stage A)**: Executed 17 planned rewrites (`model-...-008` left for Phase 6 trim) + 4 v1.0-sample analogue reworks (`applications-...-008`, `security-...-003`/`-004`, `tools-...-012`) + 43 new items across all 8 domains (`agents +7`, `applications +13`, `claude-code +3`, `eval +9`, `prompt +8`, `tools +3`), lifting the bank from 101 to **144 items** with every v1.1 skill at ≥ 2 items (24/24 skills).
+- **Independent cold evaluation (`orchestrate-bank` Stage B)**: Fresh per-domain evaluators cold-solved all 64 `draft` items against live cited documentation (HTTP 200 across all URLs). Outcome: 56 confirmed as written, 8 refined against docs (`agents-035`, `applications-008/064/065/069`, `claude-code-007`, `eval-017/021`), 0 miskeys, 0 demotions. All **144/144 items are `reviewed`**.
+- **Metrics after Phase 3**: 105 single-select (24 A / 29 B / 27 C / 25 D, max 27.6%), 39 multi-select; length delta mean +1.53 chars (median +1.50); longest-is-key 17/105 (16.2%); eliminate-absolutes 26.6% (uniquely solves 0/105); 61 distinct source pages; all three bias guards PASS. Four surplus trims (`model -3`, `security -1`) are deferred to Phase 6.
 

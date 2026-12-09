@@ -3,47 +3,42 @@
     "id": "ccdv-f-eval-testing-and-debugging-003",
     "cert": "ccdv-f",
     "schemaVersion": 1,
-    "type": "multi",
+    "type": "single",
     "domain": "eval-testing-and-debugging",
     "subdomain": "failure-mode-diagnosis",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer is building a classification application with Claude. During initial testing, they notice the model occasionally outputs invalid categories. Which TWO foundational debugging steps should they take to diagnose and resolve this issue? (Select TWO.)",
+    "stem": "A developer inspects a failing trace from a multi-turn billing tool loop. After the assistant emits a `tool_use` block, the integration appends a `user` message containing the `tool_result` block followed by a `text` block reading `Here is the tool output`. The next API response returns HTTP 200 with `stop_reason: \"end_turn\"`, an empty `content` array, and 3 output tokens. Which change addresses the root cause?",
     "options": [
       {
         "id": "a",
-        "text": "Review the model's outputs and adjust the prompt to explicitly define the allowed categories."
+        "text": "Retry the same messages array with a higher `max_tokens` limit when `content` arrives empty to give the model more generation budget."
       },
       {
         "id": "b",
-        "text": "Lower max_tokens so the model cannot append explanatory prose after the category label it selects."
+        "text": "Append the empty assistant response to the conversation history and resend the request immediately to resume generation from the tool result."
       },
       {
         "id": "c",
-        "text": "Retry any response whose label falls outside the allowed set, so the caller only ever observes a valid category."
+        "text": "Remove the trailing text block from the tool-result user message so the turn returns the `tool_result` block directly without extra text."
       },
       {
         "id": "d",
-        "text": "Switch the API request from the Messages API to the legacy Text Completions API."
-      },
-      {
-        "id": "e",
-        "text": "Add the failing examples to an evaluation test suite to systematically measure if prompt adjustments fix the issue."
+        "text": "Add a system-prompt rule instructing Claude to summarize tool output before finishing a turn while keeping the existing message builder intact."
       }
     ],
     "correct": [
-      "a",
-      "e"
+      "c"
     ],
-    "explanation": "When debugging unexpected model behavior such as incorrect categorization, foundational steps include reviewing the failures to refine prompt instructions (such as explicitly defining allowed categories) and adding those failing cases to an evaluation suite. A test suite allows developers to iterate on the prompt systematically, ensuring that changes resolve the errors without causing regressions.",
+    "explanation": "Adding text blocks immediately after `tool_result` blocks in a `user` message establishes a pattern of user text after every tool result, causing Claude to return an empty response (2-3 tokens with no content) with `stop_reason: \"end_turn\"`. Because this is an integration-layer message-formatting bug rather than a model capability failure, removing the trailing text block and sending the `tool_result` block directly fixes the root cause.",
     "distractorNotes": {
-      "b": "This truncates the response rather than constraining what it may say, and a label outside the allowed set is just as invalid when it arrives on its own.",
-      "c": "Retrying hides the defect behind added cost and latency without diagnosing it, and it produces no record that would show whether a prompt change actually helped.",
-      "d": "The Text Completions API is legacy. Switching to it is not recommended and will not inherently resolve instruction-following issues."
+      "a": "The trace shows `stop_reason: \"end_turn\"` rather than `max_tokens`, so token budget did not truncate the reply and raising the limit does not fix the message pattern.",
+      "b": "Retrying an empty response without modifying the message structure fails because Claude has already determined the assistant turn is complete.",
+      "d": "Prompting around the symptom leaves the malformed `tool_result` plus trailing text pattern in the integration layer instead of fixing how tool results are formatted."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-    "sourceNote": "Develop tests — 'Tips for LLM-based grading' (rubrics and reasoning)",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+    "sourceNote": "Stop reasons and fallback — 'Empty responses with end_turn'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-eval-testing-and-debugging-009",
@@ -218,5 +213,384 @@
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
     "sourceNote": "Define your success criteria",
     "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-013",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "evaluation-design",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A team evaluates a customer-facing refund agent across 5 trials per task. Each task averages a 75% per-trial success rate, so `pass@5` sits near 99%, yet support escalations keep rising because customers hit inconsistent behavior on routine refund requests. Leadership wants the evaluation headline metric to reflect whether users receive reliable behavior across repeated runs. Which metric change addresses this gap?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise `k` from 5 to 10 in the existing `pass@k` calculation to tighten confidence intervals across each evaluated refund task."
+      },
+      {
+        "id": "b",
+        "text": "Run a single trial per task with `pass@1` while doubling the task count to reduce sampling variance in the aggregate score."
+      },
+      {
+        "id": "c",
+        "text": "Replace the current scoring logic with a deterministic string-match grader to remove evaluation noise across repeated agent runs."
+      },
+      {
+        "id": "d",
+        "text": "Report `pass^k` across multiple trials per task to measure the probability that every trial succeeds rather than at least one."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Non-deterministic agents can look nearly perfect under `pass@k`, which measures the likelihood of getting at least one correct solution in `k` attempts and rises toward 100% as `k` grows. For customer-facing agents where users expect reliable behavior every time, `pass^k` measures the probability that all `k` trials succeed and falls as `k` increases, exposing inconsistency that `pass@k` hides.",
+    "distractorNotes": {
+      "a": "Increasing `k` pushes `pass@k` even closer to 100% because more attempts raise the odds of a single success, masking per-trial inconsistency further.",
+      "b": "Single-trial `pass@1` equals the per-trial success rate and does not measure whether the same task succeeds consistently across repeated attempts.",
+      "c": "A deterministic grader removes grader variance, not the non-determinism of the agent's own actions across trials, and exact string matching is brittle for conversational agents."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Demystifying evals for AI agents — 'How to think about non-determinism'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-014",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "evaluation-design",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A team uses one LLM-as-judge prompt to grade a research agent's open-ended reports across groundedness, coverage, and coherence in a single pass. Spot checks against subject-matter experts show growing score divergence, and transcripts reveal the judge invents evidence when a report lacks enough context to grade a claim. Which change most directly fixes the grading pipeline?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replace the model-based judge with exact string-match checks against reference reports to make grading fast, objective, and reproducible."
+      },
+      {
+        "id": "b",
+        "text": "Grade each dimension with an isolated structured rubric that allows an Unknown verdict, and calibrate the judges against human expert labels."
+      },
+      {
+        "id": "c",
+        "text": "Run the existing combined judge prompt three times per transcript and average the scores to smooth out non-deterministic grader variance."
+      },
+      {
+        "id": "d",
+        "text": "Move the entire research suite to full human expert grading on every commit to eliminate model-based grading divergence permanently."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Model-based graders handle open-ended research syntheses well, but they require clear, structured rubrics and close calibration against human experts to confirm low divergence. Grading each dimension with an isolated LLM-as-judge rather than combining all dimensions into one prompt improves focus, and giving the judge an explicit way out such as returning Unknown prevents hallucinated verdicts when context is missing.",
+    "distractorNotes": {
+      "a": "Code-based exact string matches are brittle to valid phrasing variations and lack the nuance needed to evaluate open-ended research syntheses.",
+      "c": "Averaging multiple runs of an uncalibrated, overloaded prompt reduces random noise but preserves systematic bias and still forces guesses when context is insufficient.",
+      "d": "Human grading is slow and expensive and does not scale to every commit; human experts are best used periodically to calibrate automated model-based graders."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Demystifying evals for AI agents — 'Design graders thoughtfully'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-015",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "evaluation-design",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A coding agent's 60-task evaluation suite has climbed from a 38% pass rate to 98% over two quarters. After a major prompt and model upgrade, the score moves to 99%, even though internal testers observe large gains on multi-file refactors. Engineering leadership wants the evaluation setup to both catch backsliding and measure new capability gains. What should the team do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Replace the 60 existing tasks with harder multi-file refactor tasks to restore grading headroom within a single evaluation suite."
+      },
+      {
+        "id": "b",
+        "text": "Add strict tool-call sequence assertions to the existing 60 tasks to lower the pass rate and expose differences between agent versions."
+      },
+      {
+        "id": "c",
+        "text": "Graduate the 60-task suite into a continuous regression suite and build a separate capability suite targeting harder, low-pass tasks."
+      },
+      {
+        "id": "d",
+        "text": "Freeze the 60-task suite as the sole offline benchmark and rely on production A/B tests to evaluate prompt edits before release."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "When a capability eval approaches 100%, it reaches eval saturation: it no longer provides a clear hill to climb for capability improvements, even though it remains valuable for catching drift. Graduating high-pass tasks into a continuous regression suite (which should stay near 100%) while adding a separate capability suite that starts at a low pass rate serves both goals.",
+    "distractorNotes": {
+      "a": "Deleting the 60 high-pass tasks removes regression protection, leaving the team blind to backsliding on previously solved behaviors.",
+      "b": "Grading rigid tool-call sequences creates brittle tests that penalize valid alternative solutions rather than measuring genuine capability gains.",
+      "d": "A/B testing only evaluates changes already deployed to real users and takes days or weeks to reach significance, making it unsuitable as a pre-release capability gate."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Demystifying evals for AI agents — 'Capability vs. regression evals' & saturation",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-016",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "evaluation-design",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A team builds a 40-task golden set for a support agent that decides when to invoke web search. After prompt tuning, the agent passes 95% of tasks, but in staging it searches the web for static policy questions and still scores 0% across 20 trials on three tasks whose graders expect an unstated file format. Which TWO changes fix this evaluation suite? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Update every task grader to assert the exact sequence of tool calls made during execution to block unnecessary searches."
+      },
+      {
+        "id": "b",
+        "text": "Add negative test cases where the agent should answer from existing context without searching to create a balanced problem set."
+      },
+      {
+        "id": "c",
+        "text": "Reuse a shared sandbox environment across trials to cache search results and reduce latency variance between evaluation runs."
+      },
+      {
+        "id": "d",
+        "text": "Drop the three 0%-pass tasks from the golden set without transcript review because repeated failures prove the model lacks capability."
+      },
+      {
+        "id": "e",
+        "text": "Pair each task with explicit output requirements and a verified reference solution to catch ambiguous specs and misconfigured graders."
+      }
+    ],
+    "correct": [
+      "b",
+      "e"
+    ],
+    "explanation": "One-sided evals that test only when a tool should trigger drive overtriggering; balanced problem sets test both cases where a behavior should occur and where it should not. Separately, a 0% pass rate across many trials usually signals an ambiguous specification or broken grader rather than an incapable model, so writing unambiguous task specs and verifying every task with a passing reference solution ensures failures are fair.",
+    "distractorNotes": {
+      "a": "Checking rigid tool-call sequences makes graders brittle and penalizes valid creative approaches; grading outcomes on balanced positive and negative cases is more reliable.",
+      "c": "Shared state across trials introduces correlated infrastructure flakiness or leakage from prior runs; each trial should run in an isolated, clean environment.",
+      "d": "Discarding 0%-pass tasks without reading transcripts hides broken specs or grader bugs instead of fixing the evaluation harness."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Demystifying evals for AI agents — 'Collect tasks for the initial eval dataset'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-017",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "failure-mode-diagnosis",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A compliance pipeline sends 35,000-token vendor contracts to Claude and requests a risk summary. Reviewing ten failing traces shows HTTP 200 responses with `stop_reason: \"end_turn\"` and valid formatting, yet Claude fabricates termination-notice clauses whenever a contract omits that section. Which change most directly addresses this hallucination failure mode?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Instruct Claude to extract word-for-word quotes first, ground the analysis in those quotes, and state when a clause is missing."
+      },
+      {
+        "id": "b",
+        "text": "Constrain the risk summary with `output_config.format` JSON schema validation to enforce required fields for every contract section."
+      },
+      {
+        "id": "c",
+        "text": "Increase `max_tokens` on the Messages API request so Claude can process the full 35,000-token contract before generating the summary."
+      },
+      {
+        "id": "d",
+        "text": "Run the same prompt multiple times and keep the longest risk summary as the most complete reading of the 35,000-token contract."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The traces show a model-output hallucination rather than an API or formatting error. For long documents over 20k tokens, asking Claude to extract direct word-for-word quotes first grounds the analysis in the source text, and explicitly giving Claude permission to admit uncertainty or state when information is missing prevents it from fabricating absent clauses.",
+    "distractorNotes": {
+      "b": "Structured outputs guarantee valid JSON syntax and schema fields, not factual accuracy; requiring a termination-notice field can even encourage fabrication when the clause is absent.",
+      "c": "The `max_tokens` parameter caps output length rather than input reading, and the traces already finished cleanly with `stop_reason: \"end_turn\"`.",
+      "d": "Best-of-N verification compares multiple runs to spot inconsistencies; blindly keeping the longest summary rewards fabricated clauses rather than grounding output in the contract."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+    "sourceNote": "Reduce hallucinations — 'Basic hallucination minimization strategies'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-018",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "failure-mode-diagnosis",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "After migrating a ticket-triage service to a newer Claude model, 40% of calls return HTTP 200 with an empty `content` array, `stop_reason: \"refusal\"`, and `stop_details.category: \"reasoning_extraction\"`. Inspecting the request trace shows a JSON schema requiring a `reasoning` field and a system prompt asking Claude to place its step-by-step thinking inside `<reasoning>` tags. Which change fixes the root cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable server-side fallback by setting `fallbacks: \"default\"` so the API automatically retries refused calls on a recommended fallback model."
+      },
+      {
+        "id": "b",
+        "text": "Add exponential backoff retries on the client whenever `stop_reason` is `refusal` to recover from transient classifier rejections."
+      },
+      {
+        "id": "c",
+        "text": "Switch the output from JSON schema validation to plain text while keeping the `<reasoning>` scratchpad instruction in the system prompt."
+      },
+      {
+        "id": "d",
+        "text": "Remove the `<reasoning>` tags and `reasoning` schema field, request brief evidence instead, and use adaptive thinking blocks for summaries."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "A `reasoning_extraction` refusal is triggered by prompts, schemas, or tool inputs that ask Claude to reproduce its internal thinking in output text or fields such as `<reasoning>` or `reasoning`. Because this category has no recommended fallback model, the fix is to revise the prompt and schema to request a short explanation or supporting evidence instead, and use adaptive thinking with `display: \"summarized\"` when reasoning summaries are needed.",
+    "distractorNotes": {
+      "a": "The `reasoning_extraction` category has no recommended fallback model, so server-side fallback lets the refusal stand rather than resolving it.",
+      "b": "Retrying the unchanged prompt triggers the same classifier repeatedly, and `reasoning_extraction` refusals are billed even when no output is generated.",
+      "c": "Asking for a `<reasoning>` scratchpad in plain text still triggers `reasoning_extraction` refusals; removing the JSON schema alone leaves the cause intact."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+    "sourceNote": "Refusals and fallback — 'Keep reasoning in thinking blocks'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-019",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "failure-mode-diagnosis",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An engineer reviews traces from a coding assistant configured with `read_file` and `edit_file` tools. When users ask \"Can you suggest a fix for the timeout bug in client.ts?\", the traces show HTTP 200 responses with `stop_reason: \"end_turn\"`, a prose diff, and zero `tool_use` blocks, even though the product expects Claude to apply fixes directly. Which change most directly resolves this under-acting behavior?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raise `max_tokens` and lower the `effort` setting so the model finishes prose replies quickly and leaves budget for tool calls."
+      },
+      {
+        "id": "b",
+        "text": "Add explicit system-prompt instructions directing Claude to default to implementing changes with its tools rather than suggesting them."
+      },
+      {
+        "id": "c",
+        "text": "Wrap the Messages API call in a retry loop that resends the user prompt whenever a response returns `end_turn` without tool calls."
+      },
+      {
+        "id": "d",
+        "text": "Remove `read_file` from the `tools` parameter so Claude faces a smaller tool surface and defaults straight to calling `edit_file`."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Claude follows literal instructions precisely: when a user asks to suggest changes, Claude often replies with suggestions rather than invoking editing tools. Adding explicit default-to-action guidance in the system prompt instructs Claude to implement changes and use tools to discover missing details instead of only proposing edits.",
+    "distractorNotes": {
+      "a": "The trace ended cleanly with `stop_reason: \"end_turn\"`, not `max_tokens`, and lowering `effort` reduces reasoning depth rather than steering Claude to take action.",
+      "c": "Retrying the same prompt treats the symptom with extra latency and cost while leaving the literal \"suggest\" phrasing unaddressed.",
+      "d": "Removing `read_file` prevents Claude from inspecting `client.ts` before editing and does not change its reluctance to act on suggestion-phrased prompts."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    "sourceNote": "Prompting best practices — 'Tool usage' (explicit action guidance)",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-020",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "failure-mode-diagnosis",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A long-running migration agent passes 10-turn tasks cleanly but fails after turn 40 by reintroducing fixed bugs and violating architectural constraints agreed upon early in the session. Trace review shows the harness aggressively compacts history every 20 turns into a 200-word summary, dropping unresolved-bug lists and prior design decisions. Which change addresses the root cause of this context loss?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disable compaction completely and keep the full raw history including past tool outputs until the request hits the context window limit."
+      },
+      {
+        "id": "b",
+        "text": "Run the existing 200-word compaction summary every 5 turns instead of every 20 turns so the active context window stays short and focused."
+      },
+      {
+        "id": "c",
+        "text": "Tune the compaction prompt on traces for high recall of decisions and bugs first, and persist key state in structured external notes."
+      },
+      {
+        "id": "d",
+        "text": "Repeat the initial user task description at the end of every assistant message while keeping the 200-word compaction summary unchanged."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Overly aggressive compaction loses subtle but critical context whose importance appears later in long-horizon tasks. Tuning the compaction prompt on complex agent traces—starting by maximizing recall of architectural decisions and unresolved bugs before trimming superfluous content—and pairing it with structured external note-taking preserves critical state across context resets.",
+    "distractorNotes": {
+      "a": "Retaining every raw tool output causes context rot and stretches the model's finite attention budget thin well before the hard context window limit.",
+      "b": "Compacting more frequently with the same lossy 200-word prompt accelerates the loss of earlier decisions and unresolved-bug tracking.",
+      "d": "Repeating the initial task description does not recover mid-session architectural choices or bug fixes that were discarded during compaction."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+    "sourceNote": "Effective context engineering for AI agents — 'Compaction' & 'Structured note-taking'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-eval-testing-and-debugging-021",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "eval-testing-and-debugging",
+    "subdomain": "failure-mode-diagnosis",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A customer-feedback extractor returns HTTP 200 on every run, yet 12% of production traces fail downstream JSON parsing because Claude adds markdown fences, renames keys, or varies sentiment labels across similar tickets. The team also wants answers grounded in fixed support policy definitions. Which TWO changes directly address this format drift and inconsistency? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enforce the required JSON keys and types with Structured Outputs to guarantee strict JSON schema conformance across responses."
+      },
+      {
+        "id": "b",
+        "text": "Prefill the final assistant turn with an opening `{` brace on current Claude models to block markdown fences and enforce JSON keys."
+      },
+      {
+        "id": "c",
+        "text": "Add a client-side retry loop that resends malformed JSON responses up to five times until the downstream parser succeeds."
+      },
+      {
+        "id": "d",
+        "text": "Provide concrete output examples and use retrieval to ground each ticket response in the fixed support policy definitions."
+      },
+      {
+        "id": "e",
+        "text": "Combine ticket extraction, policy lookup, and escalation drafting into one prompt so Claude handles the entire workflow in a single pass."
+      }
+    ],
+    "correct": [
+      "a",
+      "d"
+    ],
+    "explanation": "For guaranteed JSON schema conformance without parsing errors or renamed keys, Structured Outputs enforces the schema directly rather than relying on prompt instructions alone. For broader consistency in labels and policy adherence, constraining Claude with concrete output examples and grounding responses through retrieval against a fixed information set directly addresses contextual drift.",
+    "distractorNotes": {
+      "b": "Prefilling the last assistant turn is not supported on Claude 4.6 and later models, returning a 400 error; structured outputs or system prompt instructions replace it.",
+      "c": "Retrying malformed outputs adds latency and cost to mask format drift rather than enforcing schema compliance at generation time.",
+      "e": "Chaining complex workflows into smaller, single-subtask prompts improves consistency; combining unrelated steps into one prompt increases inconsistency errors."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency",
+    "sourceNote": "Increase output consistency — structured outputs, examples, and retrieval",
+    "sourceCheckedAt": "2026-12-09"
   }
 ]

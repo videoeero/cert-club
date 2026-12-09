@@ -177,37 +177,37 @@
     "subdomain": "claude-code-operation",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "During a task Claude proposes a sweeping set of edits spanning many files, and the developer wants to stay in control of what actually lands. What is the best way to work?",
+    "stem": "An engineering team is refactoring a legacy billing service using Claude Code in the terminal. During recent sessions, developers asked Claude to trace callers and propose a migration design, but Claude began modifying source files across several modules before anyone signed off on the approach. The team wants every terminal session in this repository to allow read-only codebase exploration and planning while blocking source edits until the developer approves a plan. What should they configure?",
     "options": [
       {
         "id": "a",
-        "text": "Let the edits apply straight away, then read the resulting diff and undo whatever looks wrong afterwards."
+        "text": "Set `permissions.defaultMode` to `plan` in the repository's `.claude/settings.json`, or start sessions with `claude --permission-mode plan`."
       },
       {
         "id": "b",
-        "text": "Review the proposed plan and changes before they touch disk, then apply them in reviewable increments."
+        "text": "Set `permissions.defaultMode` to `default` in the repository's `.claude/settings.json`, or start sessions with `claude --permission-mode manual`."
       },
       {
         "id": "c",
-        "text": "Accept every edit at once so the working tree never sits in a half-changed state between the steps."
+        "text": "Set `permissions.defaultMode` to `dontAsk` in the repository's `.claude/settings.json`, and allowlist `Read` through `--allowedTools`."
       },
       {
         "id": "d",
-        "text": "Disable version-control tracking during the task so the intermediate edits do not clutter the history."
+        "text": "Set `permissions.defaultMode` to `acceptEdits` in the repository's `.claude/settings.json`, and review changes afterward with `git diff`."
       }
     ],
     "correct": [
-      "b"
+      "a"
     ],
-    "explanation": "Reviewing the plan and diff before changes are written keeps the developer in control and lets edits land in small, reviewable steps. Applying first and undoing later risks broken intermediate states, accepting changes blindly abandons control, and turning off tracking removes the history that makes incremental review possible.",
+    "explanation": "Plan mode tells Claude to research the codebase and propose a plan without editing source files; edits stay blocked until the developer approves the plan (except in interactive terminal sessions with bypass permissions available). Setting `permissions.defaultMode` to `plan` in the project's `.claude/settings.json` makes plan mode the default for terminal sessions in that repository, and `claude --permission-mode plan` starts an individual session in plan mode.",
     "distractorNotes": {
-      "a": "Undoing after the fact is error-prone and can leave the tree in a broken state; reviewing before edits land avoids that entirely.",
-      "c": "Avoiding a half-changed tree is not worth surrendering review; small reviewed increments are precisely the recommended pattern.",
-      "d": "Losing version-control history removes the safety net that makes incremental, reviewable changes workable."
+      "b": "Manual mode (`default`, aliased as `manual`) prompts before individual file edits and commands rather than separating read-only planning from implementation with a plan-approval step.",
+      "c": "`dontAsk` mode denies any tool call that would otherwise prompt rather than running a structured planning workflow that transitions into editing once a plan is approved.",
+      "d": "`acceptEdits` mode auto-approves file edits and common filesystem commands in the working directory, which allows source modifications before any plan is reviewed."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
-    "sourceNote": "Plan before editing: review changes before they touch disk, and refactor in small, testable increments",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
+    "sourceNote": "Permission modes — 'Analyze before you edit with plan mode' and 'Set plan mode as the default'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-claude-code-008",
@@ -331,5 +331,128 @@
     "sourceUrl": "https://code.claude.com/docs/en/skills",
     "sourceNote": "Extend Claude with skills — a skill's body loads only when used; create one for a repeated multi-step procedure",
     "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-claude-code-011",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "claude-code",
+    "subdomain": "claude-code-operation",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer builds an internal build-monitor dashboard that invokes `claude -p` to diagnose failing test logs and display Claude's explanation live as tokens arrive while also recording the session's cost and metadata. Currently the script passes `--output-format json`, so the dashboard stays blank until the entire run finishes and receives only a single payload at exit. Which CLI flags should the developer use to receive real-time token events in machine-readable JSON?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pass `--output-format json` together with `--json-schema` and `--verbose` so each completed schema property flushes as its own JSON line."
+      },
+      {
+        "id": "b",
+        "text": "Pass `--output-format text` with `--include-partial-messages` and `--verbose` so plain text lines carry embedded JSON session metadata."
+      },
+      {
+        "id": "c",
+        "text": "Pass `--output-format stream-json` with `--verbose` and `--include-partial-messages` to receive newline-delimited JSON token events."
+      },
+      {
+        "id": "d",
+        "text": "Pass `--output-format stream-json` with `--bare` and `--json-schema` to flush unbuffered token chunks and cost fields to stdout."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Passing `--output-format stream-json` together with `--verbose` and `--include-partial-messages` emits newline-delimited JSON event objects as tokens are generated. Consumers can filter `stream_event` records for text deltas to render live output, and match `result` messages by `type` to capture final response text, the running cost total, and session metadata.",
+    "distractorNotes": {
+      "a": "`--output-format json` with `--json-schema` still returns a single JSON object at completion with the schema-conforming data in `structured_output`, rather than streaming token events.",
+      "b": "`--output-format text` emits plain text output without newline-delimited JSON event envelopes or structured session metadata fields.",
+      "d": "`--bare` skips auto-discovery of hooks, skills, custom commands, subagents, MCP servers, auto memory, and `CLAUDE.md` to speed up startup; it does not replace `--verbose` and `--include-partial-messages` for token streaming."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/headless",
+    "sourceNote": "Run Claude Code programmatically — 'Get structured output' and 'Stream responses'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-claude-code-012",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "claude-code",
+    "subdomain": "claude-code-customization-and-extension",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A monorepo team's root `CLAUDE.md` has grown past 400 lines because it mixes general build commands with detailed Go style rules for `services/billing/` and React accessibility guidelines for `apps/web/`. Developers notice context bloat during unrelated tasks, yet want the Go and React guidelines to load automatically whenever Claude opens files in those directories without requiring developers to invoke a command. Which customization mechanism fits this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Split the directory-specific guidelines into `.claude/rules/` files with `paths` frontmatter that load when matching files are opened."
+      },
+      {
+        "id": "b",
+        "text": "Convert the directory-specific guidelines into user-invocable Skills under `.claude/skills/` triggered with a `/<name>` slash command."
+      },
+      {
+        "id": "c",
+        "text": "Move the directory-specific guidelines into custom subagent definitions that run in isolated context windows and return summaries."
+      },
+      {
+        "id": "d",
+        "text": "Convert the directory-specific guidelines into lifecycle hooks that execute a shell script after Claude edits files in those directories."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Keeping `CLAUDE.md` focused (under roughly 200 lines) and moving directory- or language-specific guidelines into `.claude/rules/` files with `paths` frontmatter ensures those instructions load automatically only when Claude works with matching files, avoiding context bloat during unrelated tasks without requiring manual invocation.",
+    "distractorNotes": {
+      "b": "User-invocable Skills are suited for on-demand reference material or repeatable workflows triggered with `/<name>`, rather than path-scoped coding guidelines that load automatically when matching files are opened.",
+      "c": "Subagents isolate heavy or parallel work in separate context windows and return summaries, rather than injecting path-scoped style guidelines into the main editing session.",
+      "d": "Hooks run deterministic scripts or actions on lifecycle events such as after an edit; they enforce checks rather than supplying path-scoped coding guidance while Claude is editing."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/features-overview",
+    "sourceNote": "Extend Claude Code — 'Match features to your goal' and 'Compare similar features' (CLAUDE.md vs Rules vs Skills)",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-claude-code-013",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "claude-code",
+    "subdomain": "claude-code-customization-and-extension",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A platform team authored a Claude Code plugin with `.claude-plugin/plugin.json`, shared skills, and hooks in a private internal git repository. They want engineers across twelve repositories to install the plugin by name, restrict access to people who can clone the repo, and pull future releases with `claude plugin update`. Currently engineers pass `--plugin-dir` against local clones and miss updates. What packaging change should the team make?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Attach a `.zip` archive to each git release and instruct engineers to launch sessions with `--plugin-url` pointing at the archive."
+      },
+      {
+        "id": "b",
+        "text": "Add `.claude-plugin/marketplace.json` to the repository listing the plugin, and increment `version` in `plugin.json` on each release."
+      },
+      {
+        "id": "c",
+        "text": "Submit the plugin repository to Anthropic's public directory portal so engineers receive automatic account-synced updates across repositories."
+      },
+      {
+        "id": "d",
+        "text": "Copy the plugin directory into `~/.claude/skills/` on each workstation so Claude Code loads the plugin at startup without flags."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Adding a `.claude-plugin/marketplace.json` catalog file to the private git repository turns it into a team marketplace restricted to anyone who can clone the repo, letting engineers install the plugin by `name@marketplace` and receive updates with `claude plugin update`. When `plugin.json` sets `version`, incrementing `version` on each release ensures `claude plugin update` installs the new copy instead of treating the cached version as current.",
+    "distractorNotes": {
+      "a": "`--plugin-url` loads a `.zip` archive for a single session without a marketplace, so engineers cannot install by name or pull new releases with `claude plugin update`.",
+      "c": "Submitting to Anthropic's directory lists the plugin for users on claude.ai, Cowork, and synced Claude Code accounts rather than keeping distribution private to people who can clone an internal git repository.",
+      "d": "Placing the plugin folder under `~/.claude/skills/` loads it automatically at startup without a marketplace, but engineers still receive no updates through `claude plugin update` and must replace their local copy manually."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/plugins/publish",
+    "sourceNote": "Publish and distribute a plugin — 'Choose how to distribute', 'Prepare your plugin for release', and 'Publish through your own marketplace'",
+    "sourceCheckedAt": "2026-12-09"
   }
 ]

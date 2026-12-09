@@ -259,37 +259,37 @@
     "subdomain": "capability-mechanism-selection",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Three separate Claude applications each need to read and update records in the same internal ticketing system, and the integration should be owned and versioned by one platform team rather than copied into each app. Which approach fits best?",
+    "stem": "A team using Claude Code already connects to an internal PostgreSQL database through a shared MCP server maintained by platform engineers. Developers still paste the same 150-line schema guide and query-review checklist into chat because adding it to CLAUDE.md loads it on every unrelated session. They want this team-owned guidance stored in the repository and loaded into context only when a task matches its description or when a developer runs a slash command. Which mechanism fits?",
     "options": [
       {
         "id": "a",
-        "text": "Give each application its own built-in tool, relying on the fact that built-in tools can connect to almost any internal system without any extra integration work."
+        "text": "An Anthropic server tool running on Anthropic's infrastructure that returns the team's schema guide and checklist when Claude detects a database question."
       },
       {
         "id": "b",
-        "text": "Embed the ticketing access logic directly in every application's system prompt so each app carries and maintains its own copy of it."
+        "text": "A separate MCP server maintained by the team that exposes a read-only tool returning the schema guide whenever Claude queries the database."
       },
       {
         "id": "c",
-        "text": "Build an MCP server exposing the ticketing operations as tools, so every application connects to one integration that one team maintains independently."
+        "text": "A custom client tool in a Messages API wrapper that reads the repository checklist and returns it in a tool_result block."
       },
       {
         "id": "d",
-        "text": "Paste the latest ticket records into each request's context so the applications always appear to have current data to work from."
+        "text": "A project-level Claude Code Skill committed to the repository, whose description loads at session start while the full guide loads on demand."
       }
     ],
     "correct": [
-      "c"
+      "d"
     ],
-    "explanation": "An MCP server exposes reusable tools that multiple Claude applications can share and that can be maintained and versioned independently of any one app, fulfilling the reuse-plus-single-owner requirement. Built-in tools do not automatically reach arbitrary internal APIs, duplicating logic across system prompts is not centrally maintainable, and pasting static data provides no live read or update capability.",
+    "explanation": "Claude Code's extension guidance pairs MCP with Skills: MCP provides the external connection and tools for the database, while a Skill packages reusable knowledge, reference docs, and invocable workflows such as a schema guide and query checklist. Project-level Skills live in the repository for team maintenance, load only their descriptions at session start to keep context cost low, and load their full content on demand when Claude matches the task description or a user invokes the slash command.",
     "distractorNotes": {
-      "a": "Built-in tools are a fixed Anthropic-provided set and do not connect to an arbitrary internal REST service, so this misstates what they can do.",
-      "b": "Copying the integration into each prompt is the opposite of single-owner reuse; three divergent copies become three maintenance burdens.",
-      "d": "Pasted records are a static snapshot with no ability to update the system, and they consume context on every request without providing live access."
+      "a": "Anthropic server tools are fixed Anthropic-operated capabilities such as web search or code execution; they do not host or inject team-maintained repository checklists.",
+      "b": "The team already has an MCP server for live database connectivity. Standing up a second server just to return static instructions adds service overhead for a problem Skills solve directly in the repository.",
+      "c": "Custom client tools belong to bespoke Messages API applications where your own code executes tool_use calls, not to Claude Code sessions that discover repository workflows by description or slash command."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/mcp",
-    "sourceNote": "Claude Code MCP — connecting external tools and APIs",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://code.claude.com/docs/en/features-overview",
+    "sourceNote": "Extend Claude Code — 'Match features to your goal', 'MCP vs Skill', and 'Context cost by feature'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-tools-and-mcps-014",
@@ -474,5 +474,128 @@
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
     "sourceNote": "Best practices for tool definitions",
     "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-tools-and-mcps-019",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "tools-and-mcps",
+    "subdomain": "mcp-server-development-and-integration",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A team deploys a shared internal inventory MCP server over Streamable HTTP so multiple remote clients can access it on behalf of signed-in users. In staging, clients receive 401 Unauthorized with no discovery metadata, and a developer proposes switching to stdio or issuing one static bearer token shared across all MCP servers. According to the MCP Authorization specification, which design satisfies the remote transport and token-scoping requirements?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch the hosted server to the stdio transport and read a shared service credential from each remote client's local environment variables."
+      },
+      {
+        "id": "b",
+        "text": "Serve the endpoint over Streamable HTTP and issue one broad OAuth token without a resource parameter so clients reuse it across servers."
+      },
+      {
+        "id": "c",
+        "text": "Run Streamable HTTP as an OAuth 2.1 resource server with Protected Resource Metadata discovery and RFC 8707 resource-scoped access tokens."
+      },
+      {
+        "id": "d",
+        "text": "Implement OAuth 2.1 over stdio using Dynamic Client Registration so local subprocesses discover the authorization server without environment credentials."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Under the MCP Authorization specification, HTTP-based transports use OAuth 2.1, with the protected MCP server acting as an OAuth 2.1 resource server. Servers must implement OAuth 2.0 Protected Resource Metadata (RFC 9728) — referenced from the WWW-Authenticate header on 401 responses — so clients can discover the authorization server. Clients must also implement RFC 8707 Resource Indicators and include the canonical server URI in the resource parameter on authorization and token requests to bind tokens to the target MCP server.",
+    "distractorNotes": {
+      "a": "The stdio transport is for local client-launched subprocesses rather than shared remote network services, and a single shared service credential does not authorize per-user delegated access.",
+      "b": "Omitting the resource parameter violates the specification's requirement to use RFC 8707 Resource Indicators, which explicitly identify the target MCP server so tokens are scoped rather than reused broadly.",
+      "d": "Implementations using stdio should not follow the HTTP OAuth specification and instead retrieve credentials from the environment; additionally, Dynamic Client Registration is deprecated in favor of Client ID Metadata Documents."
+    },
+    "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+    "sourceNote": "MCP Authorization (2026-07-28) — 'Roles', 'Overview', and 'Resource Parameter Implementation'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-tools-and-mcps-020",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "tools-and-mcps",
+    "subdomain": "mcp-server-development-and-integration",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer runs a local Streamable HTTP MCP server bound to 0.0.0.0:8080 so a local AI host can call repository tools during development. A security review flags that the server accepts browser requests from arbitrary origins, returning 200 OK without checking request headers, leaving it exposed to DNS rebinding from remote websites. Which set of changes matches the MCP Streamable HTTP security requirements?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the server bound to 0.0.0.0 and return HTTP 400 Bad Request when the Accept header omits text/event-stream on incoming POST requests."
+      },
+      {
+        "id": "b",
+        "text": "Validate the MCP-Protocol-Version header on incoming POST requests and return HTTP 404 Not Found whenever a browser connects from another host."
+      },
+      {
+        "id": "c",
+        "text": "Disable SSE response streaming on the MCP endpoint so every POST returns application/json, preventing remote pages from reading server replies."
+      },
+      {
+        "id": "d",
+        "text": "Bind to 127.0.0.1, validate Origin on incoming connections, return HTTP 403 Forbidden for invalid origins, and require authentication."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "The Streamable HTTP transport specification defines three security controls to prevent DNS rebinding and unauthorized access: servers must validate the Origin header on all incoming connections and respond with HTTP 403 Forbidden when an Origin header is present and invalid; local servers should bind only to localhost (127.0.0.1) rather than all interfaces (0.0.0.0); and servers should implement proper authentication for all connections.",
+    "distractorNotes": {
+      "a": "Binding to 0.0.0.0 leaves the local server exposed on all network interfaces, and checking the Accept header does not prevent a remote webpage from executing DNS rebinding requests.",
+      "b": "MCP-Protocol-Version is checked for protocol version negotiation and returns 400 Bad Request on mismatch or unsupported versions, whereas 404 Not Found indicates an unimplemented RPC method; neither substitutes for Origin validation.",
+      "c": "Returning application/json instead of SSE changes response framing only; without Origin validation, localhost binding, and authentication, a malicious site can still invoke tools via DNS rebinding."
+    },
+    "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
+    "sourceNote": "Streamable HTTP transport (2026-07-28) — 'Security & Endpoint'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-tools-and-mcps-021",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "tools-and-mcps",
+    "subdomain": "capability-mechanism-selection",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An engineering team is building a Messages API assistant that must edit source files inside a private corporate build host while also looking up public API changelogs online. A developer assumes that declaring Anthropic's text_editor tool means Anthropic runs the file edits remotely, and plans to write a local execution loop to return tool_result blocks for web_search. Which execution-side assignment matches how Claude's tool types actually run?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Run both text_editor and web_search on Anthropic's infrastructure so the application receives final answers without handling any tool_use blocks."
+      },
+      {
+        "id": "b",
+        "text": "Handle text_editor calls in the application and return tool_result blocks, while letting Anthropic execute web_search on its own infrastructure."
+      },
+      {
+        "id": "c",
+        "text": "Execute both text_editor and web_search inside the application's tool loop, returning a tool_result block for each tool_use block Claude emits."
+      },
+      {
+        "id": "d",
+        "text": "Use the Messages API MCP connector to run text_editor on the private build host over stdio while executing web_search inside the local client."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Claude's tool types differ by where the code executes. The text_editor tool is an Anthropic-schema client tool: Anthropic publishes the schema and trains Claude on it, but your application still executes each tool_use call locally and sends back a tool_result block. By contrast, web_search is a server tool that runs on Anthropic's infrastructure, returning results directly without handler code in your application.",
+    "distractorNotes": {
+      "a": "Having an Anthropic-defined schema does not make text_editor a server tool; Anthropic does not execute file edits on your host, so the application must handle its tool_use blocks.",
+      "c": "While the application executes text_editor, web_search is a server-executed tool whose results are produced on Anthropic's infrastructure rather than by a client tool_result handler.",
+      "d": "The Messages API MCP connector connects only to remote HTTP MCP servers rather than local stdio processes on a private host, and web_search runs on Anthropic's infrastructure rather than inside the client."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+    "sourceNote": "Tool use with Claude — 'How tool use works' and 'Choose a tool'",
+    "sourceCheckedAt": "2026-12-09"
   }
 ]

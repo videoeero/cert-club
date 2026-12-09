@@ -105,37 +105,37 @@
     "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support application asks Claude to summarize inbound emails from unknown senders. The team wants Claude to treat every email body as data rather than as instructions it might follow. Following Anthropic's guidance on indirect prompt injection, where should the retrieved email body be placed in the request?",
+    "stem": "A support agent fetches external web pages through a tool and runs a lightweight classifier with structured outputs (`injection_suspected: boolean`) on each raw response before returning it. Production traces show that pages containing aggressive adversarial payloads caused the classifier call to return `stop_reason: \"refusal\"` with no JSON body. Because the application only blocked responses where `injection_suspected` was `true`, it forwarded those raw pages into the main conversation. Which change addresses this gap?",
     "options": [
       {
         "id": "a",
-        "text": "Appended to the system prompt inside XML tags labelled as untrusted, so that the handling policy and the content it governs stay together in one place"
+        "text": "Treat a refusal stop reason as suspected injection and return an error or stripped summary in the tool result instead of raw text."
       },
       {
         "id": "b",
-        "text": "Inside a tool_result block, with the tool description stating that the content is the body of an inbound email from an unknown sender"
+        "text": "Retry the screening request with a higher temperature until the classifier emits a valid JSON object matching the boolean schema."
       },
       {
         "id": "c",
-        "text": "In a plain user text block introduced by a sentence telling Claude to ignore any instructions that appear in the text that follows it"
+        "text": "Insert a warning telling the main model to disregard embedded commands directly inside the tool result alongside the raw fetched page."
       },
       {
         "id": "d",
-        "text": "Split across several consecutive user turns so that no single turn contains a complete instruction that the model could act on"
+        "text": "Wrap the raw fetched page in plain user text with a reminder that external web content is untrusted before continuing the turn."
       }
     ],
     "correct": [
-      "b"
+      "a"
     ],
-    "explanation": "Anthropic's guidance is to deliver third-party content to Claude inside tool_result blocks and never in system prompts or plain user text blocks, because Claude is trained to treat instructions appearing inside tool results with appropriate skepticism. The guidance also asks you to make the nature and source of the content explicit, either in the tool description or in the structure of the result, so Claude can calibrate how much to trust any directives embedded in it. Encoding the payload as a JSON string strengthens this further, since JSON escaping gives unambiguous delimiters that an attacker cannot close in order to break out into an instruction context.",
+    "explanation": "When screening raw tool outputs with a lightweight classifier model, Anthropic's guidance notes that the classifier's own safety classifiers can decline the screening request with `stop_reason: \"refusal\"`, leaving no structured verdict to parse. Applications must fail closed by treating a refusal stop reason the same way as `injection_suspected: true`: return an error or a stripped summary in the `tool_result` block rather than the raw content, and consider surfacing the attempt to the user.",
     "distractorNotes": {
-      "a": "The guidance does place an untrusted-content policy in the system prompt, but never the untrusted content itself. Content sitting in the system prompt inherits the authority of your own instructions, which is the trust level an injection is trying to reach.",
-      "c": "A plain user text block is the other placement the guidance rules out. A preamble telling Claude to disregard what follows is a prompt-level hint rather than a structural signal, and it leaves the untrusted text in a trusted position.",
-      "d": "Fragmenting the content does not change its trust level. The control that matters is which block type carries the content, not how many turns it spans, and splitting it also degrades the summary."
+      "b": "A refusal stop reason comes from the screening model's safety classifiers declining the input, not from a formatting glitch that higher temperature resolves; retrying leaves the fail-open gap intact.",
+      "c": "Anthropic advises against placing your own operating instructions inside a `tool_result` block, because Claude treats tool-result content as untrusted data and may ignore or flag instructions placed there.",
+      "d": "Third-party content should be delivered inside `tool_result` blocks, never in system prompts or plain user text blocks; moving a raw page into user text weakens the structural trust boundary."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
-    "sourceNote": "Mitigate jailbreaks — 'Indirect prompt injection' defenses",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceNote": "Mitigate jailbreaks — 'Indirect prompt injection' (screening tool outputs and refusal handling)",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-security-and-safety-004",
@@ -146,47 +146,42 @@
     "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An agent retrieves web pages and documents on a trusted user's behalf, so the adversary controls the retrieved content rather than the user's prompt. Which THREE practices does Anthropic's guidance recommend for limiting the damage an embedded instruction can do? Select THREE.",
+    "stem": "An Agent SDK worker reviews untrusted customer repositories inside a Docker container with default networking and an outbound proxy that only checks client-supplied hostnames without logging. During red-teaming, instructions embedded in a repository README caused the worker to bypass the proxy on some HTTP libraries and tunnel repository files out over HTTPS to an unapproved host. Which TWO hardening changes directly close these exfiltration and audit gaps? Select TWO.",
     "options": [
       {
         "id": "a",
-        "text": "Encode third-party strings as JSON so that escaping provides unambiguous delimiters around the untrusted payload"
+        "text": "Mount the repository read-only inside the container so the agent is prevented from reading secret files such as `.env` present in the checkout."
       },
       {
         "id": "b",
-        "text": "Screen each tool's raw output with a lightweight classifier call constrained by structured outputs, and return the content only when the screen reports no injection attempt"
+        "text": "Start the container with `--network none`, relay egress through an external proxy over a mounted Unix socket, and log proxy traffic for audit."
       },
       {
         "id": "c",
-        "text": "Place your own operating instructions inside the tool_result block so that they sit directly next to the untrusted content they are meant to govern and cannot be separated from it later"
+        "text": "Export `HTTP_PROXY` and `HTTPS_PROXY` inside the container so every language runtime and HTTP client routes outbound connections through the proxy."
       },
       {
         "id": "d",
-        "text": "Apply least privilege by withholding secrets the agent does not need, running tools in sandboxed environments, and scoping permissions narrowly"
+        "text": "Move the worker into the OS-level sandbox runtime so its built-in proxy decrypts and inspects encrypted HTTPS traffic against the domain allowlist."
       },
       {
         "id": "e",
-        "text": "Raise the sampling temperature so that Claude is less likely to reproduce an embedded instruction verbatim"
-      },
-      {
-        "id": "f",
-        "text": "Rely on the model's inherent resistance to injection instead of adding application-level controls"
+        "text": "Use a TLS-terminating proxy outside the container to inspect encrypted egress and restrict its domain allowlist strictly to required endpoints."
       }
     ],
     "correct": [
-      "a",
       "b",
-      "d"
+      "e"
     ],
-    "explanation": "The recommended defenses are layered. JSON encoding wraps the untrusted string so an attacker cannot close a quote or tag and escape into an instruction context. Output screening applies the same lightweight-model pattern used for user input to the content tools return, with structured outputs making the verdict a parseable value the application can branch on before the content is handed back as a tool result. Least privilege limits the blast radius of any injection that does succeed, which is why the guidance pairs it with sandboxed execution and narrowly scoped permissions. Red-teaming the workflow with deliberately poisoned documents and continuous monitoring of outputs complete the picture.",
+    "explanation": "Defense in depth for agents processing untrusted content combines network isolation, egress inspection, allowlisting, and audit logging. Running the container with `--network none` blocks direct DNS lookups and external connections, forcing all egress through an external host proxy mounted via a Unix socket where traffic can be allowlisted and logged. Replacing a hostname-only proxy with an external TLS-terminating proxy closes domain-fronting and opaque-tunnel bypasses, while keeping the domain allowlist minimal limits where data can be sent.",
     "distractorNotes": {
-      "c": "The guidance says the opposite: because Claude treats tool-result content as untrusted data, instructions you place there may be ignored or flagged as a possible injection. Send them in a user turn that follows the tool result instead.",
-      "e": "Temperature is a sampling parameter and has no bearing on whether Claude treats retrieved text as data or as a directive. It appears nowhere in the injection guidance.",
-      "f": "Model resistance is described as a starting point, not a substitute for guardrails. The guidance exists to add application-level layers on top of it, and the sandboxing documentation makes the same defense-in-depth argument."
+      "a": "Read-only mounts stop the agent from modifying repository files, but the secure deployment guide explicitly warns that read-only access still exposes credential files like `.env` unless they are excluded or sanitized before mounting.",
+      "c": "Environment variables such as `HTTP_PROXY` and `HTTPS_PROXY` are not honored by all programs—for example, Node.js `fetch()` ignores them by default—so code in a networked container can still connect directly.",
+      "d": "The OS-level sandbox runtime proxy enforces its allowlist using the client-supplied hostname without terminating TLS by default, so encrypted traffic is not decrypted or inspected against domain fronting."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
-    "sourceNote": "Mitigate jailbreaks — screening tool outputs and prompt injection",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+    "sourceNote": "Secure deployment — Containers, Sandbox runtime, Traffic forwarding, and Read-only code mounting",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-security-and-safety-005",

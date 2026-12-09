@@ -126,47 +126,42 @@
     "id": "ccdv-f-model-selection-and-optimization-007",
     "cert": "ccdv-f",
     "schemaVersion": 1,
-    "type": "multi",
+    "type": "single",
     "domain": "model-selection-and-optimization",
     "subdomain": "cost-diagnosis-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A development team is optimizing a Claude-powered customer support assistant that includes a large, static set of company policies in every request. They are implementing prompt caching to manage costs and token usage. Which TWO statements represent foundational principles for this optimization? Select TWO.",
+    "stem": "An engineering team enables top-level cache_control: {\"type\": \"ephemeral\"} on a support endpoint that sends a 12,000-token static policy block followed by a per-request block containing a timestamp and the user's question. Traffic arrives every few seconds, yet response usage logs show cache_creation_input_tokens around 12,200 and cache_read_input_tokens at 0 on every request. Which change fixes the zero cache-read rate?",
     "options": [
       {
         "id": "a",
-        "text": "The dynamic user query must be placed before the static policies in the prompt to ensure the model prioritizes the user's immediate question over the cached context."
+        "text": "Replace automatic caching with an explicit cache_control breakpoint on the final static policy block before the varying request block."
       },
       {
         "id": "b",
-        "text": "Because writing to the cache incurs a premium over standard input pricing, caching the policies is only cost-effective if they are read multiple times."
+        "text": "Switch the top-level cache_control TTL from the default 5-minute lifetime to the 1-hour lifetime to stop entries expiring between requests."
       },
       {
         "id": "c",
-        "text": "The application should structure the prompt with the static company policies at the beginning, allowing this identical prefix to be cached and reused across multiple turns or user sessions."
+        "text": "Add a pre-warming request with max_tokens set to 0 before each traffic burst while keeping top-level automatic caching enabled on the request."
       },
       {
         "id": "d",
-        "text": "Caching the static policies will proportionally decrease the per-token cost of the model's generated output, since the model expends less compute to process the prompt."
-      },
-      {
-        "id": "e",
-        "text": "The team should apply a cache breakpoint to every individual message in the ongoing conversation history to maximize cache hits on short, incremental updates."
+        "text": "Move the static policy block from the system array into the messages array so the automatic lookback window can match the unchanged prefix."
       }
     ],
     "correct": [
-      "b",
-      "c"
+      "a"
     ],
-    "explanation": "Prompt caching optimizes costs by allowing identical text prefixes to be reused across requests. Because cache write tokens cost more than standard input tokens while cache read tokens cost significantly less, caching is an economic trade-off that only pays off when the cached content is reused multiple times. To achieve cache hits, cached content must form an exact, contiguous prefix at the start of the prompt, meaning static content like company policies should be placed at the very beginning. Placing dynamic content first breaks the prefix match.",
+    "explanation": "Cache writes occur only at a breakpoint, and automatic prefix lookback searches backward only for entries that prior requests wrote at breakpoints, not for arbitrary stable content behind a breakpoint. Top-level automatic caching places the breakpoint on the last cacheable block—here the block containing the per-request timestamp and user question—so the cumulative prefix hash changes on every request, producing a fresh cache write and zero cache reads. Moving to an explicit cache_control breakpoint on the last static policy block writes a reusable prefix entry that subsequent requests read from cache.",
     "distractorNotes": {
-      "a": "Placing dynamic content before static content breaks the prefix match required for prompt caching. Static content must be placed at the beginning of the prompt.",
-      "d": "Prompt caching reduces the cost of input tokens when a cache hit occurs. It does not affect the cost of output tokens, which are priced at the standard output rate regardless of caching.",
-      "e": "Applying breakpoints to every small message is an anti-pattern. There is a minimum token threshold for cached blocks and a strict limit on the total number of breakpoints allowed per request."
+      "b": "Requests arrive every few seconds, well inside the 5-minute default TTL, so expiration is not causing the misses. Changing to the 1-hour TTL while the breakpoint remains on the varying block only bills the repeated cache writes at 2x base input pricing instead of 1.25x.",
+      "c": "Pre-warming with max_tokens set to 0 under top-level automatic caching places the breakpoint on the placeholder user message rather than the shared static prefix, so follow-up traffic still misses the cache. Pre-warming requires an explicit breakpoint on the last shared block.",
+      "d": "Relocating the static policy block into the messages array does not create a prior cache write at the end of the static prefix. As long as the only breakpoint sits on the varying final block, lookback finds no earlier written entry in either system or messages."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
-    "sourceNote": "Prompt caching — pricing structure and 1-hour cache duration",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceNote": "Prompt caching — 'How automatic prefix checking works' (breakpoint on varying block)",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-008",
@@ -305,52 +300,42 @@
     "id": "ccdv-f-model-selection-and-optimization-014",
     "cert": "ccdv-f",
     "schemaVersion": 1,
-    "type": "multi",
+    "type": "single",
     "domain": "model-selection-and-optimization",
     "subdomain": "generation-mechanics-and-model-options",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An interactive assistant feels sluggish to its users, and the team is applying Anthropic's guidance on reducing latency. Which THREE statements reflect that guidance? Select THREE.",
+    "stem": "A team moves a real-time support triage endpoint to a newer model with adaptive thinking on by default and leaves output_config.effort unset. Visible text replies stay around 120 tokens, yet p95 latency triples and usage.output_tokens jumps into the thousands on complex tickets. Which configuration change addresses the root cause without cutting off answers mid-sentence?",
     "options": [
       {
         "id": "a",
-        "text": "Baseline latency covers processing the prompt and generating the whole response, while time to first token measures only the first token's arrival."
+        "text": "Set output_config.effort to medium or low and validate quality on evals to reduce the tokens spent on thinking and response generation."
       },
       {
         "id": "b",
-        "text": "Streaming improves perceived responsiveness because the interface can display and process output as it arrives."
+        "text": "Lower max_tokens to 200 to cap combined thinking and text generation at a fixed ceiling on every incoming support ticket."
       },
       {
         "id": "c",
-        "text": "Raising temperature is the documented way to shorten responses, because added randomness makes the model reach its conclusion sooner."
+        "text": "Set output_config.effort explicitly to the model's default level to disable adaptive thinking while preserving the current response text length."
       },
       {
         "id": "d",
-        "text": "Reaching max_tokens ends a response gracefully at the nearest sentence boundary, which makes it the preferred way to shorten prose answers without post-processing."
-      },
-      {
-        "id": "e",
-        "text": "Latency work should come before prompt quality is established, so quality is never tuned on a needlessly slow configuration."
-      },
-      {
-        "id": "f",
-        "text": "Asking for a paragraph or sentence limit beats asking for an exact word count because models count tokens rather than words."
+        "text": "Set output_config.effort to low as a strict token budget that prevents the model from spending thinking tokens on difficult tickets."
       }
     ],
     "correct": [
-      "a",
-      "b",
-      "f"
+      "a"
     ],
-    "explanation": "The guidance separates two measurements: baseline latency is the time taken to process the prompt and generate the response, whereas time to first token measures only how long the first token takes to appear after the prompt was sent, which is the metric that matters most when streaming. Streaming lets the model start returning its response before the full output is complete, which significantly improves perceived responsiveness because the interface can update in real time while other work proceeds in parallel. And because language models count tokens rather than words, asking for an exact word count is less effective than asking for a paragraph or sentence limit when the goal is shorter, faster output.",
+    "explanation": "When adaptive thinking is active and effort is left at a high default, the model can spend thousands of output tokens on internal reasoning even when the visible reply is short, driving up latency and output token counts. The effort parameter controls how many tokens Claude spends across the entire response—including thinking, tool calls, and text—so stepping output_config.effort down to medium or low and checking quality on evals is the documented way to trade reasoning depth for lower latency and cost.",
     "distractorNotes": {
-      "c": "The guidance runs the other way: lower temperature values can lead to more focused and shorter responses, while higher values may produce more diverse and potentially longer ones. Temperature is presented as something to experiment with, not a dependable length control.",
-      "d": "When a response reaches max_tokens it is cut off, possibly mid-sentence or mid-word. It is described as a blunt technique that may require post-processing and suits multiple choice or short answers rather than prose.",
-      "e": "The recommended order is the opposite: engineer a prompt that works well without model or prompt constraints first, then apply latency reduction, because optimizing prematurely can prevent you from discovering what top performance looks like."
+      "b": "max_tokens is a hard limit on total output covering both thinking and visible text. Setting it to 200 when thinking is active risks exhausting the limit during reasoning and cutting off the reply before completion rather than tuning reasoning depth cleanly.",
+      "c": "Setting output_config.effort explicitly to the model's default level produces the exact same behavior as omitting effort altogether; it does not disable adaptive thinking or change token spending.",
+      "d": "Effort is a behavioral signal rather than a strict token budget. Even at low effort, Claude still thinks on sufficiently difficult problems, just less than it would at higher effort levels."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
-    "sourceNote": "Reducing latency — latency measurement and prompt optimization",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
+    "sourceNote": "Effort — 'How effort works' and 'Recommended effort levels'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-015",
@@ -602,52 +587,42 @@
     "id": "ccdv-f-model-selection-and-optimization-030",
     "cert": "ccdv-f",
     "schemaVersion": 1,
-    "type": "multi",
+    "type": "single",
     "domain": "model-selection-and-optimization",
     "subdomain": "cost-diagnosis-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A development team is building an application that will process many user queries against a large, static repository of technical documentation. They are considering using prompt caching for the documentation content. Which statements represent the high-level benefits and appropriate use cases for prompt caching in this scenario? Select THREE.",
+    "stem": "A compliance team runs a nightly job that evaluates 4,000 customer transcripts against the same 25,000-token policy rubric and needs results by morning. They move the job to the Message Batches API with the default 5-minute prompt cache on the rubric, but batch logs show low cache-read counts as processing stretches past 30 minutes. Which change improves cost efficiency without violating batch API constraints?",
     "options": [
       {
         "id": "a",
-        "text": "Prompt caching reduces overall API costs because cached input tokens are significantly cheaper than standard base input tokens."
+        "text": "Add a max_tokens: 0 pre-warming request to the start of the batch payload to refresh the 5-minute rubric cache."
       },
       {
         "id": "b",
-        "text": "Developers must explicitly manage cache storage limits by periodically sending API requests to delete unused prompts."
+        "text": "Configure stream: true on each request inside the batch payload to accelerate rubric dispatch within the 5-minute cache window."
       },
       {
         "id": "c",
-        "text": "Prompt caching improves application responsiveness by reducing the time to first token for requests that reuse the cached documentation."
+        "text": "Configure the shared rubric's cache_control breakpoint with the 1-hour cache duration for batches running past 5 minutes."
       },
       {
         "id": "d",
-        "text": "Prompt caching acts as a traditional response cache by storing the model's generated outputs to serve identical user queries without invoking the model."
-      },
-      {
-        "id": "e",
-        "text": "Prompt caching is highly effective for applications where a large, stable context (like documents or extensive system instructions) can be placed at the start of the prompt."
-      },
-      {
-        "id": "f",
-        "text": "The feature provides equal cost benefits for all prompt sizes, making it ideal for caching very short, one-sentence system instructions."
+        "text": "Enable the speed parameter for fast mode on each batched request to raise throughput during the 5-minute cache window."
       }
     ],
     "correct": [
-      "a",
-      "c",
-      "e"
+      "c"
     ],
-    "explanation": "Prompt caching is designed to optimize applications that send large amounts of repetitive context to Claude. By caching a stable prefix (such as extensive system instructions, large documents, or numerous examples) at the beginning of the prompt, applications can significantly reduce latency (time to first token) and lower API costs, since cached input tokens are cheaper than base input tokens. The cache operates automatically on a time-to-live basis and caches inputs rather than generated outputs. It is most beneficial for large contexts, as the savings on very short prompts are negligible and do not meet the minimum token thresholds required for caching.",
+    "explanation": "The Message Batches API processes asynchronous workloads at 50 percent of standard API prices, with most batches completing within an hour and up to 24 hours maximum. Because batch execution frequently runs longer than the default 5-minute prompt cache lifetime, Anthropic recommends pairing batch processing with the 1-hour cache duration when batched requests share a large static context, keeping cache hit rates high throughout the batch run.",
     "distractorNotes": {
-      "b": "Prompt caching is ephemeral. Caches expire automatically based on a time-to-live (TTL) typically measured in minutes, and do not require developers to manually manage or delete them.",
-      "d": "Prompt caching stores the processed state of the input prompt (a prefix), not the model's generated outputs. It is not an output or semantic cache.",
-      "f": "Caching is optimized for large contexts. Very short prompts do not yield meaningful cost or latency benefits and fall below the minimum token requirements for caching to activate."
+      "a": "Each batched request must set max_tokens to at least 1. Passing max_tokens: 0 for cache pre-warming is unsupported inside a batch and returns a validation error.",
+      "b": "Streaming is unsupported in the Message Batches API because batch results are returned as a single file after processing ends; passing stream: true returns a validation error.",
+      "d": "Fast mode (the speed parameter) tunes synchronous latency and does not apply to asynchronous batch processing; including it in a batched request returns a validation error."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
-    "sourceNote": "Prompt caching — 'How prompt caching works'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "sourceNote": "Batch processing — 'What can be batched' and 1-hour cache duration tip",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-031",
@@ -656,39 +631,39 @@
     "type": "single",
     "domain": "model-selection-and-optimization",
     "subdomain": "model-tier-selection-and-release-planning",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Which description of the documented model lifecycle states is correct?",
+    "stem": "A platform team is migrating production services off a deprecated dated model snapshot to a newer 4.6-generation or later dateless model ID. During release planning, an engineer proposes dropping future migration tracking on the assumption that a dateless model ID automatically advances to newer releases. Which release-planning decision aligns with how Claude model IDs work?",
     "options": [
       {
         "id": "a",
-        "text": "A deprecated model stops serving requests at once, while a retired model continues to serve them at a reduced level of priority."
+        "text": "Treat the dateless model ID as an evergreen pointer to the newest release and drop model retirement tracking from the release calendar."
       },
       {
         "id": "b",
-        "text": "Legacy and retired describe a single state, differing only in whether a recommended replacement has already been published."
+        "text": "Append a dated snapshot suffix to the 4.6-generation or later model ID in production to keep weights pinned against automatic updates."
       },
       {
         "id": "c",
-        "text": "A deprecated model still serves requests and has a recommended replacement and a retirement date; a retired model fails requests."
+        "text": "Plan future upgrades around serving-infrastructure updates rather than tracking a separate deprecation and retirement date for the dateless ID."
       },
       {
         "id": "d",
-        "text": "A retired model continues to serve requests normally, but returns its responses without any accompanying usage accounting."
+        "text": "Treat the dateless model ID as a pinned snapshot and track its distinct deprecation and retirement schedule for planned migrations."
       }
     ],
     "correct": [
-      "c"
+      "d"
     ],
-    "explanation": "The lifecycle runs through four named states. Active means fully supported and recommended. Legacy means the model receives no further updates and may be deprecated later. Deprecated means still functional but no longer recommended, and it is the point at which a recommended replacement and a retirement date are published. Retired means unavailable, and requests to a retired model fail. The operationally important distinction is between deprecated and retired: deprecation is a warning with a deadline attached and is the window in which migration work belongs, whereas retirement is a hard cutoff. Deprecated models are also noted as likely to be less reliable than active ones, so lingering on one carries a cost even before the deadline arrives.",
+    "explanation": "Starting with the 4.6 generation, dateless model IDs are canonical pinned snapshots rather than evergreen aliases. Anthropic does not update the weights or configuration of an existing model ID; newer versions ship under new model IDs, and every model ID—dated or dateless—carries its own deprecation and retirement schedule. Release planning must therefore keep tracking retirement dates and plan explicit migrations to newer IDs.",
     "distractorNotes": {
-      "a": "This inverts the two states. Deprecation leaves a model serving traffic, and retirement is the point at which requests to it stop succeeding.",
-      "b": "Legacy and retired are distinct states. A legacy model still works but receives no further updates, whereas a retired model is no longer available at all.",
-      "d": "Retirement removes availability outright. There is no degraded serving mode in which a retired model still answers requests."
+      "a": "Dateless IDs from the 4.6 generation onward are not evergreen pointers and never auto-advance to newer releases; dropping retirement tracking risks hitting a retirement cutoff unexpectedly.",
+      "b": "Dated snapshot suffixes belong to pre-4.6 models. From the 4.6 generation onward, the dateless ID is already the canonical pinned snapshot, and weights are never silently updated behind it.",
+      "c": "Serving infrastructure such as routers, safety classifiers, and sampling logic can update independently of model weights, but those updates do not replace tracking each model ID's own deprecation and retirement schedule."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-    "sourceNote": "Model deprecations - 'Overview' section defining the active, legacy, deprecated, and retired lifecycle states",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+    "sourceNote": "Model IDs and versioning — 'Dateless IDs are pinned snapshots'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-model-selection-and-optimization-032",

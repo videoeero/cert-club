@@ -319,7 +319,7 @@ the corrected disposition.
 
 ## Phase 3: CCDV-F rewrites, new items, cold evaluation
 
-Status: PENDING
+Status: COMPLETE (2026-12-09)
 
 Follow `skills/orchestrate-bank` Stages 1–4 for this bank: one authoring
 subagent per domain, then a fresh evaluation subagent per domain, then the

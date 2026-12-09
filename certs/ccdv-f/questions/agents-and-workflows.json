@@ -6,39 +6,39 @@
     "type": "single",
     "domain": "agents-and-workflows",
     "subdomain": "agent-pattern-diagnosis",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer runs a task with the Claude Agent SDK and sets no turn limit and no budget limit. Assuming the task completes normally, what causes the agent loop to stop so the SDK can emit its final result message?",
+    "stem": "An Agent SDK job configured with `maxTurns: 3` runs against a failing test suite. The message stream logs Turn 1 (`Bash` running `npm test`), Turn 2 (`Read` on two files), and Turn 3 (`Edit` followed by `Bash` re-running `npm test`, which passes). The stream then ends with a `ResultMessage` of subtype `error_max_turns` and no `result` field. What caused this termination, and which change fixes it?",
     "options": [
       {
         "id": "a",
-        "text": "Claude produces a response that contains no tool calls."
+        "text": "`maxTurns` counts tool-call turns plus one final text-only turn; raising `maxTurns` to at least 4 lets Claude emit the final response."
       },
       {
         "id": "b",
-        "text": "The accumulated conversation reaches the context window limit."
+        "text": "Calling `Bash` twice in one run triggers a loop guard; disabling parallel tool execution lets the final response finish within three turns."
       },
       {
         "id": "c",
-        "text": "Every tool the agent was permitted to use has been called at least once."
+        "text": "Running `Edit` and `Bash` in the same turn consumes two turn slots; splitting them across separate prompts avoids `error_max_turns`."
       },
       {
         "id": "d",
-        "text": "The SDK reaches its default maximum number of turns."
+        "text": "The SDK enforces a built-in three-turn ceiling by default; configuring `maxBudgetUsd` overrides the turn counter so the summary can complete."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "The loop repeats one cycle: Claude evaluates the current state and may respond with text, tool calls, or both; the SDK executes any requested tools and feeds the results back for the next decision. That cycle continues until Claude answers without requesting any tools. At that point the SDK yields a final assistant message carrying the text, followed by a result message with the final text, token usage, cost, and session ID. Termination is therefore a property of the model's own output rather than of an external counter or a resource ceiling.",
+    "explanation": "The agent loop ends normally only when Claude produces a text-only response with no tool calls. When `maxTurns` is set, you must count each turn that includes tool calls plus one additional turn for that final text-only response. Here, three turns were spent calling tools, leaving no turn for the final summary, so the SDK emitted a `ResultMessage` with subtype `error_max_turns` and no `result` field. Raising `maxTurns` to at least 4 gives the loop room to emit the final text response.",
     "distractorNotes": {
-      "b": "Approaching the context limit triggers automatic compaction rather than termination. The SDK summarizes older history to free space, signals this with a system message marking a compaction boundary, and the loop continues.",
-      "c": "Nothing in the loop requires exhausting the available tool set. Claude selects tools based on the task, and many tasks finish having used only one or two of the tools offered to them.",
-      "d": "There is no default turn ceiling; the maximum-turns option applies only when you configure it. Even then, reaching it is an error termination reported through a dedicated error subtype, not the normal end of a completed task."
+      "b": "Calling `Bash` multiple times across turns does not trigger a loop guard, and `Bash` already runs sequentially because it modifies state.",
+      "c": "Multiple tool calls requested in one pass still count as a single turn; the missing turn is the final text-only response after the last tool result.",
+      "d": "There is no default turn ceiling in the SDK, and `maxBudgetUsd` adds a separate spend cap rather than overriding `maxTurns`."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
-    "sourceNote": "Sections 'The loop at a glance' and 'Turns and messages'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceNote": "Sections 'Turns and messages' and 'Handle the result'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-003",
@@ -88,39 +88,39 @@
     "type": "single",
     "domain": "agents-and-workflows",
     "subdomain": "architecture-and-runtime-selection",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "Anthropic's published guidance on building effective agents treats both workflows and agents as agentic systems, but draws an architectural distinction between them. What is that distinction?",
+    "stem": "A finance team automates invoice intake across five fixed steps: extract fields, validate vendor IDs, verify line-item totals, flag mismatches, and post entries. Audit logs from an autonomous-agent prototype show the model occasionally skips vendor validation or runs steps out of order, violating strict compliance and error-tolerance requirements. Which architectural change best addresses these constraints?",
     "options": [
       {
         "id": "a",
-        "text": "A workflow coordinates several different models and routes between them, whereas an agent is restricted to a single model for the whole of its run."
+        "text": "Keep the autonomous agent and add numbered ordering instructions to its system prompt to enforce the five-step sequence."
       },
       {
         "id": "b",
-        "text": "In a workflow, model calls and tools are orchestrated through predefined code paths; in an agent, the model dynamically directs its own process and tool usage."
+        "text": "Replace the autonomous agent with a workflow whose predefined code paths orchestrate each model call and tool in order."
       },
       {
         "id": "c",
-        "text": "An agent is able to call tools and use retrieval, whereas a workflow can only chain model calls together and pass text from one step to the next."
+        "text": "Keep the autonomous agent and raise its maximum iteration limit so it has extra turns to catch skipped validations."
       },
       {
         "id": "d",
-        "text": "A workflow pauses for human approval at every step, whereas an agent runs from start to finish with no human involvement once it has been given its task and the tools it needs."
+        "text": "Replace the autonomous agent with a single unaugmented model call that performs extraction, validation, and posting together."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "The distinction turns on who determines the sequence of steps. In a workflow the path is fixed in advance by code the developer writes, which yields predictability and consistency for well-defined tasks. In an agent the model decides what to do next and which tools to use as it goes, which buys flexibility for problems whose steps cannot be enumerated ahead of time. The same guidance recommends reaching for the simplest option that works, since agentic systems trade latency and cost for task performance and many applications are served well by a single optimized model call with retrieval and good examples.",
+    "explanation": "Anthropic's guidance separates workflows, where model calls and tools are orchestrated through predefined code paths, from autonomous agents, where the model dynamically directs its own process. Because this invoice pipeline has five well-defined, fixed steps and strict auditability and error-tolerance requirements, a workflow provides the predictability and consistency the task needs while removing the risk of the model skipping or reordering steps.",
     "distractorNotes": {
-      "a": "The number of models involved is orthogonal to the distinction. A workflow may route between models of different sizes as a cost optimization, and an agent can be built on a single model.",
-      "c": "Both categories build on a model augmented with capabilities such as tools, retrieval, and memory. Workflows call tools too; the difference is that those calls sit on a path defined by code.",
-      "d": "Human oversight is a separate design choice. Agents commonly return to a human for judgement at checkpoints or when blocked, and workflows can run start to finish without approval steps."
+      "a": "Prompt instructions steer model behavior but leave control flow in the model's hands, so they do not provide the deterministic path required for audit compliance.",
+      "c": "Raising the iteration cap increases potential cost and compounding errors without preventing the model from skipping a required step.",
+      "d": "A single unaugmented call cannot run external validation or posting tools and still collapses five distinct auditable steps into one pass."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Sections 'What are agents?' and 'When (and when not) to use agents'",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-005",
@@ -129,39 +129,39 @@
     "type": "single",
     "domain": "agents-and-workflows",
     "subdomain": "architecture-and-runtime-selection",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A code-modification feature must change a set of files that differs with every request, and neither the number of files nor the nature of each change can be known before the request arrives. The design has one central model call break the request into subtasks at runtime, hand each subtask to a worker model call, and combine the workers' output into a single answer. Which documented agentic pattern does this describe?",
+    "stem": "A support service handles three distinct ticket types: billing refunds, password resets, and API outage reports. All tickets currently hit one shared prompt on the team's largest model. Evaluation metrics show that tuning refund instructions degrades outage triage, while high-volume password resets fail latency and cost budgets. Which workflow architecture best resolves both problems?",
     "options": [
       {
         "id": "a",
-        "text": "Parallelization using sectioning"
+        "text": "An orchestrator-workers workflow that breaks each ticket into dynamically chosen subtasks and synthesizes worker replies."
       },
       {
         "id": "b",
-        "text": "Evaluator-optimizer"
+        "text": "An evaluator-optimizer workflow that drafts every reply on the largest model and refines it against a unified policy critic."
       },
       {
         "id": "c",
-        "text": "Prompt chaining"
+        "text": "A routing workflow that classifies each ticket and dispatches it to a specialized prompt, toolset, and appropriately sized model."
       },
       {
         "id": "d",
-        "text": "Orchestrator-workers"
+        "text": "A prompt chaining workflow that runs billing, password, and outage handlers sequentially with programmatic gates between them."
       }
     ],
     "correct": [
-      "d"
+      "c"
     ],
-    "explanation": "Orchestrator-workers suits tasks whose subtasks cannot be predicted in advance. A central model call decomposes the work for the specific input it received, delegates the pieces to workers, and synthesizes their results. Coding changes that touch an unpredictable number of files are the example the guidance itself gives. The pattern is structurally similar to parallelization, and the stated difference is precisely the one this scenario turns on: the subtasks are determined by the orchestrator at runtime rather than fixed by the developer beforehand.",
+    "explanation": "Routing classifies an input and directs it to a specialized follow-up process. It directly solves both failure modes here: separating concerns prevents prompt optimizations for one category from degrading others, and dispatching simpler categories like password resets to a smaller, faster model cuts latency and cost while reserving a more capable model for complex outage reports.",
     "distractorNotes": {
-      "a": "Sectioning splits a task into independent subtasks the developer has defined ahead of time and runs them concurrently. It is the closest structural match, but it presumes the breakdown is known before the input arrives, which is what this scenario rules out.",
-      "b": "Evaluator-optimizer pairs a generator with a critic that reviews its output and feeds back suggestions in a loop. It suits work with clear evaluation criteria that benefits from iterative refinement, not work that must fan out across an unknown number of files.",
-      "c": "Prompt chaining decomposes a task into a fixed sequence of steps in which each call processes the previous call's output, optionally with programmatic gates between steps. It depends on the decomposition being clean and known in advance."
+      "a": "Orchestrator-workers is built for open-ended tasks whose subtasks cannot be predicted in advance, not for dispatching inputs across three known categories.",
+      "b": "Evaluator-optimizer adds extra critique-and-revision rounds on the largest model, worsening latency and cost without separating the three ticket prompts.",
+      "d": "Prompt chaining passes every ticket through a fixed sequence of steps rather than branching to one specialized handler per category."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
-    "sourceNote": "Section 'Building blocks, workflows, and agents', subsection 'Workflow: Orchestrator-workers'",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceNote": "Section 'Building blocks, workflows, and agents', subsection 'Workflow: Routing'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-007",
@@ -213,37 +213,37 @@
     "subdomain": "agent-sdk-construction-and-hooks",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "When designing an agentic workflow where a primary Claude agent can autonomously spawn subagents, the SDK provides mechanisms to cap subagent depth, concurrency, and total spend. Conceptually, why are these specific guardrails critical in an autonomous multi-agent architecture?",
+    "stem": "A TypeScript Agent SDK service spawns subagents to audit repositories. To cap nesting and concurrency, an engineer sets `env: { CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: \"1\", CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS: \"5\" }` in `query()` options. After deployment, subprocess commands fail to find executables on `PATH`, while a Python service with the same `env` dictionary works normally. Which change fixes the TypeScript configuration?",
     "options": [
       {
         "id": "a",
-        "text": "Because autonomous agents can recursively delegate tasks, these limits prevent runaway execution loops where agents continuously spawn new subagents, which would otherwise result in unbounded latency and API costs."
+        "text": "Move both limit variables out of `env` and pass them as numeric fields on each `AgentDefinition` inside `agents`."
       },
       {
         "id": "b",
-        "text": "Because subagents run on distinct infrastructure, these limits ensure that the workflow does not exceed the physical memory capacity of the local server hosting the orchestrator agent."
+        "text": "Change `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `\"0\"` so nested spawning stops without replacing inherited subprocess environment variables."
       },
       {
         "id": "c",
-        "text": "Because each subagent automatically inherits and expands the context window of its parent, these limits are necessary to prevent the combined context from exceeding Claude's maximum token limit."
+        "text": "Remove `env` and configure `maxBudgetUsd` instead, which automatically enforces subagent depth and concurrency caps in TypeScript."
       },
       {
         "id": "d",
-        "text": "Because subagents must all report back simultaneously, concurrency and depth limits prevent the final API response payload from exceeding the maximum allowed bytes in an HTTP response."
+        "text": "Spread `process.env` into the TypeScript `env` object alongside the two limit variables so inherited values like `PATH` are kept."
       }
     ],
     "correct": [
-      "a"
+      "d"
     ],
-    "explanation": "In a multi-agent architecture, agents are given the autonomy to break down problems and delegate to subagents. Without strict guardrails, an agent might get stuck in an infinite loop, recursively spawning subagents (depth) or spawning an excessive number of subagents at once (concurrency) to solve a task it does not understand. Because each subagent consumes tokens, this runaway behavior can quickly lead to massive, unexpected API costs (spend). Therefore, configuring caps on depth, concurrency, and total spend is a foundational safety pattern to ensure autonomous workflows remain bounded, predictable, and cost-effective.",
+    "explanation": "The TypeScript and Python SDKs handle the `env` option differently. The Python SDK merges `env` into the inherited environment, whereas the TypeScript SDK replaces the subprocess environment with `env`. Passing only the two subagent limit variables in TypeScript strips `PATH` and other inherited variables; spreading `process.env` into `env` preserves them while applying the depth and concurrency caps.",
     "distractorNotes": {
-      "b": "These limits are designed to bound logical API consumption and prevent runaway execution loops, not to manage the physical memory or local infrastructure of the host running the SDK.",
-      "c": "Subagents operate with their own isolated context windows; they do not automatically merge into a single massive context window that exceeds model limits. The limits are primarily about controlling execution loops and cost.",
-      "d": "Subagents typically report back to their parent agent asynchronously or as they finish, not as a single massive HTTP response payload that needs byte-level bounding."
+      "a": "Subagent depth and concurrency caps are configured as environment variables through `env`, not as fields on `AgentDefinition`.",
+      "b": "Changing the depth value does not alter how the TypeScript SDK handles `env`; omitting `process.env` still replaces the subprocess environment.",
+      "c": "`maxBudgetUsd` caps total estimated spend across the query and its subagents, but it does not set depth or concurrency limits."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents",
     "sourceNote": "Section 'Cap subagent depth, concurrency, and spend'",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-012",
@@ -418,42 +418,42 @@
     "subdomain": "architecture-and-runtime-selection",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team is choosing between a fixed workflow and an autonomous agent for a new feature. Select TWO statements that correctly capture the documented decision criteria.",
+    "stem": "A platform team plans to deploy an autonomous coding agent that edits repositories, runs tests, and opens pull requests for open-ended tickets whose step count varies per issue. Because autonomous runs can compound errors and drive up cost, the security lead requires operational safeguards before rollout. Select TWO practices that match Anthropic's guidance for autonomous agents.",
     "options": [
       {
         "id": "a",
-        "text": "An agent is the right choice for a well-defined task whose steps are known ahead of time and never vary."
+        "text": "Remove iteration limits so the agent can resolve difficult tickets without terminating mid-task."
       },
       {
         "id": "b",
-        "text": "A workflow offers predictability and consistency when the task is well-defined and its steps are known in advance."
+        "text": "Test extensively in sandboxed environments with appropriate guardrails before granting production access."
       },
       {
         "id": "c",
-        "text": "Agents suit open-ended problems where you cannot predict the number of steps or hardcode a fixed path."
+        "text": "Replace tool-execution ground truth with model confidence scores so the agent completes in fewer turns."
       },
       {
         "id": "d",
-        "text": "Workflows are preferable only when cost is irrelevant, since they always cost more than an equivalent agent."
+        "text": "Add stopping conditions such as a maximum number of iterations and human checkpoints at blockers."
       },
       {
         "id": "e",
-        "text": "The choice never depends on how far you can trust the model's decisions, only on the raw volume of requests."
+        "text": "Hardcode one fixed edit sequence for every ticket so the agent never decides its own next step."
       }
     ],
     "correct": [
       "b",
-      "c"
+      "d"
     ],
-    "explanation": "Workflows give predictability for well-defined tasks with known steps, while agents fit open-ended problems where the number of steps cannot be predicted and no fixed path can be hardcoded. Fixed, known steps favor a workflow rather than an agent, workflows are not defined by cost, and the guidance stresses having trust in an agent's decision-making.",
+    "explanation": "Anthropic's guidance notes that autonomous agents carry higher costs and the potential for compounding errors, so teams should test extensively in sandboxed environments with appropriate guardrails. It also recommends maintaining control with stopping conditions such as a maximum number of iterations and pausing for human feedback at checkpoints or when encountering blockers.",
     "distractorNotes": {
-      "a": "Fixed, known steps favor a workflow's predefined code paths, not an agent's dynamic, model-driven control.",
-      "d": "Workflows are not chosen on cost; it is agent autonomy that typically raises cost, not workflows.",
-      "e": "The guidance says you must have some level of trust in an agent's decision-making, so trust does factor into the choice."
+      "a": "Removing stopping conditions eliminates a primary control against runaway loops and escalating cost.",
+      "c": "Gaining ground truth from the environment at each step—such as tool results or code execution—is essential for assessing progress and recovering from errors.",
+      "e": "Hardcoding a fixed path defeats the reason for choosing an autonomous agent on open-ended tasks where the required steps cannot be predicted."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
-    "sourceNote": "When (and when not) to use agents; When to use agents",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceNote": "Section 'Building blocks, workflows, and agents', subsection 'Agents'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-022",
@@ -464,42 +464,42 @@
     "subdomain": "architecture-and-runtime-selection",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering lead asks why routing parts of a large task to subagents can improve execution quality, not just throughput. Select TWO benefits that the documentation attributes to subagents.",
+    "stem": "A single-agent PR review job reads 40 files sequentially to check security, style, and test coverage. Its context window fills quickly, compaction drops early findings, and wall-clock runtime breaches the CI timeout. The team proposes delegating to three specialized subagents (`security-scanner`, `style-checker`, `test-coverage`). Select TWO outcomes that accurately reflect this decomposition.",
     "options": [
       {
         "id": "a",
-        "text": "Subagents share the parent's full conversation, so nothing has to be re-explained when work is delegated."
+        "text": "Each non-fork subagent inherits the parent's full conversation and file reads, removing the need to pass paths in the delegation prompt."
       },
       {
         "id": "b",
-        "text": "Each subagent runs in isolated context, so its exploratory reads don't crowd the parent's working conversation."
+        "text": "Intermediate tool outputs from all three subagents are appended verbatim to the parent conversation so raw file contents remain available."
       },
       {
         "id": "c",
-        "text": "Independent subtasks can run in parallel, finishing in the time of the slowest rather than the sum of all."
+        "text": "Exploratory file reads stay inside each subagent's isolated context, returning only the final report to keep the parent conversation concise."
       },
       {
         "id": "d",
-        "text": "Subagents remove the need for the parent to have any tools of its own, since they perform every action."
+        "text": "Total API spend drops to one model call because all three subagents share a single inference request rather than making separate calls."
       },
       {
         "id": "e",
-        "text": "A subagent's intermediate tool results are merged verbatim into the parent to preserve the full detail."
+        "text": "Running the three independent subagents concurrently brings wall-clock time closer to the slowest subagent rather than the sum of all three."
       }
     ],
     "correct": [
-      "b",
-      "c"
+      "c",
+      "e"
     ],
-    "explanation": "A subagent's isolated context keeps its exploratory reads out of the parent's conversation, and running independent subtasks in parallel finishes them in the time of the slowest rather than their sum. A non-fork subagent does not inherit the parent's conversation, subagents complement rather than replace the parent's tools, and only the final message returns, not intermediate results.",
+    "explanation": "Delegating to subagents provides context isolation and parallelization. Each subagent runs in its own conversation, keeping intermediate tool calls and file reads out of the main agent's context and returning only its final message as a concise summary. Running independent reviewers concurrently lets them finish in the time of the slowest subagent rather than sequentially summing their runtimes.",
     "distractorNotes": {
-      "a": "A non-fork subagent starts fresh and does not inherit the parent's conversation; context is deliberately isolated.",
-      "d": "Subagents complement the parent's tools rather than removing the parent's need for tools of its own.",
-      "e": "Only a subagent's final message returns to the parent; intermediate tool results stay isolated, which is the point."
+      "a": "Non-fork subagents start a fresh conversation and do not inherit the parent's history; needed file paths and decisions must be passed in the Agent tool prompt.",
+      "b": "Intermediate tool results stay inside the subagent rather than being merged verbatim into the parent conversation.",
+      "d": "Each subagent makes its own API requests that count toward the query's `total_cost_usd`; decomposition improves latency and context isolation, not single-call consolidation."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents",
-    "sourceNote": "Benefits of using subagents",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceNote": "Sections 'Benefits of using subagents', 'What subagents inherit', and 'Cap subagent depth, concurrency, and spend'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-024",
@@ -510,37 +510,37 @@
     "subdomain": "architecture-and-runtime-selection",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A localization feature drafts a translation, then has a second model call critique it against style and nuance guidelines and feed the critique back so the draft is revised, looping until the critique is satisfied. Which documented pattern is this?",
+    "stem": "A customer-facing assistant currently runs safety screening and answer generation inside one model call. Response time is already near the latency ceiling, and evals show that asking a single call to enforce guardrails while drafting detailed answers degrades accuracy on both tasks. Which architecture best improves guardrail and answer quality without adding sequential latency?",
     "options": [
       {
         "id": "a",
-        "text": "Routing: classify the input first, then send it down a branch specialized for that category."
+        "text": "Parallelization using sectioning: run one model call to screen the query for safety while another generates the response concurrently."
       },
       {
         "id": "b",
-        "text": "Parallelization using voting: run the same task several times and aggregate the separate outputs."
+        "text": "Evaluator-optimizer: draft the answer in one call, critique it for safety in a second call, and revise it across iterative rounds."
       },
       {
         "id": "c",
-        "text": "Evaluator-optimizer: one call drafts while another critiques in a loop until the feedback is met."
+        "text": "Prompt chaining: run the safety check first, pass the result through a programmatic gate, and then call the answer generator."
       },
       {
         "id": "d",
-        "text": "Prompt chaining: pass the input through a fixed forward sequence where each step feeds the next."
+        "text": "An autonomous agent loop: let the model decide dynamically on each turn whether to check safety rules before answering."
       }
     ],
     "correct": [
-      "c"
+      "a"
     ],
-    "explanation": "A generate-then-critique loop where one call drafts and another evaluates and feeds back until criteria are met is the evaluator-optimizer pattern, fitting when clear evaluation criteria exist and iterative refinement adds value. Routing branches by category, voting aggregates parallel attempts, and prompt chaining is a fixed forward sequence, none of which describe a feedback loop.",
+    "explanation": "Parallelization using sectioning splits a task into independent subtasks that run concurrently, giving each model call focused attention on one aspect without adding sequential latency. Anthropic's guidance explicitly highlights guardrails as a sectioning example: one model instance screens user queries for inappropriate content while another generates the core response, outperforming a single combined call.",
     "distractorNotes": {
-      "a": "Routing classifies an input and dispatches it to a specialized branch; there is no iterative critique loop.",
-      "b": "Voting runs the same task in parallel and aggregates outputs; it does not refine a single draft with feedback.",
-      "d": "Prompt chaining is a fixed forward sequence of steps, not a generate-and-critique loop."
+      "b": "An evaluator-optimizer loop adds multiple sequential critique-and-revision calls, which would breach the tight latency budget.",
+      "c": "Prompt chaining separates the two concerns but executes them sequentially, adding the safety call's latency before answer generation can start.",
+      "d": "An autonomous agent loop adds latency, cost, and non-determinism for a fixed two-part check that does not require open-ended planning."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
-    "sourceNote": "Workflow: Evaluator-optimizer",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceNote": "Section 'Building blocks, workflows, and agents', subsection 'Workflow: Parallelization'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-025",
@@ -549,39 +549,39 @@
     "type": "single",
     "domain": "agents-and-workflows",
     "subdomain": "architecture-and-runtime-selection",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A content pipeline writes an outline, runs a programmatic check that the outline meets set criteria, and only then writes the full document from the approved outline. Each step consumes the previous step's output in a fixed order. Which documented pattern fits?",
+    "stem": "A publishing pipeline translates literary essays where tone and idiomatic nuance are critical. Single-pass translations miss idioms, and a fixed two-step draft-then-polish chain still leaves awkward phrasing on hard passages. Editors can articulate clear critique criteria that reliably improve drafts, and the batch job tolerates extra latency for higher quality. Which architecture best fits these constraints?",
     "options": [
       {
         "id": "a",
-        "text": "Orchestrator-workers: a central call splits the task into subtasks decided at runtime."
+        "text": "Routing: classify each essay by genre and dispatch it to a specialized single-pass translator prompt."
       },
       {
         "id": "b",
-        "text": "Routing: classify the request and dispatch it to one of several specialized handlers."
+        "text": "Parallelization using sectioning: split the essay into fixed paragraphs, translate them concurrently, and concatenate the drafts."
       },
       {
         "id": "c",
-        "text": "Evaluator-optimizer: generate a draft and refine it against a critic in a repeating loop."
+        "text": "Evaluator-optimizer: pair a translator call with a critic call that returns rubric feedback in a refinement loop."
       },
       {
         "id": "d",
-        "text": "Prompt chaining: a fixed sequence of steps, optionally with a gate check between them."
+        "text": "Orchestrator-workers: break the essay into dynamically sized chunks at runtime and merge the single-pass worker drafts."
       }
     ],
     "correct": [
-      "d"
+      "c"
     ],
-    "explanation": "Decomposing a task into a fixed sequence where each call processes the previous output, with an optional programmatic gate between steps, is prompt chaining. The subtasks here are fixed and known, there is no classification into categories, and the check is a one-time gate rather than an iterative critic refining a draft.",
+    "explanation": "Evaluator-optimizer fits tasks with clear evaluation criteria where iterative feedback measurably improves output quality—such as literary translation with nuance that an initial pass misses. One model call generates the translation while a second evaluates it against the criteria and feeds critiques back until the output meets the bar, trading extra latency for stronger quality.",
     "distractorNotes": {
-      "a": "The subtasks here are fixed and known in advance, not decomposed dynamically by a manager at runtime.",
-      "b": "There is no classification into categories; it is one linear pipeline applied to every input.",
-      "c": "The check is a single programmatic gate, not an iterative critic refining a draft in a loop."
+      "a": "Routing selects a specialized prompt per category, but without an iterative critique loop it cannot refine subtle phrasing errors across rounds.",
+      "b": "Sectioning speeds up translation by splitting paragraphs concurrently, but concatenating first-pass outputs does not apply iterative editorial feedback.",
+      "d": "Orchestrator-workers dynamically decomposes unpredictable subtasks rather than refining a single artifact through repeated evaluation cycles."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
-    "sourceNote": "Workflow: Prompt chaining",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceNote": "Section 'Building blocks, workflows, and agents', subsection 'Workflow: Evaluator-optimizer'",
+    "sourceCheckedAt": "2026-12-09"
   },
   {
     "id": "ccdv-f-agents-and-workflows-026",
@@ -705,5 +705,292 @@
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts",
     "sourceNote": "Prompting best practices — 'Chain complex prompts'",
     "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-agents-and-workflows-029",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "agents-and-workflows",
+    "subdomain": "agent-sdk-construction-and-hooks",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A `PreToolUse` hook guards `Bash` commands by checking each command against an internal policy service. During an outage, the callback throws an unhandled exception. Telemetry records an informational warning tagged `hook_callback_failed`, yet the `Bash` command still executes under normal permissions instead of being blocked. Which configuration change makes a hook failure block the tool call?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set `onFailure: \"block\"` (or `on_failure=\"block\"` in Python) on the `PreToolUse` matcher so a failed callback blocks the call."
+      },
+      {
+        "id": "b",
+        "text": "Catch the exception inside the `PreToolUse` callback and return an empty object `{}`, which tells the SDK to deny the tool call."
+      },
+      {
+        "id": "c",
+        "text": "Move the policy check into a `PostToolUse` hook with `onFailure: \"block\"` so the SDK cancels the shell command if the check fails."
+      },
+      {
+        "id": "d",
+        "text": "Return `{ async: true }` from the `PreToolUse` callback so the SDK pauses tool execution until the policy service responds."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "By default, when a `PreToolUse` callback throws or returns invalid output, the SDK emits an informational warning tagged `hook_callback_failed` and lets the tool call proceed to the normal permission flow. Setting `onFailure: \"block\"` in TypeScript or `on_failure=\"block\"` in Python on the matcher makes the SDK block the tool call instead when the callback fails, without exposing the error text to Claude.",
+    "distractorNotes": {
+      "b": "Returning `{}` from a `PreToolUse` callback signals no opinion so normal permissions apply; a callback that catches its own error and returns `{}` is not treated as failing.",
+      "c": "A `PostToolUse` hook runs after the tool has already executed; with `onFailure: \"block\"`, Claude receives failure feedback but the command has already run.",
+      "d": "Returning `{ async: true }` tells the agent to proceed immediately without waiting for the hook, so an async output cannot pause or block the tool call."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/hooks",
+    "sourceNote": "Section 'Block the action when a callback fails'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-agents-and-workflows-030",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "agents-and-workflows",
+    "subdomain": "agent-sdk-construction-and-hooks",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An engineer writes a `PreToolUse` hook matching `Write` to redirect file paths into a `./sandbox` directory. The callback launches a background task to compute the new path and returns `{ async: true }`, alongside a second `PreToolUse` hook that logs tool calls. In tests, files are still written to the original unredirected path. Which change makes the path rewrite take effect deterministically before `Write` runs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move the rewrite callback to a `PostToolUse` hook so it can inspect the file write and return `updatedInput` before the next turn."
+      },
+      {
+        "id": "b",
+        "text": "Remove `async: true` and synchronously return `hookSpecificOutput` containing a new `updatedInput` object with the rewritten `file_path`."
+      },
+      {
+        "id": "c",
+        "text": "Mutate `input.tool_input.file_path` in place while returning `{ async: true }` so the SDK applies the new path without waiting."
+      },
+      {
+        "id": "d",
+        "text": "Place the rewrite hook first in the `PreToolUse` array with `async: true` so it finishes before the logging hook and tool execution."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Returning `{ async: true }` signals the agent to continue immediately without waiting for the hook, so async outputs cannot block, modify, or inject context into the operation. To redirect `Write` calls deterministically, the `PreToolUse` callback must run synchronously and return a new `updatedInput` object inside `hookSpecificOutput` (paired with a `permissionDecision` or left to normal permission evaluation) rather than mutating the original `tool_input`.",
+    "distractorNotes": {
+      "a": "`PostToolUse` fires after the tool has already executed and written the file, so it cannot rewrite the input path before execution.",
+      "c": "The documentation directs callbacks to return a new `updatedInput` object rather than mutating `tool_input`, and `async: true` lets the tool run immediately without waiting for modifications.",
+      "d": "Matching hooks on the same event run in parallel with non-deterministic completion order, and `async: true` still lets the agent proceed without waiting for the rewrite."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/hooks",
+    "sourceNote": "Sections 'Asynchronous output', 'Modify tool input', and 'Register multiple hooks'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-agents-and-workflows-031",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "agents-and-workflows",
+    "subdomain": "agent-sdk-construction-and-hooks",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An Agent SDK agent calls an internal MCP database tool (`mcp__crm__query_records`) that returns raw customer records containing verbose audit columns. The team wants to strip those columns from the tool result and append a short formatting reminder before Claude sees the output, without modifying the MCP server itself. Which hook configuration achieves this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Register a `PreToolUse` hook matching `mcp__crm__query_records` that returns `updatedToolOutput` in `hookSpecificOutput` to filter the response payload."
+      },
+      {
+        "id": "b",
+        "text": "Register a `PostToolUse` hook matching `mcp__crm__query_records` with `async: true` that strips audit columns in the background and injects the reminder."
+      },
+      {
+        "id": "c",
+        "text": "Register a `Notification` hook matching `mcp__crm__query_records` that returns the filtered customer rows and reminder in the top-level `systemMessage` field."
+      },
+      {
+        "id": "d",
+        "text": "Register a `PostToolUse` hook matching `mcp__crm__query_records` that returns `updatedToolOutput` and `additionalContext` in `hookSpecificOutput`."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "A `PostToolUse` hook runs after a tool returns its result and before Claude sees it. Inside `hookSpecificOutput`, `updatedToolOutput` replaces the tool's output (for both built-in and MCP tools in Python and TypeScript) and `additionalContext` appends extra information to the tool result. Matching the MCP tool name `mcp__<server>__<action>` scopes the hook to that specific tool.",
+    "distractorNotes": {
+      "a": "`PreToolUse` fires before the tool runs, when no tool output exists yet; it supports `permissionDecision` and `updatedInput`, not `updatedToolOutput`.",
+      "b": "Async hook outputs let the agent proceed immediately and cannot modify tool outputs or inject context into the operation.",
+      "c": "`Notification` hooks handle agent status messages and do not modify tool outputs; `systemMessage` displays a message to the user rather than replacing a tool result."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/hooks",
+    "sourceNote": "Sections 'Matchers' and 'Outputs'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-agents-and-workflows-032",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "agents-and-workflows",
+    "subdomain": "agent-sdk-construction-and-hooks",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A multi-user web service runs TypeScript Agent SDK `query()` calls inside a shared project directory. To preserve context across turns, the engineer passes `continue: true` on follow-up requests. Under concurrent traffic, User B's follow-up turn unexpectedly receives User A's prior conversation history and file analysis. Which change isolates each user's session?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep `continue: true` and add `forkSession: true` on each follow-up `query()` call so every user reconnects to their own prior transcript."
+      },
+      {
+        "id": "b",
+        "text": "Combine `persistSession: false` with `continue: true` on follow-up `query()` calls so each user's history stays in a separate in-memory buffer."
+      },
+      {
+        "id": "c",
+        "text": "Capture `session_id` from each user's initial run and pass that user's ID to `resume` on follow-up `query()` calls instead of `continue: true`."
+      },
+      {
+        "id": "d",
+        "text": "Keep `continue: true` and pass a unique `maxTurns` value per user on each `query()` call so the SDK keys local session lookup on those options."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Setting `continue: true` always picks up the most recent session in the current directory, which breaks when multiple users share a directory. In a multi-user application, you should capture `session_id` from each user's initial run (from the `init` system message or `ResultMessage`) and pass that ID to `resume` on subsequent `query()` calls so each user resumes their own conversation.",
+    "distractorNotes": {
+      "a": "Forking requires a specific session ID via `resume` and branches a new session from it; combining it with `continue: true` still targets whichever session was most recent in the directory.",
+      "b": "`persistSession: false` disables writing the session to disk for stateless one-off calls; it does not provide multi-user lookup for `continue: true`.",
+      "d": "`maxTurns` caps the number of turns in a query and has no role in selecting which stored session `continue: true` opens."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/sessions",
+    "sourceNote": "Sections 'Choose an approach', 'Continue, resume, and fork', and 'Resume by ID'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-agents-and-workflows-033",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "agents-and-workflows",
+    "subdomain": "agent-pattern-diagnosis",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer's trace shows a custom `endpoint-finder` subagent stopping at its `maxTurns` limit with partial output and `agentId: ef-42` in the Agent tool result. A second `query()` call sends `\"Resume agent ef-42 and finish listing endpoints\"` with the same `agents` map, but omits `resume`. In the second trace, the subagent scans the repository from scratch instead of continuing. What explains this trace?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each `query()` call starts a new session by default, so resuming the subagent requires passing `resume` with the first query's `session_id`."
+      },
+      {
+        "id": "b",
+        "text": "Subagents that stop at their `maxTurns` limit discard their transcripts on exit, so only subagents that finish normally can be resumed later."
+      },
+      {
+        "id": "c",
+        "text": "Passing the same `agents` definition on the second `query()` call overwrites the saved subagent transcript and forces a fresh scan from scratch."
+      },
+      {
+        "id": "d",
+        "text": "Only the built-in `Explore` and `Plan` subagents persist resumable transcripts across queries; custom programmatic subagents always start fresh."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Subagent transcripts persist independently, but each `query()` call starts a new session by default. To resume a subagent programmatically, you must capture the first query's `session_id` and pass `resume` with that ID on the second `query()` call, alongside the agent ID in the prompt and the same custom `agents` definition.",
+    "distractorNotes": {
+      "b": "When a subagent hits `maxTurns`, Claude Code marks its output as partial specifically so you can resume the subagent to continue where it left off.",
+      "c": "For custom agents, the documentation explicitly directs you to pass the same agent definition in `agents` for both queries.",
+      "d": "The opposite is true: the built-in `Explore` and `Plan` agents can omit `agentId` from the tool result text, so the docs recommend using a custom agent or `general-purpose` when you need to resume."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents",
+    "sourceNote": "Section 'Resume subagents'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-agents-and-workflows-034",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "agents-and-workflows",
+    "subdomain": "agent-pattern-diagnosis",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A developer defines a `doc-reviewer` subagent with `tools: [\"Read\", \"Grep\", \"Glob\"]` and `memory: \"project\"` so it retains review conventions across runs. During an audit, the message trace shows an `Edit` `tool_use` block carrying a `parent_tool_use_id` tied to `doc-reviewer`, even though `Edit` was not listed in `tools`. What explains this trace, and which change restores read-only execution?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Listing `tools` on `AgentDefinition` only auto-approves those tools while inheriting write tools; remove `Edit` from the parent's `allowedTools`."
+      },
+      {
+        "id": "b",
+        "text": "Enabling `memory` on a subagent automatically adds `Read`, `Write`, and `Edit`; remove `memory` so only the listed read-only tools remain."
+      },
+      {
+        "id": "c",
+        "text": "Messages carrying `parent_tool_use_id` originate from the main agent rather than the subagent, so the edit occurred in the parent loop."
+      },
+      {
+        "id": "d",
+        "text": "Setting `memory: \"project\"` converts the subagent into a conversation fork, which copies the parent agent's full write-enabled tool set."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Messages emitted from inside a subagent's context carry `parent_tool_use_id`, confirming the `Edit` call came from `doc-reviewer`. Although listing `tools` normally restricts a subagent to those tools, enabling `memory` automatically grants `Read`, `Write`, and `Edit` as well. Removing `memory` keeps the subagent restricted to `Read`, `Grep`, and `Glob`.",
+    "distractorNotes": {
+      "a": "The `tools` field on `AgentDefinition` restricts which tools are available to the subagent (and does not pre-approve them); `Edit` appeared because `memory` was enabled, not because `tools` only auto-approves.",
+      "c": "The `parent_tool_use_id` field specifically marks messages originating from within a subagent's execution context, not the main agent.",
+      "d": "Enabling `memory` selects a memory source for the subagent; it does not turn the subagent into a conversation fork (`subagent_type: \"fork\"`)."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents",
+    "sourceNote": "Sections 'Detect subagent invocation' and 'Tool restrictions'",
+    "sourceCheckedAt": "2026-12-09"
+  },
+  {
+    "id": "ccdv-f-agents-and-workflows-035",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "agents-and-workflows",
+    "subdomain": "architecture-and-runtime-selection",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A healthcare team wants a long-running autonomous agent to process clinical documents in a sandboxed environment. They prefer Claude Managed Agents to avoid building an agent loop and sandbox infrastructure, but compliance requires HIPAA Business Associate Agreement (BAA) coverage for endpoints handling patient records. Which runtime choice meets this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use Claude Managed Agents with a self-hosted sandbox on your own infrastructure, which makes the Managed Agents endpoints eligible for HIPAA BAA coverage."
+      },
+      {
+        "id": "b",
+        "text": "Use Claude Managed Agents and delete every session and uploaded file immediately after each run, which qualifies the workload for HIPAA BAA coverage."
+      },
+      {
+        "id": "c",
+        "text": "Use Claude Managed Agents on Amazon Bedrock with the `managed-agents-2026-04-01` header, which enables HIPAA BAA coverage for Managed Agents."
+      },
+      {
+        "id": "d",
+        "text": "Build a custom agent loop on the Messages API on your own infrastructure; Claude Managed Agents is not eligible for HIPAA BAA coverage."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Claude Managed Agents is stateful by design and is not eligible for HIPAA Business Associate Agreement (BAA) coverage across all Managed Agents sub-features. Because compliance requires HIPAA coverage, the team cannot use Managed Agents and should instead build a custom agent loop using the Messages API on infrastructure they operate.",
+    "distractorNotes": {
+      "a": "Self-hosted Managed Agents provides an exception for Zero Data Retention under Legacy ZDR, but HIPAA ineligibility applies to all Managed Agents sub-features.",
+      "b": "Although you can delete sessions and uploaded files through the API at any time, deleting them does not make Managed Agents eligible for HIPAA BAA coverage.",
+      "c": "Managed Agents is available in beta on Amazon Bedrock, but the `managed-agents-2026-04-01` beta header and platform hosting do not make it eligible for HIPAA coverage."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/managed-agents/overview",
+    "sourceNote": "Sections 'When to use Claude Managed Agents', 'Beta access', and 'Data handling'",
+    "sourceCheckedAt": "2026-12-09"
   }
 ]
