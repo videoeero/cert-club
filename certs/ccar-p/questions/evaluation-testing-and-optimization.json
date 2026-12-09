@@ -37,7 +37,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
     "sourceNote": "Tracking your batch; retrieving results and handling per-request errors; independent request processing.",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-002",
@@ -77,7 +78,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Types of graders for agents: code-based, model-based, and human",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-003",
@@ -117,7 +119,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "How to think about non-determinism in evaluations for agents (pass@k vs pass^k)",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-004",
@@ -157,7 +160,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
     "sourceNote": "Basic hallucination minimization strategies and external knowledge restriction",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "evaluation-coverage-gaps"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-005",
@@ -197,7 +201,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
     "sourceNote": "Tips for LLM-based grading: detailed clear rubrics, reason before scoring, and test grader reliability before scaling.",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "llm-as-judge-design-and-bias"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-006",
@@ -242,7 +247,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
     "sourceNote": "Choose the right model; optimize prompt and output length; output limits can truncate required content.",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "cost-and-latency-optimization"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-007",
@@ -282,7 +288,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Stage mapping: automated evals pre-launch and in CI, A/B testing once traffic suffices, production monitoring post-launch.",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "experimental-design-for-configuration-comparison"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-008",
@@ -322,47 +329,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Workflow: Routing — accurately classify categories; use cost-efficient models for easy tasks and capable models for hard tasks.",
-    "sourceCheckedAt": "2026-11-21"
-  },
-  {
-    "id": "ccar-p-evaluation-testing-and-optimization-009",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "evaluation-testing-and-optimization",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "An Agent SDK app runs concurrent turns calling Claude and MCP tools. Gateway metrics show sporadic timeouts but not whether a turn waited on the model or tools. The team needs causally linked timing without collecting prompts or tool payloads. Which telemetry design fits best?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Log model and tool timestamps separately without turn IDs, then align nearby times to reconstruct failing turns."
-      },
-      {
-        "id": "b",
-        "text": "Export full prompt and tool-result bodies as events per turn, then reconstruct call sequences by matching content."
-      },
-      {
-        "id": "c",
-        "text": "Add fleet-wide latency histograms for model and tool calls, blaming timeouts on whichever percentile is higher."
-      },
-      {
-        "id": "d",
-        "text": "Enable OpenTelemetry tracing for correlated interaction, model, and tool spans with prompt and tool content disabled."
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "The documented trace hierarchy links an interaction to its model requests and tool executions. These spans supply the timing and causal relationships needed to inspect a failing turn. Prompt text, tool inputs, and tool content are redacted by default, so enabling tracing does not require enabling their collection. Correlated logs can also be useful; the specific log option here lacks that correlation and therefore cannot reliably separate concurrent turns.",
-    "distractorNotes": {
-      "a": "Timestamp proximity is not a causal relationship when turns overlap. Logs with explicit correlation could help, but this design omits it.",
-      "b": "Payload collection violates the stated data-minimization constraint. The documented span hierarchy provides correlation without needing the content.",
-      "c": "Histograms can identify a fleet-wide bottleneck, but the component with the worst aggregate percentile need not be the slow component in this particular turn."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/monitoring-usage",
-    "sourceNote": "Traces (beta): interaction/model/tool span hierarchy; prompt text, tool input details, and tool content redacted by default.",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "cost-and-latency-optimization"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-010",
@@ -402,87 +370,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Capability vs. regression evals in agent development",
-    "sourceCheckedAt": "2026-11-21"
-  },
-  {
-    "id": "ccar-p-evaluation-testing-and-optimization-011",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "evaluation-testing-and-optimization",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A document gateway must check requests against an input-token budget before paying for generation. Payloads include system text, base64 PDFs, user messages, and tool definitions. Near-limit requests are common, so the team needs model-aware counting without treating pre-flight counts as exact guarantees. Which admission design fits best?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Apply a fixed characters-per-token ratio to serialized bodies, using the same margin for text, PDFs, and tools."
-      },
-      {
-        "id": "b",
-        "text": "Call the token-counting endpoint with the structured inputs for that model, and add budget headroom for estimates."
-      },
-      {
-        "id": "c",
-        "text": "Create a message with a one-token output limit and use its reported input usage for admission."
-      },
-      {
-        "id": "d",
-        "text": "Count only user-message text with the token endpoint, omitting system text and tool schemas from the estimate."
-      }
-    ],
-    "correct": [
-      "b"
-    ],
-    "explanation": "Token counting accepts structured inputs including system prompts, tools, and base64 PDFs without generating an answer. The documentation explicitly describes the returned count as an estimate that can differ slightly from actual message input usage. Count the supported payload against the model that will serve it and leave headroom under the team's budget rather than promising exact admission. The stem deliberately uses supported inputs: the endpoint does not accept every input shape that message creation accepts.",
-    "distractorNotes": {
-      "a": "The endpoint counts the structured content for a selected model, including PDFs and tool definitions. A character ratio over the transport serialization is not that model-aware measurement.",
-      "c": "This performs generation before admission, contrary to the stated requirement. The dedicated counting endpoint supplies a pre-flight estimate without generating an answer.",
-      "d": "System text, documents, and tool definitions are part of the supported counting input. Omitting them leaves a potentially large portion of this payload unmeasured."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
-    "sourceNote": "How to count message tokens: supported structured inputs, model-specific counting, and estimate-versus-actual caveat.",
-    "sourceCheckedAt": "2026-09-25"
-  },
-  {
-    "id": "ccar-p-evaluation-testing-and-optimization-012",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "evaluation-testing-and-optimization",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A wealth firm is launching an agent that reads untrusted documents and executes rebalancing trades. Untrusted text arrives in tool_result blocks, a classifier screens tool output, and permissions are scoped narrowly. Before launch, the risk committee asks how the team will verify those defences hold. Which practice matches Anthropic's guidance?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Red-team the workflow before launch with poisoned documents and tool outputs, then monitor production for injections."
-      },
-      {
-        "id": "b",
-        "text": "Test the classifier on the injection phrasings it was built from, treating high scores as proof of generalization."
-      },
-      {
-        "id": "c",
-        "text": "Treat the launch red-team run as standing assurance, since structural controls cannot regress when prompts or models change."
-      },
-      {
-        "id": "d",
-        "text": "Test only the user-facing input screen, relying on the model's trained skepticism to handle tool_result instructions."
-      }
-    ],
-    "correct": [
-      "a"
-    ],
-    "explanation": "The page closes its indirect-injection guidance with the validation step: 'Red-team your own agent. Before deploying, test your workflow with documents, emails, and tool outputs that deliberately contain injection attempts, and confirm that Claude ignores them and that your screening and confirmation steps catch the rest.' It pairs that with continuous monitoring: 'Regularly analyze outputs for signs of successful injection. Use this monitoring to iteratively refine your prompts, validation, and filtering strategies.' Controls that were never exercised against a real attempt are an assumption; red-teaming before launch and monitoring after it are what turn them into evidence.",
-    "distractorNotes": {
-      "b": "Scoring well on the phrasings the screen was built from measures memorisation, not generalisation. The page suggests using an LLM to build a generalized validation screen precisely because fixed pattern sets do not cover phrasings nobody thought of.",
-      "c": "Red-teaming is scoped to the workflow as it stands, and the page treats monitoring as an ongoing practice that keeps refining the screens. A launch-day result says nothing about a prompt, tool or model that changed afterwards.",
-      "d": "Trained skepticism toward tool-result content is one layer, not the whole defence, which is why the page also tells you to screen tool outputs and to red-team with poisoned tool outputs specifically."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
-    "sourceNote": "Red-team the workflow before deploying with deliberately poisoned tool outputs; monitor outputs for successful injection and refine screens.",
-    "sourceCheckedAt": "2026-09-17"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-013",
@@ -527,7 +416,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "The structure of an evaluation; evaluating research agents: groundedness and coverage; outcome and transcript grading.",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "root-cause-isolation"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-014",
@@ -567,7 +457,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Outcome verification vs. transcript grading in agent evaluation",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "evaluation-coverage-gaps"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-015",
@@ -607,7 +498,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Grade each dimension with an isolated LLM-as-judge against a structured rubric rather than one judge scoring all dimensions.",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "llm-as-judge-design-and-bias"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-016",
@@ -647,7 +539,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
     "sourceNote": "Streaming responses and Time to First Token (TTFT) optimization",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "cost-and-latency-optimization"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-017",
@@ -692,7 +585,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
     "sourceNote": "Define success criteria: held-out test sets; eval design principles: mirror real-world task distribution and include edge cases.",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-018",
@@ -732,7 +626,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Step 3: build balanced problem sets; Step 5: calibrate graders with human experts; holistic evaluation methods.",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "deriving-evaluations-from-business-processes"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-019",
@@ -772,7 +667,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
     "sourceNote": "When to use the 1-hour cache; pricing; cache lifetime and pre-warming limitations.",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "cost-and-latency-optimization"
   },
   {
     "id": "ccar-p-evaluation-testing-and-optimization-020",
@@ -812,6 +708,258 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Workflow: Prompt chaining; Workflow: Routing; add complexity only when measured outcomes justify it.",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "cost-and-latency-optimization"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-021",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A database operations agent confuses similarly named cluster tools and repeatedly submits an invalid region identifier after a tool rejects it. The team wants to improve selection and recovery without adding another model call before each operation. Which TWO changes address the observed failures? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep the brief tool specs and add a planning-model call to pick the operation and format arguments."
+      },
+      {
+        "id": "b",
+        "text": "Clarify each tool's purpose, parameter meanings, and valid input examples in its definition."
+      },
+      {
+        "id": "c",
+        "text": "Combine all operations into one generic command tool and move operation and region rules into a separate manual."
+      },
+      {
+        "id": "d",
+        "text": "Return a validation error naming the rejected argument and showing how to pass a valid region."
+      },
+      {
+        "id": "e",
+        "text": "Have the wrapper retry rejected calls unchanged and log validation diagnostics only for operators."
+      }
+    ],
+    "correct": [
+      "b",
+      "d"
+    ],
+    "explanation": "Anthropic recommends explicit tool descriptions, unambiguous input parameters, and error responses that explain actionable improvements. Distinct descriptions address selection confusion, while a meaningful validation response gives the agent information needed to repair the region argument. Both improve the existing tool interface rather than adding a planning stage.",
+    "distractorNotes": {
+      "a": "A separate planning call can help some workflows, but violates the stated call constraint and leaves the ambiguous interface unchanged.",
+      "c": "Consolidation can be useful for coherent workflows, but a generic command plus detached conventions moves the ambiguity into the arguments rather than explaining it.",
+      "e": "Retries can recover transient execution failures. An invalid region requires changed input, and operator-only diagnostics do not help the agent make that change."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/writing-tools-for-agents",
+    "sourceNote": "Optimizing tool responses for token efficiency; Prompt-engineering your tool descriptions",
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "root-cause-isolation"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-022",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A diagnostic assistant sends the same large manual followed by a changing customer question. Traces show heavy repeated prompt processing, and the UI waits for the full answer before displaying text. The validated model and full manual must stay. Which change improves time to first visible output before re-measuring latency?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch to a faster model and shorten explanations, keeping the full manual and returning complete answers."
+      },
+      {
+        "id": "b",
+        "text": "Retrieve a small subset of manual sections per question and stream the answer instead of sending the full manual."
+      },
+      {
+        "id": "c",
+        "text": "Stream from the existing model, placing the changing question before the manual and caching after the manual."
+      },
+      {
+        "id": "d",
+        "text": "Cache the static manual prefix before the question and stream the existing model's response to the UI."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Prompt caching can reduce repeated processing when the prefix is unchanged. The companion [Streaming messages documentation](https://platform.claude.com/docs/en/build-with-claude/streaming) describes SSE delivery of generated output incrementally, avoiding a wait for the complete answer before display. These address the two measured delays while preserving the model and manual. Cache misses and other latency components remain, so the target must be re-measured rather than promised.",
+    "distractorNotes": {
+      "a": "Model selection and output length are real latency levers, but this proposal changes the validated model and still buffers the complete response.",
+      "b": "Retrieval can reduce input processing, but discarding manual sections violates the full-context requirement of this scenario.",
+      "c": "Streaming addresses buffering, but changing content before the manual changes the cumulative prefix and prevents the intended reuse across customer questions."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "sourceNote": "How prompt caching works; Structuring your prompt — reusable prefixes before varying content",
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "cost-and-latency-optimization"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-023",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "During discovery for a Claude contract-review assistant, legal staff emphasize missed mandatory clauses, reviewers emphasize readable summaries, and operations requires interactive turnaround. The teams currently disagree about what 'production ready' means. Which acceptance design captures these competing requirements without substituting a convenient proxy for the task?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Agree achievable clause precision and recall targets, an expert rubric for summary quality, and latency thresholds on representative contracts."
+      },
+      {
+        "id": "b",
+        "text": "Agree a single expert rating for each complete summary, averaging readability, clause coverage, and perceived responsiveness into one release threshold."
+      },
+      {
+        "id": "c",
+        "text": "Agree exact text matching against approved reference summaries plus a latency threshold, treating wording deviations as extraction failures."
+      },
+      {
+        "id": "d",
+        "text": "Agree an aggregate clause accuracy target and average response time, weighting frequent clauses in proportion to their production occurrence."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The documentation recommends specific, measurable, achievable, and relevant criteria, often across multiple dimensions. Quantitative clause metrics address extraction, a well-defined expert rubric addresses summary quality, and measured latency addresses operations. Qualitative evaluation is valid when consistently applied alongside quantitative measures; it is not inherently inferior to automated scoring.",
+    "distractorNotes": {
+      "b": "A combined rating can hide missed clauses behind strong readability and makes an operational timing requirement depend on a subjective impression.",
+      "c": "Exact matching suits outputs with a single expected form, but valid summaries can use different wording; this substitutes textual identity for the requested quality.",
+      "d": "Aggregate accuracy can conceal failures on uncommon mandatory clauses, and the proposal omits the reviewers' summary-quality requirement."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "sourceNote": "Define your success criteria; Common success criteria; multidimensional evaluation",
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "deriving-evaluations-from-business-processes"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-024",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A hospital updates its discharge-summary rules. Clinicians approve a new prompt, but the regression suite fails it because some expected answers reflect old rules. Unchanged medication-reconciliation cases still matter. Which evaluation plan separates real regressions from obsolete requirements?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep all historical expected answers unchanged and block release until the new prompt matches them."
+      },
+      {
+        "id": "b",
+        "text": "Replace the regression suite with clinician-approved discharge examples as the sole release gate."
+      },
+      {
+        "id": "c",
+        "text": "Update superseded expectations with clinicians, keep unchanged regression cases, and add new cases."
+      },
+      {
+        "id": "d",
+        "text": "Combine old and new cases into one score and release if the total pass rate improves."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Anthropic recommends unambiguous tasks, expert-aligned graders, investigation of unexpected failures, and ongoing evaluation-suite maintenance. Regression suites protect capabilities that should still work; obsolete expectations should not penalize valid behavior under revised requirements. Updating the changed expectations while retaining unaffected cases tests both the new policy and the existing medication-reconciliation behavior.",
+    "distractorNotes": {
+      "a": "Stable tests are useful when requirements remain stable; preserving superseded expectations misgrades the requested new behavior as a failure.",
+      "b": "Discarding the unaffected historical cases removes protection for medication reconciliation and other still-required behavior.",
+      "d": "A higher combined score can conceal a regression on an unchanged requirement and leaves contradictory expected answers unresolved."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Capability vs. regression evals; Steps 2, 5, 6 and 8: task clarity, graders, transcripts and maintenance",
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "deriving-evaluations-from-business-processes"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-025",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A medical coding team already caches identical submissions. Compliance now requires reliable semantic correctness on unseen claims, not identical wording or replay. Production runs one automatic extraction per claim, and uncached trials show occasional wrong secondary codes. Which acceptance plan fits this requirement?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Expand cache replay tests on duplicate submissions and use identical outputs as release evidence."
+      },
+      {
+        "id": "b",
+        "text": "Run repeated uncached trials and score pass@k, accepting claims with at least one right extraction."
+      },
+      {
+        "id": "c",
+        "text": "Grade uncached held-out claims against approved codes, tracking first-attempt and pass^k."
+      },
+      {
+        "id": "d",
+        "text": "Run repeated uncached trials and require code agreement across outputs without reference labels."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Anthropic distinguishes pass@k, at least one success in k attempts, from pass^k, success in all k trials, and recommends grading the intended outcome. First-attempt success matches the single-extraction production path; pass^k adds evidence about consistency across repeated trials. Approved semantic codes distinguish correctness from repeated wording or repeated mistakes. Output caching can satisfy identical-submission replay, but neither proves novel-input correctness nor makes the underlying inference deterministic.",
+    "distractorNotes": {
+      "a": "The cache legitimately solves duplicate replay, but the remaining requirement explicitly concerns unseen claims and the correctness of their initial extraction.",
+      "b": "A successful result somewhere among several attempts overstates readiness for a production process that performs one extraction and has no selection stage.",
+      "d": "Consistent agreement can repeat the same incorrect codes; without reference grading this measures self-consistency rather than the required correctness."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "How to think about non-determinism; Steps 2, 4 and 5: reference solutions, isolated trials and graders",
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "deriving-evaluations-from-business-processes"
+  },
+  {
+    "id": "ccar-p-evaluation-testing-and-optimization-026",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "evaluation-testing-and-optimization",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An enterprise policy assistant has high aggregate satisfaction, but its negative-feedback queue mixes stale answers, valid answers users dislike, and genuine reasoning failures. Product wants quick fixes; operations wants protection for previously successful queries. Which feedback process should the architect hand off so these reports become useful release evidence?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Turn every negative rating into a failed eval using the user's preferred answer, then optimize."
+      },
+      {
+        "id": "b",
+        "text": "Keep the regression suite unchanged and use live A/B satisfaction scores to verify complaint fixes."
+      },
+      {
+        "id": "c",
+        "text": "Validate complaints with policy experts and retire the old suite to focus on current feedback."
+      },
+      {
+        "id": "d",
+        "text": "Triage transcripts with experts, convert verified failures to evals, and keep regressions."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "Anthropic recommends converting user-reported failures into realistic evaluation tasks, making tasks and graders unambiguous, reading transcripts to distinguish real failures from grading problems, and maintaining regression coverage. Triage is essential because a negative rating is a signal to investigate, not a reference answer. Production feedback and A/B tests complement rather than replace pre-release evaluations.",
+    "distractorNotes": {
+      "a": "A user's preferred answer may contradict policy; accepting it as ground truth can turn dissatisfaction with a correct answer into an incorrect evaluation target.",
+      "b": "Aggregate live satisfaction can hide rare policy failures, while an unchanged suite never acquires the newly verified failure cases.",
+      "c": "Expert validation improves the new cases, but discarding the earlier regression suite removes protection for previously successful behavior."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "sourceNote": "Steps 1, 2, 6 and 8; How evals fit with other methods for a holistic understanding of agents",
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "deriving-evaluations-from-business-processes"
   }
 ]

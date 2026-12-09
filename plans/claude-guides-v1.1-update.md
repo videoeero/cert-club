@@ -255,7 +255,7 @@ Purely structural. No question text changes.
 
 ## Phase 2: Re-home, retag, retire
 
-Status: PENDING
+Status: COMPLETE (2026-12-09)
 
 This phase changes structure only: moves, `subdomain` labels and deletions.
 No stem, option or key changes. Re-read every item before acting on its CSV

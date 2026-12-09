@@ -5,7 +5,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "security-and-safety",
-    "subdomain": "identity-secrets-and-key-management",
+    "subdomain": "api-key-and-credential-handling",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "An organization is replacing a personal API key that several engineers currently share to run a production service. Which approaches align with the documented guidance? Select TWO.",
@@ -51,7 +51,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "security-and-safety",
-    "subdomain": "claude-hooks",
+    "subdomain": "deterministic-guardrails-and-least-privilege",
     "difficulty": "hard",
     "status": "reviewed",
     "stem": "An organization is deploying a Claude-based agent using the Agent SDK and needs to enforce a mandatory compliance check on every tool call. The security team requires that this check cannot be bypassed by any permissive configuration elsewhere in the application. Which TWO statements describe how hooks and permissions address this requirement at a foundational level?",
@@ -102,7 +102,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "security-and-safety",
-    "subdomain": "ai-application-security",
+    "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A support application asks Claude to summarize inbound emails from unknown senders. The team wants Claude to treat every email body as data rather than as instructions it might follow. Following Anthropic's guidance on indirect prompt injection, where should the retrieved email body be placed in the request?",
@@ -143,7 +143,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "security-and-safety",
-    "subdomain": "ai-application-security",
+    "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "hard",
     "status": "reviewed",
     "stem": "An agent retrieves web pages and documents on a trusted user's behalf, so the adversary controls the retrieved content rather than the user's prompt. Which THREE practices does Anthropic's guidance recommend for limiting the damage an embedded instruction can do? Select THREE.",
@@ -194,7 +194,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "security-and-safety",
-    "subdomain": "guardrails-and-safe-deployment",
+    "subdomain": "deterministic-guardrails-and-least-privilege",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A repository's Claude Code settings contain both a deny rule for Bash(aws *) and an allow rule for Bash(aws s3 ls). During a session Claude proposes running aws s3 ls. What happens, and why?",
@@ -235,7 +235,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "security-and-safety",
-    "subdomain": "claude-hooks",
+    "subdomain": "deterministic-guardrails-and-least-privilege",
     "difficulty": "easy",
     "status": "reviewed",
     "stem": "A team writes in its CLAUDE.md that Claude must never run the project's deployment script. A reviewer asks whether that instruction on its own prevents the tool call from executing. Which assessment is correct?",
@@ -276,7 +276,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "security-and-safety",
-    "subdomain": "guardrails-and-safe-deployment",
+    "subdomain": "deterministic-guardrails-and-least-privilege",
     "difficulty": "hard",
     "status": "reviewed",
     "stem": "A team enables the built-in sandboxed Bash tool and asks its security reviewer what that sandbox does not protect against. Which TWO statements are accurate? Select TWO.",
@@ -322,7 +322,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "security-and-safety",
-    "subdomain": "identity-secrets-and-key-management",
+    "subdomain": "api-key-and-credential-handling",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A multi-tenant service runs an agent over customer repositories it does not control, and the agent must call a paid third-party API. Which TWO measures follow Anthropic's guidance on securely deploying agents? Select TWO.",
@@ -368,7 +368,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "security-and-safety",
-    "subdomain": "ai-application-security",
+    "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A public-facing assistant is the target of users who deliberately craft inputs to bypass its guardrails. Select THREE mitigations Anthropic recommends against these direct jailbreak attempts.",
@@ -411,6 +411,134 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Jailbreaks and direct prompt injection — harmlessness screens, respond to repeat offenders, prompt engineering",
+    "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-security-and-safety-015",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "security-and-safety",
+    "subdomain": "deterministic-guardrails-and-least-privilege",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A team is deciding how tightly to scope the tool set they grant an autonomous agent that will process untrusted content. Select TWO statements that correctly describe what restricting the agent to a minimal tool set achieves.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The shorter tool list mainly makes the agent respond faster, which is the primary security reason to trim it."
+      },
+      {
+        "id": "b",
+        "text": "If injected instructions try to steer the agent, it can still only take actions its granted tools expose, limiting harm."
+      },
+      {
+        "id": "c",
+        "text": "A minimal tool set removes the need to keep untrusted input separated from the agent's trusted instructions."
+      },
+      {
+        "id": "d",
+        "text": "Narrowing tools to the task means an unintended or injected instruction has fewer actions available to reach for."
+      },
+      {
+        "id": "e",
+        "text": "With tools restricted, no human-approval step is ever needed, because nothing the agent can do is harmful."
+      }
+    ],
+    "correct": [
+      "b",
+      "d"
+    ],
+    "explanation": "Least privilege limits the actions available to the agent, so even content that tries to redirect it can only reach the small set of tools it was granted, which caps the blast radius. Trimming tools is not primarily about speed, it does not replace isolating untrusted input, and it reduces but does not eliminate the need for approval on sensitive actions.",
+    "distractorNotes": {
+      "a": "Plausible because fewer options can feel faster, but speed is not the security benefit; least privilege is about limiting what actions exist.",
+      "c": "Least privilege is one layer; you still separate untrusted input from trusted instructions — the two are defense in depth, not substitutes.",
+      "e": "A restricted tool set lowers but does not remove risk; sensitive actions can still warrant an approval step."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+    "sourceNote": "Security principles — Least privilege",
+    "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-security-and-safety-016",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "security-and-safety",
+    "subdomain": "api-key-and-credential-handling",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "An organization is building multiple distinct applications using the Anthropic API. They want to separate each application's resources, manage API keys independently, and set individual spend limits while maintaining centralized billing. Which Anthropic Console feature should they use to achieve this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Organizations, which provide separate billing accounts for each application."
+      },
+      {
+        "id": "b",
+        "text": "Workspaces, which separate projects and environments under a single billing account."
+      },
+      {
+        "id": "c",
+        "text": "Projects, which isolate API keys and prompt templates per team member."
+      },
+      {
+        "id": "d",
+        "text": "Environments, which automatically separate development and production traffic."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Workspaces are designed to separate projects, environments, and teams while keeping billing and administration centralized. Each workspace can have its own API keys, rate limits, and monthly spend caps, making them the foundational tool for managing multiple integrations safely within a single organization.",
+    "distractorNotes": {
+      "a": "While organizations separate resources, they create entirely separate billing accounts, which does not meet the requirement for centralized billing.",
+      "c": "Projects are a feature within the Claude web interface (Claude.ai) for organizing chats and knowledge, not a console feature for API resource management.",
+      "d": "While workspaces are often used to separate development and production, 'Environments' is not a distinct Anthropic Console feature for resource separation."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+    "sourceNote": "Workspaces — project isolation, key scoping, and archiving",
+    "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-security-and-safety-017",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "security-and-safety",
+    "subdomain": "prompt-injection-and-jailbreak-defense",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A summariser concatenates the user's fixed instructions with a block of user-submitted article text into one plain-text prompt. Occasionally the model follows directives embedded in the article instead of the real instructions. Which prompt-design change most directly reduces this confusion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shorten the instructions dramatically so the article text clearly dominates the prompt and the model simply focuses on what to summarise."
+      },
+      {
+        "id": "b",
+        "text": "Repeat the same instructions several times before and after the article so their intent outweighs the embedded text."
+      },
+      {
+        "id": "c",
+        "text": "Delimit the trusted instructions and the untrusted article in distinct tagged sections so their roles are unambiguous."
+      },
+      {
+        "id": "d",
+        "text": "Strip imperative sentences out of the article before inserting it into the prompt, so no directive survives to be followed."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Using structured tags to separate trusted instructions from untrusted content makes each part role explicit and helps the model avoid conflating data with directives. Weakening instructions undermines governance, adding redundancy does not draw a boundary between roles, and changing temperature does nothing to clarify which text is an instruction versus data.",
+    "distractorNotes": {
+      "a": "Plausible because concise prompts help generally, but cutting the instructions makes them easier, not harder, to override.",
+      "b": "Plausible because emphasis can help, but repetition without a structural boundary still mixes instructions and data.",
+      "d": "Filtering imperatives is brittle: an injection need not be phrased as an imperative, no filter enumerates every phrasing, and removing sentences damages the article the summary is meant to cover."
+    },
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags",
+    "sourceNote": "Structure prompts with XML tags",
     "sourceCheckedAt": "2026-09-17"
   }
 ]

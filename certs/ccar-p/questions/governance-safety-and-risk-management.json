@@ -26,7 +26,9 @@
         "text": "Restrict workspace storage and inference to the US as proof that content is not retained after responses."
       }
     ],
-    "correct": ["b"],
+    "correct": [
+      "b"
+    ],
     "explanation": "ZDR addresses post-response storage of eligible prompts and responses. Enablement is per organization, eligibility depends on the model and features, and a workspace retention override can change the applicable handling. HIPAA readiness provides broader lifecycle safeguards rather than requiring immediate deletion. The documented legal and trust-and-safety retention exceptions still apply; ZDR is not an unconditional promise that no data can ever be retained.",
     "distractorNotes": {
       "a": "HIPAA readiness and ZDR address different requirements. A signed BAA and HIPAA safeguards do not themselves establish post-response non-retention.",
@@ -35,7 +37,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
     "sourceNote": "Zero data retention; HIPAA readiness; feature eligibility; retention regardless of arrangement",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "architectural-controls-for-compliance"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-002",
@@ -64,7 +67,9 @@
         "text": "Return the email and next-step instructions together in a tool result with labels for each source."
       }
     ],
-    "correct": ["c"],
+    "correct": [
+      "c"
+    ],
     "explanation": "Anthropic recommends putting third-party content in tool results, identifying its source, JSON-encoding strings, and stating the untrusted-content policy in the system prompt. Application instructions should remain outside tool results. This preserves the original evidence while separating its authority from the employee's request; it complements screening and least privilege rather than guaranteeing injection resistance.",
     "distractorNotes": {
       "a": "Encoding gives clear delimiters but does not make the system prompt an appropriate location for untrusted email content.",
@@ -73,7 +78,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Indirect prompt injection — separate instructions, identify provenance, and JSON-encode tool results",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "prompt-injection-surface-and-controls"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-003",
@@ -102,7 +108,9 @@
         "text": "Enforce Inference hook verdicts with full inspection and no excluded roles, with fail-open handling during DLP outages."
       }
     ],
-    "correct": ["a"],
+    "correct": [
+      "a"
+    ],
     "explanation": "Inference hooks can block a governed request before the model runs. Full inspection without exclusions closes rollout gaps, and fail-closed handling blocks requests when the policy service is unavailable. Shadow mode observes without blocking; fail-open permits uninspected requests. The Compliance API audits after the fact. Coverage is limited to supported Enterprise surfaces and transcript content, not Platform API traffic or raw image-only attachments.",
     "distractorNotes": {
       "b": "Shadow mode is useful for tuning policy, but both denial verdicts and service failures allow inference to proceed.",
@@ -111,45 +119,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/inference-hooks",
     "sourceNote": "How Inference hooks work; failure handling, rollout, exclusions, and current limitations",
-    "sourceCheckedAt": "2026-09-25"
-  },
-  {
-    "id": "ccar-p-governance-safety-and-risk-management-004",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "governance-safety-and-risk-management",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A regulatory assistant reviews long research protocols that fit in its context window. Human reviewers need to trace each proposed compliance finding to the supplied document, and missing evidence must remain visible rather than be filled from general knowledge. Which response workflow best supports that review contract?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Compare independent analyses of the protocol and forward findings where runs agree as primary evidence."
-      },
-      {
-        "id": "b",
-        "text": "Generate a step-by-step analysis of each rule and forward the visible reasoning as primary review evidence."
-      },
-      {
-        "id": "c",
-        "text": "Use successive model passes to refine the draft and deliver converged findings with a change summary."
-      },
-      {
-        "id": "d",
-        "text": "Extract verbatim passages before analysis, link findings to them, and state when evidence is missing."
-      }
-    ],
-    "correct": ["d"],
-    "explanation": "The hallucination guidance recommends extracting word-for-word quotes before analyzing long documents, permitting uncertainty, and making claims auditable with supporting citations. Consistency checks, reasoning, and iterative refinement can help quality, but the alternatives do not provide the required source trail. These techniques reduce hallucinations rather than eliminate them, so critical findings still need validation.",
-    "distractorNotes": {
-      "a": "Best-of-N comparison can expose inconsistent answers, but agreement alone does not supply a passage supporting a finding.",
-      "b": "Reasoning can expose faulty assumptions, but a generated reasoning chain is not the document evidence the reviewers require.",
-      "c": "Iterative refinement is a documented quality technique. Without source quotations, convergence does not meet the traceability requirement."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
-    "sourceNote": "Direct quotes, uncertainty, citation verification, and limits of advanced hallucination-reduction techniques",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "guardrail-placement"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-005",
@@ -178,7 +149,9 @@
         "text": "Add a deny rule for the destructive tool, then use canUseTool to lift the denial after operator approval."
       }
     ],
-    "correct": ["b"],
+    "correct": [
+      "b"
+    ],
     "explanation": "The evaluation order is hooks, deny rules, ask rules, permission mode, allow rules, then the callback. Ask rules route matching calls to canUseTool even in bypassPermissions mode; a hook allow does not skip deny or ask rules. The application must actually wait for approval and return the operator's decision. The guarantee here depends on trusted loaded rules and callback behavior, not the mere presence of a callback.",
     "distractorNotes": {
       "a": "Calls auto-approved before the callback do not reach it. Registering canUseTool does not itself create an approval gate.",
@@ -187,7 +160,8 @@
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/permissions",
     "sourceNote": "How permissions are evaluated — hooks, deny and ask rules, bypassPermissions, and canUseTool",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "human-in-the-loop-checkpoints"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-006",
@@ -216,7 +190,9 @@
         "text": "Set US as both the workspace default inference geography and its sole allowed inference geography."
       }
     ],
-    "correct": ["d"],
+    "correct": [
+      "d"
+    ],
     "explanation": "Workspace inference defaults handle requests that omit a geography, while the allowed-inference-geographies setting rejects requests outside the permitted set. Together they enforce the US requirement across workspace keys. Workspace geo governs storage and endpoint processing independently of model inference. Per-request settings and response monitoring alone do not prevent a developer from requesting global routing.",
     "distractorNotes": {
       "a": "A default is a fallback, not a restriction. An explicit global request remains possible when global is allowed.",
@@ -225,7 +201,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/data-residency",
     "sourceNote": "Inference geo — workspace-level restrictions; independence from Workspace geo",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "architectural-controls-for-compliance"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-007",
@@ -254,7 +231,9 @@
         "text": "Attach CMEK before sending data; treat the workspace and Activity Feed records as immediately inaccessible upon revocation."
       }
     ],
-    "correct": ["a"],
+    "correct": [
+      "a"
+    ],
     "explanation": "CMEK provides customer control of the key for covered data written after the key takes effect; existing data is not retroactively re-encrypted. Revocation can take up to one hour because of key caching, and in-flight requests may succeed during that window. Platform Activity Feed, audit logs, and other documented exclusions are not protected by that key. Key loss or destruction risks irrecoverable data, so the runbook should not promise a reversible recovery path.",
     "distractorNotes": {
       "b": "CMEK does not migrate pre-existing data under the customer's key. Attaching a key after the pilot leaves historical data outside that control.",
@@ -263,7 +242,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/cmek",
     "sourceNote": "How it works; what CMEK protects; no retroactive encryption; revocation delay and key-loss warnings",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "architectural-controls-for-compliance"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-008",
@@ -296,7 +276,10 @@
         "text": "Split repairs across specialist workers and merge proposals, leaving stop and blocker decisions to the coordinator."
       }
     ],
-    "correct": ["a", "c"],
+    "correct": [
+      "a",
+      "c"
+    ],
     "explanation": "Anthropic's agent guidance pairs environmental ground truth with human-feedback checkpoints and explicit stopping conditions such as a maximum iteration count. The controller bound limits continuation; checkpoint feedback addresses compounding mistakes and blockers. Voting, self-critique, and worker decomposition can improve reasoning but do not by themselves implement these two execution controls.",
     "distractorNotes": {
       "b": "Evaluator-style feedback may improve repairs, but a model's continuation judgment is not the specified controller-enforced execution bound.",
@@ -305,7 +288,8 @@
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Agents — ground truth, human-feedback checkpoints, stopping conditions; parallelization and orchestrator-workers",
-    "sourceCheckedAt": "2026-11-21"
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "human-in-the-loop-checkpoints"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-009",
@@ -334,7 +318,9 @@
         "text": "Screen the primary model's completed answer with a lightweight classifier and withhold responses flagged by its structured verdict."
       }
     ],
-    "correct": ["c"],
+    "correct": [
+      "c"
+    ],
     "explanation": "Anthropic recommends a lightweight harmlessness screen before the main conversation, with structured output that the application can use for routing. Serial gating avoids invoking the primary model for inputs the screen flags. Structured output makes the verdict parseable, not necessarily correct; screening remains one guardrail to evaluate and monitor.",
     "distractorNotes": {
       "a": "Combining screening and answering uses the primary call before an independent verdict can gate it.",
@@ -343,7 +329,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Jailbreaks and direct prompt injection — lightweight harmlessness screens and structured verdicts",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "guardrail-placement"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-010",
@@ -372,7 +359,9 @@
         "text": "Add an Inference hook that archives incoming transcripts and returns allow to supply the historical collection."
       }
     ],
-    "correct": ["b"],
+    "correct": [
+      "b"
+    ],
     "explanation": "The Compliance API's user-data read scope grants access to chats, files, and session transcripts; deletion uses a separate scope. This supports retrieval of content that remains available under capture and retention policies, not recovery of uncaptured or deleted content. Event auditing and a newly installed push archive do not replace that retained-content collection.",
     "distractorNotes": {
       "a": "The Activity Feed is an event trail, not the chat, file, and transcript content endpoints governed by the user-data read scope.",
@@ -381,7 +370,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/compliance-api-access",
     "sourceNote": "Compliance Access Key scopes; separate read and delete authority; capture and retention boundaries",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "architectural-controls-for-compliance"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-011",
@@ -410,7 +400,9 @@
         "text": "List attached chats, delete authorized ones, move retained ones out in claude.ai, then delete the project."
       }
     ],
-    "correct": ["d"],
+    "correct": [
+      "d"
+    ],
     "explanation": "A project cannot be deleted while chats remain attached. The documented resolution is to delete those chats or move them out from claude.ai, then retry project deletion. Because successful deletes are permanent and immediate, this scenario requires deleting the approved subset and detaching the retained remainder, not widening the erasure scope to satisfy the dependency.",
     "distractorNotes": {
       "a": "Project deletion is blocked while chats remain attached; it does not automatically make the retention decision for each conversation.",
@@ -419,163 +411,8 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/compliance-content-data",
     "sourceNote": "Delete content; detach chats before deleting a project",
-    "sourceCheckedAt": "2026-09-25"
-  },
-  {
-    "id": "ccar-p-governance-safety-and-risk-management-012",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "governance-safety-and-risk-management",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "An administrator who created Claude Enterprise Admin API keys is leaving. Their personal access will be removed through the IdP, but provisioning automation must continue and the old administrative credentials must become unusable. No compromise requires an immediate emergency shutdown. Which offboarding plan meets both requirements?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Create replacement keys, migrate and verify automation, then delete the departing admin's keys and remove personal access."
-      },
-      {
-        "id": "b",
-        "text": "Remove the administrator via the IdP and keep existing automation, relying on user deprovisioning to invalidate the keys."
-      },
-      {
-        "id": "c",
-        "text": "Downgrade the admin's role before account removal to strip existing keys' privileges while automation stays online."
-      },
-      {
-        "id": "d",
-        "text": "Issue replacement keys and migrate automation, keeping old keys for rollback because creator removal blocks their use."
-      }
-    ],
-    "correct": ["a"],
-    "explanation": "Enterprise Admin API keys are organization-scoped. Removing or downgrading the creator does not revoke them or change their original scopes, and keys created in claude.ai do not expire. The documentation directs administrators to delete the old keys and create replacements. Migrating and verifying automation before deleting the old credentials satisfies this scenario's continuity requirement.",
-    "distractorNotes": {
-      "b": "IdP deprovisioning ends the person's access, not the organization-scoped keys they created.",
-      "c": "Role downgrades do not reduce the scopes of existing keys. This plan leaves the administrative credentials active.",
-      "d": "Replacement keys do not invalidate predecessors. Retaining the old keys leaves usable credentials despite creator removal."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/user-management",
-    "sourceNote": "FAQ — what happens to an Admin API key when its creator leaves",
-    "sourceCheckedAt": "2026-09-25"
-  },
-  {
-    "id": "ccar-p-governance-safety-and-risk-management-013",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "governance-safety-and-risk-management",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A Claude Enterprise incident responder using Enterprise billing with usage credits hits an inherited monthly member spend limit, with no per-user override. The approved exception must affect only this member and revert to inheritance after the incident. Which workflow fits?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Increase the monthly cap on the team's Claude Platform workspace during the incident, then restore it afterward."
-      },
-      {
-        "id": "b",
-        "text": "Raise the member's group default spend limit in Enterprise settings during the incident, then restore it afterward."
-      },
-      {
-        "id": "c",
-        "text": "Record the effective limit, set a per-user spend override, and delete the override when the incident closes."
-      },
-      {
-        "id": "d",
-        "text": "Add the member to a group with a broader role and the same spend default, then remove them afterward."
-      }
-    ],
-    "correct": ["c"],
-    "explanation": "The Spend Limits API is for Claude Enterprise members, not Claude Platform organizations. A per-user override takes precedence over inherited limits; deleting it restores inheritance. The documented incident workflow records the original state and rolls back afterward. If the member already had an override, it would need restoration instead of deletion, which is why the stem specifies none.",
-    "distractorNotes": {
-      "a": "Claude Platform workspace caps are a different billing control. They do not change this Enterprise member's effective spend limit.",
-      "b": "Group defaults are inherited per-member limits. Raising that default can affect other members, contrary to the individual exception requirement.",
-      "d": "The documentation treats incident role access and spend overrides as separate changes. A broader role with unchanged spend policy does not raise this cap."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/spend-limits-api",
-    "sourceNote": "Enterprise-only scope; spend-limit hierarchy; temporarily raise a member's spend limit during an incident",
-    "sourceCheckedAt": "2026-09-25"
-  },
-  {
-    "id": "ccar-p-governance-safety-and-risk-management-014",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "multi",
-    "domain": "governance-safety-and-risk-management",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "Developers inspect newly cloned third-party repos interactively, while CI runs headless Claude Code analysis on unreviewed repos. The team wants reviewed hooks enabled for developers, but unreviewed settings-file hooks disabled in CI. No managed setting conflicts. Which TWO controls implement this policy? (Select TWO.)",
-    "options": [
-      {
-        "id": "a",
-        "text": "Disable hooks in the CI account's user settings and let repository settings merge normally."
-      },
-      {
-        "id": "b",
-        "text": "Disable hooks explicitly via command-line settings in the headless invocation for that run."
-      },
-      {
-        "id": "c",
-        "text": "Keep standard permission mode in headless runs and rely on workspace trust to block unapproved hooks."
-      },
-      {
-        "id": "d",
-        "text": "Have developers inspect repo settings before accepting workspace trust to enable reviewed hooks."
-      },
-      {
-        "id": "e",
-        "text": "Pre-approve analysis tools and deny mutating model tools to control repository command-hook execution."
-      }
-    ],
-    "correct": ["b", "d"],
-    "explanation": "Interactive sessions withhold settings-file hooks until workspace trust is accepted. Headless and SDK sessions do not show that prompt and treat the directory as trusted, so CI must explicitly disable unreviewed hooks. A command-line disableAllHooks setting overrides project and user settings; a user-level setting alone can be overridden by the repository. Command hooks run with the user's permissions, so model tool approvals are not a substitute.",
-    "distractorNotes": {
-      "a": "Project settings outrank user settings. A repository's false value can override the CI user's hook-disabling preference.",
-      "c": "Headless sessions treat the folder as trusted for settings-file hooks and do not wait for interactive workspace approval.",
-      "e": "Command hooks execute shell commands with the user's permissions. Restricting the model's requested tools does not disable those hook commands."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/hooks",
-    "sourceNote": "Disable or remove hooks; Security considerations — workspace trust and command-hook permissions",
-    "sourceCheckedAt": "2026-09-25"
-  },
-  {
-    "id": "ccar-p-governance-safety-and-risk-management-015",
-    "cert": "ccar-p",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "governance-safety-and-risk-management",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A gateway's transport-error dashboard misses safety-classifier refusals returned by valid Messages API calls. Compliance wants those interventions recorded separately from malformed requests and ordinary completions, without depending on the wording of generated text. Which change best meets that observability requirement?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Inspect the message's refusal stop reason and structured details, separating them from HTTP failures."
-      },
-      {
-        "id": "b",
-        "text": "Count HTTP client errors as policy refusals and HTTP successes as completions using transport status."
-      },
-      {
-        "id": "c",
-        "text": "Classify returned text with a separate model and count its structured verdicts as provider classifier refusals."
-      },
-      {
-        "id": "d",
-        "text": "Count responses with a normal turn-ending signal and no tool call as possible classifier interventions."
-      }
-    ],
-    "correct": ["a"],
-    "explanation": "Safety classifiers can produce stop_reason: refusal in a normal successful HTTP response. The response schema includes structured stop_details for refusals. Inspecting the completed response therefore distinguishes this provider signal from transport errors without parsing generated wording. This metric measures signaled classifier interventions, not a guarantee that every unsafe request was detected.",
-    "distractorNotes": {
-      "b": "A classifier refusal can arrive with HTTP 200. Transport-error monitoring alone misses the event being measured.",
-      "c": "An independent classifier can assess response content, but its judgment is not the provider's structured record that a safety classifier intervened.",
-      "d": "A normal end_turn means the model finished its turn. It is not equivalent to the distinct refusal stop reason."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/api/messages",
-    "sourceNote": "Response fields — stop_reason, refusal, and structured stop_details",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "architectural-controls-for-compliance"
   },
   {
     "id": "ccar-p-governance-safety-and-risk-management-016",
@@ -604,7 +441,9 @@
         "text": "Have the primary model flag suspicious tool results after reading them and gate sensitive actions with permissions."
       }
     ],
-    "correct": ["c"],
+    "correct": [
+      "c"
+    ],
     "explanation": "The guidance recommends screening raw tool output with a lightweight classifier before returning it to Claude. A structured verdict lets the application replace flagged output with an error or stripped summary. This adds a pre-consumption layer; an unflagged result is not proof that the content is safe, so least privilege, red-teaming, and monitoring remain relevant.",
     "distractorNotes": {
       "a": "An explicit untrusted-content policy is recommended, but improving it does not add the requested separate decision before the model receives the page.",
@@ -613,82 +452,135 @@
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Indirect prompt injection — screen tool outputs before Claude acts; least privilege and continuous monitoring",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "prompt-injection-surface-and-controls"
   },
   {
-    "id": "ccar-p-governance-safety-and-risk-management-017",
+    "id": "ccar-p-governance-safety-and-risk-management-019",
     "cert": "ccar-p",
     "schemaVersion": 1,
     "type": "single",
     "domain": "governance-safety-and-risk-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A contractor needs temporary membership in a SCIM-provisioned Claude Enterprise department group. Governance requires the IdP to remain the source of truth and forbids a parallel access group. Automation already has an Admin API key with group-write scope. Which workflow should it use?",
+    "stem": "A wealth firm is launching an agent that reads untrusted documents and executes rebalancing trades. Untrusted text arrives in tool_result blocks, a classifier screens tool output, and permissions are scoped narrowly. Before launch, the risk committee asks how the team will verify those defences hold. Which practice matches Anthropic's guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Use the Admin API group-membership endpoints to add and remove the contractor without changing the IdP."
+        "text": "Red-team the workflow before launch with poisoned documents and tool outputs, then monitor production for injections."
       },
       {
         "id": "b",
-        "text": "Add the temporary membership in the IdP for SCIM sync, then remove it there when access expires."
+        "text": "Test the classifier on the injection phrasings it was built from, treating high scores as proof of generalization."
       },
       {
         "id": "c",
-        "text": "Create a directly managed group with an equivalent custom role for the contractor, leaving the SCIM group untouched."
+        "text": "Treat the launch red-team run as standing assurance, since structural controls cannot regress when prompts or models change."
       },
       {
         "id": "d",
-        "text": "Create an Admin API key with both member-write and group-write scopes and update the group via API."
+        "text": "Test only the user-facing input screen, relying on the model's trained skepticism to handle tool_result instructions."
       }
     ],
-    "correct": ["b"],
-    "explanation": "The Admin API can read SCIM-provisioned groups but cannot modify their names or memberships because the IdP owns them. Changes must be made at that source. Directly managed groups support API mutations, but creating a parallel group violates this scenario's explicit governance constraint. Additional key scopes do not change a group's ownership.",
+    "correct": [
+      "a"
+    ],
+    "explanation": "The page closes its indirect-injection guidance with the validation step: 'Red-team your own agent. Before deploying, test your workflow with documents, emails, and tool outputs that deliberately contain injection attempts, and confirm that Claude ignores them and that your screening and confirmation steps catch the rest.' It pairs that with continuous monitoring: 'Regularly analyze outputs for signs of successful injection. Use this monitoring to iteratively refine your prompts, validation, and filtering strategies.' Controls that were never exercised against a real attempt are an assumption; red-teaming before launch and monitoring after it are what turn them into evidence.",
     "distractorNotes": {
-      "a": "Group-write permission enables mutations of directly managed groups, not SCIM-owned membership changes.",
-      "c": "A direct group is a real alternative for API-managed access, but it is the parallel access arrangement explicitly ruled out here.",
-      "d": "This is an ownership restriction, not a missing-scope problem. Broadening the key does not make SCIM groups writable through the Admin API."
+      "b": "Scoring well on the phrasings the screen was built from measures memorisation, not generalisation. The page suggests using an LLM to build a generalized validation screen precisely because fixed pattern sets do not cover phrasings nobody thought of.",
+      "c": "Red-teaming is scoped to the workflow as it stands, and the page treats monitoring as an ongoing practice that keeps refining the screens. A launch-day result says nothing about a prompt, tool or model that changed afterwards.",
+      "d": "Trained skepticism toward tool-result content is one layer, not the whole defence, which is why the page also tells you to screen tool outputs and to red-team with poisoned tool outputs specifically."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/user-management",
-    "sourceNote": "Groups and roles; directly managed groups versus IdP-owned SCIM groups",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+    "sourceNote": "Red-team the workflow before deploying with deliberately poisoned tool outputs; monitor outputs for successful injection and refine screens.",
+    "sourceCheckedAt": "2026-09-17",
+    "subdomain": "prompt-injection-surface-and-controls"
   },
   {
-    "id": "ccar-p-governance-safety-and-risk-management-018",
+    "id": "ccar-p-governance-safety-and-risk-management-020",
+    "cert": "ccar-p",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "governance-safety-and-risk-management",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "An operations agent may investigate unfamiliar incidents, but repeated unsuccessful diagnostics have kept it running indefinitely. Routine read-only work should remain autonomous; production-changing actions require the on-call engineer's approval, after which the agent should continue without restarting the investigation. Which TWO controls satisfy those requirements? (Select TWO.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enforce a maximum iteration count in the runner and escalate unresolved investigations at the limit."
+      },
+      {
+        "id": "b",
+        "text": "Rate-limit tool calls with exponential backoff on failures, letting the agent decide when to stop."
+      },
+      {
+        "id": "c",
+        "text": "Pause at a runner approval checkpoint before production writes, letting read-only diagnostics run autonomously."
+      },
+      {
+        "id": "d",
+        "text": "Give only read-only tools and end the run when a change is proposed, forcing an engineer to restart."
+      },
+      {
+        "id": "e",
+        "text": "Have a second model review proposed changes against the runbook and run approved ones without an engineer."
+      }
+    ],
+    "correct": [
+      "a",
+      "c"
+    ],
+    "explanation": "Anthropic describes maximum-iteration stopping conditions for control and human-feedback checkpoints during agent execution. A runner-enforced limit bounds the investigation even if the model keeps requesting diagnostics. A separate approval checkpoint meets this organization's requirement for human authorization without removing autonomous read-only work.",
+    "distractorNotes": {
+      "b": "Rate limiting and backoff control request frequency, not the total length of an investigation that continues indefinitely.",
+      "d": "Removing write capabilities prevents an unapproved change, but ending and restarting the investigation does not provide the requested approval-and-continue path.",
+      "e": "Model review can supplement oversight, but its judgment is not the on-call engineer's approval required by this scenario."
+    },
+    "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
+    "sourceNote": "Agents — maximum-iteration stopping conditions and human-feedback checkpoints",
+    "sourceCheckedAt": "2026-11-21",
+    "subdomain": "human-in-the-loop-checkpoints"
+  },
+  {
+    "id": "ccar-p-governance-safety-and-risk-management-021",
     "cert": "ccar-p",
     "schemaVersion": 1,
     "type": "single",
     "domain": "governance-safety-and-risk-management",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A Claude Enterprise auditor must read org settings, directory members, custom roles, and activity events, with the Compliance API enabled. The primary owner can create a scoped Enterprise key. The key itself must block chat, file, and transcript access even if auditor code changes. Which scopes fit?",
+    "stem": "A browser-based assistant under a Zero Data Retention (ZDR) agreement calls the Messages API directly from the browser with a repeated policy prefix. Security requires a ZDR-eligible integration, and product wants to keep prompt caching. Which implementation change should the architect specify?",
     "options": [
       {
         "id": "a",
-        "text": "Grant the consolidated organization-audit read scope and configure the auditor to skip employee content endpoints."
+        "text": "Route requests through a backend proxy and disable prompt caching to avoid retaining cached prefixes under ZDR."
       },
       {
         "id": "b",
-        "text": "Grant organization-metadata and activity read scopes, using Compliance organization-user endpoints for directory data without user-data scope."
+        "text": "Route Messages requests through a backend proxy and retain prompt caching for the policy prefix."
       },
       {
         "id": "c",
-        "text": "Grant user-data, organization-metadata, and activity read scopes, omitting deletion scopes and discarding any chat payloads."
+        "text": "Keep direct browser Messages calls and disable prompt caching to make the integration ZDR-eligible."
       },
       {
         "id": "d",
-        "text": "Grant granular member, organization-metadata, and activity read scopes, reading directory and role data via Admin endpoints."
+        "text": "Route requests through a backend using Message Batches and delete each batch right after retrieving results."
       }
     ],
-    "correct": ["d"],
-    "explanation": "The Enterprise key scope table assigns directory and custom-role reads to read:members, organization metadata and settings to read:compliance_org_data, and events to read:compliance_activities. Those granular scopes meet the requirement without read:compliance_user_data. The consolidated read:org_audit scope includes every Compliance API read endpoint, so its read-only nature does not prevent content disclosure.",
+    "correct": [
+      "b"
+    ],
+    "explanation": "The retention documentation says CORS is not supported for organizations with ZDR arrangements and directs browser applications to a backend proxy. It lists prompt caching as ZDR eligible: cache representations and hashes are held in memory for the cache lifetime. Thus a backend Messages integration can retain prompt caching; disabling it is not required by this agreement.",
     "distractorNotes": {
-      "a": "A consolidated read-only audit scope still authorizes content reads. Client conventions cannot enforce the required credential-level boundary.",
-      "b": "Compliance organization-user listings require user-data read scope. Use the Admin member directory under read:members instead of granting content access for that route.",
-      "c": "Omitting deletion protects integrity, not confidentiality. User-data read scope permits the chat, file, and transcript access the scenario prohibits."
+      "a": "The backend change is appropriate, but the source explicitly permits prompt caching under ZDR; disabling it unnecessarily abandons the stated performance requirement.",
+      "c": "Removing caching does not change the documented CORS restriction for a ZDR organization.",
+      "d": "The source lists Message Batches as not ZDR eligible because asynchronous processing requires storage. Deleting results afterward does not make the feature ZDR eligible."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/admin-api-keys",
-    "sourceNote": "Choose scopes for a Claude Enterprise key — granular metadata reads versus read:org_audit",
-    "sourceCheckedAt": "2026-09-25"
+    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    "sourceNote": "ZDR scope exclusions: CORS; Feature-specific data retention: prompt caching and batch processing",
+    "sourceCheckedAt": "2026-09-25",
+    "subdomain": "architectural-controls-for-compliance"
   }
 ]

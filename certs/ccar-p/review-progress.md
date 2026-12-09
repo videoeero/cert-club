@@ -37,16 +37,16 @@ Guide v1.1 (Effective Dec 7, 2026) Section 5 weights; exam specs: 70 items (60
 scored, 10 unscored), 120 minutes, scaled pass 720 on 100–1,000, scenario
 single-select and multi-select.
 
-| Domain                                           | Slug                                                 |   Weight | 2× (140) | Bank | Delta |
-| ------------------------------------------------ | ---------------------------------------------------- | -------: | -------: | ---: | ----: |
-| Solution Design & Architecture                   | `solution-design-and-architecture`                   |      18% |       25 |   21 |    -4 |
-| Claude Models, Prompting & Context Engineering   | `claude-models-prompting-and-context-engineering`    |      13% |       18 |   16 |    -2 |
-| Integration                                      | `integration`                                        |      21% |       29 |   24 |    -5 |
-| Evaluation, Testing & Optimization               | `evaluation-testing-and-optimization`                |      17% |       24 |   20 |    -4 |
-| Governance, Safety & Risk Management             | `governance-safety-and-risk-management`              |      16% |       23 |   18 |    -5 |
-| Stakeholder Communication & Lifecycle Management | `stakeholder-communication-and-lifecycle-management` |       7% |       10 |   18 |    +8 |
-| Developer Productivity & Operational Enablement  | `developer-productivity-and-operational-enablement`  |       8% |       11 |    9 |    -2 |
-| **Total**                                        |                                                      | **100%** |  **140** | **126** | **-22 / +8** |
+| Domain                                             | Slug                                                 |   Weight | 2× (140) | Bank | Delta |
+| -------------------------------------------------- | ---------------------------------------------------- | -------: | -------: | ---: | ----: |
+| Solution Design and Architecture                   | `solution-design-and-architecture`                   |      18% |       25 |   23 |    -2 |
+| Claude Models, Prompting, and Context Engineering  | `claude-models-prompting-and-context-engineering`    |      13% |       18 |   22 |    +4 |
+| Integration                                        | `integration`                                        |      21% |       29 |   26 |    -3 |
+| Evaluation, Testing, and Optimization              | `evaluation-testing-and-optimization`                |      17% |       24 |   23 |    -1 |
+| Governance, Safety, and Risk Management            | `governance-safety-and-risk-management`              |      16% |       23 |   14 |    -9 |
+| Stakeholder Communication and Lifecycle Management | `stakeholder-communication-and-lifecycle-management` |       7% |       10 |    3 |    -7 |
+| Developer Productivity and Operational Enablement  | `developer-productivity-and-operational-enablement`  |       8% |       11 |    8 |    -3 |
+| **Total**                                          |                                                      | **100%** |  **140** | **119** | **-25 / +4** |
 
 ## Composition and coverage audit
 
@@ -207,4 +207,47 @@ single-select samples (parameters only, per the calibration firewall):
   to `draft` during the transition (D3). Individual question doc pages were not
   re-read in Phase 1; re-homing, rewrites, expansion, and hardening follow in
   Phases 2–6.
+- **2026-12-09 — Phase 2 re-home, retag, retire**: Re-read all 126 items
+  against `plans/claude-guides-v1.1-update/ccar-p-mapping.csv`. Dispositions:
+  7 retired (dropped topics: `developer-...-007` startup debugging,
+  `developer-...-009` MCP stdio debugging, `gov-...-013` billing override,
+  `gov-...-017` SCIM admin, `integration-006` parallel-tool-use flag,
+  `integration-012` message assembly, `integration-016` eager input streaming),
+  31 moved across domains (renamed per D4a), 88 kept in place; all 119
+  remaining items tagged with v1.1 `subdomain` slugs (8 queued for Phase 4
+  rewrite).
+
+| Old ID | New ID | v1.1 `subdomain` |
+| --- | --- | --- |
+| `ccar-p-developer-productivity-and-operational-enablement-005` | `ccar-p-claude-models-prompting-and-context-engineering-017` | `reasoning-effort-and-context-lifecycle` |
+| `ccar-p-evaluation-testing-and-optimization-009` | `ccar-p-integration-025` | `instrumentation-and-monitoring-gaps` |
+| `ccar-p-evaluation-testing-and-optimization-011` | `ccar-p-claude-models-prompting-and-context-engineering-018` | `context-composition-and-token-economics` |
+| `ccar-p-evaluation-testing-and-optimization-012` | `ccar-p-governance-safety-and-risk-management-019` | `prompt-injection-surface-and-controls` |
+| `ccar-p-governance-safety-and-risk-management-004` | `ccar-p-claude-models-prompting-and-context-engineering-019` | `prompting-technique-selection` |
+| `ccar-p-governance-safety-and-risk-management-012` | `ccar-p-integration-026` | `authentication-and-authorization-posture` |
+| `ccar-p-governance-safety-and-risk-management-014` | `ccar-p-developer-productivity-and-operational-enablement-010` | `agent-sdk-and-claude-code-configuration` |
+| `ccar-p-governance-safety-and-risk-management-015` | `ccar-p-integration-027` | `instrumentation-and-monitoring-gaps` |
+| `ccar-p-governance-safety-and-risk-management-018` | `ccar-p-integration-028` | `authentication-and-authorization-posture` |
+| `ccar-p-integration-005` | `ccar-p-claude-models-prompting-and-context-engineering-020` | `prompting-technique-selection` |
+| `ccar-p-integration-014` | `ccar-p-claude-models-prompting-and-context-engineering-021` | `reasoning-effort-and-context-lifecycle` |
+| `ccar-p-integration-017` | `ccar-p-solution-design-and-architecture-022` | `deployment-surface-and-agent-runtime` |
+| `ccar-p-solution-design-and-architecture-010` | `ccar-p-evaluation-testing-and-optimization-021` | `root-cause-isolation` |
+| `ccar-p-solution-design-and-architecture-011` | `ccar-p-governance-safety-and-risk-management-020` | `human-in-the-loop-checkpoints` |
+| `ccar-p-solution-design-and-architecture-018` | `ccar-p-integration-029` | `relieving-binding-performance-constraint` |
+| `ccar-p-solution-design-and-architecture-019` | `ccar-p-evaluation-testing-and-optimization-022` | `cost-and-latency-optimization` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-001` | `ccar-p-solution-design-and-architecture-023` | `pattern-selection` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-002` | `ccar-p-evaluation-testing-and-optimization-023` | `deriving-evaluations-from-business-processes` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-003` | `ccar-p-solution-design-and-architecture-024` | `value-based-architectural-decisions` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-005` | `ccar-p-solution-design-and-architecture-025` | `orchestrator-subagent-decomposition` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-007` | `ccar-p-governance-safety-and-risk-management-021` | `architectural-controls-for-compliance` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-008` | `ccar-p-developer-productivity-and-operational-enablement-011` | `agent-sdk-and-claude-code-configuration` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-009` | `ccar-p-integration-030` | `authentication-and-authorization-posture` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-011` | `ccar-p-claude-models-prompting-and-context-engineering-022` | `reasoning-effort-and-context-lifecycle` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-012` | `ccar-p-integration-031` | `production-reliability-controls` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-013` | `ccar-p-solution-design-and-architecture-026` | `pattern-selection` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-014` | `ccar-p-evaluation-testing-and-optimization-024` | `deriving-evaluations-from-business-processes` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-015` | `ccar-p-solution-design-and-architecture-027` | `pattern-selection` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-016` | `ccar-p-evaluation-testing-and-optimization-025` | `deriving-evaluations-from-business-processes` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-017` | `ccar-p-integration-032` | `production-reliability-controls` |
+| `ccar-p-stakeholder-communication-and-lifecycle-management-018` | `ccar-p-evaluation-testing-and-optimization-026` | `deriving-evaluations-from-business-processes` |
 

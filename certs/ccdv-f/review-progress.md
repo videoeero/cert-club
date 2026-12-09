@@ -27,15 +27,15 @@ labels):
 
 | Domain                           | Slug                               |   Weight | Target (2× of 70) | Bank Questions | Delta |
 | -------------------------------- | ---------------------------------- | -------: | ----------------: | -------------: | ----: |
-| Applications and Integration     | `applications-and-integration`     |      20% |                28 |             35 |    +7 |
-| Model Selection and Optimization | `model-selection-and-optimization` |      12% |                17 |             18 |    +1 |
-| Agents and Workflows             | `agents-and-workflows`             |      17% |                24 |             15 |    -9 |
-| Prompt and Context Engineering   | `prompt-and-context-engineering`   |      15% |                21 |             12 |    -9 |
+| Applications and Integration     | `applications-and-integration`     |      20% |                28 |             15 |   -13 |
+| Model Selection and Optimization | `model-selection-and-optimization` |      12% |                17 |             20 |    +3 |
+| Agents and Workflows             | `agents-and-workflows`             |      17% |                24 |             17 |    -7 |
+| Prompt and Context Engineering   | `prompt-and-context-engineering`   |      15% |                21 |             13 |    -8 |
 | Tools and MCP                    | `tools-and-mcps`                   |      10% |                14 |             11 |    -3 |
-| Security and Safety              | `security-and-safety`              |       8% |                11 |              9 |    -2 |
-| Claude Code                      | `claude-code`                      |       8% |                11 |              3 |    -8 |
-| Eval, Testing, and Debugging     | `eval-testing-and-debugging`       |      10% |                14 |              3 |   -11 |
-| **Total**                        |                                    | **100%** |           **140** |        **106** | **-42 / +8** |
+| Security and Safety              | `security-and-safety`              |       8% |                11 |             12 |    +1 |
+| Claude Code                      | `claude-code`                      |       8% |                11 |              8 |    -3 |
+| Eval, Testing, and Debugging     | `eval-testing-and-debugging`       |      10% |                14 |              5 |    -9 |
+| **Total**                        |                                    | **100%** |           **140** |        **101** | **-43 / +4** |
 
 Exam specs from v1.1 blueprint:
 
@@ -116,7 +116,7 @@ Practising above the bar is the goal. A learner who scores well here should find
 An audit found correct options originally ran longer than distractors (+24.4 character mean delta; longest option was key in 61% of single-select items).
 
 - **Distractor padding**: Distractors were padded with qualifying clauses leaving their documented reason-for-wrongness intact. Keys were trimmed only where accuracy was unaffected (never trim a key into inaccuracy).
-- **Current state**: Mean delta is +3.2 characters (median +3.0 chars); longest option is key in 22% of single-select items. Locked in `schemas/question-bank.mjs` via `LENGTH_BIAS_MAX_MEAN_DELTA = 10` and `LENGTH_BIAS_MAX_LONGEST_SHARE = 0.45`.
+- **Current state**: Mean delta is +3.1 characters (median +3.0 chars); longest option is key in 20.6% (13/63) of single-select items. Locked in `schemas/question-bank.mjs` via `LENGTH_BIAS_MAX_MEAN_DELTA = 10` and `LENGTH_BIAS_MAX_LONGEST_SHARE = 0.45`.
 
 ### Distractor quality and temperature elimination
 
@@ -126,7 +126,7 @@ An audit found correct options originally ran longer than distractors (+24.4 cha
 ### Absolute qualifiers
 
 - Absolutes (`always`, `never`, `only`, `must`, `every`, `cannot`, `all`, `any`, `no`) appear in 48% of distractors vs 29% of keys.
-- **Distribution deliberately left alone**: Eliminating absolutes scores 25% (random baseline) and uniquely solves 0 of 67 single-select items. Flattening it would require hedged falsehoods or stripping accurate qualifiers from keys.
+- **Distribution deliberately left alone**: Eliminating absolutes scores 24.5% (random baseline 25%) and uniquely solves 0 of 63 single-select items. Flattening it would require hedged falsehoods or stripping accurate qualifiers from keys.
 - **Decisive items fixed**: 7 items where the key was the sole option lacking an absolute were rewritten on 2026-09-12 and are now enforced by `questionSchema`.
 
 ## Architectural and sourcing adjudications
@@ -175,4 +175,44 @@ Phase 1 of `plans/claude-guides-v1.1-update.md` (2026-12-09):
 
 - **Blueprint drift: Major (v1.0 → v1.1, Effective December 7, 2026)**. Updated `manifest.json` to the canonical `cc.sj-cdn.net` v1.1 PDF, `examQuestionCount: 70` (60 scored, 10 unscored), integer domain weights (`20 / 12 / 17 / 15 / 10 / 8 / 8 / 10`), and renamed *Tools and MCPs* → *Tools and MCP* (preserving slug `tools-and-mcps`). Removed `skills` arrays from `manifest.json` because v1.1 publishes no sub-skill weights (D2a); `subdomain` stays as a free-form label holding the v1.1 skill slug.
 - **Bank status**: Demoted `manifest.status` from `stable` to `draft` (and updated root `README.md`) during the transition (D3). Re-homing, retirements, rewrites, expansion, and hardening follow in Phases 2–6.
+
+#### Phase 2: Re-home, retag, retire (2026-12-09)
+
+- **Dispositions (106 → 101)**: 5 retired, 26 moved (renamed per D4a), 75 kept in place (all 101 items tagged with v1.1 `subdomain` slugs; 18 queued for Phase 3 rewrite).
+- **Retirements (5)**:
+  - `ccdv-f-applications-and-integration-039`: large-scale refactoring; Software Engineering Foundations dropped.
+  - `ccdv-f-applications-and-integration-042`: debugging own code with Claude; no v1.1 objective.
+  - `ccdv-f-applications-and-integration-043`: Claude test-writing behaviour; Software Engineering Foundations dropped.
+  - `ccdv-f-applications-and-integration-052`: functional vs non-functional requirements; Understanding Requirements dropped.
+  - `ccdv-f-eval-testing-and-debugging-006`: Claude Code OpenTelemetry setup; no v1.1 objective.
+- **Old → new ID map (26 moved items)**:
+
+| Old ID | New ID | v1.1 `subdomain` |
+| --- | --- | --- |
+| `ccdv-f-agents-and-workflows-015` | `ccdv-f-security-and-safety-015` | `deterministic-guardrails-and-least-privilege` |
+| `ccdv-f-applications-and-integration-009` | `ccdv-f-model-selection-and-optimization-030` | `cost-diagnosis-and-optimization` |
+| `ccdv-f-applications-and-integration-010` | `ccdv-f-prompt-and-context-engineering-021` | `context-management-for-long-running-sessions` |
+| `ccdv-f-applications-and-integration-015` | `ccdv-f-model-selection-and-optimization-031` | `model-tier-selection-and-release-planning` |
+| `ccdv-f-applications-and-integration-016` | `ccdv-f-model-selection-and-optimization-032` | `model-tier-selection-and-release-planning` |
+| `ccdv-f-applications-and-integration-017` | `ccdv-f-eval-testing-and-debugging-010` | `evaluation-design` |
+| `ccdv-f-applications-and-integration-018` | `ccdv-f-eval-testing-and-debugging-011` | `evaluation-design` |
+| `ccdv-f-applications-and-integration-022` | `ccdv-f-security-and-safety-016` | `api-key-and-credential-handling` |
+| `ccdv-f-applications-and-integration-025` | `ccdv-f-agents-and-workflows-026` | `architecture-and-runtime-selection` |
+| `ccdv-f-applications-and-integration-027` | `ccdv-f-model-selection-and-optimization-033` | `model-tier-selection-and-release-planning` |
+| `ccdv-f-applications-and-integration-029` | `ccdv-f-agents-and-workflows-027` | `architecture-and-runtime-selection` |
+| `ccdv-f-applications-and-integration-030` | `ccdv-f-eval-testing-and-debugging-012` | `evaluation-design` |
+| `ccdv-f-applications-and-integration-031` | `ccdv-f-claude-code-006` | `claude-code-customization-and-extension` |
+| `ccdv-f-applications-and-integration-032` | `ccdv-f-security-and-safety-017` | `prompt-injection-and-jailbreak-defense` |
+| `ccdv-f-applications-and-integration-033` | `ccdv-f-tools-and-mcps-018` | `tool-design-and-response-shaping` |
+| `ccdv-f-applications-and-integration-041` | `ccdv-f-claude-code-007` | `claude-code-operation` |
+| `ccdv-f-applications-and-integration-045` | `ccdv-f-claude-code-008` | `claude-code-operation` |
+| `ccdv-f-applications-and-integration-051` | `ccdv-f-claude-code-009` | `claude-code-customization-and-extension` |
+| `ccdv-f-applications-and-integration-053` | `ccdv-f-model-selection-and-optimization-034` | `model-tier-selection-and-release-planning` |
+| `ccdv-f-applications-and-integration-054` | `ccdv-f-model-selection-and-optimization-035` | `model-tier-selection-and-release-planning` |
+| `ccdv-f-model-selection-and-optimization-020` | `ccdv-f-prompt-and-context-engineering-022` | `prompt-revision` |
+| `ccdv-f-model-selection-and-optimization-024` | `ccdv-f-applications-and-integration-055` | `messages-api-mechanics` |
+| `ccdv-f-model-selection-and-optimization-025` | `ccdv-f-applications-and-integration-056` | `messages-api-mechanics` |
+| `ccdv-f-model-selection-and-optimization-026` | `ccdv-f-applications-and-integration-057` | `integration-resilience` |
+| `ccdv-f-prompt-and-context-engineering-010` | `ccdv-f-agents-and-workflows-028` | `architecture-and-runtime-selection` |
+| `ccdv-f-tools-and-mcps-013` | `ccdv-f-claude-code-010` | `claude-code-customization-and-extension` |
 

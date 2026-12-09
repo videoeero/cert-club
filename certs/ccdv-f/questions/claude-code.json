@@ -126,5 +126,210 @@
     "sourceUrl": "https://code.claude.com/docs/en/headless",
     "sourceNote": "Headless — bare mode and '--output-format' structured options",
     "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-claude-code-006",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "claude-code",
+    "subdomain": "claude-code-customization-and-extension",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "A team keeps re-typing the same project conventions to Claude Code every session, and also needs one rule that must never be violated regardless of what the model decides. How should responsibility for these two needs be split in the design? Select TWO.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Durable project conventions belong in a persistent instructions file that is loaded into context at the start of each session."
+      },
+      {
+        "id": "b",
+        "text": "Both the conventions and the hard rule should be pasted fresh into the chat every session to guarantee they take effect."
+      },
+      {
+        "id": "c",
+        "text": "A rule that must hold no matter what the model chooses should be enforced by a deterministic hook, not by instruction text."
+      },
+      {
+        "id": "d",
+        "text": "A hard rule can be guaranteed simply by writing it more firmly in the instructions file, since loaded context is binding."
+      }
+    ],
+    "correct": [
+      "a",
+      "c"
+    ],
+    "explanation": "Persistent instruction files carry project context into every session so it need not be re-explained, but the model treats loaded instructions as context rather than enforced configuration, so a rule that must always hold should be enforced with a deterministic hook. Re-pasting ignores the persistence mechanism, and stronger wording does not make context binding, which is why a hook is needed.",
+    "distractorNotes": {
+      "b": "Plausible as a brute-force habit, but it defeats the purpose of a persistent file and still does not make any rule binding.",
+      "d": "Plausible because firm wording feels authoritative, but instructions are guidance, not enforcement, so a hard guarantee needs a hook."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/memory",
+    "sourceNote": "CLAUDE.md vs auto memory",
+    "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-claude-code-007",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "claude-code",
+    "subdomain": "claude-code-operation",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "During a task Claude proposes a sweeping set of edits spanning many files, and the developer wants to stay in control of what actually lands. What is the best way to work?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Let the edits apply straight away, then read the resulting diff and undo whatever looks wrong afterwards."
+      },
+      {
+        "id": "b",
+        "text": "Review the proposed plan and changes before they touch disk, then apply them in reviewable increments."
+      },
+      {
+        "id": "c",
+        "text": "Accept every edit at once so the working tree never sits in a half-changed state between the steps."
+      },
+      {
+        "id": "d",
+        "text": "Disable version-control tracking during the task so the intermediate edits do not clutter the history."
+      }
+    ],
+    "correct": [
+      "b"
+    ],
+    "explanation": "Reviewing the plan and diff before changes are written keeps the developer in control and lets edits land in small, reviewable steps. Applying first and undoing later risks broken intermediate states, accepting changes blindly abandons control, and turning off tracking removes the history that makes incremental review possible.",
+    "distractorNotes": {
+      "a": "Undoing after the fact is error-prone and can leave the tree in a broken state; reviewing before edits land avoids that entirely.",
+      "c": "Avoiding a half-changed tree is not worth surrendering review; small reviewed increments are precisely the recommended pattern.",
+      "d": "Losing version-control history removes the safety net that makes incremental, reviewable changes workable."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
+    "sourceNote": "Plan before editing: review changes before they touch disk, and refactor in small, testable increments",
+    "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-claude-code-008",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "claude-code",
+    "subdomain": "claude-code-operation",
+    "difficulty": "medium",
+    "status": "reviewed",
+    "stem": "Two developers want to run separate Claude sessions against the same repository at the same time without their edits colliding. What is the recommended setup?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Point both sessions at one shared working copy and coordinate by taking turns editing the files."
+      },
+      {
+        "id": "b",
+        "text": "Run only one session at a time, since concurrent sessions on a repository always corrupt its state."
+      },
+      {
+        "id": "c",
+        "text": "Use separate git worktrees so each session operates in its own checkout and edits cannot collide."
+      },
+      {
+        "id": "d",
+        "text": "Disable file writes in one of the two sessions so that only a single session ever changes code."
+      }
+    ],
+    "correct": [
+      "c"
+    ],
+    "explanation": "Git worktrees give each session an isolated checkout, letting parallel work proceed without colliding edits. Sharing one working copy invites collisions, serialising to one session needlessly forgoes parallelism, and muting writes defeats the goal of concurrent developers.",
+    "distractorNotes": {
+      "a": "A single shared checkout is exactly what causes the collisions; taking turns just serialises the work by hand.",
+      "b": "Concurrent sessions do not inevitably corrupt a repo; worktrees are the documented way to run them safely in parallel.",
+      "d": "Blocking one session's writes removes the parallelism the developers wanted rather than enabling it."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
+    "sourceNote": "Run parallel sessions with worktrees so concurrent edits don't collide",
+    "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-claude-code-009",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "multi",
+    "domain": "claude-code",
+    "subdomain": "claude-code-customization-and-extension",
+    "difficulty": "hard",
+    "status": "reviewed",
+    "stem": "A developer keeps adding rules to the project memory file expecting them to be enforced like hard constraints, and is surprised when Claude occasionally deviates. Which statements reflect how these files are designed to work? Select TWO.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Memory-file entries are enforced constraints, so any deviation from one is always a parsing bug."
+      },
+      {
+        "id": "b",
+        "text": "The memory file is loaded as context that guides behaviour rather than strictly enforcing it."
+      },
+      {
+        "id": "c",
+        "text": "To hard-block an action regardless of what the model decides, a hook is the right mechanism."
+      },
+      {
+        "id": "d",
+        "text": "Files load most-specific first, so a narrow rule always overrides a broader one by strict rule."
+      }
+    ],
+    "correct": [
+      "b",
+      "c"
+    ],
+    "explanation": "Memory files are treated as context that guides Claude rather than enforced configuration, and blocking an action regardless of the model choice is a job for a hook. Deviation is not a parsing bug but a consequence of context not being a hard constraint, and load order runs broadest-first with no guarantee that a narrower entry strictly overrides a broader one.",
+    "distractorNotes": {
+      "a": "Because entries are guidance rather than enforced rules, occasional deviation is expected behaviour, not evidence of a parse error.",
+      "d": "Files load from broadest to most specific, and since they are context rather than strict precedence, a narrow rule is not guaranteed to override a broad one."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/memory",
+    "sourceNote": "Memory — 'CLAUDE.md vs auto memory' (context vs enforcement)",
+    "sourceCheckedAt": "2026-09-17"
+  },
+  {
+    "id": "ccdv-f-claude-code-010",
+    "cert": "ccdv-f",
+    "schemaVersion": 1,
+    "type": "single",
+    "domain": "claude-code",
+    "subdomain": "claude-code-customization-and-extension",
+    "difficulty": "easy",
+    "status": "reviewed",
+    "stem": "A developer keeps pasting the same multi-step release checklist into Claude Code at the start of every deployment session. They want the procedure available on demand without carrying it in every conversation. What should they create?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A new MCP server whose single job is to return the fixed checklist text over the network whenever the deployment session happens to ask for it."
+      },
+      {
+        "id": "b",
+        "text": "A custom API tool that does nothing but echo the fixed checklist steps back into the model's context on request."
+      },
+      {
+        "id": "c",
+        "text": "A permanent block in the system prompt holding the whole checklist so it is loaded on absolutely every turn."
+      },
+      {
+        "id": "d",
+        "text": "A Skill that stores the checklist as instructions and loads into context only when the procedure is actually relevant."
+      }
+    ],
+    "correct": [
+      "d"
+    ],
+    "explanation": "A Skill is specifically designed for a repeated procedure or checklist: its body loads only when relevant, so the long reference costs almost nothing until needed. Standing up an MCP server or custom tool to serve static text is unnecessary overhead when no external system is involved, and pinning the checklist in the system prompt pays full token cost on every turn.",
+    "distractorNotes": {
+      "a": "MCP is for connecting to external systems and data; wrapping a static checklist in a networked server adds infrastructure with no live integration to justify it.",
+      "b": "A custom tool implies real execution against a system. Using one merely to re-emit fixed text is unnecessary machinery for what is just reusable instructions.",
+      "c": "Putting the checklist in the system prompt loads it every turn even when no deployment is happening, which is the context bloat a Skill is designed to avoid."
+    },
+    "sourceUrl": "https://code.claude.com/docs/en/skills",
+    "sourceNote": "Extend Claude with skills — a skill's body loads only when used; create one for a repeated multi-step procedure",
+    "sourceCheckedAt": "2026-09-17"
   }
 ]

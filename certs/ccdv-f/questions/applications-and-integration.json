@@ -5,7 +5,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "claude-api-mechanics",
+    "subdomain": "messages-api-mechanics",
     "difficulty": "easy",
     "status": "reviewed",
     "stem": "A chat application sends only the newest user message to the Messages endpoint on each turn. Users report that Claude has no awareness of anything said earlier in the same conversation. What explains this behavior, and what is the correct remedy?",
@@ -46,7 +46,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "applications-and-integration",
-    "subdomain": "claude-api-mechanics",
+    "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A developer is reviewing how the Messages API interprets the body of a create-message request. Which statements are correct? Select THREE.",
@@ -97,7 +97,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "claude-api-mechanics",
+    "subdomain": "integration-resilience",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "To force a particular output shape, an integration ends its messages array with an assistant message containing a partial sentence. Against a model that does not support assistant-message prefill, the request fails. What does the API return, and what is the documented alternative?",
@@ -138,7 +138,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "claude-api-mechanics",
+    "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "An agent runs for a few turns and then stops making progress. The logs show a response in which the model asked to call a client-side tool. The integration recorded that response as the assistant's final answer and returned its text to the user. What did the integration misread?",
@@ -179,7 +179,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "applications-and-integration",
-    "subdomain": "claude-api-mechanics",
+    "subdomain": "integration-resilience",
     "difficulty": "hard",
     "status": "reviewed",
     "stem": "A development team is implementing streaming for a new Claude-powered application. Which of the following statements about how the Claude API handles streaming are true? Select THREE.",
@@ -230,7 +230,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
+    "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A nightly job classifies a large backlog of documents. No result is consumed interactively, and cost is the dominant constraint. Which approach fits, and which design constraint must be accepted alongside it?",
@@ -266,104 +266,12 @@
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-applications-and-integration-009",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "multi",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A development team is building an application that will process many user queries against a large, static repository of technical documentation. They are considering using prompt caching for the documentation content. Which statements represent the high-level benefits and appropriate use cases for prompt caching in this scenario? Select THREE.",
-    "options": [
-      {
-        "id": "a",
-        "text": "Prompt caching reduces overall API costs because cached input tokens are significantly cheaper than standard base input tokens."
-      },
-      {
-        "id": "b",
-        "text": "Developers must explicitly manage cache storage limits by periodically sending API requests to delete unused prompts."
-      },
-      {
-        "id": "c",
-        "text": "Prompt caching improves application responsiveness by reducing the time to first token for requests that reuse the cached documentation."
-      },
-      {
-        "id": "d",
-        "text": "Prompt caching acts as a traditional response cache by storing the model's generated outputs to serve identical user queries without invoking the model."
-      },
-      {
-        "id": "e",
-        "text": "Prompt caching is highly effective for applications where a large, stable context (like documents or extensive system instructions) can be placed at the start of the prompt."
-      },
-      {
-        "id": "f",
-        "text": "The feature provides equal cost benefits for all prompt sizes, making it ideal for caching very short, one-sentence system instructions."
-      }
-    ],
-    "correct": [
-      "a",
-      "c",
-      "e"
-    ],
-    "explanation": "Prompt caching is designed to optimize applications that send large amounts of repetitive context to Claude. By caching a stable prefix (such as extensive system instructions, large documents, or numerous examples) at the beginning of the prompt, applications can significantly reduce latency (time to first token) and lower API costs, since cached input tokens are cheaper than base input tokens. The cache operates automatically on a time-to-live basis and caches inputs rather than generated outputs. It is most beneficial for large contexts, as the savings on very short prompts are negligible and do not meet the minimum token thresholds required for caching.",
-    "distractorNotes": {
-      "b": "Prompt caching is ephemeral. Caches expire automatically based on a time-to-live (TTL) typically measured in minutes, and do not require developers to manually manage or delete them.",
-      "d": "Prompt caching stores the processed state of the input prompt (a prefix), not the model's generated outputs. It is not an output or semantic cache.",
-      "f": "Caching is optimized for large contexts. Very short prompts do not yield meaningful cost or latency benefits and fall below the minimum token requirements for caching to activate."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
-    "sourceNote": "Prompt caching — 'How prompt caching works'",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-010",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "An API-driven agent recalls details from its transcript less and less reliably as a session runs on, even though the transcript remains comfortably inside the model's context window. What does the guidance identify as the underlying issue and the appropriate response?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Accuracy and recall degrade as the token count grows, so context must be actively curated rather than simply allowed to accumulate."
-      },
-      {
-        "id": "b",
-        "text": "The API applies the window on a first-in, first-out basis, so the earliest turns were silently evicted and now need to be re-sent."
-      },
-      {
-        "id": "c",
-        "text": "Recall degrades only when tool definitions are present in the request, so pruning the unused tools from the toolset restores it."
-      },
-      {
-        "id": "d",
-        "text": "The model's training cutoff limits how well it can recall material supplied in context, and no context management technique mitigates it."
-      }
-    ],
-    "correct": [
-      "a"
-    ],
-    "explanation": "Remaining under the limit is not the same as performing well. As the token count climbs, accuracy and recall degrade, an effect the documentation names context rot. The practical consequence is that a larger window is not automatically better and cannot substitute for context management: curating what occupies the window matters as much as how much room is left. This reframes context as a resource to be managed deliberately, through techniques such as server-side compaction for long-running sessions and through reducing the footprint of tool definitions, rather than as a budget to be filled until full. Trimming unused tools does help, but only as one instance of the broader curation principle.",
-    "distractorNotes": {
-      "b": "API requests do not evict turns implicitly. The client controls the transcript entirely, and rolling first-in, first-out behavior is a property of some chat interfaces rather than the API.",
-      "c": "Tool definitions consume window space and trimming them helps, but they are not the sole cause. Degradation tracks the total token count regardless of what those tokens contain.",
-      "d": "The training cutoff bounds what the model knows independently of the request. It does not govern how well the model uses material placed in its context."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
-    "sourceNote": "Context windows — context rot and curation",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
     "id": "ccdv-f-applications-and-integration-014",
     "cert": "ccdv-f",
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "software-engineering-foundations",
+    "subdomain": "integration-resilience",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A production integration currently classifies failures by matching substrings of error messages and wraps every failure in its own fixed-interval retry loop. Which change aligns with the documented guidance?",
@@ -399,278 +307,12 @@
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-applications-and-integration-015",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "systems-life-cycle",
-    "difficulty": "easy",
-    "status": "reviewed",
-    "stem": "Which description of the documented model lifecycle states is correct?",
-    "options": [
-      {
-        "id": "a",
-        "text": "A deprecated model stops serving requests at once, while a retired model continues to serve them at a reduced level of priority."
-      },
-      {
-        "id": "b",
-        "text": "Legacy and retired describe a single state, differing only in whether a recommended replacement has already been published."
-      },
-      {
-        "id": "c",
-        "text": "A deprecated model still serves requests and has a recommended replacement and a retirement date; a retired model fails requests."
-      },
-      {
-        "id": "d",
-        "text": "A retired model continues to serve requests normally, but returns its responses without any accompanying usage accounting."
-      }
-    ],
-    "correct": [
-      "c"
-    ],
-    "explanation": "The lifecycle runs through four named states. Active means fully supported and recommended. Legacy means the model receives no further updates and may be deprecated later. Deprecated means still functional but no longer recommended, and it is the point at which a recommended replacement and a retirement date are published. Retired means unavailable, and requests to a retired model fail. The operationally important distinction is between deprecated and retired: deprecation is a warning with a deadline attached and is the window in which migration work belongs, whereas retirement is a hard cutoff. Deprecated models are also noted as likely to be less reliable than active ones, so lingering on one carries a cost even before the deadline arrives.",
-    "distractorNotes": {
-      "a": "This inverts the two states. Deprecation leaves a model serving traffic, and retirement is the point at which requests to it stop succeeding.",
-      "b": "Legacy and retired are distinct states. A legacy model still works but receives no further updates, whereas a retired model is no longer available at all.",
-      "d": "Retirement removes availability outright. There is no degraded serving mode in which a retired model still answers requests."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-    "sourceNote": "Model deprecations - 'Overview' section defining the active, legacy, deprecated, and retired lifecycle states",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-016",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "multi",
-    "domain": "applications-and-integration",
-    "subdomain": "systems-life-cycle",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A model that an application depends on has been announced for retirement. Which actions are supported by the documented migration guidance? Select THREE.",
-    "options": [
-      {
-        "id": "a",
-        "text": "Assume the model will keep serving requests past the retirement date at reduced throughput, so the migration work can proceed at leisure after that date."
-      },
-      {
-        "id": "b",
-        "text": "Export the organization's usage report from the console to find which API keys and models still call the affected model."
-      },
-      {
-        "id": "c",
-        "text": "Re-run the application's evaluations against the recommended replacement well ahead of the retirement date."
-      },
-      {
-        "id": "d",
-        "text": "Rely on the model identifier resolving automatically to the recommended replacement once the original has been retired."
-      },
-      {
-        "id": "e",
-        "text": "Treat advance notice as unavailable for planning purposes, since retirements are announced without any notice period."
-      },
-      {
-        "id": "f",
-        "text": "Verify the retirement schedule separately for any partner-operated cloud platform in use, because those platforms set their own dates."
-      }
-    ],
-    "correct": [
-      "b",
-      "c",
-      "f"
-    ],
-    "explanation": "Migration is a three-part exercise. Discovery comes first: the console usage export breaks consumption down by API key and model, which is how a team finds the forgotten job or stale service still pointing at the affected model. Validation comes next, since a replacement is not a drop-in equivalent and the guidance is explicit that applications should be tested against it well before the deadline, using the evaluation suite the team already maintains. Scope checking closes it out, because the published dates apply to platforms operated by Anthropic, while partner-operated cloud platforms publish their own schedules, so a multi-platform deployment can face several different deadlines. Customers with active deployments are also notified in advance, which is what makes this planning tractable.",
-    "distractorNotes": {
-      "a": "Retirement is a hard cutoff rather than a throttle. Requests to a retired model fail outright, so there is no degraded window to coast through.",
-      "d": "Identifiers do not repoint to a successor. Where an alias exists at all it resolves to a specific snapshot of the same model, never to a different replacement model, and silent substitution would change behavior untested.",
-      "e": "Customers running affected deployments receive advance notice of a retirement, and that notice period is exactly what makes an orderly migration plan possible."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-    "sourceNote": "Model deprecations — migration, notification, and partner schedules",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-017",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "understanding-requirements",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A stakeholder asks only that the assistant should give good answers to billing questions. The team must turn that into a usable success criterion. Which restatement best satisfies the documented properties of being specific, measurable, achievable, and relevant?",
-    "options": [
-      {
-        "id": "a",
-        "text": "On a held-out set of 2,000 labeled billing tickets, resolve at least 90 percent without escalation, above the measured baseline."
-      },
-      {
-        "id": "b",
-        "text": "Answer billing questions accurately and helpfully in the large majority of the cases that customers actually raise in practice."
-      },
-      {
-        "id": "c",
-        "text": "Outperform every competing product on all billing tasks by a margin that stakeholders agree is clearly wide enough to matter."
-      },
-      {
-        "id": "d",
-        "text": "Never produce an incorrect billing answer under any input at all, including inputs that are adversarial or badly malformed."
-      }
-    ],
-    "correct": [
-      "a"
-    ],
-    "explanation": "Good success criteria are specific, measurable, achievable, and relevant. The strong restatement names the exact behavior being judged, attaches a number to it, evaluates it on a held-out set of a stated size so the result generalizes rather than reflecting memorized examples, and anchors the target to a measured baseline so the goal is grounded in demonstrated performance rather than invented. The weak versions each fail on a different axis, which is what makes comparing them instructive. Note also that most real applications need several such criteria at once, spanning dimensions such as task fidelity, latency, and cost, since optimizing a single number in isolation usually degrades another.",
-    "distractorNotes": {
-      "b": "This restates the original vague request in slightly more words. Neither accurate, helpful, nor large majority is defined, so no one can determine whether the criterion has been met.",
-      "c": "This is neither measurable nor achievable as written. All billing tasks is unbounded, the margin is defined only by agreement, and competitor performance cannot be measured reliably.",
-      "d": "A demand for perfection under any input is not achievable and gives the team no usable target, since the criterion fails on the first edge case regardless of overall quality."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-    "sourceNote": "Develop tests — 'Define your success criteria' (SMART criteria)",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-018",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "multi",
-    "domain": "applications-and-integration",
-    "subdomain": "understanding-requirements",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A team is building an evaluation suite for a Claude-based feature before it ships. Which practices match the documented evaluation design principles? Select THREE.",
-    "options": [
-      {
-        "id": "a",
-        "text": "Build test cases that mirror the real task distribution, deliberately including edge cases rather than only representative ones."
-      },
-      {
-        "id": "b",
-        "text": "Keep the suite small and exclusively human-graded, on the basis that human judgment is the only trustworthy signal available."
-      },
-      {
-        "id": "c",
-        "text": "Structure cases so grading can be automated, for example through exact match, code-based checks, or model-based grading."
-      },
-      {
-        "id": "d",
-        "text": "Favor a larger volume of automatically graded cases over a small hand-graded set, even when per-case signal is somewhat weaker."
-      },
-      {
-        "id": "e",
-        "text": "Exclude ambiguous and adversarial inputs from the suite so that the resulting scores stay straightforward to interpret."
-      },
-      {
-        "id": "f",
-        "text": "Reduce the suite to a single aggregate metric, since multidimensional criteria make results harder to compare across runs."
-      }
-    ],
-    "correct": [
-      "a",
-      "c",
-      "d"
-    ],
-    "explanation": "Three principles govern evaluation design. Evaluations should be task-specific, mirroring the distribution of work the system will actually face and deliberately including edge cases such as irrelevant or missing input, excessively long input, hostile user input, and cases ambiguous enough that human graders would themselves disagree. Grading should be automated wherever the question can be structured to allow it. Most counterintuitively, volume should be prioritized over per-case quality: a larger automatically graded set beats a smaller hand-graded one even though each individual case carries slightly less signal, because the aggregate is more informative and, critically, can be re-run cheaply on every change. That last property is what turns an evaluation suite into a regression gate rather than a one-off study.",
-    "distractorNotes": {
-      "b": "This inverts the stated priority. Hand-graded suites are too small and too slow to re-run, so they cannot serve as an ongoing regression signal.",
-      "e": "Ambiguous and adversarial inputs are named as edge cases worth including. Excluding them produces a comfortable score that says nothing about behavior where failure is most likely.",
-      "f": "Most use cases require multidimensional evaluation across several criteria. Collapsing to one number hides trade-offs, such as accuracy gains bought with unacceptable latency or cost."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-    "sourceNote": "Develop tests — 'Eval design principles' (task specificity and volume)",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-022",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "configuration-management",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "An organization is building multiple distinct applications using the Anthropic API. They want to separate each application's resources, manage API keys independently, and set individual spend limits while maintaining centralized billing. Which Anthropic Console feature should they use to achieve this?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Organizations, which provide separate billing accounts for each application."
-      },
-      {
-        "id": "b",
-        "text": "Workspaces, which separate projects and environments under a single billing account."
-      },
-      {
-        "id": "c",
-        "text": "Projects, which isolate API keys and prompt templates per team member."
-      },
-      {
-        "id": "d",
-        "text": "Environments, which automatically separate development and production traffic."
-      }
-    ],
-    "correct": [
-      "b"
-    ],
-    "explanation": "Workspaces are designed to separate projects, environments, and teams while keeping billing and administration centralized. Each workspace can have its own API keys, rate limits, and monthly spend caps, making them the foundational tool for managing multiple integrations safely within a single organization.",
-    "distractorNotes": {
-      "a": "While organizations separate resources, they create entirely separate billing accounts, which does not meet the requirement for centralized billing.",
-      "c": "Projects are a feature within the Claude web interface (Claude.ai) for organizing chats and knowledge, not a console feature for API resource management.",
-      "d": "While workspaces are often used to separate development and production, 'Environments' is not a distinct Anthropic Console feature for resource separation."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/workspaces",
-    "sourceNote": "Workspaces — project isolation, key scoping, and archiving",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-025",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A team asks the model to read a raw support email, decide a category, draft a reply, and translate that reply, all inside one large prompt. Accuracy on the categorisation step is poor and hard to debug. What design change best fits this situation?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Ask for the category, the reply, and the translation as three labelled sections of one response so each step is separately inspectable."
-      },
-      {
-        "id": "b",
-        "text": "Split the work into a sequence of calls where each step consumes the previous step's output, with checks between steps."
-      },
-      {
-        "id": "c",
-        "text": "Merge every instruction into one longer paragraph so nothing about the task can be missed by the model."
-      },
-      {
-        "id": "d",
-        "text": "Move all of the logic into tool schemas so the model never has to reason about any of the steps itself."
-      }
-    ],
-    "correct": [
-      "b"
-    ],
-    "explanation": "Decomposing a task into a chain of smaller calls, where each call handles one easier subtask and its output feeds the next, trades a little latency for higher accuracy and lets you insert programmatic checks (gates) between steps for debugging. Adjusting temperature treats a structural problem as a sampling problem, expanding a single prompt makes the overloaded call harder, and adding tools supplies capabilities rather than replacing step-by-step reasoning.",
-    "distractorNotes": {
-      "a": "Labelled sections do make the output easier to read, but every step is still produced in a single pass, so a mis-categorisation flows straight into the reply and the translation with no gate between them.",
-      "c": "Plausible because more explicit instructions sometimes help, but concatenating everything keeps the hard, hard-to-inspect single call intact.",
-      "d": "Plausible because tools add structure, but tools augment the model rather than remove the need to sequence reasoning steps."
-    },
-    "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
-    "sourceNote": "Workflow: Prompt chaining",
-    "sourceCheckedAt": "2026-11-21"
-  },
-  {
     "id": "ccdv-f-applications-and-integration-026",
     "cert": "ccdv-f",
     "schemaVersion": 1,
     "type": "multi",
     "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
+    "subdomain": "application-boundary-and-surface-behavior",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "Deterministic code downstream of the model repeatedly breaks because the JSON it receives is sometimes malformed or missing fields, even after careful prompting. The team is deciding how to harden the boundary between the model's output and their parser. Which statements reflect the intended design? Select TWO.",
@@ -706,258 +348,12 @@
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-applications-and-integration-027",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "In a production support system, most incoming questions are simple and repetitive while a small fraction are genuinely complex. The team wants strong quality on the hard cases without paying top-tier cost on every request. Which architecture best fits the constraint?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Send every request to the smallest model and accept whatever quality it produces on the difficult minority of cases."
-      },
-      {
-        "id": "b",
-        "text": "Send every request to the largest model so quality is uniformly high across the easy and the hard traffic."
-      },
-      {
-        "id": "c",
-        "text": "Classify each request first, then dispatch easy traffic to a cheaper model and hard traffic to a more capable one."
-      },
-      {
-        "id": "d",
-        "text": "Alternate between a cheap and an expensive model on a fixed schedule to average the per-request spend over time."
-      }
-    ],
-    "correct": [
-      "c"
-    ],
-    "explanation": "A routing step that classifies input and directs each class to the appropriately sized model captures most of the cost savings while preserving quality where it matters, a documented multi-model strategy for the cost-to-intelligence tradeoff. Standardizing on a single small model underserves difficult tasks, standardizing on the largest model overpays on straightforward requests, and round-robin distribution ignores difficulty entirely.",
-    "distractorNotes": {
-      "a": "Plausible as a cost play, but it sacrifices exactly the complex cases the team cares about.",
-      "b": "Plausible as a quality play, but it spends top-tier cost on the easy majority the requirement wants to economise.",
-      "d": "Plausible because it mixes models, but a schedule uncorrelated with difficulty routes hard cases to the weak model by chance."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
-    "sourceNote": "Tradeoffs: model choice and multi-model architectures",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-029",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A coding assistant must change an unpredictable number of files per request, and the set of files and edits cannot be known before the task is examined. The team wants a structure that decides the subtasks at runtime and then combines the results. Which pattern fits best?",
-    "options": [
-      {
-        "id": "a",
-        "text": "A fixed prompt chain with one predetermined step per file, sized to the largest change the team has seen so far."
-      },
-      {
-        "id": "b",
-        "text": "A single, larger call that is simply given more context and a higher output cap so it can rewrite every one of the affected files at once."
-      },
-      {
-        "id": "c",
-        "text": "A parallelisation of a fixed, predefined set of subtasks whose sections are decided up front before the task is read."
-      },
-      {
-        "id": "d",
-        "text": "An orchestrator that breaks the task down at runtime, delegates each piece to a worker, and synthesises their results."
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "The orchestrator-workers pattern is designed for tasks where subtasks cannot be predicted in advance: a central call decomposes the work dynamically, delegates to workers, and merges the outputs. Fixed chains or parallel voting hard-code a fixed set of steps, which fails when the number and nature of edits vary per task, and routing to a single prompt collapses the work and loses focused, per-file handling.",
-    "distractorNotes": {
-      "a": "Plausible because chaining is a real pattern, but a fixed chain cannot express a per-request-variable number of subtasks.",
-      "b": "Plausible as a shortcut, but one big call forgoes the decomposition that keeps each file's change tractable.",
-      "c": "Plausible because it also uses multiple workers, but parallelisation presumes predefined sections, unlike the runtime decomposition required here."
-    },
-    "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
-    "sourceNote": "Workflow: Orchestrator-workers",
-    "sourceCheckedAt": "2026-11-21"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-030",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A team is about to start tuning prompts and swapping models to improve a classification feature, but different engineers disagree about whether the current output is even 'good enough'. What should the design put in place before this optimisation work begins?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Specific, measurable success criteria and an evaluation set, so changes can be judged against a fixed target."
-      },
-      {
-        "id": "b",
-        "text": "A larger model chosen immediately, because raw capability is what ultimately settles disagreements about quality."
-      },
-      {
-        "id": "c",
-        "text": "A production rollout to real users first, on the assumption that live feedback replaces the need for defined criteria."
-      },
-      {
-        "id": "d",
-        "text": "A longer system prompt that describes quality in rich prose, so the model can self-assess whether it did well."
-      }
-    ],
-    "correct": [
-      "a"
-    ],
-    "explanation": "Defining specific, measurable success criteria and building evaluations to measure against them is the starting point of the develop-and-refine cycle; without a fixed target, prompt and model changes cannot be judged objectively. Optimising before knowing what better means, shipping without a yardstick, or confusing a verbose prompt with an actual measurement method all fail to establish objective metrics.",
-    "distractorNotes": {
-      "b": "Plausible because bigger models can help, but choosing one before defining the target is optimising blind.",
-      "c": "Plausible because real feedback is valuable, but it is not a substitute for measurable criteria and can expose users to a poor feature.",
-      "d": "Plausible because clear prompts matter, but prose describing quality is not an evaluation and does not measure performance."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-    "sourceNote": "Define your success criteria",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-031",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "multi",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A team keeps re-typing the same project conventions to Claude Code every session, and also needs one rule that must never be violated regardless of what the model decides. How should responsibility for these two needs be split in the design? Select TWO.",
-    "options": [
-      {
-        "id": "a",
-        "text": "Durable project conventions belong in a persistent instructions file that is loaded into context at the start of each session."
-      },
-      {
-        "id": "b",
-        "text": "Both the conventions and the hard rule should be pasted fresh into the chat every session to guarantee they take effect."
-      },
-      {
-        "id": "c",
-        "text": "A rule that must hold no matter what the model chooses should be enforced by a deterministic hook, not by instruction text."
-      },
-      {
-        "id": "d",
-        "text": "A hard rule can be guaranteed simply by writing it more firmly in the instructions file, since loaded context is binding."
-      }
-    ],
-    "correct": [
-      "a",
-      "c"
-    ],
-    "explanation": "Persistent instruction files carry project context into every session so it need not be re-explained, but the model treats loaded instructions as context rather than enforced configuration, so a rule that must always hold should be enforced with a deterministic hook. Re-pasting ignores the persistence mechanism, and stronger wording does not make context binding, which is why a hook is needed.",
-    "distractorNotes": {
-      "b": "Plausible as a brute-force habit, but it defeats the purpose of a persistent file and still does not make any rule binding.",
-      "d": "Plausible because firm wording feels authoritative, but instructions are guidance, not enforcement, so a hard guarantee needs a hook."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/memory",
-    "sourceNote": "CLAUDE.md vs auto memory",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-032",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "A summariser concatenates the user's fixed instructions with a block of user-submitted article text into one plain-text prompt. Occasionally the model follows directives embedded in the article instead of the real instructions. Which prompt-design change most directly reduces this confusion?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Shorten the instructions dramatically so the article text clearly dominates the prompt and the model simply focuses on what to summarise."
-      },
-      {
-        "id": "b",
-        "text": "Repeat the same instructions several times before and after the article so their intent outweighs the embedded text."
-      },
-      {
-        "id": "c",
-        "text": "Delimit the trusted instructions and the untrusted article in distinct tagged sections so their roles are unambiguous."
-      },
-      {
-        "id": "d",
-        "text": "Strip imperative sentences out of the article before inserting it into the prompt, so no directive survives to be followed."
-      }
-    ],
-    "correct": [
-      "c"
-    ],
-    "explanation": "Using structured tags to separate trusted instructions from untrusted content makes each part role explicit and helps the model avoid conflating data with directives. Weakening instructions undermines governance, adding redundancy does not draw a boundary between roles, and changing temperature does nothing to clarify which text is an instruction versus data.",
-    "distractorNotes": {
-      "a": "Plausible because concise prompts help generally, but cutting the instructions makes them easier, not harder, to override.",
-      "b": "Plausible because emphasis can help, but repetition without a structural boundary still mixes instructions and data.",
-      "d": "Filtering imperatives is brittle: an injection need not be phrased as an imperative, no filter enumerates every phrasing, and removing sentences damages the article the summary is meant to cover."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags",
-    "sourceNote": "Structure prompts with XML tags",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-033",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "multi",
-    "domain": "applications-and-integration",
-    "subdomain": "claude-application-design",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A growing integration exposes many narrow, terse tools (create_pr, review_pr, merge_pr, and dozens more), and the model increasingly picks the wrong one or calls tools at the wrong time. Which design moves are aligned with the guidance on defining tools? Select THREE.",
-    "options": [
-      {
-        "id": "a",
-        "text": "Give each tool a detailed description covering what it does, when to use it, and when not to, rather than a bare name."
-      },
-      {
-        "id": "b",
-        "text": "Consolidate closely related operations into fewer, more capable tools instead of one tiny tool per action."
-      },
-      {
-        "id": "c",
-        "text": "Rely on the tool names alone and trust the model to infer behaviour, keeping descriptions minimal to save tokens."
-      },
-      {
-        "id": "d",
-        "text": "Use meaningful namespacing in tool names so selection stays unambiguous as the library of tools grows."
-      }
-    ],
-    "correct": [
-      "a",
-      "b",
-      "d"
-    ],
-    "explanation": "Detailed descriptions are the single biggest factor in tool performance, consolidating related actions into fewer capable tools reduces selection ambiguity, and namespaced names keep selection clear as the surface grows. Skimping on descriptions to save tokens is the opposite of the guidance, removing context the model needs to choose and invoke tools correctly.",
-    "distractorNotes": {
-      "c": "Plausible because token thrift is a real concern, but starving tools of descriptions directly causes the wrong-tool selection the scenario describes."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
-    "sourceNote": "Best practices for tool definitions",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
     "id": "ccdv-f-applications-and-integration-035",
     "cert": "ccdv-f",
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "claude-api-mechanics",
+    "subdomain": "messages-api-mechanics",
     "difficulty": "easy",
     "status": "reviewed",
     "stem": "A team is adding image understanding to an application that already calls the Messages API. They want to know how images are supplied to a request and how to arrange them relative to the accompanying question. Which statement is correct?",
@@ -998,7 +394,7 @@
     "schemaVersion": 1,
     "type": "multi",
     "domain": "applications-and-integration",
-    "subdomain": "claude-api-mechanics",
+    "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A data team is integrating the Message Batches API to process a large evaluation set and needs to design how their code submits work and collects answers. Which statements about how the batch workflow behaves are correct? Select TWO.",
@@ -1034,217 +430,12 @@
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-applications-and-integration-039",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "software-engineering-foundations",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "An engineer must migrate a large module onto a new internal framework and wants Claude's help without destabilising the codebase. Which approach is safest for a change of this size?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Have Claude rewrite the whole module in a single pass, then run the full test suite once at the very end."
-      },
-      {
-        "id": "b",
-        "text": "Let Claude change every call site first and defer running any tests until the new framework is fully wired in."
-      },
-      {
-        "id": "c",
-        "text": "Split the work into small, behaviour-preserving increments and run the tests after each step before moving on."
-      },
-      {
-        "id": "d",
-        "text": "Freeze the existing tests during the migration so they cannot fail while the framework is only partly adopted."
-      }
-    ],
-    "correct": [
-      "c"
-    ],
-    "explanation": "A safe large refactor proceeds in small, testable increments that each preserve behaviour, with the test suite run between steps so a regression is caught while the change that caused it is still small. A single big rewrite makes failures hard to localise, deferring tests lets defects accumulate undetected, and freezing tests removes the verification signal entirely.",
-    "distractorNotes": {
-      "a": "Plausible because one pass feels efficient, but a whole-module rewrite verified only at the end gives no way to tell which change broke what.",
-      "b": "Changing everything before testing sounds orderly, yet it maximises the blast radius and hides regressions until they are expensive to trace.",
-      "d": "Silencing tests removes failures cosmetically; it discards the feedback that a behaviour-preserving migration depends on."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
-    "sourceNote": "Common workflows — refactoring code in small testable increments",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-041",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "software-engineering-foundations",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "During a task Claude proposes a sweeping set of edits spanning many files, and the developer wants to stay in control of what actually lands. What is the best way to work?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Let the edits apply straight away, then read the resulting diff and undo whatever looks wrong afterwards."
-      },
-      {
-        "id": "b",
-        "text": "Review the proposed plan and changes before they touch disk, then apply them in reviewable increments."
-      },
-      {
-        "id": "c",
-        "text": "Accept every edit at once so the working tree never sits in a half-changed state between the steps."
-      },
-      {
-        "id": "d",
-        "text": "Disable version-control tracking during the task so the intermediate edits do not clutter the history."
-      }
-    ],
-    "correct": [
-      "b"
-    ],
-    "explanation": "Reviewing the plan and diff before changes are written keeps the developer in control and lets edits land in small, reviewable steps. Applying first and undoing later risks broken intermediate states, accepting changes blindly abandons control, and turning off tracking removes the history that makes incremental review possible.",
-    "distractorNotes": {
-      "a": "Undoing after the fact is error-prone and can leave the tree in a broken state; reviewing before edits land avoids that entirely.",
-      "c": "Avoiding a half-changed tree is not worth surrendering review; small reviewed increments are precisely the recommended pattern.",
-      "d": "Losing version-control history removes the safety net that makes incremental, reviewable changes workable."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
-    "sourceNote": "Plan before editing: review changes before they touch disk, and refactor in small, testable increments",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-042",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "software-engineering-foundations",
-    "difficulty": "easy",
-    "status": "reviewed",
-    "stem": "A developer hits an intermittent failure when running the test command and wants Claude to help find the cause. What gives Claude the best chance of locating the source?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Tell Claude the bug is somewhere in the codebase and let it search from scratch on its own."
-      },
-      {
-        "id": "b",
-        "text": "Ask Claude to guess the most likely causes without running anything, purely to save some time."
-      },
-      {
-        "id": "c",
-        "text": "Describe the symptom in only general terms and request a single fix in one step right away."
-      },
-      {
-        "id": "d",
-        "text": "Give Claude the exact command that reproduces the failure along with the resulting stack trace."
-      }
-    ],
-    "correct": [
-      "d"
-    ],
-    "explanation": "A concrete reproduction command plus the stack trace gives Claude the specific signal it needs to trace a failure to its source. Vague framing and pure guessing withhold the reproduction detail the documented bug-fixing recipe relies on.",
-    "distractorNotes": {
-      "a": "An open-ended search with no reproduction wastes effort; the guidance is to hand over the command and stack trace.",
-      "b": "Guessing without reproducing skips the evidence that lets the cause be pinpointed rather than speculated about.",
-      "c": "General symptoms give little to work from; a precise reproduction and trace are what narrow the search."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
-    "sourceNote": "Fix bugs efficiently: tell Claude the command to reproduce the issue and get a stack trace",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-043",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "multi",
-    "domain": "applications-and-integration",
-    "subdomain": "software-engineering-foundations",
-    "difficulty": "hard",
-    "status": "reviewed",
-    "stem": "A developer asks Claude to add tests to a service that currently has none. Which expectations match how Claude approaches writing those tests? Select TWO.",
-    "options": [
-      {
-        "id": "a",
-        "text": "It reads the existing test files and follows the style, frameworks and assertions already in use."
-      },
-      {
-        "id": "b",
-        "text": "It swaps out the project's test framework for whichever one it currently judges to be strongest."
-      },
-      {
-        "id": "c",
-        "text": "It can surface edge cases and error conditions that are easy for a person to overlook when asked."
-      },
-      {
-        "id": "d",
-        "text": "It guarantees complete branch coverage with no need to run the resulting tests to confirm them."
-      }
-    ],
-    "correct": [
-      "a",
-      "c"
-    ],
-    "explanation": "Claude examines existing test files to match their conventions and, when prompted, can suggest edge cases and error conditions a person might miss. It works within your existing testing framework rather than replacing it, and generated tests still have to be run to be verified.",
-    "distractorNotes": {
-      "b": "The guidance is to match existing frameworks and patterns, not to replace a team's chosen test framework on its own initiative.",
-      "d": "No coverage guarantee is implied, and the recipe explicitly ends by running the new tests and fixing failures."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
-    "sourceNote": "Common workflows — working with tests and test frameworks",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-045",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "software-engineering-foundations",
-    "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "Two developers want to run separate Claude sessions against the same repository at the same time without their edits colliding. What is the recommended setup?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Point both sessions at one shared working copy and coordinate by taking turns editing the files."
-      },
-      {
-        "id": "b",
-        "text": "Run only one session at a time, since concurrent sessions on a repository always corrupt its state."
-      },
-      {
-        "id": "c",
-        "text": "Use separate git worktrees so each session operates in its own checkout and edits cannot collide."
-      },
-      {
-        "id": "d",
-        "text": "Disable file writes in one of the two sessions so that only a single session ever changes code."
-      }
-    ],
-    "correct": [
-      "c"
-    ],
-    "explanation": "Git worktrees give each session an isolated checkout, letting parallel work proceed without colliding edits. Sharing one working copy invites collisions, serialising to one session needlessly forgoes parallelism, and muting writes defeats the goal of concurrent developers.",
-    "distractorNotes": {
-      "a": "A single shared checkout is exactly what causes the collisions; taking turns just serialises the work by hand.",
-      "b": "Concurrent sessions do not inevitably corrupt a repo; worktrees are the documented way to run them safely in parallel.",
-      "d": "Blocking one session's writes removes the parallelism the developers wanted rather than enabling it."
-    },
-    "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
-    "sourceNote": "Run parallel sessions with worktrees so concurrent edits don't collide",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
     "id": "ccdv-f-applications-and-integration-047",
     "cert": "ccdv-f",
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "configuration-management",
+    "subdomain": "configuration-and-sdlc-integration",
     "difficulty": "medium",
     "status": "reviewed",
     "stem": "A developer is deciding where a new instruction belongs. It is a build-and-test convention every teammate on the project should follow. Which placement fits the intended scope, and why?",
@@ -1285,7 +476,7 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "configuration-management",
+    "subdomain": "configuration-and-sdlc-integration",
     "difficulty": "hard",
     "status": "reviewed",
     "stem": "A team finds that regenerating a year-old report yields different results over time from identical inputs, and traces it to the model their configuration resolves to. Which practice most directly addresses this?",
@@ -1321,167 +512,126 @@
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-applications-and-integration-051",
+    "id": "ccdv-f-applications-and-integration-055",
     "cert": "ccdv-f",
     "schemaVersion": 1,
     "type": "multi",
     "domain": "applications-and-integration",
-    "subdomain": "configuration-management",
-    "difficulty": "hard",
+    "subdomain": "messages-api-mechanics",
+    "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer keeps adding rules to the project memory file expecting them to be enforced like hard constraints, and is surprised when Claude occasionally deviates. Which statements reflect how these files are designed to work? Select TWO.",
+    "stem": "A team adds streaming so the UI can show Claude's answer as it is produced. Which TWO statements about how streaming works with the SDKs are accurate? Select TWO.",
     "options": [
       {
         "id": "a",
-        "text": "Memory-file entries are enforced constraints, so any deviation from one is always a parsing bug."
+        "text": "Streaming returns the whole response in a single final event, so the interface still waits for generation to finish before it can show anything."
       },
       {
         "id": "b",
-        "text": "The memory file is loaded as context that guides behaviour rather than strictly enforcing it."
+        "text": "The response arrives as a sequence of incremental server-sent events, which the client can render as they come in."
       },
       {
         "id": "c",
-        "text": "To hard-block an action regardless of what the model decides, a hook is the right mechanism."
+        "text": "For very large max_tokens generations the SDKs recommend streaming to avoid hitting HTTP request timeouts."
       },
       {
         "id": "d",
-        "text": "Files load most-specific first, so a narrow rule always overrides a broader one by strict rule."
+        "text": "Streaming requires opening and managing a persistent websocket, kept separate from the ordinary request path."
       }
     ],
     "correct": [
       "b",
       "c"
     ],
-    "explanation": "Memory files are treated as context that guides Claude rather than enforced configuration, and blocking an action regardless of the model choice is a job for a hook. Deviation is not a parsing bug but a consequence of context not being a hard constraint, and load order runs broadest-first with no guarantee that a narrower entry strictly overrides a broader one.",
+    "explanation": "Streaming delivers the response as incremental server-sent events the client renders progressively, and the SDKs recommend streaming for very large max_tokens generations so long responses do not exceed HTTP timeouts. Streaming uses server-sent events over the standard HTTP connection rather than requiring websockets.",
     "distractorNotes": {
-      "a": "Because entries are guidance rather than enforced rules, occasional deviation is expected behaviour, not evidence of a parse error.",
-      "d": "Files load from broadest to most specific, and since they are context rather than strict precedence, a narrow rule is not guaranteed to override a broad one."
+      "a": "Streaming exists precisely so the UI does not wait for the full response; events arrive during generation.",
+      "d": "Streaming uses server-sent events on the standard request, not a persistent websocket the team must manage."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/memory",
-    "sourceNote": "Memory — 'CLAUDE.md vs auto memory' (context vs enforcement)",
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+    "sourceNote": "Streaming messages (SSE deltas; streaming recommended for large max_tokens to avoid timeouts)",
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-applications-and-integration-052",
+    "id": "ccdv-f-applications-and-integration-056",
     "cert": "ccdv-f",
     "schemaVersion": 1,
     "type": "single",
     "domain": "applications-and-integration",
-    "subdomain": "understanding-requirements",
+    "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A business goal states that a support assistant must answer accurately and stay responsive under load. A developer is separating this into requirement types before design begins. Which reading is correct?",
+    "stem": "A developer builds multi-turn chat and assumes that after the first request the service remembers the conversation, so later requests can send only the newest user message. Earlier context then starts disappearing from responses. What is the correct model of how the Messages API handles conversation state?",
     "options": [
       {
         "id": "a",
-        "text": "Both clauses are functional requirements, because each one describes something a user can directly observe."
+        "text": "The API keeps a server-side session per API key, so omitting earlier turns should not lose context and the real bug must be elsewhere."
       },
       {
         "id": "b",
-        "text": "Both clauses are non-functional, because the answers an assistant produces are never a functional concern."
+        "text": "The API stores the last several turns automatically and only forgets once a session times out, so lengthening that timeout fixes the loss."
       },
       {
         "id": "c",
-        "text": "Answer accuracy is a functional requirement, while responsiveness under load is a non-functional one."
+        "text": "The API reconstructs missing history from the API key's recent activity, so prior turns need not be resent on each request."
       },
       {
         "id": "d",
-        "text": "Neither counts as a requirement until a number is attached, so both stay out of scope for the moment."
+        "text": "Each request is self-contained, so the app must resend the prior conversation every turn since the API does not retain it between calls."
       }
     ],
     "correct": [
-      "c"
+      "d"
     ],
-    "explanation": "Accuracy describes what the system must do (functional), while responsiveness under load is an operational quality of how it performs (non-functional). The other options fail because they collapse the two categories together or deny that an as-yet-unquantified goal is a requirement at all, when the task is precisely to classify then make it measurable.",
+    "explanation": "Each request input must contain all previous conversation history plus the current user message, because the Messages API does not persist state between calls; the client owns the transcript and resends it each turn. The API does not provide automatic server-side conversational memory keyed to an API key or session ID.",
     "distractorNotes": {
-      "a": "Observability does not make both functional; responsiveness under load is an operational quality attribute, which is non-functional.",
-      "b": "Answer accuracy is a core functional requirement describing what the assistant must do, so treating both as non-functional is wrong.",
-      "d": "A goal is still a requirement before it is quantified; the next step is to make it measurable, not to set it aside."
+      "a": "There is no per-key server session; omitting earlier turns really does drop that context.",
+      "b": "The API does not automatically retain recent turns, so no timeout setting brings them back.",
+      "c": "History is not reconstructed from account activity; it must be resent explicitly in messages."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-    "sourceNote": "Define your success criteria: task-fidelity criteria versus operational metrics such as response time and uptime",
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+    "sourceNote": "Input-output flow (input phase contains all previous conversation history plus the current user message)",
     "sourceCheckedAt": "2026-09-17"
   },
   {
-    "id": "ccdv-f-applications-and-integration-053",
+    "id": "ccdv-f-applications-and-integration-057",
     "cert": "ccdv-f",
     "schemaVersion": 1,
     "type": "multi",
     "domain": "applications-and-integration",
-    "subdomain": "understanding-requirements",
-    "difficulty": "medium",
+    "subdomain": "integration-resilience",
+    "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A stakeholder gives only the business aim to pick a model that keeps costs sane while handling the hardest tickets. Which criteria should the team derive to turn this into something decidable? Select TWO.",
+    "stem": "A team hand-rolled HTTP calls and now sees intermittent rate-limit and server errors under load, which they handle by immediately retrying in a tight loop. They are considering the official SDK. Which TWO points correctly describe robust request handling and what the SDK offers? Select TWO.",
     "options": [
       {
         "id": "a",
-        "text": "The capability level that the hardest tickets actually demand from any candidate model."
+        "text": "Transient failures should be retried as fast as possible with no delay, since any backoff only slows the recovery down."
       },
       {
         "id": "b",
-        "text": "The exact per-token price of every model the vendor has ever published, held from memory."
+        "text": "A single failed request means the workload must halt, because retrying any request risks duplicate side effects in every case."
       },
       {
         "id": "c",
-        "text": "A budget for development and production usage that the chosen model has to fit within."
+        "text": "A 429 carries a retry-after hint, so transient errors are best retried after waiting rather than in a tight loop."
       },
       {
         "id": "d",
-        "text": "The colour theme and editor mode each developer happens to prefer during the evaluation."
+        "text": "The official SDKs include automatic retries, moving that logic into the library instead of code the team maintains by hand."
       }
     ],
     "correct": [
-      "a",
-      "c"
+      "c",
+      "d"
     ],
-    "explanation": "The documented starting criteria for choosing a model are the capabilities the task demands and the cost budget for development and production; both turn a vague aim into decidable requirements. Memorising every historical price is trivia rather than a selection criterion, and personal UI preferences are irrelevant to model selection.",
+    "explanation": "Rate-limit responses return a retry-after header indicating how long to wait, so transient errors should be retried after backing off, and the official SDKs perform automatic retries so teams need not hand-roll that logic. A tight no-delay retry loop worsens rate limiting, and transient rate limits should be handled with backoff rather than terminating the workload.",
     "distractorNotes": {
-      "b": "A precise recall of all historical prices is not a decision criterion; the relevant factor is a cost budget the model must fit.",
-      "d": "Theme and editor preferences have nothing to do with matching a model to business needs; they are unrelated to the requirement."
+      "a": "Immediate no-delay retries hammer the API and prolong rate limiting; backoff is the correct response.",
+      "b": "Transient rate-limit and server errors are safely retried; halting the whole workload is not required."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
-    "sourceNote": "Establish key criteria: capabilities, speed, and cost when choosing a model",
-    "sourceCheckedAt": "2026-09-17"
-  },
-  {
-    "id": "ccdv-f-applications-and-integration-054",
-    "cert": "ccdv-f",
-    "schemaVersion": 1,
-    "type": "single",
-    "domain": "applications-and-integration",
-    "subdomain": "systems-life-cycle",
-    "difficulty": "easy",
-    "status": "reviewed",
-    "stem": "A service has run in production for a year on a model that was just marked deprecated with a retirement date. Which operate-and-maintain action best fits managing the system across the model lifecycle?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Wait until requests start failing, then swap models reactively once the outage becomes visible."
-      },
-      {
-        "id": "b",
-        "text": "Test a recommended replacement well before the retirement date and migrate ahead of that date."
-      },
-      {
-        "id": "c",
-        "text": "Assume deprecated status is merely cosmetic and keep the current model indefinitely without change."
-      },
-      {
-        "id": "d",
-        "text": "Pin the deprecated model harder so the platform is unable to move the workload off it later on."
-      }
-    ],
-    "correct": [
-      "b"
-    ],
-    "explanation": "The documented maintenance practice is to test a recommended replacement ahead of the retirement date and migrate before requests to the retired model start failing. Waiting for failures invites an avoidable outage, treating deprecation as cosmetic ignores scheduled retirement, and requests to retired models simply fail.",
-    "distractorNotes": {
-      "a": "Reacting only after failures means an outage that the notice period and pre-retirement testing were meant to prevent.",
-      "c": "Deprecation is not cosmetic; a retirement date is set, after which requests to the model fail, so inaction is unsafe.",
-      "d": "No configuration keeps a retired model alive; once retired, requests fail regardless of how firmly it was pinned."
-    },
-    "sourceUrl": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
-    "sourceNote": "Model deprecations — replacement testing and retirement dates",
+    "sourceUrl": "https://platform.claude.com/docs/en/api/rate-limits",
+    "sourceNote": "429 handling (retry-after header; SDKs' automatic retries)",
     "sourceCheckedAt": "2026-09-17"
   }
 ]

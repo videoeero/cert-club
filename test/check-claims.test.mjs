@@ -349,7 +349,7 @@ test("claim regression: detects eight historically missed figure-bearing items",
       bank: "aws-clf-c02",
       id: "aws-clf-c02-cloud-technology-and-services-020",
     },
-    { bank: "ccdv-f", id: "ccdv-f-applications-and-integration-017" },
+    { bank: "ccdv-f", id: "ccdv-f-eval-testing-and-debugging-010" },
   ];
 
   const questionsByBank = new Map();
