@@ -4,38 +4,45 @@ Standing record of how this bank was built and reviewed, and of the judgement
 calls a future author should not have to rediscover. Chronology lives in git;
 this file holds the reasons.
 
-The bank follows the Claude Certified Developer – Foundations Exam Guide v1.0
-(July 2026, Exam code: CCDV-F). Sources and bank verified on September 17, 2026.
+The bank was originally built against the Claude Certified Developer –
+Foundations Exam Guide v1.0 (July 2026, Exam code: CCDV-F). On 2026-12-09, the
+manifest was updated to **Exam Guide v1.1 (Effective December 7, 2026)**.
 
-## Bank status: `stable`
+## Bank status: `draft`
 
-`manifest.status` is `stable`. All 106 questions are `reviewed` (0 draft). Coverage
-is fully proportional across all eight domains and 25 declared skills, achieving exactly 2×
-the 53-question live exam baseline (35 / 18 / 15 / 12 / 11 / 9 / 3 / 3) with every declared skill floor at ≥ 2 questions.
-All quality, balance, and bias guards pass cleanly.
+`manifest.status` was demoted from `stable` to `draft` on 2026-12-09 following
+the v1.1 blueprint revision. All 106 existing questions remain `reviewed` (0
+`draft`, 0 retirements), but v1.1 expanded the exam from 53 to 70 items (2×
+target = 140) and sharply increased weights on `eval-testing-and-debugging`
+(`2.6% → 10%`, currently 3/14) and `claude-code` (`3.1% → 8%`, currently 3/11),
+leaving both domains below 1× coverage. The bank returns to `stable` once
+expansion closes the 42-question shortfall across the six under-target domains.
 
 ## Blueprint and weights
 
-The guide publishes exact domain weights in Section 4:
+The v1.1 guide (Effective Dec 7, 2026) publishes integer domain weights in
+Section 5 and removes the v1.0 decimal sub-skill weights (manifest `skills`
+arrays removed accordingly; existing `subdomain` tags remain valid free-form
+labels):
 
-| Domain                           | Slug                               |   Weight | Target (2× of 53) | Bank Questions |
-| -------------------------------- | ---------------------------------- | -------: | ----------------: | -------------: |
-| Applications and Integration     | `applications-and-integration`     |    33.1% |                35 |             35 |
-| Model Selection and Optimization | `model-selection-and-optimization` |    16.8% |                18 |             18 |
-| Agents and Workflows             | `agents-and-workflows`             |    14.7% |                15 |             15 |
-| Prompt and Context Engineering   | `prompt-and-context-engineering`   |    11.0% |                12 |             12 |
-| Tools and MCPs                   | `tools-and-mcps`                   |    10.6% |                11 |             11 |
-| Security and Safety              | `security-and-safety`              |     8.1% |                 9 |              9 |
-| Claude Code                      | `claude-code`                      |     3.1% |                 3 |              3 |
-| Eval, Testing, and Debugging     | `eval-testing-and-debugging`       |     2.6% |                 3 |              3 |
-| **Total**                        |                                    | **100%** |           **106** |        **106** |
+| Domain                           | Slug                               |   Weight | Target (2× of 70) | Bank Questions | Delta |
+| -------------------------------- | ---------------------------------- | -------: | ----------------: | -------------: | ----: |
+| Applications and Integration     | `applications-and-integration`     |      20% |                28 |             35 |    +7 |
+| Model Selection and Optimization | `model-selection-and-optimization` |      12% |                17 |             18 |    +1 |
+| Agents and Workflows             | `agents-and-workflows`             |      17% |                24 |             15 |    -9 |
+| Prompt and Context Engineering   | `prompt-and-context-engineering`   |      15% |                21 |             12 |    -9 |
+| Tools and MCP                    | `tools-and-mcps`                   |      10% |                14 |             11 |    -3 |
+| Security and Safety              | `security-and-safety`              |       8% |                11 |              9 |    -2 |
+| Claude Code                      | `claude-code`                      |       8% |                11 |              3 |    -8 |
+| Eval, Testing, and Debugging     | `eval-testing-and-debugging`       |      10% |                14 |              3 |   -11 |
+| **Total**                        |                                    | **100%** |           **140** |        **106** | **-42 / +8** |
 
-Exam specs from blueprint:
+Exam specs from v1.1 blueprint:
 
-- Total items: 53 questions
+- Total items: 70 questions (60 scored, 10 unscored)
 - Duration: 120 minutes
 - Passing standard: 720 scaled score (scale 100–1,000)
-- Format: Single-select and multiple-response (multi-select)
+- Format: Scenario-based multiple-choice (single-select and multi-select)
 
 ## Composition and coverage audit
 
@@ -57,11 +64,23 @@ Audited against the 106-question bank:
 
 ## Official sample question inventory
 
-Section 8 of the exam guide carries **three official sample items** (Domain 2 batch processing, Domain 7 prompt injection, Domain 8 MCP server) with answer keys and rationales. The guide states they illustrate "the style and cognitive level of the exam" without being drawn from live forms.
+Guide v1.1 (Effective Dec 7, 2026) Section 8 carries **three official 4-option
+single-select sample items** (parameters only, per the calibration firewall):
 
-All three share one shape: 2–3 sentences of concrete scenario with an explicit constraint, asking "which approach best fits" or "which mitigation is most effective". Single-select, four options, ~35-word stems, ~15-word options. Keys name mechanisms; distractors are transparently eliminable by high-level judgement. None tests a parameter name, status code, precedence rule, or token accounting.
-
-The bank contains direct analogues of all three samples (`applications-and-integration-008`, `security-and-safety-003` / `-004`, `tools-and-mcps-012`), and the "which documented pattern fits" family (`agents-and-workflows-005`, `-024`, `-025`) matches sample 3 closely.
+- **v1.1 sample parameters**: mean stem length **66 words** (range 61–76), mean
+  option length **24.5 words** (up from v1.0's 34-word stems and 14-word
+  options).
+- **Shape**: concrete artifact (event handling, cache layout, tool schema) plus
+  observed evidence; asks "which change most directly fixes"; every distractor
+  is a plausible partial fix.
+- **Format**: all 3 v1.1 samples are 4-option single-select; the format line
+  still allows multiple-response items, so the bank keeps its multi-select
+  share.
+- **Firewall rework queued**: three carried-over v1.0 items
+  (`applications-and-integration-008`, `security-and-safety-003`/`-004`,
+  `tools-and-mcps-012`) were recorded as v1.0 sample analogues and are queued
+  for rework away from the sample angle in Phase 3 of
+  `plans/claude-guides-v1.1-update.md`.
 
 ## Calibration principles and deliberate headroom
 
@@ -149,3 +168,11 @@ Periodic source maintenance pass across all 106 questions:
 - **Blueprint drift**: 0% drift. Exam guide v1.0 (July 2026, CCDV-F) re-verified on Everpath CDN. All 8 domains and weights match `manifest.json` exactly.
 - **Canonical re-cites (12 items)**: Updated all 12 questions citing `building-effective-agents` and `effective-context-engineering-for-ai-agents` from `/engineering/*` to canonical `https://www.anthropic.com/research/*` following Anthropic's 308 redirect.
 - **Dispositions**: 12 re-cite, 94 bump. 0 retire, 0 rewrite. All URLs verified live (HTTP 200).
+
+### Blueprint revision v1.1 (Dec 7 2026)
+
+Phase 1 of `plans/claude-guides-v1.1-update.md` (2026-12-09):
+
+- **Blueprint drift: Major (v1.0 → v1.1, Effective December 7, 2026)**. Updated `manifest.json` to the canonical `cc.sj-cdn.net` v1.1 PDF, `examQuestionCount: 70` (60 scored, 10 unscored), integer domain weights (`20 / 12 / 17 / 15 / 10 / 8 / 8 / 10`), and renamed *Tools and MCPs* → *Tools and MCP* (preserving slug `tools-and-mcps`). Removed `skills` arrays from `manifest.json` because v1.1 publishes no sub-skill weights (D2a); `subdomain` stays as a free-form label holding the v1.1 skill slug.
+- **Bank status**: Demoted `manifest.status` from `stable` to `draft` (and updated root `README.md`) during the transition (D3). Re-homing, retirements, rewrites, expansion, and hardening follow in Phases 2–6.
+

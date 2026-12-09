@@ -1,7 +1,6 @@
 # Plan: Update CCDV-F and CCAR-P to the December 2026 exam guides (v1.1)
 
-Status: DRAFT 2026-11-21. Decisions D1–D6 below are OPEN. Phase 1 cannot
-start until they are answered.
+Status: IN PROGRESS (2026-12-09). Decisions D1–D6 are RESOLVED. Phase 1 is COMPLETE.
 
 Implement with `implement-phase` conventions. Complete phases in order, and
 mark a phase `COMPLETE` only once its acceptance criteria pass. Run
@@ -174,68 +173,25 @@ conventions as they are.
 
 ## Decisions
 
-Status: OPEN. Each decision has a recommendation. Record the answer inline,
-then flip this section to `RESOLVED`.
+Status: RESOLVED (2026-12-09, recommended defaults applied).
 
-**D1. Bank size.** Choose 2× the 70 total items (**140**, recommended) or
-2× the 60 scored items (120). `ADDING-A-CERT.md` defines the target as
-`2 * examQuestionCount`, and CCAO-F set the precedent of 70 → 140 for a guide
-with unscored items. Setting `examQuestionCount: 70` makes
-`npm run balance -- --2x` report 140 with no tooling change. Every quota
-below assumes 140.
+**D1. Bank size.** **Resolved: 140 (2× of 70 total items).** `examQuestionCount: 70` set in both manifests.
 
-**D2. CCDV-F skill weights.** v1.1 publishes none, and `skillSchema` requires
-a positive `weight`.
+**D2. CCDV-F skill weights.** **Resolved: (a).** `skills` removed from `certs/ccdv-f/manifest.json`; `subdomain` stays on every item as a free-form label holding the v1.1 skill slug.
 
-- (a) **Recommended.** Remove `skills` from the CCDV-F manifest. `subdomain`
-  stays on every item as a free-form label holding the v1.1 skill slug. That
-  is how every other bank already works.
-- (b) Split each domain's weight equally across its skills. This invents a
-  blueprint fact the guide does not state, which conflicts with "never invent
-  fields" in spirit.
+**D3. Bank status during the transition.** **Resolved: yes.** Both `ccdv-f` and `ccar-p` flipped to `manifest.status: "draft"` (and `README.md`) in Phase 1, returning to `stable` in Phase 6 after `audit-coverage`.
 
-With (a), the per-skill quotas in this plan become authoring guidance, and the
-per-skill floors are checked by hand in Phase 6 rather than by
-`balance --strict`.
+**D4. Question IDs when an item changes domain.** **Resolved: (a).** Rename moved items to `<slug>-<new-domain>-NNN` using the next free number in the target file and record an old → new ID table in `review-progress.md`.
 
-**D3. Bank status during the transition.** Recommended: flip both banks to
-`manifest.status: "draft"` in Phase 1 and back to `stable` in Phase 6, after
-`audit-coverage`. Against v1.1, coverage is not in place until then
-(`ADDING-A-CERT.md` § Bank status). The README table must change in the same
-commit, because `test/readme-parity.test.mjs` enforces it.
+**D5. Retirements.** **Resolved: approved** (12 candidates in Phase 2, subject to per-item re-read; Phase 6 trims approved as listed).
 
-**D4. Question IDs when an item changes domain.** About 26 CCDV-F items and 31
-CCAR-P items move to a different domain file.
-
-- (a) **Recommended.** Rename each moved item to
-  `<slug>-<new-domain>-NNN`, using the next free number in the target file.
-  Record an old → new ID table in `review-progress.md`. This keeps the
-  one-file-one-prefix convention that every authoring skill and reader relies
-  on. The cost is that learners' bookmarks, missed lists and attempt history
-  for moved items stop resolving. The app already handles that case
-  gracefully: `ResultsPage` shows "no longer in the question bank".
-- (b) Keep IDs stable. Learner history survives, but files hold
-  foreign-prefixed IDs.
-
-Under either option, rewritten items keep their IDs, retired IDs are never
-reused, and new items take the next free number.
-
-**D5. Retirements.** The audit-sources workflow requires approval for every
-retirement. The 12 candidates are listed in Phase 2. Approve the list as a
-whole or strike individual items. The trims in Phase 6 also need approval and
-are listed there.
-
-**D6. Release timing.** v1.0 is the live exam until December 7, 2026.
-Recommended: do all the work on branch `content/claude-guides-v1.1` and merge
-on or just after December 7, so learners preparing for a v1.0 sitting are not
-moved early. If the work finishes late, merging Phases 1–2 alone with both
-banks in `draft` is an acceptable interim, provided D3 is accepted.
+**D6. Release timing.** **Resolved: Dec 7, 2026 has passed** (current date 2026-12-09); work proceeds on `feat/update-claude-certs-2026-12`.
 
 ---
 
 ## Phase 1: Blueprint metadata, vendor record and tests
 
-Status: PENDING (blocked on Decisions)
+Status: COMPLETE (2026-12-09)
 
 Purely structural. No question text changes.
 

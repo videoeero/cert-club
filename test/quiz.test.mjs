@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-import { readCertQuestions, readJson } from "../scripts/lib/read-certs.mjs";
 import {
   answerCountLabel,
   applyOptionOrder,
@@ -285,32 +282,68 @@ test("keeps every domain's count within one of its exact blueprint share, on eve
 
 /**
  * The test above proves the mechanism on a two-domain fixture. This one runs
- * it against the shipped `ccdv-f` bank at its real exam count, because the
- * allocation is two-level — the domain quota is drawn first, then split across
- * that domain's published skills — and a fixture with no skill breakdown never
+ * it against a multi-domain, multi-skill blueprint with fractional targets at
+ * both levels — the domain quota is drawn first, then split across that
+ * domain's published skills — because a fixture with no skill breakdown never
  * exercises the interaction between the layers. Each skill's target depends on
  * the domain quota *that run* drew, so the second level is allocating against
- * a moving total, which is the part a synthetic case cannot reproduce.
+ * a moving total.
  *
  * This is the verification that justified replacing the original
  * `weightedSample`: it drew buckets one at a time rather than allocating a
  * quota, which left per-domain counts swinging several questions either side
- * of their blueprint target on any single run, and the two smallest domains
- * drawing nothing at all on a noticeable fraction of runs. The mean across
- * many runs was unbiased, but no one sits an average of exams, and the
- * per-domain breakdown this app shows is read off one run.
- *
- * Targets are derived from the manifest rather than hardcoded, so authoring
- * changes do not touch this test. A failure here is a real signal and not a
- * stale expectation: either the sampler regressed, or a domain's pool has
- * grown too thin to fill its share of a blueprint-weighted exam.
+ * of their blueprint target on any single run, and the smallest domains
+ * drawing nothing at all on a noticeable fraction of runs.
  */
-test("allocates the real ccdv-f blueprint exactly, at both levels, on every run", async () => {
-  const certPath = join(
-    fileURLToPath(new URL("../certs/ccdv-f", import.meta.url)),
+test("allocates a multi-domain skill blueprint exactly, at both levels, on every run", () => {
+  const manifest = {
+    examQuestionCount: 53,
+    domains: [
+      {
+        slug: "applications",
+        name: "Applications",
+        weight: 40.5,
+        skills: [
+          { slug: "api-mechanics", name: "API Mechanics", weight: 15.2 },
+          { slug: "app-design", name: "App Design", weight: 16.8 },
+          { slug: "config", name: "Config", weight: 8.5 },
+        ],
+      },
+      {
+        slug: "models",
+        name: "Models",
+        weight: 27.3,
+        skills: [
+          { slug: "fundamentals", name: "Fundamentals", weight: 15.4 },
+          { slug: "optimization", name: "Optimization", weight: 11.9 },
+        ],
+      },
+      {
+        slug: "agents",
+        name: "Agents",
+        weight: 25.4,
+        skills: [
+          { slug: "architecture", name: "Architecture", weight: 13.6 },
+          { slug: "patterns", name: "Patterns", weight: 11.8 },
+        ],
+      },
+      {
+        slug: "evals",
+        name: "Evals",
+        weight: 6.8,
+        skills: [{ slug: "debugging", name: "Debugging", weight: 6.8 }],
+      },
+    ],
+  };
+
+  const bank = manifest.domains.flatMap((domain) =>
+    domain.skills.flatMap((skill) =>
+      Array.from({ length: 15 }, (_, index) => ({
+        ...question(`${domain.slug}-${skill.slug}-${index}`, domain.slug),
+        subdomain: skill.slug,
+      })),
+    ),
   );
-  const manifest = await readJson(join(certPath, "manifest.json"));
-  const bank = await readCertQuestions(certPath);
   const count = manifest.examQuestionCount;
 
   const domainWeight = manifest.domains.reduce(

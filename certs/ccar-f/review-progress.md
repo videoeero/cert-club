@@ -6,7 +6,8 @@ this file holds the reasons.
 
 Recon completed and scaffolded on 2026-09-10 based on the Claude Certified Architect –
 Foundations Exam Guide v1.0 (Effective July 2026, Exam code: CCAR-F). Sources and bank
-verified on October 5, 2026.
+verified on October 5, 2026; blueprint re-verified against Exam Guide v1.1 (Effective
+November 2026) on December 9, 2026.
 
 ## Bank status: `stable`
 
@@ -73,7 +74,7 @@ Evaluated against the repository's two non-negotiable tests (Gate and Authority)
 
 | Candidate Source                                                                | Gate | Authority | Disposition       | Notes                                                                                                              |
 | ------------------------------------------------------------------------------- | ---- | --------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Official Exam Guide PDF (`everpath-course-content.s3-accelerate.amazonaws.com`) | Pass | Pass      | **Citable**       | Canonical vendor blueprint hosted on official Skilljar CDN.                                                        |
+| Official Exam Guide PDF (`cc.sj-cdn.net`)                                       | Pass | Pass      | **Citable**       | Canonical vendor blueprint hosted on official Skilljar CDN (v1.1, Nov 2026).                                       |
 | Claude Code documentation (`code.claude.com/docs/en/...`)                       | Pass | Pass      | **Citable**       | Authoritative vendor reference for Claude Code, CLI, subagents, and Agent SDK. Accessible as `.md`.                |
 | Claude Platform documentation (`platform.claude.com/docs/en/...`)               | Pass | Pass      | **Citable**       | Authoritative vendor reference for Messages API, tool use, context windows, batch processing. Accessible as `.md`. |
 | Model Context Protocol Specification (`modelcontextprotocol.io`)                | Pass | Pass      | **Citable**       | Official MCP open standard specification published by Anthropic.                                                   |
@@ -158,3 +159,12 @@ Comprehensive `audit-sources` pass across all 120 questions following the renova
 - **Source liveness: 0 failed URLs**. All 24 distinct cited pages (guide + 23 docs pages) returned HTTP 200.
 - **Dispositions (120)**: 29 re-cite (to guide task statements), 7 rewrite (factual precision in `tool-...-001`, `-011`, `-015`, `claude-...-012`, `-017`, `prompt-...-005`, `-009`), 0 retire, 84 bump-only.
 - **True defect rate**: 0 / 120 = **0.0%**. All 120 questions re-dated to `2026-10-05` and confirmed `status: "reviewed"`. All bias guards pass cleanly.
+
+### Blueprint drift audit (2026-12-09)
+
+Targeted `audit-sources` blueprint check against the live Partner Academy certification page:
+
+- **Blueprint drift: None (0%)**. Exam Guide updated from v1.0 (July 2026, `everpath-course-content`) to **v1.1 (Effective November 2026, `cc.sj-cdn.net`)**. Section 18 Document Control records *"Registration, identification, and support updates"* only. Item count (60), duration (120 min), domain weights (`27 / 18 / 20 / 20 / 15`), and all 30 task statements are unchanged.
+- **Manifest & citation updates**: Updated `manifest.examUrl` to the canonical `cc.sj-cdn.net` v1.1 PDF and re-cited all 63 guide-citing questions from the superseded `everpath-course-content` v1.0 PDF to v1.1 (`sourceCheckedAt: "2026-12-09"`).
+- **Dispositions (120)**: 63 re-cite (guide v1.0 → v1.1), 0 rewrite, 0 retire, 57 not re-read in this blueprint-focused pass (retaining `2026-10-05` `sourceCheckedAt`).
+

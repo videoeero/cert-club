@@ -5,15 +5,18 @@ calls a future author should not have to rediscover. Chronology lives in git;
 this file holds the reasons.
 
 Scaffolded on 2026-09-12 from the Claude Certified Architect – Professional
-Exam Guide v1.0 (Effective July 2026, Exam code: CCAR-P).
+Exam Guide v1.0 (Effective July 2026, Exam code: CCAR-P). Blueprint updated on
+2026-12-09 to Exam Guide v1.1 (Effective December 7, 2026).
 
-## Bank status: `stable`
+## Bank status: `draft`
 
-`manifest.status` is `stable`. Promoted on 2026-09-13 after coverage audit and
-human confirmation. Holds 126 `reviewed` questions (0 `draft`), matching 2×
-the 63-question exam baseline across all seven domains with zero delta
-(21 / 16 / 24 / 20 / 18 / 18 / 9). Coverage status `stable` is not a measured
-claim of live-exam difficulty equivalence.
+`manifest.status` was demoted from `stable` to `draft` on 2026-12-09 during
+the v1.1 blueprint transition (see `plans/claude-guides-v1.1-update.md`, D3).
+Holds 126 `reviewed` questions (0 `draft`). Under the v1.1 blueprint (70 items:
+60 scored, 10 unscored; 2× target = 140), the bank requires re-homing,
+rewrites, and new-objective coverage across all 7 domains before returning to
+`stable` via `audit-coverage`. Coverage status `stable` is not a measured claim
+of live-exam difficulty equivalence.
 
 ## Recon verdict: `GO-WITH-CONSTRAINTS`
 
@@ -30,19 +33,20 @@ citable vendor docs across all domains, standard single/multi-select formats.
 
 ## Blueprint and weights
 
-Guide Section 6 weights; exam specs: 63 items, 120 minutes, scaled pass 720 on
-100–1,000, scenario single-select and select-TWO.
+Guide v1.1 (Effective Dec 7, 2026) Section 5 weights; exam specs: 70 items (60
+scored, 10 unscored), 120 minutes, scaled pass 720 on 100–1,000, scenario
+single-select and multi-select.
 
-| Domain                                           | Slug                                                 |   Weight | 1× (63) | 2× (126) |
-| ------------------------------------------------ | ---------------------------------------------------- | -------: | ------: | -------: |
-| Solution Design & Architecture                   | `solution-design-and-architecture`                   |      17% |      11 |       21 |
-| Claude Models, Prompting & Context Engineering   | `claude-models-prompting-and-context-engineering`    |      13% |       8 |       16 |
-| Integration                                      | `integration`                                        |      19% |      12 |       24 |
-| Evaluation, Testing & Optimization               | `evaluation-testing-and-optimization`                |      16% |      10 |       20 |
-| Governance, Safety & Risk Management             | `governance-safety-and-risk-management`              |      14% |       9 |       18 |
-| Stakeholder Communication & Lifecycle Management | `stakeholder-communication-and-lifecycle-management` |      14% |       9 |       18 |
-| Developer Productivity & Operational Enablement  | `developer-productivity-and-operational-enablement`  |       7% |       4 |        9 |
-| **Total**                                        |                                                      | **100%** |  **63** |  **126** |
+| Domain                                           | Slug                                                 |   Weight | 2× (140) | Bank | Delta |
+| ------------------------------------------------ | ---------------------------------------------------- | -------: | -------: | ---: | ----: |
+| Solution Design & Architecture                   | `solution-design-and-architecture`                   |      18% |       25 |   21 |    -4 |
+| Claude Models, Prompting & Context Engineering   | `claude-models-prompting-and-context-engineering`    |      13% |       18 |   16 |    -2 |
+| Integration                                      | `integration`                                        |      21% |       29 |   24 |    -5 |
+| Evaluation, Testing & Optimization               | `evaluation-testing-and-optimization`                |      17% |       24 |   20 |    -4 |
+| Governance, Safety & Risk Management             | `governance-safety-and-risk-management`              |      16% |       23 |   18 |    -5 |
+| Stakeholder Communication & Lifecycle Management | `stakeholder-communication-and-lifecycle-management` |       7% |       10 |   18 |    +8 |
+| Developer Productivity & Operational Enablement  | `developer-productivity-and-operational-enablement`  |       8% |       11 |    9 |    -2 |
+| **Total**                                        |                                                      | **100%** |  **140** | **126** | **-22 / +8** |
 
 ## Composition and coverage audit
 
@@ -95,7 +99,7 @@ Measured after the 2026-11-30 readability pass (126 questions):
 
 | Candidate Source                                                                | Gate | Authority | Disposition       | Notes                                                                                                    |
 | ------------------------------------------------------------------------------- | ---- | --------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
-| Official Exam Guide PDF (`everpath-course-content.s3-accelerate.amazonaws.com`) | Pass | Pass      | **Citable**       | Canonical blueprint on Anthropic's Everpath S3 CDN path.                                                 |
+| Official Exam Guide PDF (`cc.sj-cdn.net`)                                       | Pass | Pass      | **Citable**       | Canonical v1.1 Dec 7 blueprint on Anthropic's Skilljar CDN (`everpath` v1.0 copy is superseded).         |
 | Claude Platform docs (`platform.claude.com/docs/en/...`)                        | Pass | Pass      | **Citable**       | Messages API, tool use, caching, batches, retention (`.md`).                                             |
 | Claude Code docs (`code.claude.com/docs/en/...`)                                | Pass | Pass      | **Citable**       | CLI, memory hierarchy, hooks, subagents, tools (`.md`).                                                  |
 | Anthropic Research & Posts (`anthropic.com/research/...`)                       | Pass | Pass      | **Citable**       | Authoritative engineering publications on agents and architecture.                                       |
@@ -107,14 +111,16 @@ Measured after the 2026-11-30 readability pass (126 questions):
 
 ## Official sample question inventory
 
-Guide Section 8 provides 3 illustrative samples:
+Guide v1.1 (Effective Dec 7, 2026) Section 8 provides 3 illustrative 4-option
+single-select samples (parameters only, per the calibration firewall):
 
-1. **Sample 1 · D3 (Integration)**: Support agent has excessive tools (refund,
-   delete account); least-privilege fix removes them from config. Key: B.
-2. **Sample 2 · D2 (Models & Context)**: Static 8,000-token system prompt +
-   policy sent every request; place static before dynamic and cache. Key: C.
-3. **Sample 3 · D4 (Eval & Optimization)**: RAG returns confident wrong answers
-   after refresh; retrieval/indexing returns irrelevant/stale chunks. Key: B.
+- **v1.1 sample parameters**: mean stem length **84 words**, mean option length
+  **24 words** (up from v1.0's 33-word stems and 10-word options).
+- **Shape**: multi-constraint scenario with steps or traces given; options name
+  the binding constraint and the trade-off accepted.
+- **Format**: all 3 v1.1 samples are 4-option single-select; the format line
+  still allows multiple-response items, so the bank retains its multi-select
+  share.
 
 ## Calibration
 
@@ -193,3 +199,12 @@ Guide Section 8 provides 3 illustrative samples:
   set in context (stem median 58→46 words, max 88→55; option median 22→16, max
   30→22) and rebalanced key-longest share to 23.6%. Ids, keys, sources,
   difficulty, and `reviewed` status unchanged.
+- **2026-12-09 — Blueprint revision v1.1 (Dec 7 2026)**: Phase 1 of
+  `plans/claude-guides-v1.1-update.md`. Updated `manifest.json` to canonical
+  `cc.sj-cdn.net` v1.1 Dec 7 PDF, `examQuestionCount: 70` (60 scored, 10
+  unscored), domain names (`&` → `and`), and revised weights
+  (`18 / 13 / 21 / 17 / 16 / 7 / 8`). Demoted `manifest.status` and `README.md`
+  to `draft` during the transition (D3). Individual question doc pages were not
+  re-read in Phase 1; re-homing, rewrites, expansion, and hardening follow in
+  Phases 2–6.
+

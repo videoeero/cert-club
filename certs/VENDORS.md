@@ -25,21 +25,29 @@ fabrication problem in a new place.
 
 ## Anthropic
 
-_Checked 2026-11-21 · banks: `ccdv-f`, `ccar-p`, `ccao-f` (`ccar-f` checked 2026-10-05; `ccdv-p` checked 2026-11-19)_
+_Checked 2026-12-09 · banks: `ccdv-f`, `ccdv-p`, `ccar-f`, `ccar-p`, `ccao-f`_
 
-- **Exam guides** are PDFs on Anthropic's Everpath / Skilljar CDN, all under one
+- **Exam guides** are PDFs on Anthropic's Skilljar CDN (`cc.sj-cdn.net`), all under one
   instructor path (`instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/<id>/<Guide_Name>.pdf`):
-  `https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F<id>%2F<Guide+Name>.pdf`
-  or Skilljar CDN:
   `https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/<id>/<Guide_Name>.pdf`
-  The Partner Academy certification page for a cert links its guide directly.
+  The Partner Academy certification page (`https://anthropic-partners.skilljar.com/page/partner-certifications`)
+  links all five current guides directly.
 - **Current guides carry a version block** on page 1:
-  `Version 1.0 · Effective July 2026 · Exam code: CCAR-F`. Read it.
-- **Superseded revisions stay live indefinitely, on other instructor paths.**
-  A `Version 0.1 · Last Updated: Feb 10 2025` copy of the CCAR-F guide still
-  returns 200 from Anthropic's own CDN. It passes every gate and authority
-  test and is the wrong document. Prefer the higher version, and prefer the
-  instructor path the other guides use.
+  `Version 1.1 · Effective December 7, 2026 · Exam code: CCDV-F`. Read both the
+  version **and** the effective date: for `ccdv-f` and `ccar-p`, Anthropic
+  published *two* different guides both labelled `Version 1.1` — a November 2026
+  copy (registration/support updates only, same objectives as v1.0) and a
+  December 7, 2026 `_Updated_Dec_7` copy (revised objectives, 70 items, new
+  weights, adding Claude Managed Agents and Microsoft Foundry to platform scope).
+  Never rely on the version number alone.
+- **Superseded revisions stay live indefinitely, on both `everpath-course-content.s3-accelerate.amazonaws.com` and older instructor paths.**
+  All five current guides (as of 2026-12-09) live on `cc.sj-cdn.net`; the
+  earlier `everpath-course-content.s3-accelerate.amazonaws.com` URLs continue to
+  return HTTP 200 with superseded v1.0 PDFs (July 2026), and an older
+  `Version 0.1 · Last Updated: Feb 10 2025` copy of the CCAR-F guide still
+  returns 200. They pass every gate and authority test and are the wrong
+  documents. Always verify the live link from the Partner Academy certification
+  page and prefer the higher version on `cc.sj-cdn.net`.
 - **The model lineup turns over faster than anything else on these hosts, and
   retired models stay documented.** Confirmed 2026-09-13: the current lineup is
   Claude Fable 5.1, Claude Opus 5, Claude Sonnet 5 and Claude Haiku 4.5. Pages
@@ -146,6 +154,9 @@ _Checked 2026-11-21 · banks: `ccdv-f`, `ccar-p`, `ccao-f` (`ccar-f` checked 202
   revision released on or after 2027-07-28); HTTP+SSE has been Deprecated
   since `2025-03-26`. Nothing has been removed yet.
 - **Do not cite:**
+  - `everpath-course-content.s3-accelerate.amazonaws.com` — holds superseded v1.0
+    (July 2026) exam guide PDFs that still return HTTP 200; cite the current
+    `cc.sj-cdn.net` links from `anthropic-partners.skilljar.com/page/partner-certifications`.
   - `docs.anthropic.com` — legacy. It still answers, which is the trap:
     platform pages land on restructured `platform.claude.com` paths, and
     Claude Code pages land on `code.claude.com/docs`, a section root that no
