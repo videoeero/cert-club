@@ -64,8 +64,9 @@ Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
 - **Formats & difficulty**: 124 single-select (56 `medium`, 68 `hard`), 16
   select-TWO (2 `medium`, 14 `hard`), 0 `easy`. 140/140 `reviewed`.
 - **Sourcing**: 62 distinct authoritative pages across `platform.claude.com`,
-  `code.claude.com`, `anthropic.com/research`, `modelcontextprotocol.io`, and
-  `cc.sj-cdn.net` (all HTTP 200).
+  `code.claude.com`, `anthropic.com/research`, and `modelcontextprotocol.io`
+  (all HTTP 200; `manifest.examUrl` points to the canonical `cc.sj-cdn.net`
+  v1.1 Dec 7 PDF).
 - **Bias guards (all PASS)**:
   - Single-select positions: 33 A / 33 B / 32 C / 26 D (n=124, max 26.6%).
   - Option length delta: mean -3.15 chars, median -3.17 chars (n=140).
@@ -150,12 +151,12 @@ single-select samples (parameters only, per the calibration firewall):
   from longest); run readability passes with no calibration set in context.
 - **Scenario shape & headroom**: Stems set a goal and explicit constraints ("X
   while maintaining Y"); distractors are authentic approaches violating a
-  constraint. 67 hard items (53.2%) give headroom without unsourced trivia.
+  constraint. 82 hard items (58.6%) give headroom without unsourced trivia.
 
 ## Architectural and sourcing adjudications
 
 - **Deadlines vs guarantees**: `sda-008` picks capacity-tested standard path for
-  an 8h deadline (Batch API gives no 8h SLA). `sda-019`/`-020` and `stake-004`
+  an 8h deadline (Batch API gives no 8h SLA). `sda-020` and `stake-004`
   separate TTFT from full completion; `stake-010` separates 24h batch
   expiration from result commitments. Batch limit: 100,000 requests or 256 MB.
 - **Completion vs quality**: `eval-001` separates answer quality from missing
@@ -164,32 +165,30 @@ single-select samples (parameters only, per the calibration firewall):
 - **Caching & context**: `integration-024` puts static breakpoint after system
   policy (tools precede system, so tool marker skips system). `integration-021`
   checks cache readiness before sibling reuse; `-022` grounds full-context vs
-  RAG in scenario metrics; `eval-019` tests TTL selection, not universal read
-  ratios.
-- **Structured outputs & thinking**: `prompting-008` pairs thinking with schema
-  enforcement (thinking alone does not guarantee schema); `prompting-010` and
-  `eval-011` treat token counts as estimates with headroom; `prompting-015`
-  tests native source pointers (not crypto integrity); `-016` pairs on-demand
-  Skills with ambient `CLAUDE.md`; enum/const capitalization exceptions apply to
-  `prompting-007`, `-008`, `-013`.
-- **Tool & execution boundaries**: `integration-006` controls concurrency, not
-  ordering; `-015` client tools do not run inside remote containers; Messages
-  `is_error` and MCP `isError` are distinct; `-002` tests SDK tool removal.
-- **Governance & compliance**: `gov-001` separates ZDR from HIPAA readiness;
-  `-003` is Enterprise inline hooks (not Platform API); `-005` requires operator
-  callback under trusted ask rules; `-007` CMEK is prospective with 1h revocation
-  cache TTL; `-010` telemetry vs content export; `-011` detach chats before
-  retiring projects; `-018` directory/audit vs content scopes.
-- **Spend & rate limits**: `gov-013` Enterprise member vs Platform workspace
-  caps; `stake-012` spend-cap 429 (no `retry-after`) vs transient 429;
-  `stake-017` monthly vs throughput limits under org ceiling.
+  RAG in scenario metrics; `models-011` tests cache TTL selection (`eval-019`
+  trimmed as duplicate in Phase 6).
+- **Structured outputs & thinking**: `models-008` pairs thinking with schema
+  enforcement (thinking alone does not guarantee schema); `models-010` and
+  `models-018` (moved from `eval-011`) treat token counts as estimates with
+  headroom; `models-016` pairs on-demand Skills with ambient `CLAUDE.md`;
+  enum/const capitalization exceptions apply to `models-007` and `-008`
+  (`models-013` trimmed in Phase 6).
+- **Tool & execution boundaries**: `integration-015` client tools do not run
+  inside remote containers; Messages `is_error` and MCP `isError` are distinct;
+  `integration-002` tests SDK tool removal.
+- **Governance & compliance**: `gov-001` separates ZDR from broader compliance
+  readiness; `-003` is Enterprise inline hooks (not Platform API); `-005`
+  requires operator callback under trusted ask rules; `-007` CMEK is
+  prospective; `-010` telemetry vs content export; `integration-028` (moved
+  from `gov-018`) separates directory/audit from content scopes.
+- **Spend & rate limits**: `integration-031` (moved from `stake-012`) separates
+  spend-cap 429 (no `retry-after`) from transient 429; `integration-032` (moved
+  from `stake-017`) separates monthly vs throughput limits under org ceiling.
 - **Developer tooling**: `developer-001` dynamic approval check; `-002` bare
-  mode; `-003` managed settings precedence; `-004`/`-006` conversation context vs
-  filesystem isolation; `-007` reversible safe mode; `-009` stdout JSON-RPC
-  framing corruption.
+  mode; `-003` managed settings precedence; `-004`/`-006` conversation context
+  vs filesystem isolation.
 - **MCP wire methods**: stdio + Streamable HTTP (`integration-010`), origin /
-  DNS-rebinding (`-004`), `subscriptions/listen` +
-  `notifications.resourceSubscriptions` (`-019`), advisory Roots (`-011`).
+  DNS-rebinding (`-004`), advisory Roots (`-011`).
 
 ## Maintenance audits
 

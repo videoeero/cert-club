@@ -633,18 +633,13 @@ test("reproduces ccdv-f's hand-computed adversarial baselines", async () => {
 
   const metrics = buildBankMetrics(manifestData, questions);
 
-  // review-progress.md § "Other pattern tells": the absolutes strategy "scores
-  // an expected 25% against a 25% baseline, and uniquely identifies the key in
-  // 0 of 67 single-select items".
+  // review-progress.md § "Composition and coverage audit": the absolutes
+  // strategy scores an expected 24.4% against a 25% baseline, and uniquely
+  // identifies the key in 0 of 103 single-select items.
   //
-  // The numbers moved when the seven decisive items were rewritten (30% and
-  // 7 before), and again when the 149→106 pruning pass shrank the single-select
-  // pool from 97 to 67 (shifting absolutes from 26% to ~25% and the longest-option
-  // tell from 19% to ~22%). They are pinned here so the pair cannot drift apart
-  // silently: the review file is a hand-written record, and a figure nothing
-  // re-derives is a figure that quietly stops being true. Editing one without
-  // the other is what this assertion exists to catch — so if it fails, check
-  // which of the two is actually wrong before touching either.
+  // Pinned here so the test and the hand-written review record cannot drift
+  // apart silently. If this assertion fails, check which of the two is
+  // actually wrong before touching either.
   const absolutes = metrics.baselines.eliminateAbsoluteQualifiers;
   assert.equal(absolutes.sampleSize, 103);
   assert.ok(Math.abs(absolutes.expectedScore - 0.244) < 0.005);

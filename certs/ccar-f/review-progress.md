@@ -57,7 +57,7 @@ Audited against the 120-question bank (post-renovation and 2026-10-05 drift pass
 - **Distribution**: Proportional across all 5 domains (32 / 22 / 24 / 24 / 18, 0 delta against 2× target).
 - **Item formats**: 110 single-select, 10 multi-select (all select-2; 2 per domain).
 - **Difficulty breakdown**: 63 medium (56 single, 7 multi), 57 hard (54 single, 3 multi).
-- **Sourcing**: 24 distinct authoritative pages across 3 documentation hosts (`platform.claude.com`, `code.claude.com`, `modelcontextprotocol.io`) and the official exam guide PDF. 34 items bank-wide cite the guide.
+- **Sourcing**: 24 distinct authoritative pages across 3 documentation hosts (`platform.claude.com`, `code.claude.com`, `modelcontextprotocol.io`) and the official exam guide PDF. 63 items bank-wide cite the guide.
 - **Single-select position distribution**: 24 A / 29 B / 28 C / 29 D (max 26.4%, ceiling 50%).
 - **Option length delta**: Mean correct-option length minus distractor length is +3.36 characters (median +1.33 chars), within the ±10 character ceiling.
 - **Longest option as key share**: 41 of 110 single-select items (37.3%), comfortably below the 45% ceiling.

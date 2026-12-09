@@ -1,6 +1,6 @@
 # Plan: Update CCDV-F and CCAR-P to the December 2026 exam guides (v1.1)
 
-Status: IN PROGRESS (2026-12-09). Decisions D1–D6 are RESOLVED. Phase 1 is COMPLETE.
+Status: COMPLETE (2026-12-09). Decisions D1–D6 are RESOLVED. Phases 1–6 are COMPLETE.
 
 Implement with `implement-phase` conventions. Complete phases in order, and
 mark a phase `COMPLETE` only once its acceptance criteria pass. Run

@@ -56,8 +56,9 @@ Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
 - **Difficulty breakdown**: 0 `easy`, 98 `medium` (80 single / 18 multi), 42
   `hard` (23 single / 19 multi). 140/140 `reviewed`.
 - **Sourcing**: 61 distinct authoritative pages across `platform.claude.com`,
-  `code.claude.com`, `anthropic.com/research`, `modelcontextprotocol.io`, and
-  `cc.sj-cdn.net` (all HTTP 200).
+  `code.claude.com`, `anthropic.com/research`, and `modelcontextprotocol.io`
+  (all HTTP 200; `manifest.examUrl` points to the canonical `cc.sj-cdn.net`
+  v1.1 Dec 7 PDF).
 - **Bias guards (all PASS)**:
   - Single-select positions: 24 A / 28 B / 27 C / 24 D (n=103, max 27.2%).
   - Option length delta: mean -3.26 chars, median -2.33 chars (n=140).
