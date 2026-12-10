@@ -204,13 +204,13 @@ would destroy the one property that makes this project worth building.
 
 ## Microsoft
 
-_Checked 2026-09-03 · bank: `az-900`_
+_Checked 2026-12-10 · banks: `az-900`, `sc-900`_
 
 - **Exam guides** are study guides on Microsoft Learn, keyed by exam code:
   `https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/<exam-code>`
 - **Citable documentation:** `https://learn.microsoft.com/*`.
-- No excluded properties recorded yet. One bank, one host — this profile has
-  not been stress-tested, so treat its silence as untested rather than clean.
+- **Documentation moves:** Legacy `/defender/threat-intelligence/what-is-microsoft-defender-threat-intelligence-defender-ti` redirects to `/defender-xdr/defender-threat-intelligence`; cite the canonical `/defender-xdr/` path.
+- **Do not cite:** Microsoft Practice Assessments (`/practice/assessment`, `aka.ms/*-PA`) — gated behind sign-in. Microsoft Learn training paths (`/training/paths/*`) are curriculum outlines only; cite canonical product docs for factual claims.
 
 ## AWS
 
