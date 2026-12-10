@@ -115,14 +115,23 @@ breaking them fails CI rather than review.
     `text` only, never `hintText`. A gloss set where only the key's hint lacks
     an absolute qualifier, or where the key's hint is conspicuously the longest,
     reintroduces the pattern the guards exist to remove.
+- **Keep each option to one claim.** A trailing `"since…"`, `"because…"`, or
+  `"so that…"` justification tail belongs in `distractorNotes` for distractors
+  and in `explanation` for keyed options, not in option `text` — reserve
+  `hintText` strictly for bare-name items carrying an all-options gloss set.
+  The exception is a clause that _is_ the claim: a distractor whose wrong
+  reason is what makes it wrong (`"…because a refusal signals harmless
+  content"`), or a `"so that…"` purpose clause integral to an action rather
+  than a mechanism gloss that telegraphs the key.
 - **Do not let the correct answer be the longest option.** Keys tend to grow
   because they carry the source doc's full hedged claim while distractors get
-  written as crisp wrong assertions. Fix this by padding distractors with
-  equivalent qualifying clauses, never by trimming a key into inaccuracy —
-  fidelity to the cited doc outranks cosmetic balance. *Enforced bank-wide:
-  mean key length may not exceed mean distractor length by more than 10
-  characters in either direction, and the key may be the single longest option
-  in at most 45% of single-select items.*
+  written as crisp wrong assertions. Fix this by padding distractors with a
+  substantive wrong detail (never extra wording) or by trimming bloat from a
+  key provided it stays faithful to the cited doc — never by trimming a key
+  into inaccuracy; fidelity to the cited doc outranks cosmetic balance.
+  *Enforced bank-wide: mean key length may not exceed mean distractor length by
+  more than 10 characters in either direction, and the key may be the single
+  longest option in at most 45% of single-select items.*
 - **Do not let the key be the only option without an absolute qualifier**
   (`always`, `never`, `only`, `must`, `every`, `cannot`, `all`, `any`, `no`).
   Distractors carry these far more often than keys do, for a good reason — a
@@ -176,13 +185,11 @@ Three limits on that licence:
   language, and learners report bank items as more tedious to read than the
   live exam. Write plain English: short sentences, common words, no stacked
   modifiers ("mission-critical global payment processing workflow"), and only
-  the scenario detail the key or a distractor actually turns on. Keep each
-  option to one claim; a trailing "since…" or "so that…" justification belongs
-  in `distractorNotes` or `hintText`, not in option text. The exception is a
-  clause that _is_ the claim — a distractor whose wrong reason is what makes it
-  wrong ("…because a refusal signals harmless content") keeps it. When balancing option
-  length for the bias guards, pad a distractor with a substantive wrong detail,
-  not with extra wording.
+  the scenario detail the key or a distractor actually turns on. Recorded stem
+  and option lengths in a bank's review file describe the samples and are never
+  a floor or target; this limit wins. Apply the single-claim and key-length
+  rules in § Writing good questions above so neither justification tails nor
+  wording padding inflate options.
 
 **Calibration inputs**, in priority order — all subject to the three limits
 above and to the firewall in [`AGENTS.md`](./AGENTS.md) § The calibration firewall:

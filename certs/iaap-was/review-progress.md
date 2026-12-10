@@ -79,16 +79,10 @@ Audited against the 300-question bank:
 ## Official sample question inventory
 
 The official IAAP WAS sample questions (`https://www.accessibilityassociation.org/was-sample-exam-questions`)
-anchor cognitive depth across 8 items:
+anchor cognitive depth across 8 items (domain mapping and shape parameters only, per `AGENTS.md` § The calibration firewall):
 
-1. **Sample 1 (Domain 1)**: Authoring Tool Accessibility Guidelines (ATAG) requirement — keyboard accessible authoring tool. Key: 2. Cognitive depth: recall / specification requirement.
-2. **Sample 2 (Domain 1)**: ARIA attribute conveying a property — `aria-labelledby` vs roles/states. Key: 3. Cognitive depth: conceptual / WAI-ARIA syntax taxonomy.
-3. **Sample 3 (Domain 1)**: WCAG 2.1 new success criteria focus areas — cognitive and learning disabilities. Key: 4. Cognitive depth: specification evolution and scope.
-4. **Sample 4 (Domain 2)**: Preference radio button auto-moving focus to text input on "other" — violation of SC 3.2.2 Change on Input. Key: 2. Cognitive depth: scenario analysis / WCAG failure mapping.
-5. **Sample 5 (Domain 2)**: Intent of SC 1.4.12 Text Spacing — allows users to override line and paragraph spacing. Key: 3. Cognitive depth: understanding success criterion intent.
-6. **Sample 6 (Domain 2)**: Browser recommendation for screen reader testing with NVDA — Firefox. Key: 2. Cognitive depth: tooling and compatibility practice.
-7. **Sample 7 (Domain 3)**: Non-technical site owner action to remove screen reader barriers — turning off auto-play on video players. Key: 2. Cognitive depth: remediation trade-offs / low-friction interventions.
-8. **Sample 8 (Domain 3)**: Enterprise accessibility audit methodology — WCAG-EM. Key: 4. Cognitive depth: audit governance and enterprise methodology.
+- **Domain distribution**: Domain 1 (Samples 1–3), Domain 2 (Samples 4–6), Domain 3 (Samples 7–8).
+- **Shape parameters**: 4-option single-select; mix of direct specification-requirement/taxonomy items (D1), short user-behavior scenario and criterion-intent/tooling items (D2), and remediation-tradeoff/audit-methodology items (D3), with options separated by adjacent standards terms or plausible practitioner actions.
 
 ## Calibration stance and firewall
 

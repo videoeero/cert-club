@@ -80,6 +80,7 @@ function isQuizConfig(value: unknown): value is QuizConfig {
     (value.revealMode === "immediate" || value.revealMode === "end") &&
     (value.timeLimitMode === undefined ||
       value.timeLimitMode === "default" ||
+      value.timeLimitMode === "tight" ||
       value.timeLimitMode === "none") &&
     (value.count === undefined ||
       (typeof value.count === "number" &&

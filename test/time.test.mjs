@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  effectiveTimeLimitMinutes,
   formatCalendarDate,
   formatRemainingTime,
   formatUsedTime,
@@ -52,5 +53,31 @@ test("formatUsedTime formats elapsed duration", () => {
   assert.equal(
     formatUsedTime("2026-09-07T10:00:00.000Z", "2026-09-07T10:00:00.500Z"),
     "< 1s",
+  );
+});
+
+test("effectiveTimeLimitMinutes handles default, tight, none, and undefined modes", () => {
+  assert.equal(effectiveTimeLimitMinutes(120, "default"), 120);
+  assert.equal(effectiveTimeLimitMinutes(90, undefined), 90);
+  assert.equal(effectiveTimeLimitMinutes(120, "tight"), 96);
+  assert.equal(effectiveTimeLimitMinutes(90, "tight"), 72);
+  assert.equal(effectiveTimeLimitMinutes(65, "tight"), 52);
+  assert.equal(effectiveTimeLimitMinutes(120, "none"), undefined);
+});
+
+test("effectiveTimeLimitMinutes handles rounding, minimum clamping, and missing or non-positive durations", () => {
+  assert.equal(effectiveTimeLimitMinutes(3, "tight"), 2);
+  assert.equal(effectiveTimeLimitMinutes(2, "tight"), 2);
+  assert.equal(effectiveTimeLimitMinutes(1, "tight"), 1);
+  assert.equal(effectiveTimeLimitMinutes(0.4, "tight"), 1);
+  assert.equal(effectiveTimeLimitMinutes(undefined, "default"), undefined);
+  assert.equal(effectiveTimeLimitMinutes(undefined, "tight"), undefined);
+  assert.equal(effectiveTimeLimitMinutes(0, "default"), undefined);
+  assert.equal(effectiveTimeLimitMinutes(0, "tight"), undefined);
+  assert.equal(effectiveTimeLimitMinutes(-30, "tight"), undefined);
+  assert.equal(effectiveTimeLimitMinutes(Number.NaN, "default"), undefined);
+  assert.equal(
+    effectiveTimeLimitMinutes(Number.POSITIVE_INFINITY, "tight"),
+    undefined,
   );
 });

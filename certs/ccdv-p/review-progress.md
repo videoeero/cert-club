@@ -144,16 +144,19 @@ Measured after the 2026-12-07 conceptual rebalance (140 questions):
 
 ## Official sample question inventory
 
-Guide § 7 provides three samples serving as the cognitive-depth anchor:
+Guide § 7 provides three samples serving as the cognitive-depth anchor
+(domain mapping and shape parameters only, per `AGENTS.md` § The calibration
+firewall):
 
-| Sample | Domain                    | Tested Mechanism & Cognitive Shape                                                   | Key |
-| ------ | ------------------------- | ------------------------------------------------------------------------------------ | --- |
-| 1      | D2 Production Integration | Trace evidence of mixed failure classes in one retry path; pick reliability fix.     | B   |
-| 2      | D5 Evaluation Engineering | Judge metrics show bias and low human agreement; pick first action.                  | C   |
-| 3      | D7 Runtime Guardrails     | Red-team exploit through tool chain; pick control that closes the path.              | A   |
+| Sample | Domain                    | Shape Parameters                                                                                 |
+| ------ | ------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1      | D2 Production Integration | Production scenario stem with concrete operational evidence; 4 imperative engineering options.   |
+| 2      | D5 Evaluation Engineering | Production scenario stem with concrete quality metrics; 4 imperative engineering options.        |
+| 3      | D7 Runtime Guardrails     | Production scenario stem with observed adversarial behavior; 4 imperative control options.       |
 
-**Anchor parameters**: 4–5 options, ~60–90 word stems with production
-constraints and evidence, balanced action options, conceptual discrimination
+**Anchor parameters**: 4–5 options, production-scenario stems carrying concrete
+constraints and evidence (~60–90 words observed in samples — descriptive only,
+never a target), balanced imperative action options, conceptual discrimination
 without syntax/parameter trivia.
 
 ## Calibration
@@ -171,11 +174,12 @@ without syntax/parameter trivia.
 - **Aggregate experiential signal & standing readability rule (2026-11-30)**:
   Learners and the maintainer reported excessive reading load (not excess
   difficulty) before the readability pass. Standing rule (per `CONTRIBUTING.md`
-  § Difficulty calibration, aligned with `ccar-p`): keep stems around 40–50 words
-  and options around 12–18 words without trailing "since/so that" padding,
-  preserve tested facts/closeness, hold each option length rank at ~25% of
-  single-select items, and run readability passes with no calibration set in
-  context.
+  § Difficulty calibration, aligned with `ccar-p`): write plain English with
+  concise stems and single-claim options without trailing `"since"`/`"so that"`
+  padding (recorded sample word counts are descriptive only, never a floor or
+  target), preserve tested facts and option closeness, hold each option length
+  rank near chance across single-select items (do not push keys away from
+  longest), and run readability passes with no calibration set in context.
 - **Aggregate experiential signal (2026-12-07)**: An engineer who passed the live
   CCDV-P exam reported that the prior practice bank had too many questions on
   Claude-specific CLI/API/OTel trivia, whereas the real exam tested higher-level,

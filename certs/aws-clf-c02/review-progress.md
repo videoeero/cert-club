@@ -51,20 +51,12 @@ Audited against the 130-question bank:
 
 ## Official sample question inventory
 
-The official AWS Certified Cloud Practitioner sample questions set (`AWS-Certified-Cloud-Practitioner_Sample-Questions.pdf`) anchors cognitive depth across 10 items:
+The official AWS Certified Cloud Practitioner sample questions set (`AWS-Certified-Cloud-Practitioner_Sample-Questions.pdf`) anchors cognitive depth across 10 items (domain mapping and shape parameters only, per `AGENTS.md` § The calibration firewall):
 
-1. **Sample 1 (Domain 2)**: Shared responsibility model — AWS responsible for physical security of data centers. Key: B.
-2. **Sample 2 (Domain 3)**: Database migration service — AWS Database Migration Service (AWS DMS). Key: B.
-3. **Sample 3 (Domain 1)**: Hybrid cloud deployment model (connecting on-premises infrastructure to AWS). Key: B.
-4. **Sample 4 (Domain 3)**: Virtual network creation in AWS — Amazon VPC. Key: D.
-5. **Sample 5 (Domain 1)**: Benefits of the cloud — agility through reduced provisioning time. Key: C.
-6. **Sample 6 (Domain 3)**: AWS global infrastructure — Edge locations for low-latency CloudFront delivery. Key: B.
-7. **Sample 7 (Domain 4)**: Consolidated billing — volume discount pooling across accounts. Key: B.
-8. **Sample 8 (Domain 2)**: IAM security best practices — least privilege and temporary credentials. Key: C.
-9. **Sample 9 (Domain 3)**: CloudWatch alarms triggering notifications via Amazon SNS. Key: A.
-10. **Sample 10 (Domain 4)**: AWS Pricing Calculator for architectural cost estimates. Key: C.
+- **Domain distribution**: Domain 1 (Samples 3, 5), Domain 2 (Samples 1, 8), Domain 3 (Samples 2, 4, 6, 9), Domain 4 (Samples 7, 10).
+- **Shape parameters**: 4-option single-select; concise concept-identification and short scenario stems; bare service/concept options or short declarative statements separated by 1–2 plausible category alternatives.
 
-Vendor sample items are concise concept-identification items with 1–2 plausible category alternatives. The bank's questions are scenario-grounded and sit firmly at or above this anchor.
+The bank's questions are scenario-grounded and sit firmly at or above this anchor.
 
 ## Difficulty calibration and distractor hardening
 

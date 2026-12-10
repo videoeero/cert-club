@@ -50,16 +50,14 @@ source; decide the answer cold; only then compare against what is stored.
    explanation against the key's own text — if it argues for a fact no option
    states, the right answer is not on the ballot (`unsupported`).
 4. **Judge distractor quality** against `CONTRIBUTING.md` § Writing good
-   questions, which states the mix to aim for — read it there rather than
-   from memory, and read it as a shape rather than a count, since items here
-   run to five and six options. Flag facepalm options nobody would pick, and
-   check every `distractorNotes` entry states a real reason a competent
-   reader might believe it, not a restatement that it's false. Where the item
-   carries hints, judge the gloss set against CONTRIBUTING's three hint rules.
-   This step judges each distractor in isolation for correctness. Whether the
-   domain is _collectively_ too soft against the guide's sample questions —
-   sound items that still solve by elimination — is a difficulty-calibration
-   call, and belongs to `harden-domain-questions`, not here.
+   questions, reading the mix as a shape rather than a count since items here
+   run to five and six options. Flag facepalm options, trailing justification
+   tails violating CONTRIBUTING's single-claim rule, and `distractorNotes`
+   that merely restate falsehood instead of a real reason a competent reader
+   might pick it. On hinted items, judge the gloss set against CONTRIBUTING's
+   three hint rules. This step judges distractors in isolation; whether a
+   domain is _collectively_ soft against the guide's samples belongs to
+   `harden-domain-questions`, not here.
 5. **Record one disposition per question**: confirmed (both key and free-text
    provenance verified against the page), miskeyed (name the right option),
    unsupported (no option matches source/explanation), weak-distractors, or
@@ -72,10 +70,11 @@ source; decide the answer cold; only then compare against what is stored.
    tested, or needs sourcing this pass didn't do, goes back to
    `author-questions` or the user — do not draft new claims here.
    Swapping a key or rewriting an option moves the length and position bias
-   guards `npm run check` enforces (`npm run metrics` shows them). Do not trim
-   a key to close that gap: `CONTRIBUTING.md` says fidelity to the cited doc
-   outranks cosmetic balance. Pad distractors with equivalent qualifying
-   clauses, or escalate.
+   guards `npm run check` enforces (`npm run metrics` shows them). Per
+   `CONTRIBUTING.md`, fix length skew by padding distractors with a
+   substantive wrong detail (never extra wording) or trimming bloat from a key
+   without losing fidelity — never trim a key into inaccuracy; escalate if
+   neither closes the gap.
    Leave `sourceCheckedAt` alone even when you re-read the page — that field
    belongs to `audit-sources`, and moving it here would launder a correctness
    pass into a citation-freshness claim this pass does not make.

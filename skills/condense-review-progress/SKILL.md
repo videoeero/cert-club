@@ -31,8 +31,10 @@ Never prune or weaken any of the following:
    that cold readers might mistake for defects — such as deliberate difficulty
    headroom above sample items, domain floors over-provisioning small domains,
    omitted obsolete topics, and the calibration firewall statement.
-5. **Sample question inventory**: The vendor's official sample questions,
-   mechanisms tested, and their role as the cognitive depth anchor.
+5. **Sample question inventory**: Domain mapping and shape parameters for the
+   vendor's official sample questions per `AGENTS.md` § The calibration
+   firewall (never tested mechanisms, scenario topics, or keys), and their role
+   as the cognitive depth anchor.
 6. **Source classification table**: The Gate and Authority dispositions for
    citable, excluded, and readable-only documentation hosts.
 7. **Architectural and sourcing adjudications**: Specific technical rulings

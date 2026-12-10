@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { DraftNotice } from "../components";
 import { ClaudeExport, ExplainWithClaude } from "../components/ClaudeActions";
 import { ErrorState, LoadingState } from "../components/PageStatus";
+import { InlineRichText, RichStem } from "../components/RichText";
 import { useAsyncResource } from "../hooks/use-async-resource";
 import { buildExplainPrompt, buildMissedQuestionsExport } from "../lib/claude";
 import { loadCertContent } from "../lib/content";
@@ -22,7 +23,7 @@ import {
   getAttempt,
   getAttempts,
 } from "../lib/storage";
-import { formatUsedTime } from "../lib/time";
+import { effectiveTimeLimitMinutes, formatUsedTime } from "../lib/time";
 import type { Question, RetakeMode, RetakeNavigationState } from "../types";
 import styles from "./ResultsPage.module.css";
 
@@ -53,7 +54,15 @@ function QuestionReview({
           {question.correct.length === 1 ? "" : "s"}
         </span>
       </div>
-      <h3>{question.stem}</h3>
+      <RichStem
+        text={question.stem}
+        headingAs="h3"
+        headingId={`review-heading-${question.id}`}
+        promptId={`review-prompt-${question.id}`}
+        contextId={`review-context-${question.id}`}
+        className={styles.reviewStemGroup}
+        headingClassName={styles.reviewStem}
+      />
       <ul className={styles.reviewOptionList} role="list">
         {question.options.map((option, index) => {
           const isSelected = selected.has(option.id);
@@ -74,10 +83,12 @@ function QuestionReview({
                 {getOptionLabel(index)}
               </span>
               <span className={styles.reviewOptionContent}>
-                {option.text}
+                <span>
+                  <InlineRichText text={option.text} />
+                </span>
                 {option.hintText && (
                   <span className={styles.reviewOptionHint}>
-                    {option.hintText}
+                    <InlineRichText text={option.hintText} />
                   </span>
                 )}
               </span>
@@ -95,7 +106,9 @@ function QuestionReview({
         <strong>Correct answer:</strong>{" "}
         {formatOptionLabels(question, question.correct)}
       </p>
-      <p>{question.explanation}</p>
+      <p>
+        <InlineRichText text={question.explanation} />
+      </p>
       <p className={styles.sourceNote}>
         <a href={question.sourceUrl} target="_blank" rel="noreferrer">
           Source: {question.sourceNote}
@@ -229,6 +242,11 @@ export function ResultsPage() {
     reviewQuestions.length,
   );
 
+  const effectiveLimitMinutes = effectiveTimeLimitMinutes(
+    manifest.examDurationMinutes,
+    attempt.config.timeLimitMode,
+  );
+
   function handleRetake(mode: RetakeMode): void {
     const navigationState: RetakeNavigationState = {
       retake: {
@@ -282,8 +300,10 @@ export function ResultsPage() {
             <dd className={styles.resultsDetail}>
               {attempt.config.timeLimitMode === "none"
                 ? "No time limit"
-                : manifest.examDurationMinutes
-                  ? `of ${manifest.examDurationMinutes} min limit`
+                : effectiveLimitMinutes !== undefined
+                  ? attempt.config.timeLimitMode === "tight"
+                    ? `of ${effectiveLimitMinutes} min tight limit`
+                    : `of ${effectiveLimitMinutes} min limit`
                   : "Total elapsed time"}
             </dd>
           </div>

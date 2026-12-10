@@ -145,10 +145,13 @@ single-select samples (parameters only, per the calibration firewall):
   items: stem median ~37 words (max ~78), option median ~13 words, total ~100
   words, ~1% options >25 words.
 - **Standing readability rule**: Aligned with `ccdv-p` (`CONTRIBUTING.md`,
-  "Harder must not mean wordier"): target 40–50 word stems and 12–18 word
-  options while keeping tested facts, keys, and option closeness unchanged; hold
-  each length rank at roughly 25% of single-select items (do not push keys away
-  from longest); run readability passes with no calibration set in context.
+  "Harder must not mean wordier"): write plain English with short sentences,
+  single-claim options without trailing justification padding, and only the
+  scenario detail the key or a distractor turns on (recorded sample word counts
+  are descriptive only, never a floor or target); keep tested facts, keys, and
+  option closeness intact; hold each option length rank near chance across
+  single-select items (do not push keys away from longest); run readability
+  passes with no calibration set in context.
 - **Scenario shape & headroom**: Stems set a goal and explicit constraints ("X
   while maintaining Y"); distractors are authentic approaches violating a
   constraint. 82 hard items (58.6%) give headroom without unsourced trivia.

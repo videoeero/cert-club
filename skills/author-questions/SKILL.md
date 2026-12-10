@@ -47,16 +47,15 @@ both; this skill is the order of operations, not a second copy.
    Apply `CONTRIBUTING.md` § Question content requirements for prevention: do
    not write a figure or API term into an option, explanation, or distractor
    note you cannot quote from the cited page, and prefer the vendor's
-   mechanism phrasing over marketing numbers. Write option `text` bare and any
-   gloss into `hintText`, per CONTRIBUTING's _Bare option text_ rule — a gloss
-   baked into `text` is rework for `add-option-hints` later.
-3. **Depth gate, per question.** Apply the three anchors in
-   `ADDING-A-CERT.md` § How deep should a question go?. Anchor 2 is the one
-   that gets missed, and it reduces to one testable rule:
-
-   > Named flags, parameters and constants may appear as supporting detail
-   > inside the correct option, but the **discrimination between options must
-   > be conceptual**.
+   mechanism phrasing over marketing numbers. Write option `text` bare with
+   glosses in `hintText`, and keep each option to one claim (CONTRIBUTING's
+   _Bare option text_ and _single-claim_ rules).
+3. **Depth and stem-shape gate, per question.** Apply the three anchors in
+   `ADDING-A-CERT.md` § How deep should a question go? (Anchor 2: named flags,
+   parameters and constants may appear inside the key, but **discrimination
+   must be conceptual**). Also check stem shape: write a situation the key or
+   a distractor turns on, not a definition prompt (`CONTRIBUTING.md`,
+   `ADDING-A-CERT.md` § Step 3).
 
 4. **Draft the whole batch before polishing any item.** The bias guards are
    bank-level, and key rotation and distractor padding are batch operations —
@@ -76,11 +75,11 @@ both; this skill is the order of operations, not a second copy.
 - **A question whose only viable source is gated.** Do not swap in a different
   URL and keep the question — that yields a citation which does not establish
   the claim. Drop the question or bring the problem back to the user.
-- **Trimming a key for cosmetic length balance.** Forbidden:
-  `CONTRIBUTING.md` says fidelity to the cited doc outranks cosmetic balance.
-  Pad distractors with a substantive wrong detail rather than extra wording
-  (CONTRIBUTING: harder must not mean wordier); if that will not close
-  the gap, escalate rather than trimming a key into inaccuracy.
+- **Trimming a key into inaccuracy for length balance.** Forbidden:
+  `CONTRIBUTING.md` allows trimming bloat from a key when it stays faithful to
+  the cited doc, or padding distractors with a substantive wrong detail (never
+  extra wording); if neither closes the gap, escalate rather than trimming a
+  key into inaccuracy.
 - **Questions that overshoot the blueprint cognitive level.** Depth problems
   are usually allocation problems — if a skill is over-provisioned, authoring
   runs out of blueprint-level facts and starts mining detail. Rewrite to
@@ -99,9 +98,10 @@ both; this skill is the order of operations, not a second copy.
 When several domains were drafted as separate invocations, `npm run check`'s
 position- and length-bias guards are still whole-bank, not per-domain — a
 later domain's invocation can fail on skew a different domain's batch
-introduced. Fix it the same way regardless of who authored the offending
-item: pad a distractor, don't touch a key. Under `orchestrate-bank`, report
-the failure to the coordinator instead of editing another domain's file.
+introduced. Fix it per CONTRIBUTING (pad a distractor with substantive wrong
+detail or trim bloat from a key without losing fidelity). Under
+`orchestrate-bank`, report the failure to the coordinator instead of editing
+another domain's file.
 
 Green here means schema-valid, not correct — every key was written by the
 same pass that will judge it correct. Run `evaluate-questions` next, ideally

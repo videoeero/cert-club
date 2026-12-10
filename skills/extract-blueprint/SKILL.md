@@ -24,7 +24,9 @@ Phase two of `assess-new-cert`'s recon, run against the guide
    `--strict` balance gate. Say that out loud — it is a commitment, not a
    detail.
 3. **Inventory the guide's sample questions.** They are the cognitive-level
-   anchor (`ADDING-A-CERT.md` § How deep should a question go?, anchor 2). A
+   anchor (`ADDING-A-CERT.md` § How deep should a question go?, anchor 2).
+   Record per sample only its domain and shape parameters per `AGENTS.md` § The
+   calibration firewall — never the tested mechanism, scenario topic, or key. A
    guide with none means the bank has no vendor-published calibration and
    depends on the calibration stop-and-ask back in `assess-new-cert`.
 4. **Format audit.** Capture the guide's own sentence on item format verbatim,

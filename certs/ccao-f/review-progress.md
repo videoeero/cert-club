@@ -72,9 +72,6 @@ Measured across all 140 questions:
 ### Known coverage limits
 
 - **Skill granularity**: Verified manually on 2026-11-23 at ≥5 items per skill.
-- **Multi-symptom degradation**: `configuration-...-022` adds live-sync
-  knowledge degradation, leaving one future slot for a two-layer-symptom item
-  matching Sample 2.
 - **Appropriateness classification**: D6 exercises inappropriate (`responsible-...-001`,
   `-026`) and appropriate (`-002`, `-025`), while "appropriate with safeguards"
   is tested only indirectly (`-003`).
@@ -98,21 +95,16 @@ Measured across all 140 questions:
 ## Official sample question inventory
 
 Guide Section 7 provides 3 v1.1 samples (re-read 2026-11-23 after v1.1 revised
-the v1.0 samples); parameters only:
+the v1.0 samples; domain mapping and shape parameters only, per `AGENTS.md`
+§ The calibration firewall):
 
-1. **Sample 1 (D2, Hallucination Detection)**: Unchecked attributed specifics in
-   an external deliverable; judgement is independent source verification before
-   use (distractors: trust citations, self-verify, discard all).
-2. **Sample 2 (D5, Configuration Lifecycle)**: Stable config shifts with two
-   symptoms pointing to two distinct layers while others are unchanged; attribute
-   each symptom to its layer (distractors: fix unchanged layer, drop component,
-   escalate model/effort).
-3. **Sample 3 (D6, Data Protection)**: Policy permits analysis only on
-   transformed data; transform before upload including non-obvious identifier
-   sources (distractors: retention vs disclosure, access control, post-upload).
-
-All three are 4-option single-select, ~60–80 word stems, turning on a stated
-constraint; D1, D3, and D4 mirror this decision depth by analogy.
+- **Domain distribution**: Sample 1 (D2), Sample 2 (D5), Sample 3 (D6).
+- **Shape parameters**: All three are 4-option single-select workplace scenarios
+  turning on a stated constraint (~60–80 word stems observed in samples —
+  descriptive only, never a target), followed by 4 imperative practitioner-action
+  options separated by whether each action addresses the actual constraint or
+  misattributes the layer/scope. D1, D3, and D4 mirror this decision depth by
+  analogy.
 
 ## Calibration
 

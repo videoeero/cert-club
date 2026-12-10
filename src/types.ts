@@ -86,7 +86,7 @@ export interface QuizSelectionConfig {
   shuffleOptions?: boolean;
 }
 
-export type TimeLimitMode = "default" | "none";
+export type TimeLimitMode = "default" | "tight" | "none";
 
 export interface QuizConfig extends QuizSelectionConfig {
   revealMode: RevealMode;

@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { ExplainWithClaude } from "./ClaudeActions";
 import styles from "./QuizQuestion.module.css";
+import { InlineRichText, RichStem } from "./RichText";
 import { buildExplainPrompt } from "../lib/claude";
 import {
   answerCountLabel,
@@ -9,6 +10,11 @@ import {
   getOptionLabel,
   scoreAnswer,
 } from "../lib/quiz";
+import {
+  getStemAriaIds,
+  layoutStemBlocks,
+  parseRichBlocks,
+} from "../lib/rich-text";
 import type { Question, RevealMode } from "../types";
 
 export interface QuizQuestionProps {
@@ -102,7 +108,8 @@ interface AnswerOptionListProps {
   revealMode: RevealMode;
   showHints: boolean;
   optionsListId: string;
-  headingId: string;
+  labelId: string;
+  describedBy: string;
   instructionId: string;
   onOptionChange: (optionId: string) => void;
   onToggleStrikethrough: (optionId: string) => void;
@@ -117,7 +124,8 @@ function AnswerOptionList({
   revealMode,
   showHints,
   optionsListId,
-  headingId,
+  labelId,
+  describedBy,
   instructionId,
   onOptionChange,
   onToggleStrikethrough,
@@ -134,16 +142,10 @@ function AnswerOptionList({
       tabIndex={-1}
       className={styles.answerOptionList}
       disabled={isRevealed}
-      aria-describedby={instructionId}
+      aria-labelledby={labelId}
+      aria-describedby={describedBy}
     >
-      <legend
-        className={styles.questionStem}
-        id={headingId}
-        role="heading"
-        aria-level={2}
-      >
-        {question.stem}
-      </legend>
+      <legend className="sr-only">Answer choices</legend>
       <p id={instructionId} className={styles.questionInstruction}>
         Select {answerCountLabel(requiredAnswerCount)} answer
         {requiredAnswerCount === 1 ? "" : "s"}.
@@ -199,9 +201,13 @@ function AnswerOptionList({
                   .join(" ")}
               >
                 {isStruck ? (
-                  <s className={styles.strikethroughText}>{option.text}</s>
+                  <s className={styles.strikethroughText}>
+                    <InlineRichText text={option.text} />
+                  </s>
                 ) : (
-                  <span>{option.text}</span>
+                  <span>
+                    <InlineRichText text={option.text} />
+                  </span>
                 )}
                 {showHints && option.hintText && (
                   <span
@@ -214,10 +220,10 @@ function AnswerOptionList({
                   >
                     {isStruck ? (
                       <s className={styles.strikethroughText}>
-                        {option.hintText}
+                        <InlineRichText text={option.hintText} />
                       </s>
                     ) : (
-                      option.hintText
+                      <InlineRichText text={option.hintText} />
                     )}
                   </span>
                 )}
@@ -292,7 +298,9 @@ function AnswerFeedback({ question, isCorrect }: AnswerFeedbackProps) {
         <strong>Correct answer:</strong>{" "}
         {formatOptionLabels(question, question.correct)}
       </p>
-      <p>{question.explanation}</p>
+      <p>
+        <InlineRichText text={question.explanation} />
+      </p>
       <p className={styles.sourceNote}>
         <a href={question.sourceUrl} target="_blank" rel="noreferrer">
           Source: {question.sourceNote}
@@ -319,8 +327,20 @@ export function QuizQuestion({
   onToggleHint,
 }: QuizQuestionProps) {
   const questionHeadingId = `question-heading-${question.id}`;
+  const questionPromptId = `question-prompt-${question.id}`;
+  const questionContextId = `question-context-${question.id}`;
   const questionOptionsListId = `question-options-${question.id}`;
   const questionInstructionId = `question-instruction-${question.id}`;
+  const stemLayout = useMemo(
+    () => layoutStemBlocks(parseRichBlocks(question.stem)),
+    [question.stem],
+  );
+  const { labelId, contextIds } = getStemAriaIds(stemLayout, {
+    headingId: questionHeadingId,
+    promptId: questionPromptId,
+    contextId: questionContextId,
+  });
+  const fieldsetDescribedBy = [...contextIds, questionInstructionId].join(" ");
   const isCorrect = isRevealed
     ? scoreAnswer(question, selectedOptionIds)
     : false;
@@ -329,25 +349,19 @@ export function QuizQuestion({
     isHintRevealed || (revealMode === "immediate" && isRevealed);
 
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
+  const stemHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (fieldsetRef.current) {
       fieldsetRef.current.focus();
       if (document.activeElement !== fieldsetRef.current) {
-        const legend = fieldsetRef.current.querySelector("legend");
-        if (legend instanceof HTMLElement) {
-          legend.tabIndex = -1;
-          legend.focus();
-        }
+        stemHeadingRef.current?.focus();
       }
     }
   }, [questionIndex]);
 
   return (
-    <article
-      className={styles.questionCard}
-      aria-labelledby={questionHeadingId}
-    >
+    <article className={styles.questionCard} aria-labelledby={labelId}>
       <QuestionHeader
         domainName={domainName ?? question.domain}
         difficulty={question.difficulty}
@@ -361,6 +375,17 @@ export function QuizQuestion({
         onToggleBookmark={onToggleBookmark}
         onToggleHint={onToggleHint}
       />
+      <RichStem
+        text={question.stem}
+        layout={stemLayout}
+        headingAs="h2"
+        headingId={questionHeadingId}
+        promptId={questionPromptId}
+        contextId={questionContextId}
+        headingRef={stemHeadingRef}
+        className={styles.questionStemGroup}
+        headingClassName={styles.questionStem}
+      />
       <AnswerOptionList
         fieldsetRef={fieldsetRef}
         question={question}
@@ -370,7 +395,8 @@ export function QuizQuestion({
         revealMode={revealMode}
         showHints={showHints}
         optionsListId={questionOptionsListId}
-        headingId={questionHeadingId}
+        labelId={labelId}
+        describedBy={fieldsetDescribedBy}
         instructionId={questionInstructionId}
         onOptionChange={onOptionChange}
         onToggleStrikethrough={onToggleStrikethrough}

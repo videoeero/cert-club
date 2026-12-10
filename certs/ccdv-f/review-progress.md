@@ -88,9 +88,9 @@ single-select sample items** (parameters only, per the calibration firewall):
 - **v1.1 sample parameters**: mean stem length **66 words** (range 61–76), mean
   option length **24.5 words** (up from v1.0's 34-word stems and 14-word
   options).
-- **Shape**: concrete artifact (event handling, cache layout, tool schema) plus
-  observed evidence; asks "which change most directly fixes"; every distractor
-  is a plausible partial fix.
+- **Shape**: concrete technical artifact plus observed evidence; asks which
+  change most directly fixes the issue; every distractor is a plausible partial
+  fix.
 - **Firewall compliance**: All four v1.0-sample analogues
   (`applications-and-integration-008`, `security-and-safety-003`/`-004`,
   `tools-and-mcps-012`) were reworked away from the sample angle in Phase 3;

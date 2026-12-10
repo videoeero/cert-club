@@ -176,12 +176,27 @@ test("supports timeLimitMode in quiz config", () => {
     "default",
   );
 
+  const tightAttempt = attempt("tight");
+  tightAttempt.config.timeLimitMode = "tight";
+  saveAttempt(tightAttempt, storage);
+  assert.equal(
+    getAttempt("test-cert", "tight", storage)?.config.timeLimitMode,
+    "tight",
+  );
+
   const untimedAttempt = attempt("untimed");
   untimedAttempt.config.timeLimitMode = "none";
   saveAttempt(untimedAttempt, storage);
   assert.equal(
     getAttempt("test-cert", "untimed", storage)?.config.timeLimitMode,
     "none",
+  );
+
+  const legacyAttempt = attempt("legacy-undefined");
+  saveAttempt(legacyAttempt, storage);
+  assert.equal(
+    getAttempt("test-cert", "legacy-undefined", storage)?.config.timeLimitMode,
+    undefined,
   );
 
   const badAttempt = attempt("bad-timelimit");
@@ -279,17 +294,20 @@ test("updates an in-progress session across auto-save intervals", () => {
 test("preserves timeLimitMode across paused session saves", () => {
   const storage = new MemoryStorage();
   const baseSession = samplePausedSession("test-cert");
-  const session = {
-    ...baseSession,
-    config: {
-      ...baseSession.config,
-      timeLimitMode: "none",
-    },
-  };
 
-  savePausedSession("test-cert", session, storage);
-  const retrieved = getPausedSession("test-cert", storage);
-  assert.equal(retrieved?.config.timeLimitMode, "none");
+  for (const mode of ["default", "tight", "none"]) {
+    const session = {
+      ...baseSession,
+      config: {
+        ...baseSession.config,
+        timeLimitMode: mode,
+      },
+    };
+
+    savePausedSession("test-cert", session, storage);
+    const retrieved = getPausedSession("test-cert", storage);
+    assert.equal(retrieved?.config.timeLimitMode, mode);
+  }
 });
 
 test("rejects saving an invalid paused session", () => {

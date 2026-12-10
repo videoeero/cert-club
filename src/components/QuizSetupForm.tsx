@@ -7,6 +7,7 @@ import {
   simulateQuizAnswers,
   QuizSelectionError,
 } from "../lib/quiz";
+import { effectiveTimeLimitMinutes } from "../lib/time";
 import type {
   Manifest,
   Question,
@@ -502,6 +503,15 @@ export function QuizSetupForm({
     }
   }
 
+  const defaultTimeLimitMinutes = effectiveTimeLimitMinutes(
+    manifest.examDurationMinutes,
+    "default",
+  );
+  const tightTimeLimitMinutes = effectiveTimeLimitMinutes(
+    manifest.examDurationMinutes,
+    "tight",
+  );
+
   const questionSetFieldset = (
     <QuestionSetFieldset
       manifest={manifest}
@@ -601,7 +611,7 @@ export function QuizSetupForm({
             </label>
           </fieldset>
 
-          {manifest.examDurationMinutes ? (
+          {defaultTimeLimitMinutes && tightTimeLimitMinutes ? (
             <fieldset className={styles.setupFieldset}>
               <legend>Time limit</legend>
               <label className={styles.radioOption}>
@@ -613,8 +623,24 @@ export function QuizSetupForm({
                   onChange={() => setTimeLimitMode("default")}
                 />
                 <span>
-                  <strong>Default ({manifest.examDurationMinutes} min)</strong>
+                  <strong>Default ({defaultTimeLimitMinutes} min)</strong>
                   <small>Timed to match the official exam duration.</small>
+                </span>
+              </label>
+              <label className={styles.radioOption}>
+                <input
+                  type="radio"
+                  name="time-limit-mode"
+                  value="tight"
+                  checked={timeLimitMode === "tight"}
+                  onChange={() => setTimeLimitMode("tight")}
+                />
+                <span>
+                  <strong>Tight ({tightTimeLimitMinutes} min — 80%)</strong>
+                  <small>
+                    20% less time than the official exam to build pacing
+                    stamina.
+                  </small>
                 </span>
               </label>
               <label className={styles.radioOption}>
@@ -648,6 +674,13 @@ export function QuizSetupForm({
                 Right-clicking strikes through options to eliminate choices; it
                 does not select an answer itself.
               </li>
+              {manifest.examQuestionCount && manifest.examDurationMinutes ? (
+                <li>
+                  For exam-day endurance, practice full{" "}
+                  {manifest.examQuestionCount}-question timed sessions with{" "}
+                  <strong>At the end</strong> reveal mode.
+                </li>
+              ) : null}
             </ul>
           </div>
 

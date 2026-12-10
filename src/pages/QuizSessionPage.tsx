@@ -33,7 +33,11 @@ import {
   savePausedSession,
   setBookmarkedQuestionIds as persistBookmarkedQuestionIds,
 } from "../lib/storage";
-import { formatCalendarDate, formatRemainingTime } from "../lib/time";
+import {
+  effectiveTimeLimitMinutes,
+  formatCalendarDate,
+  formatRemainingTime,
+} from "../lib/time";
 import type {
   PausedSession,
   Question,
@@ -127,20 +131,21 @@ export function QuizSessionPage() {
   }, [certSlug, retryKey]);
 
   const certContent = resource.status === "ready" ? resource.data : null;
+  const activeTimeLimitMinutes = activeSession
+    ? effectiveTimeLimitMinutes(
+        certContent?.manifest.examDurationMinutes,
+        activeSession.config.timeLimitMode,
+      )
+    : undefined;
 
   useEffect(() => {
-    if (
-      !activeSession ||
-      isPaused ||
-      activeSession.config.timeLimitMode === "none" ||
-      !certContent?.manifest.examDurationMinutes
-    ) {
+    if (!activeSession || isPaused || !activeTimeLimitMinutes) {
       return;
     }
     setCurrentTime(Date.now());
     const interval = setInterval(() => setCurrentTime(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [activeSession, isPaused, certContent?.manifest.examDurationMinutes]);
+  }, [activeSession, isPaused, activeTimeLimitMinutes]);
 
   useEffect(() => {
     if (!certContent || !certSlug) return;
@@ -641,10 +646,11 @@ export function QuizSessionPage() {
       (selected) => selected.length > 0,
     ).length;
     const elapsedSeconds = savedPausedSession?.elapsedSeconds ?? 0;
-    const isUntimed = activeSession.config.timeLimitMode === "none";
-    const totalExamSeconds = isUntimed
-      ? 0
-      : (manifest.examDurationMinutes ?? 0) * 60;
+    const sessionTimeLimitMinutes = effectiveTimeLimitMinutes(
+      manifest.examDurationMinutes,
+      activeSession.config.timeLimitMode,
+    );
+    const totalExamSeconds = (sessionTimeLimitMinutes ?? 0) * 60;
     const remainingSeconds = Math.max(0, totalExamSeconds - elapsedSeconds);
 
     return (
@@ -687,9 +693,13 @@ export function QuizSessionPage() {
               <dt>Active time</dt>
               <dd>{formatRemainingTime(elapsedSeconds)}</dd>
             </div>
-            {!isUntimed && manifest.examDurationMinutes ? (
+            {sessionTimeLimitMinutes ? (
               <div className={styles.pausedMetaItem}>
-                <dt>Time remaining</dt>
+                <dt>
+                  {activeSession.config.timeLimitMode === "tight"
+                    ? "Time remaining (tight)"
+                    : "Time remaining"}
+                </dt>
                 <dd>{formatRemainingTime(remainingSeconds)}</dd>
               </div>
             ) : null}
@@ -821,11 +831,10 @@ export function QuizSessionPage() {
       <QuizProgress
         currentIndex={questionIndex}
         totalQuestions={sessionQuestions.length}
-        examDurationMinutes={
-          config.timeLimitMode === "none"
-            ? undefined
-            : manifest.examDurationMinutes
-        }
+        examDurationMinutes={effectiveTimeLimitMinutes(
+          manifest.examDurationMinutes,
+          config.timeLimitMode,
+        )}
         startedAt={startedAt}
         currentTime={currentTime}
       />

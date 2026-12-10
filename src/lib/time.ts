@@ -1,3 +1,28 @@
+import type { TimeLimitMode } from "../types";
+
+/**
+ * Computes the effective session time limit in minutes for a given exam
+ * duration and selected time-limit mode. Returns `undefined` when the
+ * session is untimed or no positive exam duration is defined.
+ */
+export function effectiveTimeLimitMinutes(
+  examDurationMinutes: number | undefined,
+  mode: TimeLimitMode | undefined,
+): number | undefined {
+  if (
+    mode === "none" ||
+    examDurationMinutes === undefined ||
+    !Number.isFinite(examDurationMinutes) ||
+    examDurationMinutes <= 0
+  ) {
+    return undefined;
+  }
+  if (mode === "tight") {
+    return Math.max(1, Math.round(examDurationMinutes * 0.8));
+  }
+  return examDurationMinutes;
+}
+
 /**
  * Formats a remaining-time countdown as a clock string (MM:SS or H:MM:SS).
  * Suitable for live timer displays.

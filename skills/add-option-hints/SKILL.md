@@ -45,8 +45,9 @@ A gloss is an option claim drafted by this pass. Two consequences:
    `evaluate-questions --diff` run reads them against the page.
 6. **Check the guards.** Splitting a gloss out of `text` shortens options and
    moves the length figures. Read `npm run metrics -- <slug>`; if the split
-   pushes the key into the length tell, pad distractors — never trim a key into
-   inaccuracy.
+   pushes the key into the length tell, pad distractors with a substantive
+   wrong detail (never extra wording) or trim bloat from a key while staying
+   faithful — never trim a key into inaccuracy.
 7. **Iterate to green on `npm run check`.** If `sync-dates:check` fails, run
    `npm run sync-dates`.
 8. **Append a dated note to `review-progress.md`** (under `orchestrate-bank`,

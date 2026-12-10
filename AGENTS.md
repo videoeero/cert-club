@@ -44,7 +44,8 @@ from it.
 ## The calibration firewall
 
 Two rules govern every example-question set, wherever it comes from — a
-third-party bank, or the vendor's own official practice questions:
+third-party bank, the vendor's own official practice questions, or the exam
+guide's own sample questions:
 
 1. **The firewall.** A set informs how deep and how scenario-shaped a
    question should be — never what a question says. No question, option,
@@ -52,8 +53,10 @@ third-party bank, or the vendor's own official practice questions:
    how thoroughly reworded.
 2. **The extraction rule.** What crosses out of the reading session is
    parameters, not text: stem length, option count, distractor style, format
-   mix, difficulty relative to the official samples. If an observation cannot
-   be stated without quoting an item, it is not a calibration observation.
+   mix, difficulty relative to the official samples. Recorded stem and option
+   lengths describe the samples and are never a floor or target;
+   `CONTRIBUTING.md`'s "wordier" limit wins. If an observation cannot be stated
+   without quoting an item, it is not a calibration observation.
 
 Operational guardrails:
 
@@ -67,7 +70,11 @@ Operational guardrails:
   bank items. An edit must be justifiable from the recorded parameters alone,
   never from a specific item of the set.
 - **Record parameters, not items.** A calibrated bank's `review-progress.md`
-  names the set, its item count, and its parameters — never any item text.
+  names the set, its item count, and its parameters — never any item text. For
+  the guide's own sample questions, the sample inventory records per sample
+  only its domain and shape parameters (stem form, evidence type, option form,
+  how options are separated) — never the tested mechanism, scenario topic, or
+  key.
 - **Floor, not anchor.** Practice sets skew easy; treat one as a difficulty
   floor, and prefer the bank somewhat above it.
 - **Paywalled sets are excluded outright.** The licence covers sets readable
