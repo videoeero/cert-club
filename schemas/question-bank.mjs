@@ -497,10 +497,19 @@ export const questionBankSchema = z
       const share = longest / scoredSingles.length;
 
       if (share > LENGTH_BIAS_MAX_LONGEST_SHARE) {
+        const ceilingPct = Math.round(LENGTH_BIAS_MAX_LONGEST_SHARE * 100);
+        let sharePct = (share * 100).toFixed(1);
+        for (
+          let decimals = 2;
+          decimals <= 4 && Number(sharePct) <= ceilingPct;
+          decimals += 1
+        ) {
+          sharePct = (share * 100).toFixed(decimals);
+        }
         context.addIssue({
           code: "custom",
           path: [],
-          message: `single-select answers are biased toward the longest option: the key is the longest option in ${longest} of ${scoredSingles.length} (${(share * 100).toFixed(1)}%), which exceeds the ${Math.round(LENGTH_BIAS_MAX_LONGEST_SHARE * 100)}% ceiling`,
+          message: `single-select answers are biased toward the longest option: the key is the longest option in ${longest} of ${scoredSingles.length} (${sharePct}%), which exceeds the ${ceilingPct}% ceiling`,
         });
       }
     }

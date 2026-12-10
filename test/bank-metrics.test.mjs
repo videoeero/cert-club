@@ -359,6 +359,19 @@ test("longest-option-is-key guard enforces the 33% boundary cleanly", () => {
       .longestOptionIsKey.status,
     "PASS",
   );
+
+  // 67/203 (33.0049%): exceeds 33% and must not format as "33.0%".
+  const nearBoundary203 = makeBank(203, 67);
+  const nearRejection = questionBankSchema.safeParse(nearBoundary203);
+  assert.equal(nearRejection.success, false);
+  const nearMessage = nearRejection.error.issues
+    .map((issue) => issue.message)
+    .join("\n");
+  assert.doesNotMatch(nearMessage, /\(33\.0%\)/);
+  assert.match(
+    nearMessage,
+    /the key is the longest option in 67 of 203 \(33\.005%\), which exceeds the 33% ceiling/,
+  );
 });
 
 test("longest-option-is-key share stays advisory below the guard's sample minimum", () => {
@@ -706,10 +719,10 @@ test("reproduces ccdv-f's hand-computed adversarial baselines", async () => {
   assert.equal(absolutes.uniqueIdentifyCount, 0);
 
   // Same file records the longest-option tell at 8.7% and mean length delta
-  // at -3.07 chars after Phase 4 closeness & artifact enrichment (13.6% after
-  // sample-style polish, 10.7% after Phase 6 trims, 10.5% after Phase 5, 16.2%
-  // after Phase 3, 20.6% after Phase 2, 22% post-pruning).
-  assert.ok(Math.abs(metrics.lengthBias.meanDelta - -3.07) < 0.05);
+  // at -3.12 chars after Phase 4 closeness, artifact enrichment, and deep-review
+  // polish (13.6% after sample-style polish, 10.7% after Phase 6 trims, 10.5%
+  // after Phase 5, 16.2% after Phase 3, 20.6% after Phase 2, 22% post-pruning).
+  assert.ok(Math.abs(metrics.lengthBias.meanDelta - -3.12) < 0.05);
   assert.equal(metrics.longestOptionIsKey.sampleSize, 103);
   assert.ok(Math.abs(metrics.longestOptionIsKey.share - 0.087) < 0.005);
 });

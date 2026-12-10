@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { ExplainWithClaude } from "./ClaudeActions";
 import styles from "./QuizQuestion.module.css";
@@ -349,13 +349,16 @@ export function QuizQuestion({
     isHintRevealed || (revealMode === "immediate" && isRevealed);
 
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
-  const stemHeadingRef = useRef<HTMLHeadingElement>(null);
+  const stemFocusRef = useRef<HTMLElement>(null);
+  const setStemFocusRef = useCallback((node: HTMLElement | null) => {
+    stemFocusRef.current = node;
+  }, []);
 
   useEffect(() => {
     if (fieldsetRef.current) {
       fieldsetRef.current.focus();
       if (document.activeElement !== fieldsetRef.current) {
-        stemHeadingRef.current?.focus();
+        stemFocusRef.current?.focus();
       }
     }
   }, [questionIndex]);
@@ -376,13 +379,13 @@ export function QuizQuestion({
         onToggleHint={onToggleHint}
       />
       <RichStem
-        text={question.stem}
+        key={question.id}
         layout={stemLayout}
         headingAs="h2"
         headingId={questionHeadingId}
         promptId={questionPromptId}
         contextId={questionContextId}
-        headingRef={stemHeadingRef}
+        focusRef={setStemFocusRef}
         className={styles.questionStemGroup}
         headingClassName={styles.questionStem}
       />

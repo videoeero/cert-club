@@ -292,40 +292,40 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "tool-design-and-mcp-integration",
-    "subdomain": "mcp-error-handling",
+    "subdomain": "tool-distribution",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A research coordinator delegates multi-source queries to a web search subagent that collects findings from three external providers. In production, one provider intermittently times out mid-run after the subagent has already gathered results from the other two. How should the architect partition error recovery between the subagent and coordinator?",
+    "stem": "A compliance reporting pipeline separates a data-gathering subagent (holding database and filing-ingestion tools) from a report-drafting subagent (currently holding formatting tools only). During drafting, the report-drafting subagent frequently hits minor factual gaps—such as confirming a single filing date or clause ID—forcing slow round trips through the coordinator back to the data-gathering subagent, while deeper multi-table reconciliations still require full coordinator delegation. How should tool access be redesigned to cut round-trip latency without breaking role isolation?",
     "options": [
       {
         "id": "a",
-        "text": "Retry transient timeouts locally in the subagent with exponential backoff; if unresolved, return structured failure context and partial results to the coordinator."
+        "text": "Grant the report-drafting subagent one scoped cross-role lookup tool for high-frequency checks while routing complex reconciliations through the coordinator."
       },
       {
         "id": "b",
-        "text": "Forward transient provider timeouts immediately from the subagent to the coordinator without local retries, centralizing backoff and retry policy in the coordinator."
+        "text": "Expose the data-gathering subagent's full database and filing-ingestion toolset to the report-drafting subagent with prompt rules limiting it to simple lookups."
       },
       {
         "id": "c",
-        "text": "Fall back immediately inside the subagent to an unverified local cache on timeout, returning stale search results without error metadata to preserve latency."
+        "text": "Keep all lookup tools withheld from the report-drafting subagent and batch its formatting drafts into a single post-hoc pass run by the data-gathering subagent."
       },
       {
         "id": "d",
-        "text": "Wrap the subagent call in a coordinator-level exponential-backoff loop that re-invokes the full subagent run on failure, discarding partial results between attempts."
+        "text": "Replace the report-drafting subagent's restricted tools with a generic query_any_source tool so it handles both simple clause checks and multi-table reconciliations."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Transient failures such as a brief network timeout are handled by local recovery inside the subagent. Only errors that cannot be resolved locally are propagated to the coordinator, together with partial results and what was attempted, so the coordinator can decide the higher-level recovery (e.g. trying an alternative source or proceeding with partial results).",
+    "explanation": "Exam Guide Task Statement 2.3 balances role-scoped tool access with limited, scoped cross-role tools for specific high-frequency needs (such as giving a synthesis or drafting agent a narrow fact-verification tool) while continuing to route complex, multi-source cases through the coordinator. This eliminates frequent coordinator round trips without overloading the subagent's tool surface or inviting cross-specialization misuse.",
     "distractorNotes": {
-      "b": "Centralizing all retries forces a cross-agent round trip for glitches the subagent could resolve itself, adding latency; transient, self-contained failures should be retried locally before escalating.",
-      "c": "Silently returning stale unverified cached data masks operational failures from the coordinator and risks propagating inaccurate or obsolete facts into synthesis.",
-      "d": "Re-invoking the whole subagent throws away partial progress and structured failure context and treats every failure as retryable; recovery should begin locally and propagate structured context upward."
+      "b": "Giving the drafting subagent the entire data-gathering toolset expands decision complexity and encourages cross-specialization misuse; prompt rules alone are weaker than scoped tool access.",
+      "c": "Forcing the data-gathering subagent to rewrite formatted drafts blurs specialization in the opposite direction and still leaves frequent verification checks outside the drafting step.",
+      "d": "A generic unconstrained tool invites misuse across complex reconciliations that belong with specialized subagents via the coordinator; Task Statement 2.3 favors constrained, purpose-scoped alternatives."
     },
     "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statement 2.2 — local error recovery in subagents, propagating unresolved errors with partial results",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceNote": "Exam Guide v1.1 § Task Statement 2.3 — scoped cross-role tools for high-frequency needs while routing complex cases via coordinator",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-tool-design-and-mcp-integration-009",

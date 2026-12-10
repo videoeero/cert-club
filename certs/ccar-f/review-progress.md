@@ -58,11 +58,11 @@ Audited against the 120-question bank (2026-12-10 style-alignment and length-bia
 - **Review status**: 117 `reviewed`, 3 `draft` (`agentic-025`, `claude-014`, `claude-017` demoted in cold evaluation after upstream docs rewrites; queued for `audit-sources`).
 - **Item formats**: 110 single-select, 10 multi-select (all select-2; 2 per domain).
 - **Difficulty breakdown**: 63 medium (56 single, 7 multi), 57 hard (54 single, 3 multi).
-- **Sourcing**: 24 distinct authoritative pages across 3 documentation hosts (`platform.claude.com`, `code.claude.com`, `modelcontextprotocol.io`) and the official exam guide PDF. 62 items bank-wide cite the guide.
+- **Sourcing**: 28 distinct authoritative pages across 4 documentation hosts (`platform.claude.com`, `code.claude.com`, `www.anthropic.com`, `modelcontextprotocol.io`) and the official exam guide PDF. 57 items bank-wide cite the guide.
 - **Single-select position distribution**: 24 A / 29 B / 28 C / 29 D (max 26.4%, ceiling 50%).
-- **Option length delta**: Mean correct-option length minus distractor length is -1.74 characters (median -1.33 chars), within the ±10 character ceiling.
-- **Longest option as key share**: 22 of 110 single-select items (20.0%); "always longest" 20.9% expected.
-- **Eliminate absolutes then guess**: 24.5% expected, uniquely solves 0 of 110 single-select items.
+- **Option length delta**: Mean correct-option length minus distractor length is -1.71 characters (median -1.50 chars), within the ±10 character ceiling.
+- **Longest option as key share**: 21 of 110 single-select items (19.1%); "always longest" 20.0% expected.
+- **Eliminate absolutes then guess**: 24.3% expected, uniquely solves 0 of 110 single-select items.
 - **Distractor notes coverage**: 100% of distractor options across all 120 questions carry complete explanations.
 - **Bias guards**: All three pass cleanly (`positionBias`, `lengthBiasMeanDelta`, `longestOptionIsKey`).
 
@@ -90,7 +90,7 @@ Section 9 of the exam guide provides 12 official sample questions establishing t
 
 - **Domain distribution**: Domain 1 (Questions 1, 7, 9), Domain 2 (Question 2), Domain 3 (Questions 4, 5, 6, 10), Domain 4 (Questions 11, 12), Domain 5 (Questions 3, 8) — structured as 4 multi-item scenarios × 3 questions each.
 - **Shape parameters**: 4-option single-select; scenario stems presenting observed system behavior or constraints; imperative remediation and architectural-action options separated on failure modes, isolation boundaries, deterministic vs probabilistic mechanisms, and architectural trade-offs.
-- **Firewall compliance**: Both former sample-analogue items (`tool-design-and-mcp-integration-002` and `-012`) were replaced on 2026-12-10 with fresh blueprint-grounded items sourced directly from live vendor docs (`define-tools.md`, `sub-agents.md`); no sample angles remain mirrored.
+- **Firewall compliance**: Former sample-analogue items were replaced on 2026-12-10 with fresh blueprint-grounded items sourced from live vendor docs and blueprint task statements: `tool-design-and-mcp-integration-002` (`define-tools.md`) and `-012` (`sub-agents.md`), followed by the remaining 9 items flagged in deep review (`agentic-007` subagent depth/concurrency/spend caps in `agent-sdk/subagents.md`, `agentic-024` routing workflow in `building-effective-agents`, `tool-008` TS 2.3 scoped cross-role tools, `claude-006` `disable-model-invocation` in `skills.md`, `claude-019` `--append-system-prompt` in `headless.md`, `prompt-001` batch prompt caching in `batch-processing.md`, `prompt-020` long-context XML/quote prompting in `claude-prompting-best-practices.md`, `context-006` hallucination reduction in `reduce-hallucinations.md`, and `context-018` server-side context editing in `context-editing.md`); all 9 were cold-evaluated against live sources and confirmed back to `reviewed`.
 
 ## Calibration principles, deliberate headroom, and trade-off architecture
 
@@ -110,7 +110,7 @@ The bank calibrates against the live exam reality and the official sample questi
   - _Splitting vs consolidating tools_ (`tool-...-003`, `-004`): Guide TS 2.1 specifies splitting monolithic tools into purpose-specific tools; `define-tools.md` recommends consolidating operations into single tools with action parameters. Guide wins.
   - _Forced tool selection_ (`tool-...-013`, `-014`, `prompt-...-013`): Guide tests forced tool execution; `define-tools.md` notes `tool_choice: "any"` / `"tool"` returns 400 on newer models under extended thinking. Guide wins.
   - _Grep-then-Read pattern_ (`tool-...-021`): Guide tests Grep then Read; `tools-reference.md` omits Grep/Glob from default tools on macOS/Linux/WSL.
-  - _Task vs Agent tool rename_ (`agentic-...-011`, `-012`): Guide TS 1.3 tests `Task` tool; Claude Code v2.1.63 renamed it to `Agent`, preserving `Task(...)` as an alias. Guide terminology preserved with divergence noted.
+  - _Task vs Agent tool rename & `allowedTools` semantics_ (`agentic-...-011`, `-012`): Guide TS 1.3 tests the `Task` tool and requires `"Task"` in `allowedTools` for coordinator subagent invocation; Claude Code v2.1.63 renamed `Task` to `Agent` (preserving `Task(...)` as an alias), and live SDK permissions docs treat `allowedTools` as pre-approval rather than an enablement gate. Guide terminology and rule are preserved with both divergences noted, and `agentic-...-011` frames its stem around required SDK configuration rather than asserting a false runtime refusal.
   - _MCP resources_ (`tool-...-016`): Guide TS 2.4 specifies resources reduce exploratory tool calls.
 - **Distractor design principles**: Distractors must use authentic vendor mechanisms misapplied to the wrong scope, layer, or constraint, rather than inventing nonexistent flags, config files, or syntax (e.g. replacing invented `.claude/config.json` with local scope in `~/.claude.json`, or replacing invented `@include` with `@path`).
 - **Telemetry vs context redaction** (`agentic-...-021` vs `-022`): When model context is the sole concern, a PostToolUse hook updating output suffices (`-022`). When exported telemetry must also be redacted, PostToolUse is insufficient because telemetry captures raw output before the hook; PreToolUse or gateway redaction is required (`-021`).
@@ -165,6 +165,14 @@ Executed `plans/claude-style-alignment-and-prevention.md` Phase 2 across all fiv
 - **Calibration-firewall rework**: Replaced `tool-design-and-mcp-integration-002` (`input_examples` in `define-tools.md`) and `-012` (subagent frontmatter inline `mcpServers` in `sub-agents.md`) away from prior sample-analogue angles (`sourceCheckedAt: "2026-12-10"`).
 - **Tail triage & recall-to-scenario lift**: Stripped extraneous `since`/`because`/`so that` tails and telegraphing mechanism glosses across all five domains and lifted genuine recall stems to observed-data scenarios (`agentic-003/-011`, `claude-015/-017/-018`, `prompt-009/-012/-020`, `tool-008/-018`). Kept claim-clauses: `agentic-027` (`b`), `claude-024` (`c`, `d`), `prompt-001` (`a`), `prompt-018` (`a`, `b`, `c*`), `tool-017` (`d`).
 - **Independent cold evaluation (`evaluate-questions`, all 48 modified items)**: Fresh per-domain subagents verified every modified item (`agentic-001/-003/-004/-011/-013/-016/-017/-020/-022/-024/-025/-026/-027/-030/-032`, `claude-003/-008/-012/-014/-015/-017/-018`, `context-001/-002/-004/-005/-008/-013/-018`, `prompt-002/-009/-010/-012/-015/-016/-018/-019/-020/-024`, `tool-002/-005/-008/-009/-010/-011/-012/-017/-018`) against live vendor docs and the v1.1 guide PDF: **0 miskeys**, **33 `confirmed`**, **12 `fixed-and-reconfirmed`** (`agentic-011/-016/-017`, `claude-003/-018`, `context-008/-018`, `prompt-002/-009/-018/-019`, `tool-011`), and **3 `unsourced-claim` demoted to `status: "draft"`** (`agentic-025` and `claude-014` after `best-practices.md` dropped `§ Explore first, then plan, then code`; `claude-017` where `overview.md` does not support rejecting summary vs trace — all 3 queued for `audit-sources` re-citation, with `agentic-025` option `a` tail also flagged).
+
+### Deep-review firewall & accuracy remediation (2026-12-10)
+
+Following branch deep review:
+
+- **Firewall rework & TS 2.3 restoration (9 items)**: Replaced `agentic-007`, `agentic-024`, `tool-008` (now covering TS 2.3 scoped cross-role tools), `claude-006`, `claude-019`, `prompt-001`, `prompt-020`, `context-006`, and `context-018` with fresh items sourced from live vendor docs and Task Statement 2.3.
+- **Guide-wins stem repair**: Reframed `agentic-011` around required coordinator SDK configuration rather than an unsupported runtime symptom, recording the `allowedTools` pre-approval divergence under the Guide-wins rule above.
+- **Independent cold evaluation (`evaluate-questions`, all 10 modified items)**: Fresh blind cold-derivation verified **0 miskeys** (10/10 keys matched cold against live docs): 3 `confirmed` (`agentic-007`, `agentic-024`, `tool-008`), 7 `fixed-and-reconfirmed` after stripping mechanism-gloss tails, tightening distractors, hedging an empirical benchmark in `prompt-020`, and removing a stem echo in `agentic-011`. All 9 reworked items promoted back to `reviewed` (bank stands at 117 `reviewed`, 3 pre-existing `draft`).
 
 ### Conditional artifact review (2026-12-10)
 

@@ -78,8 +78,8 @@ review.
 
 A question is only useful if it can be answered *by knowing the material* and
 not by anything else. The rules below are what stops a bank from being
-solvable on pattern alone; the last three are enforced by `npm run check`, so
-breaking them fails CI rather than review.
+solvable on pattern alone; the ones marked *Enforced* are checked by
+`npm run check`, so breaking them fails CI rather than review.
 
 - **Distractors must be wrong for an interesting reason.** A plausible wrong
   answer states something a competent reader might actually believe — usually
@@ -131,7 +131,9 @@ breaking them fails CI rather than review.
   into inaccuracy; fidelity to the cited doc outranks cosmetic balance.
   *Enforced bank-wide: mean key length may not exceed mean distractor length by
   more than 10 characters in either direction, and the key may be the single
-  longest option in at most 33% of single-select items.*
+  longest option in at most 33% of single-select items (at the 20-item guard
+  floor, a small unbiased bank can hit 33% by chance, so check balance early
+  when expanding a new bank).*
 - **Do not let the key be the only option without an absolute qualifier**
   (`always`, `never`, `only`, `must`, `every`, `cannot`, `all`, `any`, `no`).
   Distractors carry these far more often than keys do, for a good reason — a
@@ -152,8 +154,8 @@ breaking them fails CI rather than review.
 - **Structured artifacts in stems.** Stems support fenced blocks (such as
   `` ```json ``, `` ```python ``, `` ```typescript ``, `` ```bash ``,
   `` ```text `` — any language tag is accepted and shown as a label only; place
-  opening and closing fences on their own lines, as unclosed or inline fences
-  render as plain text) and inline `` `code` `` spans. Four rules keep them
+  opening and closing fences unindented, on their own lines, as indented,
+  unclosed, or inline fences render as plain text) and inline `` `code` `` spans. Four rules keep them
   useful:
   - *Only where reading the artifact is the decision.* Include a code, JSON,
     config, or output snippet only when inspecting it is genuinely part of the

@@ -213,37 +213,37 @@
     "subdomain": "commands-and-skills",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team wants to define a custom slash command /e2e-check that runs end-to-end regression tests and generates a summary. All developers on the project should have access to it immediately upon git pull. Where must the command file be placed?",
+    "stem": "An engineering team checks a release-deployment skill into `.claude/skills/deploy/SKILL.md` so developers can trigger staging and production releases with `/deploy`. During routine debugging sessions, Claude occasionally notices the skill's description and attempts to run the deployment workflow on its own. Which change ensures only a developer typing `/deploy` can invoke the skill?",
     "options": [
       {
         "id": "a",
-        "text": "In ~/.claude/commands/e2e-check.md on the lead developer's machine, relying on background cloud synchronization across accounts."
+        "text": "Move the workflow from `.claude/skills/deploy/SKILL.md` into `.claude/commands/deploy.md` as a legacy custom command."
       },
       {
         "id": "b",
-        "text": "Inside the root package.json under a 'slashCommands' key configured with raw bash execution scripts for pipeline automation."
+        "text": "Add `user-invocable: false` to the skill's YAML frontmatter to keep the workflow out of automatic turn discovery."
       },
       {
         "id": "c",
-        "text": "Committed to the repository root as e2e-check.md alongside the README, where Claude Code auto-discovers top-level command files."
+        "text": "Add `context: fork` to the skill's YAML frontmatter to isolate deployment instructions inside a subagent context."
       },
       {
         "id": "d",
-        "text": "In the project repository under .claude/commands/e2e-check.md"
+        "text": "Add `disable-model-invocation: true` to the YAML frontmatter in `.claude/skills/deploy/SKILL.md`."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "Project-scoped custom slash commands are stored in `.claude/commands/` within the repository root. When committed to git, any team member who pulls the repository gets the custom command automatically available in their Claude Code sessions.",
+    "explanation": "Setting `disable-model-invocation: true` in `SKILL.md` frontmatter stops Claude from automatically loading or invoking a skill (including preloading into subagents or running from session-scoped scheduled tasks), reserving side-effectful workflows such as deployments for explicit `/deploy` invocation by a user.",
     "distractorNotes": {
-      "a": "Files placed in ~/.claude/commands/ are user-scoped and not shared through project git repositories.",
-      "b": "Claude Code does not parse package.json for custom slash command definitions.",
-      "c": "Claude Code resolves project slash commands from .claude/commands/ (or .claude/skills/), not from arbitrary top-level markdown files; placing it at the repo root does not register the command."
+      "a": "Custom commands in `.claude/commands/` have been merged into skills and Claude can still invoke them automatically unless `disable-model-invocation: true` is set.",
+      "b": "`user-invocable: false` does the opposite: it hides the skill from the `/` menu and blocks `/deploy` so only Claude can invoke it as background knowledge.",
+      "c": "`context: fork` runs the skill in an isolated subagent context when triggered, but it does not prevent Claude from invoking the skill automatically."
     },
     "sourceUrl": "https://code.claude.com/docs/en/skills.md",
-    "sourceNote": "Project-scoped custom slash commands in .claude/commands/ for version-controlled team sharing",
-    "sourceCheckedAt": "2026-10-05"
+    "sourceNote": "Extend Claude with skills § Types of skill content and § Frontmatter reference (disable-model-invocation)",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-claude-code-configuration-and-workflows-007",
@@ -746,37 +746,37 @@
     "subdomain": "ci-cd-integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A CI/CD pipeline step invokes Claude Code to review incoming pull requests: `claude 'Review this PR for security vulnerabilities'`. The CI build hangs indefinitely and times out. What flag is required to run Claude Code in non-interactive CI environments?",
+    "stem": "A platform team runs a non-interactive `claude -p` security-review job in CI that pipes `gh pr diff` into Claude. They want to add a security-engineer persona and severity rubric while preserving Claude Code's built-in default instructions and startup git status snapshot. Which CLI approach satisfies this requirement?",
     "options": [
       {
         "id": "a",
-        "text": "The -p (or --print) flag to run non-interactively, stream or return results to stdout, and exit cleanly."
+        "text": "Supply the persona and rubric with `--append-system-prompt` on the `claude -p` command."
       },
       {
         "id": "b",
-        "text": "The --daemon flag to detach the process into a background systemd unit that runs detached from the terminal session."
+        "text": "Supply the persona and rubric with `--system-prompt` on the `claude -p` command instead."
       },
       {
         "id": "c",
-        "text": "The --batch flag to queue the prompt into Claude Code's background worker daemon and poll for job completion."
+        "text": "Enable `--bare` on the `claude -p` command and place the rubric in the repository's `CLAUDE.md`."
       },
       {
         "id": "d",
-        "text": "Set a CLAUDE_NONINTERACTIVE=1 environment variable, which suppresses the interactive prompt while keeping the default REPL running."
+        "text": "Set `--permission-mode dontAsk` on the `claude -p` command and pipe the rubric with `gh pr diff`."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "By default, Claude Code runs as an interactive terminal application awaiting user prompts. In automated pipelines and scripts, the `-p` (or `--print`) flag runs Claude Code non-interactively in headless mode, processing the prompt, outputting the result, and exiting immediately.",
+    "explanation": "In programmatic `claude -p` runs, `--append-system-prompt` appends custom instructions while preserving Claude Code's built-in default system prompt and git status snapshot. By contrast, `--system-prompt` replaces the entire default prompt (dropping the git status snapshot), `--bare` skips auto-discovery of project `CLAUDE.md`, and `--permission-mode dontAsk` governs tool approval rather than system prompt customization.",
     "distractorNotes": {
-      "b": "Claude Code does not use a --daemon flag for CI/CD runs.",
-      "c": "Claude Code does not provide a --batch flag for asynchronous worker queuing; headless runs in CI pipelines execute synchronously via -p (or --print).",
-      "d": "No environment variable turns the interactive REPL into a clean one-shot run; the -p/--print flag is what makes Claude Code execute non-interactively and exit."
+      "b": "`--system-prompt` fully replaces Claude Code's default system prompt and starts without the git status snapshot instead of merging with defaults.",
+      "c": "`--bare` explicitly skips auto-discovery of `CLAUDE.md`, hooks, skills, and MCP servers; system prompt additions in bare mode must be passed via flags such as `--append-system-prompt`.",
+      "d": "`--permission-mode dontAsk` denies tool calls that would otherwise prompt for permission rather than customizing the system prompt, and piping the rubric alongside the diff passes it as user input rather than system instructions."
     },
     "sourceUrl": "https://code.claude.com/docs/en/headless.md",
-    "sourceNote": "Running Claude Code non-interactively in automated pipelines with the -p flag",
-    "sourceCheckedAt": "2026-10-05"
+    "sourceNote": "Run Claude Code programmatically § Customize the system prompt and § Start faster with bare mode",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-claude-code-configuration-and-workflows-020",

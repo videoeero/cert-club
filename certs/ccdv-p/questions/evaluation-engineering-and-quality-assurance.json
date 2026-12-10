@@ -331,38 +331,38 @@
     "type": "single",
     "domain": "evaluation-engineering-and-quality-assurance",
     "difficulty": "hard",
-    "status": "draft",
-    "stem": "A compliance team validates an LLM judge on 1,000 human-vetted marketing records: 950 compliant (95%) and 50 non-compliant (5%). The judge reaches 95.2% raw accuracy, but its Cohen's kappa is 0.12. What does this result show?",
+    "status": "reviewed",
+    "stem": "A product team building a customer-support classifier has budget for one evaluation track before launch. One proposal uses domain experts to hand-grade 40 representative conversations each release; another builds 1,000 automated test cases covering routine tickets plus typos, rambling messages, and ambiguous inputs, checked on a held-out set against fidelity, toxicity, error-severity, and latency thresholds. Which evaluation approach aligns with Anthropic's eval design principles?",
     "options": [
       {
         "id": "a",
-        "text": "The judge demonstrates strong operational calibration across compliance cases at 95.2% raw accuracy."
+        "text": "Keep the 40 expert-graded conversations because high-signal human scoring catches subtle errors that larger automated suites miss."
       },
       {
         "id": "b",
-        "text": "The judge achieves high accuracy by defaulting to the majority class and misses non-compliant copy."
+        "text": "Run the 1,000-case automated suite with edge cases, multidimensional success criteria, and held-out validation before shipping."
       },
       {
         "id": "c",
-        "text": "Cohen's kappa is an inappropriate metric for binary classification and should be replaced with BLEU score."
+        "text": "Start with exact-match accuracy on routine tickets alone, adding toxicity, latency, and edge cases after production traffic stabilizes."
       },
       {
         "id": "d",
-        "text": "Uncalibrated subjective bias in the human legal consensus invalidates the compliance evaluation suite."
+        "text": "Automate 1,000 routine tickets without ambiguous or malformed inputs so noisy edge cases do not skew baseline prompt iteration."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "In heavily imbalanced datasets, raw accuracy is deceptive: a classifier that predicts the majority class on almost every record achieves high raw accuracy while providing virtually no discriminative power. Cohen's kappa corrects for agreement expected purely by chance. A kappa of 0.12 indicates slight to negligible true agreement, revealing that the judge is failing to reliably catch the critical minority class (non-compliant marketing violations).",
+    "explanation": "Anthropic's evaluation guidance defines three core design principles: be task-specific and include edge cases (such as typos, overly long or rambling inputs, and ambiguous cases), automate grading whenever possible, and prioritize volume over quality because more questions with slightly lower-signal automated grading outperform fewer hand-graded human evals. Most production use cases also require multidimensional success criteria (combining fidelity, safety/toxicity, error severity, and latency) validated on held-out evals before shipping.",
     "distractorNotes": {
-      "a": "Treating raw accuracy above 95% as operational calibration ignores class imbalance and masks failure on the critical minority class.",
-      "c": "BLEU score evaluates n-gram overlap in generative text, not classification agreement between categorical raters.",
-      "d": "Human expert consensus is the gold standard for compliance validation, not an invalidating source of bias."
+      "a": "Anthropic's eval design principles explicitly prioritize volume over quality: more test cases with automated grading provide better signal than a small set of high-quality human hand-graded evals.",
+      "c": "Most use cases need multidimensional success criteria (fidelity, toxicity, error severity, and latency) evaluated alongside edge cases before shipping rather than relying on a single routine accuracy metric.",
+      "d": "Omitting malformed, rambling, or ambiguous inputs violates the task-specific design principle, which explicitly requires factoring real-world edge cases into the eval suite."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-    "sourceNote": "Define measurable success criteria: balancing raw accuracy against class imbalance and edge cases.",
-    "sourceCheckedAt": "2026-11-18"
+    "sourceNote": "Define success criteria and build evaluations — multidimensional criteria, held-out evals, and Eval design principles",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccdv-p-evaluation-engineering-and-quality-assurance-011",

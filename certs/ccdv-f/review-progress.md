@@ -63,7 +63,7 @@ enrichment (140 questions):
   v1.1 Dec 7 PDF).
 - **Bias guards (all PASS)**:
   - Single-select positions: 24 A / 28 B / 27 C / 24 D (n=103, max 27.2%).
-  - Option length delta: mean -3.07 chars, median -1.33 chars (n=140).
+  - Option length delta: mean -3.12 chars, median -1.50 chars (n=140).
   - Longest option is key: 9/103 (8.7%); "always longest" 9.7%.
   - "Eliminate absolutes then guess": 22.7% expected (below 25% random
     baseline), uniquely solves 0/103.
@@ -115,7 +115,7 @@ single-select sample items** (parameters only, per the calibration firewall):
      precedence), `model-selection-and-optimization-013` (input vs
      input+`max_tokens` window handling) and `-015` (thinking token billing),
      `applications-and-integration-002` (adjacent same-role merging),
-     `agents-and-workflows-001` (no default turn ceiling), `tools-and-mcps-008`
+     `agents-and-workflows-001` (`maxTurns` counting the final text-only turn), `tools-and-mcps-008`
      (1:1 MCP client-server architecture).
   2. *Multi-select all-or-nothing scoring*: 37/140 (26.4%), including 10
      select-THREE.
@@ -187,9 +187,12 @@ single-select sample items** (parameters only, per the calibration firewall):
     `tools-004/-006/-008/-011/-012/-014/-015/-017/-018/-019`.
   - *Independent cold evaluation (`evaluate-questions`, 76 items)*: Fresh
     per-domain subagents verified all 76 modified items against live docs (0
-    miskeys): 59 `confirmed`, 15 `fixed-and-reconfirmed`, and 2 provenance
-    findings (`tools-014`, `tools-015`) re-scoped onto `features-overview` and
-    `how-tool-use-works` and cold-confirmed back to `reviewed` (140/140
-    `reviewed`). Advisory `npm run check-claims -- ccdv-f` adjudicated clean
-    (all 22 identifier notes are scenario names or cross-page distractor refs).
+    miskeys): 59 `confirmed`, 15 `fixed-and-reconfirmed` (including re-citing
+    `model-018` onto `thinking-steering-and-cost`), and 2 provenance findings
+    (`tools-014`, `tools-015`) whose prior sources did not support their original
+    tested claims—both items' tested facts were re-authored onto
+    `features-overview` and `how-tool-use-works` and cold-confirmed back to
+    `reviewed` (140/140 `reviewed`). Advisory `npm run check-claims -- ccdv-f`
+    adjudicated clean (all 22 identifier notes are scenario names or cross-page
+    distractor refs).
 

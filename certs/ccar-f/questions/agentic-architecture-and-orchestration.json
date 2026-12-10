@@ -254,37 +254,37 @@
     "subdomain": "multi-agent-orchestration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A multi-agent research pipeline is tasked with analyzing 'Emerging Trends in Global Clean Energy'. Each subagent completes successfully, but the final output covers only solar photovoltaics, completely omitting wind, geothermal, nuclear, and grid storage. Logs indicate subagents answered their assigned prompts faithfully. What is the root cause?",
+    "stem": "A security platform runs a Claude Agent SDK repository audit where the main agent delegates to subagents that occasionally spawn nested subagents of their own, driving unpredictable fan-out and spend spikes. The team wants to stop subagents from spawning further layers, cap concurrent subagents at five, and halt the run with a hard spend ceiling rather than relying on prompt instructions. Which SDK configuration enforces all three bounds?",
     "options": [
       {
         "id": "a",
-        "text": "The web search subagent exceeded its token context window and silently truncated non-solar search results before coordinator retrieval."
+        "text": "Add a system prompt rule forbidding nested delegation, set maxTurns on each AgentDefinition, and pass a smaller model alias."
       },
       {
         "id": "b",
-        "text": "The coordinator agent decomposed the topic too narrowly into solar-specific subtasks, failing to partition the full research scope."
+        "text": "Pass CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH='1' and CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS='5' in env, and set maxBudgetUsd."
       },
       {
         "id": "c",
-        "text": "The document analysis subagent applied an overly aggressive relevance filter that rejected non-solar whitepapers during preprocessing."
+        "text": "Remove Agent from the main coordinator's allowedTools list and set background: true on every custom AgentDefinition."
       },
       {
         "id": "d",
-        "text": "The synthesis subagent lacks few-shot examples demonstrating how to merge disparate renewable energy technologies into cohesive reports."
+        "text": "Set CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS='1' in env and list each custom subagent in disallowedTools on child agents."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "The exam guide names overly narrow task decomposition by the coordinator as a risk that leads to incomplete coverage of broad research topics. When subagents execute their assigned tasks faithfully but the output omits whole sectors, the failure is in what the coordinator assigned: decomposing 'Global Clean Energy' into only solar subtasks means only solar gets researched.",
+    "explanation": "The Agent SDK enforces subagent tree bounds with three runtime controls: `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (default 3; setting `1` stops subagents from spawning any of their own), `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (default at least 20; refuses spawns with `Concurrent subagent limit reached` once full), and the query-level `maxBudgetUsd` (`max_budget_usd` in Python), which counts the call's own spend plus subagent requests and halts with `error_max_budget_usd` at the cap. Prompting only steers Claude; runtime limits enforce the bounds.",
     "distractorNotes": {
-      "a": "Logs showed subagents answered their assigned prompts faithfully; token truncation would produce incomplete or error responses.",
-      "c": "The problem lies in what tasks were assigned, not in the filtering of valid assigned topics.",
-      "d": "Synthesis agents cannot combine information that upstream agents were never assigned to collect."
+      "a": "Prompt instructions only steer Claude rather than enforcing hard limits, `maxTurns` caps per-agent turns rather than concurrency or spend, and a smaller model lowers unit cost without bounding fan-out or total spend.",
+      "c": "Removing `Agent` from `allowedTools` only removes auto-approval rather than enforcing nesting or concurrency caps, and `background: true` keeps subagents non-blocking without bounding concurrency or budget.",
+      "d": "`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` removes built-in subagents (such as `general-purpose`), and `disallowedTools` removes tools rather than setting a concurrency limit or total spend ceiling."
     },
-    "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statement 1.2 — overly narrow coordinator decomposition leads to incomplete coverage of broad topics",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents.md",
+    "sourceNote": "Subagents in the SDK § Cap subagent depth, concurrency, and spend",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-agentic-architecture-and-orchestration-008",
@@ -418,7 +418,7 @@
     "subdomain": "subagent-invocation",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineer registers two specialized AgentDefinition subagents for a Claude Agent SDK coordinator, specifying each subagent's description, prompt, and tool restrictions. During testing, the coordinator handles every request directly and never spawns either subagent, even when explicitly instructed to delegate. What configuration change enables the coordinator to invoke the subagents?",
+    "stem": "An engineer registers two specialized AgentDefinition subagents for a Claude Agent SDK coordinator, specifying each subagent's description, prompt, and tool restrictions. What configuration is required in the coordinator's SDK setup to permit subagent invocation?",
     "options": [
       {
         "id": "a",
@@ -426,7 +426,7 @@
       },
       {
         "id": "b",
-        "text": "Include the 'Task' tool in the coordinator's allowedTools configuration to permit subagent invocation."
+        "text": "Add the 'Task' tool to the coordinator's allowedTools array in the SDK options."
       },
       {
         "id": "c",
@@ -440,7 +440,7 @@
     "correct": [
       "b"
     ],
-    "explanation": "The exam guide names the Task tool as the mechanism for spawning subagents and states that allowedTools must include \"Task\" for a coordinator to invoke subagents. Subagent definitions are supplied separately through AgentDefinition configuration, so none of the other options is a prerequisite. Divergence note: Claude Code v2.1.63 renamed the Task tool to Agent; Task(...) references still work as aliases, so the guide's terminology is kept per the guide-wins rule.",
+    "explanation": "The exam guide names the Task tool as the mechanism for spawning subagents and states that allowedTools must include \"Task\" for a coordinator to invoke subagents. Subagent definitions are supplied separately through AgentDefinition configuration, so none of the other options is a prerequisite. Divergence notes: Claude Code v2.1.63 renamed the Task tool to Agent (with Task(...) retained as an alias), and live SDK permissions docs describe allowedTools as pre-approving tools rather than enabling them; the guide's rule and terminology are kept per the guide-wins rule.",
     "distractorNotes": {
       "a": "Subagents are declared through AgentDefinition configuration (descriptions, system prompts, tool restrictions), not by inlining their prompts into the coordinator; the stated requirement is 'Task' in allowedTools.",
       "c": "maxTurns bounds how many agentic turns a run can take rather than permitting subagent invocation; the coordinator still requires 'Task' in allowedTools.",
@@ -951,37 +951,37 @@
     "subdomain": "task-decomposition",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An automated code review agent analyzes a large pull request modifying 18 files. When evaluating all files in a single pass, the agent misses subtle bugs in later files and provides contradictory feedback. How should the review workflow be decomposed?",
+    "stem": "An enterprise helpdesk serves three distinct request classes: straightforward billing lookups, complex multi-system outage diagnostics, and formal legal compliance inquiries. Tuning a single monolithic prompt to handle compliance disclaimers degraded billing latency and made outage troubleshooting overly verbose. Which agentic workflow pattern from Anthropic's architecture guidance directly solves this conflict?",
     "options": [
       {
         "id": "a",
-        "text": "Instruct the model to run in thinking mode with an 8,000 token budget while keeping the entire PR in a single prompt and unified pass."
+        "text": "Apply prompt chaining so every incoming inquiry passes sequentially through billing, diagnostics, and compliance stages with gates."
       },
       {
         "id": "b",
-        "text": "Prioritize reviewing only the files with the largest line diffs and skip smaller modifications, assuming minor edits carry minimal defect risk."
+        "text": "Use an evaluator-optimizer loop where a second model iteratively critiques and rewrites the single prompt's response on each request."
       },
       {
         "id": "c",
-        "text": "Split into per-file local analysis passes to catch localized issues, followed by a separate cross-file integration pass for data flow."
+        "text": "Introduce a routing workflow that classifies each request and dispatches it to a dedicated prompt, toolset, and model tier."
       },
       {
         "id": "d",
-        "text": "Run the single-pass prompt five times in parallel and only report bugs identified in all five passes to eliminate random noise."
+        "text": "Adopt an orchestrator-workers workflow that dynamically invents a new subtask plan and worker set for every incoming inquiry."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "The exam guide recommends splitting large code reviews into per-file local analysis passes plus a separate cross-file integration pass to avoid attention dilution. Each file gets focused attention for local issues, and the integration pass then checks cross-file data flow.",
+    "explanation": "In Anthropic's Building Effective Agents guide, the routing workflow classifies an incoming request and directs it to a specialized downstream prompt, toolset, or model tier. That separation of concerns prevents optimizing for one input class (such as compliance disclaimers) from hurting performance or latency on other classes (such as simple billing lookups routed to a smaller, faster model).",
     "distractorNotes": {
-      "a": "Thinking mode helps reasoning depth but does not solve input attention dilution across 18 disparate files.",
-      "b": "Prioritizing only large diffs leaves smaller changes unreviewed, and a one-line change can introduce a critical bug; the fix is per-file passes plus a cross-file integration pass, not skipping files.",
-      "d": "Requiring 5-pass consensus would suppress intermittent detections of real bugs and multiply token costs fivefold."
+      "a": "Prompt chaining executes a fixed sequential pipeline for tasks that decompose into ordered subtasks; sending simple billing lookups through diagnostics and compliance stages adds unnecessary latency and complexity.",
+      "b": "Evaluator-optimizer loops suit tasks with clear iterative refinement criteria (such as literary translation), but they do not separate distinct request classes or avoid optimizing one monolithic prompt for conflicting needs.",
+      "d": "Orchestrator-workers suits open-ended problems whose subtasks cannot be predicted ahead of time, adding unnecessary dynamic planning overhead when inputs fall into well-defined categories."
     },
-    "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statement 1.6 — per-file local passes plus a cross-file integration pass to avoid attention dilution",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
+    "sourceNote": "Building effective agents § Workflow: Routing — separate specialized prompts, tools, and models by input class",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-agentic-architecture-and-orchestration-025",

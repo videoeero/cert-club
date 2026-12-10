@@ -8,37 +8,37 @@
     "subdomain": "batch-processing",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineering team wants to reduce API expenses across their automated systems. They operate two workloads: a blocking pull request check that developers wait on before merging, and an overnight technical debt analysis report. How should the team evaluate using the Message Batches API?",
+    "stem": "An analytics pipeline submits nightly Message Batches of 4,000 contract-clause extraction requests that all share the same 40-page regulatory reference handbook in the system prompt. Because batches often take 20 to 40 minutes to finish, the team wants to stack prompt caching with the 50% batch discount to maximize cache hit rates. Which batch design matches Anthropic's documented behavior?",
     "options": [
       {
         "id": "a",
-        "text": "Retain synchronous API calls for both workflows because the Message Batches API cannot correlate individual responses with requests."
+        "text": "Prepend a `max_tokens: 0` warm-up request inside the batch so the handbook is cached before the extraction requests execute."
       },
       {
         "id": "b",
-        "text": "Adopt the Message Batches API for the overnight report only, while keeping synchronous API calls for the blocking pull request check."
+        "text": "Place identical `cache_control` blocks on the shared handbook in every request and consider 1-hour cache duration for best-effort hits."
       },
       {
         "id": "c",
-        "text": "Adopt the Message Batches API for both workflows with short polling intervals to guarantee immediate returns on blocking checks."
+        "text": "Place `cache_control` only on the first request in the batch, relying on sequential batch execution to reuse that prefix across all items."
       },
       {
         "id": "d",
-        "text": "Adopt the Message Batches API for both workflows while setting a client-side timeout that cancels delayed batch jobs after five minutes."
+        "text": "Submit a small cached warm-up batch first to guarantee 100% cache hits across every concurrent worker before sending the full nightly batch."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "The Message Batches API offers a 50% cost discount but processes asynchronously with completion windows up to 24 hours and no real-time latency guarantee. This makes it ideal for latency-tolerant, non-blocking overnight reports, but inappropriate for blocking pre-merge checks where developers need immediate feedback.",
+    "explanation": "Prompt caching discounts stack with the Message Batches API's 50% discount on a best-effort basis (typically 30%–98% hit rates due to asynchronous concurrent execution). To maximize hits, every request in the batch should include identical `cache_control` blocks on the shared prefix, and batches that take longer than 5 minutes should consider the 1-hour cache duration.",
     "distractorNotes": {
-      "a": "The Message Batches API correlates request and response records reliably using custom_id fields.",
-      "c": "Polling cannot force the Message Batches API to return immediate results for blocking pull request checks.",
-      "d": "Client-side timeouts cannot accelerate batch completion and will simply abort viable batch requests."
+      "a": "Each batched request requires `max_tokens` of at least 1; `max_tokens: 0` cache pre-warming is unsupported inside a batch and returns a validation error.",
+      "c": "Batch requests execute asynchronously and concurrently rather than sequentially, and every request must carry identical `cache_control` blocks to participate in prompt caching.",
+      "d": "Because batch processing is asynchronous and concurrent, cache hits are best-effort (typically 30%–98%) rather than guaranteed 100%, and a prior warm-up batch does not guarantee hits across every concurrent worker."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md",
-    "sourceNote": "Message Batches API 50% discount and 24-hour SLA considerations for synchronous vs asynchronous workloads",
-    "sourceCheckedAt": "2026-10-05"
+    "sourceNote": "Batch processing § Batch limitations, § What can be batched, and § Using prompt caching with Message Batches",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-prompt-engineering-and-structured-output-002",
@@ -784,40 +784,40 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "prompt-engineering-and-structured-output",
-    "subdomain": "multi-pass-review",
+    "subdomain": "long-context-prompting",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team is designing an automated PR review pipeline for pull requests that modify 30 to 50 files across multiple services. Audits of past PRs show two recurring defect types: subtle logic bugs inside individual files and broken interface contracts across services. How should the team structure the review pipeline to detect both defect types reliably?",
+    "stem": "An engineering team prompts Claude to audit three 15,000-token vendor security questionnaires and architecture docs for compliance gaps. Currently, the prompt places the audit rubric and questions at the top, appends the raw concatenated documents underneath without delimiters, and asks directly for a gap summary. Accuracy on cross-document details is poor. Which prompt restructuring aligns with Anthropic's long-context best practices?",
     "options": [
       {
         "id": "a",
-        "text": "Run focused per-file passes to evaluate local syntax and logic, followed by a cross-file integration pass to examine data flows and contracts."
+        "text": "Place the documents at the top inside `<document>` tags with `<source>` and `<document_content>`, put the query at the end, and extract quotes first."
       },
       {
         "id": "b",
-        "text": "Concatenate every file into a single large prompt and run one comprehensive review pass, relying on the long context window to hold all files at once."
+        "text": "Keep the audit rubric and questions at the top of the prompt, wrap the documents in XML `<document>` tags below, and ask for a direct gap summary."
       },
       {
         "id": "c",
-        "text": "Partition the modified files into arbitrary chunks and run multiple parallel passes, aggregating findings with majority voting."
+        "text": "Place the three documents at the top inside XML `<document>` tags, put the query at the end, and disable quoting so Claude synthesizes in one pass."
       },
       {
         "id": "d",
-        "text": "Summarize each file into a short synopsis first, then review only the concatenated summaries to keep the total prompt small."
+        "text": "Place the documents in `<document>` tags at the top and prefill an assistant message with the compliance headings to lock in the cross-document format."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Multi-pass review architectures separate local analysis from integration analysis. In the first pass, individual files are evaluated for localized bugs, logic errors, and style conformance. In the second pass, the cross-file diff, data flow, and interface contracts are evaluated. This division prevents attention dilution and guarantees depth across both scopes.",
+    "explanation": "Anthropic's long-context prompting guidance (for 20k+ token inputs) recommends three structural practices: place long-form documents at the top above queries and instructions (which Anthropic's tests found can improve response quality on complex multi-document tasks), wrap each document in XML `<document>` tags with `<source>` and `<document_content>` subtags, and instruct Claude to extract relevant verbatim quotes before carrying out its analysis.",
     "distractorNotes": {
-      "b": "Loading all files into one monolithic pass is exactly what causes attention dilution on large PRs; focused per-file passes plus an integration pass preserve review depth.",
-      "c": "Arbitrary chunking breaks cross-file interface context, and majority voting discards valid localized findings; structured multi-pass reviews separate local file passes from integration passes.",
-      "d": "Reviewing only summaries discards the line-level detail needed to catch real defects; the per-file passes must see actual code, with a later pass for cross-file concerns."
+      "b": "Leaving the audit rubric and query above the documents runs counter to long-context placement guidance (long-form inputs belong at the top, queries at the end) and omits quote-first grounding.",
+      "c": "Even with documents at the top in XML tags, disabling quote extraction removes the grounding step Anthropic recommends to focus Claude on relevant passages in long documents.",
+      "d": "Assistant-message prefill on the final turn returns a 400 error on Claude 4.6 and later models, and bypassing quote extraction leaves long-document answers ungrounded."
     },
-    "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statement 4.6 — split per-file local analysis from cross-file integration passes",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices.md",
+    "sourceNote": "Prompting best practices § Long context prompting and § Migrating away from prefilled responses",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-prompt-engineering-and-structured-output-021",

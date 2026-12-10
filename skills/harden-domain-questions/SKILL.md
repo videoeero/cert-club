@@ -76,8 +76,8 @@ that touches nothing and says why is a successful pass.
    A replaced distractor on a hinted item needs its `hintText` replaced too,
    or the gloss set breaks CONTRIBUTING's all-or-none hint rule.
 6. **Respect the bias guards.** Per `CONTRIBUTING.md`, fix length skew by
-   padding distractors with substantive wrong detail (not extra wording) or
-   trimming key bloat without losing fidelity (never into inaccuracy); escalate.
+   padding distractors with substantive wrong detail or trimming key bloat
+   without losing fidelity; if neither closes the gap, escalate.
 7. **Record one disposition per question** in `review-progress.md` —
    _calibrated — no change_, or _hardened_ with the axis lifted (weak
    distractor, obvious key, definition-prompt stem) — plus a dated line on the

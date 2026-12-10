@@ -63,8 +63,10 @@ trivia (`ADDING-A-CERT.md` Anchor 2).
 1. **Zero new runtime dependencies & no `dangerouslySetInnerHTML`:** Parse
    fenced code blocks and inline code spans in a small pure TypeScript module
    and render native React elements (`<p>`, `<pre><code>`, `<code>`).
-2. **No schema change:** `stem`, `options[*].text`, `options[*].hintText`, and
-   `explanation` remain plain strings (`schemas/question-bank.mjs` unchanged).
+2. **No question-field schema change:** `stem`, `options[*].text`,
+   `options[*].hintText`, and `explanation` remain plain strings (this plan adds
+   no fields to `questionSchema`; the companion style-alignment plan adjusts
+   `LENGTH_BIAS_MAX_LONGEST_SHARE` in `schemas/question-bank.mjs`).
    Fenced blocks (` ```lang\n...\n``` `) in `stem` stay backwards-compatible
    with every existing bank and render natively inside `src/lib/claude.ts`
    markdown exports.

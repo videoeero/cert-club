@@ -66,8 +66,8 @@ Measured across all 140 questions (2026-12-10 workplace-action alignment):
   `-017`, `-018`) cite only the guide for organizational-policy reasoning; first
   candidates to re-cite if a fitting product page appears.
 - **Bias guards (all PASS)**: Positions 24 A / 30 B / 25 C / 29 D (max 27.8%);
-  length delta mean -1.25 chars (median -0.33); longest-is-key 15/108 (13.9%,
-  "always longest" 16.5%); "eliminate absolutes" 25.0% expected with 0/108
+  length delta mean -1.28 chars (median -0.50); longest-is-key 15/108 (13.9%,
+  "always longest" 16.5%); "eliminate absolutes" 25.1% expected with 0/108
   uniquely solved; 100% distractor notes.
 
 ### Known coverage limits
@@ -103,9 +103,8 @@ the v1.0 samples; domain mapping and shape parameters only, per `AGENTS.md`
 - **Shape parameters**: All three are 4-option single-select workplace scenarios
   turning on a stated constraint (~60–80 word stems observed in samples —
   descriptive only, never a target), followed by 4 imperative practitioner-action
-  options separated by whether each action addresses the actual constraint or
-  misattributes the layer/scope. D1, D3, and D4 mirror this decision depth by
-  analogy.
+  options separated by how each action responds to the stated constraint. D1, D3,
+  and D4 mirror this decision depth by analogy.
 
 ## Calibration
 
@@ -168,7 +167,8 @@ the v1.0 samples; domain mapping and shape parameters only, per `AGENTS.md`
   (0 API/SDK/CLI jargon) across 26 items: `capability-002/-006/-009/-014/-022`,
   `configuration-022/-023/-025`, `output-003/-024/-028/-029`,
   `responsible-001/-009/-012/-015/-016/-019`, `task-010`, and
-  `workflow-003/-013/-020/-024/-026/-027/-031`. Fresh independent cold
+  `workflow-003/-013/-020/-024/-026/-027/-031` (replacing `workflow-031`'s
+  former `share-login` option with `project-instructions`). Fresh independent cold
   evaluation (`evaluate-questions`, all 36 modified items) confirmed 31 intact
   and fixed-and-reconfirmed 5 (`capability-009`, `responsible-005`,
   `workflow-026/-027/-031`, 0 miskeys); bank remains 140/140 `reviewed` with

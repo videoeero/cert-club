@@ -213,37 +213,37 @@
     "subdomain": "escalation-and-reliability",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A support agent achieves poor first-contact resolution because it escalates simple return requests while attempting to resolve complex policy exceptions autonomously. An engineer suggests having the model self-report a confidence score (1-10) and escalating whenever confidence is low. Why is this proposal flawed?",
+    "stem": "A regulatory advisory assistant drafts client impact memos from uploaded policy briefs. Reviewers find that when a brief omits a deadline or exemption, Claude fills in plausible-sounding details from general knowledge instead of flagging the gap. The team wants to minimize fabricated claims before human legal review. Which prompting strategy best matches Anthropic's hallucination-reduction guidance?",
     "options": [
       {
         "id": "a",
-        "text": "Confidence scoring requires analyzing token log-probabilities; requesting self-reported ratings in text prompts causes the Messages API to fail validation."
+        "text": "Ask Claude to append a numeric confidence score to each memo paragraph and draw on general regulatory knowledge whenever a brief lacks a detail."
       },
       {
         "id": "b",
-        "text": "Self-reported confidence scores from language models are poorly calibrated; explicit escalation criteria and few-shot examples establish reliable boundaries."
+        "text": "Restrict Claude to the briefs, permit saying information is missing, and verify each claim against a direct quote, dropping unsupported ones."
       },
       {
         "id": "c",
-        "text": "Prompting for numerical self-evaluation forces the model into greedy decoding, preventing it from applying contextual rules defined in the system prompt."
+        "text": "Use external knowledge restriction and quote verification to guarantee zero fabricated claims, letting teams ship routine memos directly."
       },
       {
         "id": "d",
-        "text": "Confidence calibration requires a separate external classifier subagent; single-model instances cannot output numerical ratings in conversational turns."
+        "text": "Set thinking display to omitted and instruct Claude to synthesize conclusions in one pass, inspecting the hidden reasoning if errors arise."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Self-reported confidence scores from language models are notoriously uncalibrated. A model suffering from hallucinations or misunderstanding a complex policy exception will frequently output high confidence (e.g. 9/10), while being overly cautious on unfamiliar phrasing for simple tasks. Explicit escalation criteria with few-shot examples provide far better boundary calibration.",
+    "explanation": "Anthropic's hallucination-reduction guide recommends restricting Claude to provided documents (external knowledge restriction), explicitly permitting Claude to admit uncertainty or missing information, and verifying each drafted claim against a direct supporting quote—removing claims that lack a quote. These measures significantly reduce hallucinations while preserving human validation for high-stakes decisions.",
     "distractorNotes": {
-      "a": "The Messages API accepts prompts requesting ratings or scores without validation errors; log-probability inspection is not a prerequisite for generating text.",
-      "c": "Prompting for confidence numbers does not change the model's decoding strategy or suppress system prompt guidelines.",
-      "d": "Single-model instances can readily output ratings and evaluate situations, but their self-reported confidence numbers remain poorly calibrated."
+      "a": "Drawing on general regulatory knowledge when source documents are silent directly invites unsupported claims rather than enforcing external knowledge restriction and explicit uncertainty.",
+      "c": "Anthropic explicitly notes that these techniques significantly reduce hallucinations but do not eliminate them completely, so critical high-stakes decisions still require human validation.",
+      "d": "Chain-of-thought verification uses `display: \"summarized\"` so reviewers can inspect thinking blocks when answers look wrong; `display: \"omitted\"` returns empty thinking fields, and skipping quotes weakens grounding."
     },
-    "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statement 5.2 — self-reported confidence is unreliable; explicit escalation criteria with few-shot examples",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md",
+    "sourceNote": "Reduce hallucinations § Basic hallucination minimization strategies and § Advanced techniques",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-context-management-and-reliability-007",
@@ -712,39 +712,39 @@
     "schemaVersion": 1,
     "type": "single",
     "domain": "context-management-and-reliability",
-    "subdomain": "error-propagation",
+    "subdomain": "context-management",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A customer service agent uses a `lookup_policy(customer_id)` tool to verify active warranty coverage before approving product replacements. During an outage of the policy database, the tool query times out. The backend catches the timeout exception and returns an empty list `[]` with `isError: false`. Consequently, the agent asserts to the customer that they have no warranty coverage and denies the replacement. How should the tool integration be refactored to prevent this false denial while maintaining resilient error handling?",
+    "stem": "A long-running coding agent uses prompt caching and preserved thinking across dozens of file-read and search tool calls. As old tool outputs accumulate, the team wants to prune stale tool results without invalidating preserved thinking blocks or paying repeated cache-write penalties for tiny token savings on every turn. Which context-management approach aligns with Anthropic's documentation?",
     "options": [
       {
         "id": "a",
-        "text": "Let the unhandled timeout exception abort the agent workflow immediately to fail closed rather than risking an incorrect warranty decision."
+        "text": "Strip older `tool_result` blocks locally in the client message array after each turn while leaving preserved thinking blocks untouched."
       },
       {
         "id": "b",
-        "text": "Return an empty list `[]` with `isError: false`, and prompt the agent to automatically retry the lookup whenever a policy query returns empty."
+        "text": "Enable server-side `clear_tool_uses_20250919` with a low token trigger and omit `clear_at_least`, pruning one stale tool result per turn."
       },
       {
         "id": "c",
-        "text": "Return a generic text string such as 'search unavailable' with `isError: false`, relying on prompt reasoning to deduce that an outage occurred."
+        "text": "Replace tool-result clearing with `clear_thinking_20251015` using `keep` of 1 turn to reclaim context space across earlier tool calls."
       },
       {
         "id": "d",
-        "text": "Return a tool result with `isError: true` containing structured diagnostic details of the database timeout and retry guidance for the agent."
+        "text": "Retain full client history and enable server-side `clear_tool_uses_20250919` with `trigger`, `keep`, and `clear_at_least`."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "In agentic tool execution, there is a critical distinction between an access failure (such as an API timeout, rate limit, or network disconnection) and a valid empty result (a successfully executed query that confirmed zero records exist). When an access failure is caught and returned as an empty result payload ([]) without setting isError: true, the model misinterprets infrastructure unreachability as semantic proof of non-existence, leading it to assert false business claims (such as claiming a customer has no warranty). The integration must return isError: true along with instructive error details and retry context, allowing the agent or coordinator to initiate retries or inform the customer of a service disruption.",
+    "explanation": "Server-side context editing (`clear_tool_uses_20250919`) runs before the prompt reaches Claude while the client retains its full unmodified history, and on models with preserved thinking it never invalidates thinking blocks (unlike client-side edits to earlier turns). Because clearing tool results invalidates cached prompt prefixes when triggered, configuring `clear_at_least` ensures each clearing event reclaims enough tokens to make the cache rebuild worthwhile.",
     "distractorNotes": {
-      "a": "Failing closed by terminating the entire workflow on a single transient timeout discards session context unnecessarily; the tool should report a structured error so the agent can retry or inform the customer of a temporary outage.",
-      "b": "Prompting retries on empty lists still conflates access failures with valid empty results: genuinely uninsured customers trigger redundant retries, and a persistent outage still leaves the agent unable to distinguish a timeout from missing coverage.",
-      "c": "Returning a generic status string with isError: false both bypasses protocol-level error signaling and omits structured diagnostic context (such as failure type and retry guidance) that the agent needs for reliable recovery."
+      "a": "Client-side edits to earlier turns can invalidate preserved thinking blocks in every subsequent assistant turn and also break cached prompt prefixes at the modified turn.",
+      "b": "Tool result clearing does invalidate cached prompt prefixes whenever content is cleared; omitting `clear_at_least` risks frequent cache-write costs for minimal token savings.",
+      "c": "`clear_thinking_20251015` clears thinking blocks rather than tool results, and clearing thinking blocks invalidates the prompt cache at the clearing point."
     },
-    "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statements 5.3 & 2.2 — isError and structured error context distinguish access failures from valid empty results",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-editing.md",
+    "sourceNote": "Context editing § Tool result clearing, § Context editing occurs server-side, and § Context editing and prompt caching",
+    "sourceCheckedAt": "2026-12-10"
   }
 ]

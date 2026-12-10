@@ -194,6 +194,43 @@ test("parseRichBlocks preserves backticks and blank lines verbatim inside fences
   ]);
 });
 
+test("parseRichBlocks ignores indented and 4-backtick fences", () => {
+  const indented = "Context:\n\n  ```json\n  {}\n  ```";
+  const indentedBlocks = parseRichBlocks(indented);
+  assert.equal(
+    indentedBlocks.every((block) => block.type === "paragraph"),
+    true,
+  );
+
+  const fourTicks = "Context:\n\n````json\n{}\n````";
+  const fourTickBlocks = parseRichBlocks(fourTicks);
+  assert.equal(
+    fourTickBlocks.every((block) => block.type === "paragraph"),
+    true,
+  );
+
+  const indentedInnerClose = [
+    "Context:",
+    "",
+    "```text",
+    "before",
+    "  ```",
+    "after",
+    "```",
+  ].join("\n");
+  assert.deepEqual(parseRichBlocks(indentedInnerClose), [
+    {
+      type: "paragraph",
+      runs: [{ type: "text", value: "Context:" }],
+    },
+    {
+      type: "code",
+      language: "text",
+      content: "before\n  ```\nafter",
+    },
+  ]);
+});
+
 test("parseRichBlocks falls back safely to paragraph text on unclosed fences", () => {
   const stem = 'Context:\n\n```json\n{"retries": 3}\n\nWhich setting applies?';
   const blocks = parseRichBlocks(stem);
@@ -362,17 +399,29 @@ test("corpus audit: every shipped question parses cleanly with zero unclosed fen
             if (run.type === "code" && run.value.length === 0) {
               issues.push(`${q.id} stem: empty inline code span`);
             }
+            if (run.type === "code" && run.value.includes("\n")) {
+              issues.push(`${q.id} stem: inline code span crosses a newline`);
+            }
+          }
+        } else {
+          for (const line of block.content.split("\n")) {
+            if (/^\s*```/.test(line)) {
+              issues.push(`${q.id} stem: fence marker inside code block`);
+              break;
+            }
           }
         }
       }
 
-      if (!normalizedStem.includes("```") && !normalizedStem.includes("\n\n")) {
-        const roundTrip = blocks
-          .map((b) => (b.type === "paragraph" ? reconstructInline(b.runs) : ""))
-          .join("\n\n");
-        if (roundTrip !== normalizedStem) {
-          issues.push(`${q.id} stem: round-trip mismatch`);
-        }
+      const roundTrip = blocks
+        .map((b) =>
+          b.type === "paragraph"
+            ? reconstructInline(b.runs)
+            : `\`\`\`${b.language ?? ""}\n${b.content}\n\`\`\``,
+        )
+        .join("\n\n");
+      if (roundTrip !== normalizedStem) {
+        issues.push(`${q.id} stem: round-trip mismatch`);
       }
 
       // Check inline-rendered fields with parseInlineRuns
@@ -394,6 +443,11 @@ test("corpus audit: every shipped question parses cleanly with zero unclosed fen
           }
           if (run.type === "code" && run.value.length === 0) {
             issues.push(`${q.id} ${fieldName}: empty inline code span`);
+          }
+          if (run.type === "code" && run.value.includes("\n")) {
+            issues.push(
+              `${q.id} ${fieldName}: inline code span crosses a newline`,
+            );
           }
         }
 

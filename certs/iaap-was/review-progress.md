@@ -82,7 +82,7 @@ The official IAAP WAS sample questions (`https://www.accessibilityassociation.or
 anchor cognitive depth across 8 items (domain mapping and shape parameters only, per `AGENTS.md` § The calibration firewall):
 
 - **Domain distribution**: Domain 1 (Samples 1–3), Domain 2 (Samples 4–6), Domain 3 (Samples 7–8).
-- **Shape parameters**: 4-option single-select; mix of direct specification-requirement/taxonomy items (D1), short user-behavior scenario and criterion-intent/tooling items (D2), and remediation-tradeoff/audit-methodology items (D3), with options separated by adjacent standards terms or plausible practitioner actions.
+- **Shape parameters**: 4-option single-select; mix of direct recall/classification prompts and short scenario-based trade-off prompts across the domains, with concise options separated by adjacent standards terms or competing practitioner actions.
 
 ## Calibration stance and firewall
 

@@ -383,6 +383,67 @@ test("discards corrupted paused sessions on read", () => {
   assert.deepEqual(getPausedSessions(storage), {});
 });
 
+test("drops individual invalid attempts and paused sessions without wiping valid entries", () => {
+  const storage = new MemoryStorage();
+  const validAttempt = attempt("good-attempt");
+  const unknownModeAttempt = {
+    ...attempt("future-attempt"),
+    config: { ...attempt("future-attempt").config, timeLimitMode: "ultra" },
+  };
+  storage.setItem(
+    STORAGE_KEYS.attempts,
+    JSON.stringify({ version: 1, data: [validAttempt, unknownModeAttempt] }),
+  );
+
+  assert.deepEqual(getAttempts(undefined, storage), [validAttempt]);
+  saveAttempt(attempt("new-attempt"), storage);
+  assert.deepEqual(
+    getAttempts(undefined, storage).map((item) => item.id),
+    ["new-attempt", "good-attempt"],
+  );
+
+  const validSession = samplePausedSession("cert-a");
+  const unknownSession = {
+    ...samplePausedSession("cert-b"),
+    config: {
+      ...samplePausedSession("cert-b").config,
+      timeLimitMode: "ultra",
+    },
+  };
+  storage.setItem(
+    STORAGE_KEYS.pausedSessions,
+    JSON.stringify({
+      version: 1,
+      data: { "cert-a": validSession, "cert-b": unknownSession },
+    }),
+  );
+
+  assert.deepEqual(getPausedSessions(storage), { "cert-a": validSession });
+  assert.deepEqual(getPausedSession("cert-a", storage), validSession);
+  assert.equal(getPausedSession("cert-b", storage), null);
+
+  const sessionC = samplePausedSession("cert-c");
+  savePausedSession("cert-c", sessionC, storage);
+  assert.deepEqual(getPausedSessions(storage), {
+    "cert-a": validSession,
+    "cert-c": sessionC,
+  });
+
+  storage.setItem(
+    STORAGE_KEYS.bookmarks,
+    JSON.stringify({
+      version: 1,
+      data: {
+        "cert-a": ["q1", "q2"],
+        "cert-b": [123],
+        "INVALID SLUG": ["q3"],
+      },
+    }),
+  );
+  assert.deepEqual(getBookmarkedQuestionIds("cert-a", storage), ["q1", "q2"]);
+  assert.deepEqual(getBookmarkedQuestionIds("cert-b", storage), []);
+});
+
 test("saves and retrieves an attempt carrying optionOrders", () => {
   const storage = new MemoryStorage();
   const att = {

@@ -19,8 +19,8 @@ export interface StemAriaIds {
   trailingContextId?: string;
 }
 
-const FENCE_OPEN_RE = /^\s*```([^`]*)$/;
-const FENCE_CLOSE_RE = /^\s*```\s*$/;
+const FENCE_OPEN_RE = /^```([^`]*)$/;
+const FENCE_CLOSE_RE = /^```\s*$/;
 
 function pushTextRun(runs: InlineRun[], value: string): void {
   if (!value) return;
@@ -194,17 +194,17 @@ export function layoutStemBlocks(blocks: readonly RichBlock[]): StemLayout {
  */
 export function getStemAriaIds(
   layout: StemLayout,
-  ids: { headingId?: string; promptId?: string; contextId?: string },
+  ids: { headingId: string; promptId: string; contextId: string },
 ): StemAriaIds {
   if (!layout.isMultiBlock) {
-    return { labelId: ids.headingId ?? "", contextIds: [] };
+    return { labelId: ids.headingId, contextIds: [] };
   }
 
   const hasLeading = layout.leadingBlocks.length > 0;
   const hasTrailing = layout.trailingBlocks.length > 0;
   const leadingContextId = hasLeading ? ids.contextId : undefined;
   const trailingContextId = hasTrailing
-    ? hasLeading && ids.contextId
+    ? hasLeading
       ? `${ids.contextId}-after`
       : ids.contextId
     : undefined;
@@ -212,9 +212,6 @@ export function getStemAriaIds(
     (id): id is string => Boolean(id),
   );
 
-  const labelId =
-    layout.headingRuns !== null
-      ? (ids.promptId ?? ids.headingId ?? "")
-      : (ids.headingId ?? "");
+  const labelId = layout.headingRuns !== null ? ids.promptId : ids.headingId;
   return { labelId, contextIds, leadingContextId, trailingContextId };
 }

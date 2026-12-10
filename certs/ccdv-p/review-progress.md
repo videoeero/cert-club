@@ -11,10 +11,9 @@ Exam code: CCDV-P).
 ## Bank status: `stable`
 
 `manifest.status` is `stable`. Promoted on 2026-12-01 after coverage audit and
-explicit human confirmation. The bank holds 140 questions (139 `reviewed`, 1
-`draft` — `D5 010` demoted on 2026-12-10 pending re-sourcing/re-authoring),
+explicit human confirmation. The bank holds 140 questions (all 140 `reviewed`),
 matching 2× the 70-question exam baseline across all eight domains
-with zero delta (24 / 28 / 17 / 14 / 17 / 11 / 15 / 14). All items passed
+with zero delta (24 / 28 / 17 / 14 / 17 / 11 / 15 / 14). All 140 items passed
 adversarial cold evaluation and difficulty calibration, and all bias guards pass
 cleanly. Coverage status `stable` is not a measured claim of live-exam
 difficulty equivalence; known thin spots remain recorded below.
@@ -67,15 +66,16 @@ Measured after the 2026-12-10 style-alignment pass (140 questions):
 
 - **Distribution**: 24 / 28 / 17 / 14 / 17 / 11 / 15 / 14 (0 delta vs 2× target).
 - **Formats & difficulty**: 111 single-select, 29 select-TWO (20.7% multi-response,
-  no leading runs; `D7 004` converted to select-TWO during rebalance). 139/140
-  `reviewed`, 1 `draft` (`D5 010` demoted in 2026-12-10 cold evaluation).
+  no leading runs; `D7 004` converted to select-TWO during rebalance). 140/140
+  `reviewed` (`D5 010` replaced with a `develop-tests`-sourced item and
+  cold-confirmed on 2026-12-10).
 - **Sourcing**: 68 distinct pages (`platform.claude.com`, `code.claude.com`,
   `www.anthropic.com`, `modelcontextprotocol.io`, OWASP, NIST; untouched `D1`
   `building-effective-agents` items keep their existing `/engineering/` path per
   `CONTRIBUTING.md` redirect policy). Explicit API/CLI/OTel symbol-item share
   reduced from 48/140 (34%) to 9/140 (6%).
 - **Bias guards (all PASS)**: Positions 26 A / 30 B / 29 C / 26 D (max 27.0%);
-  length delta mean -1.70 chars (median -1.92); longest-is-key 16/111 (14.4%,
+  length delta mean -1.78 chars (median -2.00); longest-is-key 16/111 (14.4%,
   "always longest" 15.3%); "eliminate absolutes" 25.6% expected with 0/111
   uniquely solved; 100% distractor notes.
 
@@ -105,9 +105,9 @@ Measured after the 2026-12-10 style-alignment pass (140 questions):
   append-only history, handoff loss, post-incident regression loops. **Thin**:
   external user-facing incident communications.
 - **D5**: Code vs model grading, synthetic blind spots, `pass@k`, contamination,
-  judge biases, imbalanced kappa, reasoning-before-verdict, shadow eval, judge
-  re-calibration, suite saturation. **Thin**: retrieval metrics, A/B design.
-  Excludes third-party eval libraries.
+  judge biases, volume-vs-quality automated evals & multidimensional criteria,
+  reasoning-before-verdict, shadow eval, judge re-calibration, suite saturation.
+  **Thin**: retrieval metrics, A/B design. Excludes third-party eval libraries.
 - **D6**: Cache stampede priming, batch vs real-time economics, task-level cost
   forecasting & compaction iteration billing, tiered model routing, TTFT vs
   total latency, concise output budgets, multi-tenant workspace spend limits,
@@ -267,6 +267,12 @@ without syntax/parameter trivia.
   `unsourced-claim` (cited `develop-tests.md` does not cover Cohen's kappa or
   class imbalance; 0 miskeys; 139/140 `reviewed`). Confirmed `Section 7` (v1.0
   Nov 2026) reference above.
+- **2026-12-10 — Deep-review remediation (`D5 010`, `D8 001`)**: Replaced
+  demoted `D5 010` with a `develop-tests.md`-sourced item testing high-volume
+  automated evals, edge cases, multidimensional success criteria, and held-out
+  validation; rewrote `D8 001` distractors to eliminate shared single-checkout
+  and stem-contradicting tells. Independent cold evaluation confirmed `D5 010`
+  and reconfirmed `D8 001` against live docs (0 miskeys; 140/140 `reviewed`).
 - **2026-12-10 — Conditional artifact review (`plans/artifact-scenarios-and-code-blocks.md` Phase 5)**:
   **Disposition: NO-GO (no change).** Audited the official CCDV-P Exam Guide v1.0
   (Nov 2026) item-format specification (`"Scenario-based multiple-choice and

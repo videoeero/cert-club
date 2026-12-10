@@ -135,10 +135,6 @@ function isAttemptRecord(value: unknown): value is AttemptRecord {
   );
 }
 
-function isAttemptArray(value: unknown): value is AttemptRecord[] {
-  return Array.isArray(value) && value.every(isAttemptRecord);
-}
-
 function isPausedSession(value: unknown): value is PausedSession {
   return (
     isRecord(value) &&
@@ -157,20 +153,6 @@ function isPausedSession(value: unknown): value is PausedSession {
     isStringArray(value.revealedQuestionIds) &&
     isStringArray(value.hintRevealedQuestionIds) &&
     (value.optionOrders === undefined || isStringArrayMap(value.optionOrders))
-  );
-}
-
-function isPausedSessionMap(
-  value: unknown,
-): value is Record<string, PausedSession> {
-  return (
-    isRecord(value) &&
-    Object.entries(value).every(
-      ([key, session]) =>
-        CERT_SLUG_PATTERN.test(key) &&
-        isPausedSession(session) &&
-        session.cert === key,
-    )
   );
 }
 
@@ -194,12 +176,10 @@ function resolveStorage(storage?: StorageAdapter): StorageAdapter {
   }
 }
 
-function readValue<T>(
+function readEnvelope(
   key: string,
-  fallback: T,
-  isValid: (value: unknown) => value is T,
   storage: StorageAdapter,
-): T {
+): { ok: true; data: unknown } | { ok: false } {
   let raw: string | null;
   try {
     raw = storage.getItem(key);
@@ -210,7 +190,7 @@ function readValue<T>(
   }
 
   if (raw === null) {
-    return fallback;
+    return { ok: false };
   }
 
   let parsed: unknown;
@@ -218,22 +198,18 @@ function readValue<T>(
     parsed = JSON.parse(raw);
   } catch (error) {
     if (error instanceof SyntaxError) {
-      return fallback;
+      return { ok: false };
     }
     throw new StorageError(`Could not parse ${key} from localStorage.`, {
       cause: error,
     });
   }
 
-  if (
-    !isRecord(parsed) ||
-    parsed.version !== STORAGE_VERSION ||
-    !isValid(parsed.data)
-  ) {
-    return fallback;
+  if (!isRecord(parsed) || parsed.version !== STORAGE_VERSION) {
+    return { ok: false };
   }
 
-  return parsed.data;
+  return { ok: true, data: parsed.data };
 }
 
 function writeValue(key: string, data: unknown, storage: StorageAdapter): void {
@@ -274,14 +250,28 @@ function cloneAttempt(attempt: AttemptRecord): AttemptRecord {
 }
 
 function readAttempts(storage: StorageAdapter): AttemptRecord[] {
-  return readValue(STORAGE_KEYS.attempts, [], isAttemptArray, storage);
+  const envelope = readEnvelope(STORAGE_KEYS.attempts, storage);
+  if (!envelope.ok || !Array.isArray(envelope.data)) {
+    return [];
+  }
+  return envelope.data.filter(isAttemptRecord);
 }
 
 function readQuestionIdMap(
   key: string,
   storage: StorageAdapter,
 ): Record<string, string[]> {
-  return readValue(key, {}, isStringArrayMap, storage);
+  const envelope = readEnvelope(key, storage);
+  if (!envelope.ok || !isRecord(envelope.data)) {
+    return {};
+  }
+  const map: Record<string, string[]> = {};
+  for (const [certKey, ids] of Object.entries(envelope.data)) {
+    if (CERT_SLUG_PATTERN.test(certKey) && isStringArray(ids)) {
+      map[certKey] = ids;
+    }
+  }
+  return map;
 }
 
 function clonePausedSession(session: PausedSession): PausedSession {
@@ -312,12 +302,21 @@ function clonePausedSession(session: PausedSession): PausedSession {
 function readPausedSessions(
   storage: StorageAdapter,
 ): Record<string, PausedSession> {
-  return readValue(
-    STORAGE_KEYS.pausedSessions,
-    {},
-    isPausedSessionMap,
-    storage,
-  );
+  const envelope = readEnvelope(STORAGE_KEYS.pausedSessions, storage);
+  if (!envelope.ok || !isRecord(envelope.data)) {
+    return {};
+  }
+  const sessions: Record<string, PausedSession> = {};
+  for (const [key, session] of Object.entries(envelope.data)) {
+    if (
+      CERT_SLUG_PATTERN.test(key) &&
+      isPausedSession(session) &&
+      session.cert === key
+    ) {
+      sessions[key] = session;
+    }
+  }
+  return sessions;
 }
 
 export function getAttempts(

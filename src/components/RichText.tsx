@@ -1,4 +1,4 @@
-import { Fragment, type Ref } from "react";
+import { Fragment } from "react";
 
 import {
   getStemAriaIds,
@@ -60,18 +60,18 @@ function ContextBlocks({ blocks }: { blocks: readonly RichBlock[] }) {
   );
 }
 
-export interface RichStemProps {
-  text: string;
-  /** Optional precomputed layout to avoid reparsing when the caller already computed it. */
-  layout?: StemLayout;
+interface RichStemBaseProps {
   headingAs: "h2" | "h3";
-  headingId?: string;
-  promptId?: string;
-  contextId?: string;
-  headingRef?: Ref<HTMLHeadingElement>;
+  headingId: string;
+  promptId: string;
+  contextId: string;
+  focusRef?: (node: HTMLElement | null) => void;
   className?: string;
   headingClassName?: string;
 }
+
+export type RichStemProps = RichStemBaseProps &
+  ({ text: string; layout?: never } | { layout: StemLayout; text?: never });
 
 export function RichStem({
   text,
@@ -80,7 +80,7 @@ export function RichStem({
   headingId,
   promptId,
   contextId,
-  headingRef,
+  focusRef,
   className,
   headingClassName,
 }: RichStemProps) {
@@ -91,9 +91,9 @@ export function RichStem({
   if (!layout.isMultiBlock) {
     return (
       <Heading
-        id={ariaIds.labelId || undefined}
-        ref={headingRef}
-        tabIndex={headingRef ? -1 : undefined}
+        id={ariaIds.labelId}
+        ref={focusRef}
+        tabIndex={focusRef ? -1 : undefined}
         className={headingClassName}
       >
         <InlineRuns runs={layout.headingRuns ?? []} />
@@ -105,14 +105,15 @@ export function RichStem({
   const hasTrailing = layout.trailingBlocks.length > 0;
 
   return (
-    <div className={[styles.richStem, className].filter(Boolean).join(" ")}>
+    <div
+      ref={focusRef}
+      tabIndex={focusRef ? -1 : undefined}
+      role={focusRef ? "group" : undefined}
+      aria-labelledby={focusRef ? ariaIds.labelId : undefined}
+      className={[styles.richStem, className].filter(Boolean).join(" ")}
+    >
       {layout.headingRuns === null && (
-        <Heading
-          id={ariaIds.labelId || undefined}
-          ref={headingRef}
-          tabIndex={headingRef ? -1 : undefined}
-          className="sr-only"
-        >
+        <Heading id={ariaIds.labelId} className="sr-only">
           Question
         </Heading>
       )}
@@ -122,12 +123,7 @@ export function RichStem({
         </div>
       )}
       {layout.headingRuns !== null && (
-        <Heading
-          id={ariaIds.labelId || undefined}
-          ref={headingRef}
-          tabIndex={headingRef ? -1 : undefined}
-          className={headingClassName}
-        >
+        <Heading id={ariaIds.labelId} className={headingClassName}>
           <InlineRuns runs={layout.headingRuns} />
         </Heading>
       )}
