@@ -8,7 +8,7 @@
     "subdomain": "failure-mode-diagnosis",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer inspects a failing trace from a multi-turn billing tool loop. After the assistant emits a `tool_use` block, the integration appends a `user` message containing the `tool_result` block followed by a `text` block reading `Here is the tool output`. The next API response returns HTTP 200 with `stop_reason: \"end_turn\"`, an empty `content` array, and 3 output tokens. Which change addresses the root cause?",
+    "stem": "A developer inspects the failing turn of a multi-turn billing tool loop, captured below as the outbound user message sent after a `tool_use` block and the HTTP 200 API response:\n\n```json\n{\n  \"user_message\": {\n    \"role\": \"user\",\n    \"content\": [\n      { \"type\": \"tool_result\", \"tool_use_id\": \"toolu_01A\", \"content\": \"420.00\" },\n      { \"type\": \"text\", \"text\": \"Here is the tool output\" }\n    ]\n  },\n  \"response\": {\n    \"content\": [],\n    \"stop_reason\": \"end_turn\",\n    \"usage\": { \"input_tokens\": 318, \"output_tokens\": 3 }\n  }\n}\n```\n\nWhich change addresses the root cause?",
     "options": [
       {
         "id": "a",
@@ -61,7 +61,7 @@
       },
       {
         "id": "c",
-        "text": "Compare the combined nightly failure rate against the previous week and escalate a sustained spike with sample request IDs to Anthropic support before inspecting logs."
+        "text": "Replay the failed invoice PDFs through one prompt-tuning evaluation pass to test whether clearer extraction instructions resolve both failure classes together."
       },
       {
         "id": "d",
@@ -73,8 +73,8 @@
     ],
     "explanation": "The two failure classes have different origins and different fixes. A request the API refuses never reached generation, so the fault is in how the integration assembled the call. A call that returns successfully but with wrong content did reach generation, so the fault lies in the prompt, the context supplied, or the handling of the output. Sorting by that boundary tells the engineer which half of the system to open first.",
     "distractorNotes": {
-      "a": "Grouping by non-2xx status codes separates caller errors from server errors, but wrong-value runs return HTTP 200 and never appear in that grouping, and 5xx responses indicate service or transport faults rather than model-output defects.",
-      "c": "Escalating a rate spike with request IDs prematurely treats a mixed local failure pattern as a provider incident without separating client-side `invalid_request_error` rejections from successful calls that produced wrong fields.",
+      "a": "Grouping by non-2xx status codes separates caller errors from server errors, but wrong-value runs return HTTP 200 and never appear in that grouping, and 5xx responses indicate server-side API, timeout, or overload faults rather than model-output defects.",
+      "c": "Replaying failed invoice PDFs through a single prompt-tuning pass mixes HTTP 400 `invalid_request_error` rejections with HTTP 200 extraction errors; rejected requests never reached generation, so prompt edits cannot fix integration payload defects.",
       "d": "SDK retries handle transient errors such as 429 or 5xx, not 400 `invalid_request_error` payloads or HTTP 200 wrong-output responses, so raising `max_retries` fails to separate integration bugs from output defects."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
@@ -98,7 +98,7 @@
       },
       {
         "id": "b",
-        "text": "Keep customer satisfaction high on billing threads by aiming for roughly 90 percent positive reviewer impressions during weekly spot checks."
+        "text": "Raise billing thread satisfaction to 90 percent positive reviewer ratings during weekly spot checks across recent customer conversations."
       },
       {
         "id": "c",
@@ -106,7 +106,7 @@
       },
       {
         "id": "d",
-        "text": "Achieve 100 percent factual accuracy with zero escalations across the 2,000 billing tickets, including malformed and adversarial inputs."
+        "text": "Achieve 100 percent factual accuracy with zero escalations across the 2,000 labeled billing tickets on the first production release."
       }
     ],
     "correct": [
@@ -114,12 +114,12 @@
     ],
     "explanation": "Good success criteria are specific, measurable, achievable, and relevant. The strong restatement names the exact behavior being judged, attaches a number to it, evaluates it on a held-out set of a stated size so the result generalizes rather than reflecting memorized examples, and anchors the target to a measured baseline so the goal is grounded in demonstrated performance rather than invented. The weak versions each fail on a different axis, which is what makes comparing them instructive. Note also that most real applications need several such criteria at once, spanning dimensions such as task fidelity, latency, and cost, since optimizing a single number in isolation usually degrades another.",
     "distractorNotes": {
-      "b": "High satisfaction and informal reviewer impressions during spot checks are neither specific about the resolution behavior nor consistently measurable on a fixed held-out benchmark.",
+      "b": "General thread satisfaction rated during informal weekly spot checks is neither specific about ticket resolution behavior nor consistently measurable on a fixed held-out benchmark.",
       "c": "Comparing against a competing assistant on internal account disputes is neither reliably measurable nor grounded in an achievable baseline.",
-      "d": "Demanding 100 percent accuracy with zero escalations across malformed and adversarial inputs is unachievable and fails on the first edge case regardless of overall quality."
+      "d": "Demanding 100 percent factual accuracy with zero escalations from a 78 percent baseline is unrealistic and unachievable against current model capabilities."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
-    "sourceNote": "Develop tests — 'Define your success criteria' (SMART criteria)",
+    "sourceNote": "Define success criteria and build evaluations — 'Define your success criteria'",
     "sourceCheckedAt": "2026-12-09"
   },
   {
@@ -190,11 +190,11 @@
       },
       {
         "id": "b",
-        "text": "A comparison running the current prompt on a larger model tier to check whether higher capability resolves disputed tickets."
+        "text": "An expanded 100-ticket manual review where both engineers reconcile their disagreements before editing prompts or models."
       },
       {
         "id": "c",
-        "text": "A limited canary rollout to live traffic to gather real user corrections before defining formal quality requirements."
+        "text": "A limited canary rollout to live support traffic so real customer corrections establish the initial quality benchmark."
       },
       {
         "id": "d",
@@ -206,8 +206,8 @@
     ],
     "explanation": "Defining specific, measurable success criteria and building evaluations to measure against them is the starting point of the develop-and-refine cycle; without a fixed target, prompt and model changes cannot be judged objectively. Optimising before knowing what better means, shipping without a yardstick, or embedding a self-assessment rubric in the prompt instead of running an external evaluation all fail to establish objective metrics.",
     "distractorNotes": {
-      "b": "Testing a larger model tier before defining success criteria still optimizes blind because the engineers have no agreed metric for whether disputed tickets improved.",
-      "c": "Live user corrections are useful post-launch signals, but shipping a canary before defining measurable criteria exposes users to an unmeasured feature without a fixed target.",
+      "b": "Reviewing more tickets manually without defining specific, measurable success criteria and an evaluation set still leaves subsequent prompt or model changes with no fixed quantitative target.",
+      "c": "Live user corrections are useful post-launch signals, but shipping a canary before defining measurable success criteria and offline evaluations exposes users to an unmeasured feature.",
       "d": "Adding a rubric and self-assessed confidence score to the prompt is not an external evaluation and cannot objectively measure classification performance across changes."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
@@ -268,7 +268,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Replace the model-based judge with exact string-match checks against reference reports to make grading fast, objective, and reproducible."
+        "text": "Replace the model-based judge with code-based citation and regex checks against reference reports for fast, deterministic, reproducible scoring."
       },
       {
         "id": "b",
@@ -280,7 +280,7 @@
       },
       {
         "id": "d",
-        "text": "Move the entire research suite to full human expert grading on every commit to eliminate model-based grading divergence permanently."
+        "text": "Replace automated judging with periodic human expert review panels as the primary pre-release grader to align scoring directly with SMEs."
       }
     ],
     "correct": [
@@ -288,9 +288,9 @@
     ],
     "explanation": "Model-based graders handle open-ended research syntheses well, but they require clear, structured rubrics and close calibration against human experts to confirm low divergence. Grading each dimension with an isolated LLM-as-judge rather than combining all dimensions into one prompt improves focus, and giving the judge an explicit way out such as returning Unknown prevents hallucinated verdicts when context is missing.",
     "distractorNotes": {
-      "a": "Code-based exact string matches are brittle to valid phrasing variations and lack the nuance needed to evaluate open-ended research syntheses.",
+      "a": "Code-based citation and regex checks are brittle to valid phrasing variations and lack the nuance needed to evaluate open-ended research syntheses.",
       "c": "Averaging multiple runs of an uncalibrated, overloaded prompt reduces random noise but preserves systematic bias and still forces guesses when context is insufficient.",
-      "d": "Human grading is slow and expensive and does not scale to every commit; human experts are best used periodically to calibrate automated model-based graders."
+      "d": "Human expert grading is slow and expensive and does not scale as a primary grader; human experts are best used periodically to calibrate automated model-based graders."
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Demystifying evals for AI agents — 'Design graders thoughtfully'",
@@ -321,7 +321,7 @@
       },
       {
         "id": "d",
-        "text": "Freeze the 60-task suite as the sole offline benchmark and rely on production A/B tests to evaluate prompt edits before release."
+        "text": "Keep the 60-task suite as the sole offline benchmark and use staged production A/B tests to measure new capability gains after rollout."
       }
     ],
     "correct": [
@@ -331,7 +331,7 @@
     "distractorNotes": {
       "a": "Deleting the 60 high-pass tasks removes regression protection, leaving the team blind to backsliding on previously solved behaviors.",
       "b": "Grading rigid tool-call sequences creates brittle tests that penalize valid alternative solutions rather than measuring genuine capability gains.",
-      "d": "A/B testing only evaluates changes already deployed to real users and takes days or weeks to reach significance, making it unsuitable as a pre-release capability gate."
+      "d": "A/B testing only evaluates changes already deployed to real users and takes days or weeks to reach significance, so it cannot replace an offline capability suite during iterative development."
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Demystifying evals for AI agents — 'Capability vs. regression evals' & saturation",
@@ -362,7 +362,7 @@
       },
       {
         "id": "d",
-        "text": "Drop the three 0%-pass tasks from the golden set without transcript review, treating repeated failures as proof of a model capability gap."
+        "text": "Quarantine the three 0%-pass tasks from the golden set as model capability gaps to revisit after the next frontier model upgrade."
       },
       {
         "id": "e",
@@ -377,7 +377,7 @@
     "distractorNotes": {
       "a": "Checking rigid tool-call sequences makes graders brittle and penalizes valid creative approaches; grading outcomes on balanced positive and negative cases is more reliable.",
       "c": "Shared state across trials introduces correlated infrastructure flakiness or leakage from prior runs; each trial should run in an isolated, clean environment.",
-      "d": "Discarding 0%-pass tasks without reading transcripts hides broken specs or grader bugs instead of fixing the evaluation harness."
+      "d": "Quarantining 0%-pass tasks as model capability gaps hides broken specs or grader bugs; a 0% pass rate across many trials is most often a signal to audit the task specification and graders."
     },
     "sourceUrl": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
     "sourceNote": "Demystifying evals for AI agents — 'Collect tasks for the initial eval dataset'",
@@ -400,7 +400,7 @@
       },
       {
         "id": "b",
-        "text": "Constrain the risk summary with `output_config.format` JSON schema validation to enforce required fields for every contract section."
+        "text": "Constrain the risk summary with `output_config.format` JSON schema validation to enforce required fields for each contract section."
       },
       {
         "id": "c",
@@ -408,17 +408,17 @@
       },
       {
         "id": "d",
-        "text": "Run the same prompt multiple times and keep the longest risk summary as the most complete reading of the 35,000-token contract."
+        "text": "Run the summary prompt multiple times and merge unique findings from each pass into a single risk summary to avoid missing clauses."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "The traces show a model-output hallucination rather than an API or formatting error. For long documents over 20k tokens, asking Claude to extract direct word-for-word quotes first grounds the analysis in the source text, and explicitly giving Claude permission to admit uncertainty or state when information is missing prevents it from fabricating absent clauses.",
+    "explanation": "The traces show a model-output hallucination rather than an API or formatting error. For long documents over 20k tokens, asking Claude to extract direct word-for-word quotes first grounds the analysis in the source text, and explicitly giving Claude permission to admit uncertainty or state when information is missing reduces fabrication of absent clauses.",
     "distractorNotes": {
       "b": "Structured outputs guarantee valid JSON syntax and schema fields, not factual accuracy; requiring a termination-notice field can even encourage fabrication when the clause is absent.",
       "c": "The `max_tokens` parameter caps output length rather than input reading, and the traces already finished cleanly with `stop_reason: \"end_turn\"`.",
-      "d": "Best-of-N verification compares multiple runs to spot inconsistencies; blindly keeping the longest summary rewards fabricated clauses rather than grounding output in the contract."
+      "d": "Best-of-N verification compares multiple runs to flag inconsistencies as potential hallucinations; merging unique findings across passes preserves fabricated clauses instead of grounding output in the contract."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
     "sourceNote": "Reduce hallucinations — 'Basic hallucination minimization strategies'",
@@ -433,7 +433,7 @@
     "subdomain": "failure-mode-diagnosis",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "After migrating a ticket-triage service to a newer Claude model, 40% of calls return HTTP 200 with an empty `content` array, `stop_reason: \"refusal\"`, and `stop_details.category: \"reasoning_extraction\"`. Inspecting the request trace shows a JSON schema requiring a `reasoning` field and a system prompt asking Claude to place its step-by-step thinking inside `<reasoning>` tags. Which change fixes the root cause?",
+    "stem": "After migrating a ticket-triage service to a newer Claude model, 40% of calls return this HTTP 200 response. The request pairs a JSON schema requiring a `reasoning` field with a system prompt asking for step-by-step thinking in `<reasoning>` tags.\n\n```json\n{\n  \"role\": \"assistant\",\n  \"content\": [],\n  \"stop_reason\": \"refusal\",\n  \"stop_details\": {\n    \"type\": \"refusal\",\n    \"category\": \"reasoning_extraction\"\n  },\n  \"usage\": { \"input_tokens\": 518, \"output_tokens\": 0 }\n}\n```\n\nWhich change fixes the root cause?",
     "options": [
       {
         "id": "a",
@@ -478,7 +478,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Raise `max_tokens` and lower the `effort` setting so the model finishes prose replies quickly and leaves budget for tool calls."
+        "text": "Raise `output_config.effort` to a higher level so Claude deliberates more thoroughly on the timeout bug and invokes `edit_file` directly."
       },
       {
         "id": "b",
@@ -490,7 +490,7 @@
       },
       {
         "id": "d",
-        "text": "Remove `read_file` from the `tools` parameter so Claude faces a smaller tool surface and defaults straight to calling `edit_file`."
+        "text": "Configure `tool_choice` to force `edit_file` on the opening API turn so Claude invokes the editor immediately instead of returning prose."
       }
     ],
     "correct": [
@@ -498,9 +498,9 @@
     ],
     "explanation": "Claude follows literal instructions precisely: when a user asks to suggest changes, Claude often replies with suggestions rather than invoking editing tools. Adding explicit default-to-action guidance in the system prompt instructs Claude to implement changes and use tools to discover missing details instead of only proposing edits.",
     "distractorNotes": {
-      "a": "The trace ended cleanly with `stop_reason: \"end_turn\"`, not `max_tokens`, and lowering `effort` reduces reasoning depth rather than steering Claude to take action.",
+      "a": "Raising `output_config.effort` increases thinking depth and upfront exploration rather than overriding Claude's literal interpretation of suggestion-phrased prompts.",
       "c": "Retrying the same prompt treats the symptom with extra latency and cost while leaving the literal \"suggest\" phrasing unaddressed.",
-      "d": "Removing `read_file` prevents Claude from inspecting `client.ts` before editing and does not change its reluctance to act on suggestion-phrased prompts."
+      "d": "Forcing `edit_file` on the opening turn prevents Claude from calling `read_file` to inspect `client.ts` before editing and forces edits on turns that should only read or answer."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
     "sourceNote": "Prompting best practices — 'Tool usage' (explicit action guidance)",
@@ -523,7 +523,7 @@
       },
       {
         "id": "b",
-        "text": "Run the existing 200-word compaction summary every 5 turns instead of every 20 turns so the active context window stays short and focused."
+        "text": "Run the existing 200-word compaction summary at 5-turn intervals instead of 20-turn intervals so the active context stays short and focused."
       },
       {
         "id": "c",
@@ -531,7 +531,7 @@
       },
       {
         "id": "d",
-        "text": "Repeat the initial user task description at the end of every assistant message while keeping the 200-word compaction summary unchanged."
+        "text": "Pin the original user task specification in the system prompt across resets while keeping the existing 200-word summary prompt intact."
       }
     ],
     "correct": [
@@ -541,7 +541,7 @@
     "distractorNotes": {
       "a": "Retaining every raw tool output causes context rot and stretches the model's finite attention budget thin well before the hard context window limit.",
       "b": "Compacting more frequently with the same lossy 200-word prompt accelerates the loss of earlier decisions and unresolved-bug tracking.",
-      "d": "Repeating the initial task description does not recover mid-session architectural choices or bug fixes that were discarded during compaction."
+      "d": "Pinning the initial task specification in the system prompt does not recover mid-session architectural decisions or bug fixes discarded by the lossy 200-word summary."
     },
     "sourceUrl": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
     "sourceNote": "Effective context engineering for AI agents — 'Compaction' & 'Structured note-taking'",

@@ -49,11 +49,11 @@
     "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "During code review of a Messages API request builder, engineers inspect payloads that sometimes append two consecutive `user` entries, pass `content` as a plain string on some turns and an array of blocks on others, and set `max_tokens: 4096`. Which statements about how the API interprets this body are correct? Select THREE.",
+    "stem": "Engineers review a Messages API request builder producing payloads like the following:\n\n```json\n{\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 4096,\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Summarize the Q3 audit notes.\" },\n    { \"role\": \"user\", \"content\": [{ \"type\": \"text\", \"text\": \"Focus on billing controls.\" }] }\n  ]\n}\n```\n\nWhich statements about how the API interprets this payload are correct? Select THREE.",
     "options": [
       {
         "id": "a",
-        "text": "A request is rejected outright unless the user and assistant roles strictly alternate through the array with no repetition of the same role."
+        "text": "The API rejects the request with a 400 validation error whenever consecutive messages repeat the same role."
       },
       {
         "id": "b",
@@ -65,7 +65,7 @@
       },
       {
         "id": "d",
-        "text": "max_tokens acts as a target length, so responses will land close to the value supplied."
+        "text": "max_tokens acts as a target output length, so the API pads or stretches replies toward that budget."
       },
       {
         "id": "e",
@@ -73,7 +73,7 @@
       },
       {
         "id": "f",
-        "text": "Initial system instructions must be passed as a `role: \"system\"` entry at index 0 of `messages` rather than a top-level field."
+        "text": "Initial system instructions belong in a `role: \"system\"` entry at index 0 of `messages` rather than a top-level field."
       }
     ],
     "correct": [
@@ -84,7 +84,7 @@
     "explanation": "Three behaviors matter when constructing a request body. First, the models are trained on alternating user and assistant turns, but consecutive same-role messages are merged into one turn rather than raising an error, which means a client bug that appends two user messages fails silently rather than loudly. Second, a string value for content is shorthand for an array holding one text block, so the two forms are interchangeable and a client can move to the block form whenever it needs images, documents, or cache controls. Third, max_tokens is a ceiling on generation and nothing more; the model routinely finishes earlier, which is why stop_reason exists to tell you which of the two occurred.",
     "distractorNotes": {
       "a": "Strict alternation is not enforced. Consecutive same-role turns are merged into a single turn, which is precisely why this class of client bug is easy to miss.",
-      "d": "max_tokens is an absolute maximum, not a target. The model may and often does stop before reaching it, which is reported as a stop_reason of end_turn rather than max_tokens.",
+      "d": "max_tokens is an upper bound per model call, not a target. The model may and often does stop before reaching it, which is reported as a stop_reason of end_turn rather than max_tokens.",
       "f": "Initial system prompts belong in the top-level `system` parameter, not as a leading `role: \"system\"` entry in the `messages` array."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/messages/create",
@@ -116,17 +116,17 @@
       },
       {
         "id": "d",
-        "text": "A 429 rate_limit_error; text supplied in a prefilled assistant turn is billed against the request's output token allowance."
+        "text": "A 400 invalid_request_error saying prefill requires a beta header; keep the trailing assistant turn and enable extended thinking instead."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Prefilling the assistant turn was a long-standing steering technique, but on models that do not support it the request is rejected at validation time with a 400 invalid_request_error whose message states that the conversation must end with a user message. This is a validation failure rather than a runtime or capacity condition, so no retry strategy will help. The documented replacements are structured outputs, which constrain the response to a supplied schema through constrained decoding, or ordinary system prompt instructions describing the desired format. Because prefill support varies across the lineup, an integration that depends on it should treat that dependency as a portability risk and confirm support before changing models.",
+    "explanation": "Prefilling the assistant turn was a long-standing steering technique, but on models that do not support it the request is rejected at validation time with a 400 invalid_request_error whose message states that the conversation must end with a user message. This is a validation failure rather than a runtime or capacity condition, so no retry strategy will help. The documented replacements are structured outputs (or `output_config.format`) on models that support them, or system prompt instructions describing the desired format. Because prefill support varies across the lineup, an integration that depends on it should treat that dependency as a portability risk and confirm support before changing models.",
     "distractorNotes": {
       "a": "A refusal stop reason describes a model declining to answer a request that was accepted. Here the request never reaches generation, because it is rejected during validation.",
-      "b": "422 is not among the status codes this API returns. Moving prefill text into the system field also changes its meaning, since system content is an instruction rather than the opening of the assistant's reply.",
-      "d": "429 signals a rate or spend condition. An unsupported request shape has nothing to do with throughput, and no amount of backoff will make the request succeed."
+      "b": "The API returns 400 `invalid_request_error` rather than 422 for unsupported prefill, and moving partial opening text verbatim into `system` changes its role from a response prefix to an instruction.",
+      "d": "Assistant prefill is unsupported on Claude 4.6 and later models regardless of beta headers, and extended thinking does not enable prefill (on older models that did accept prefill, enabling extended thinking actually treated thinking as off)."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
     "sourceNote": "Claude API errors — 'Common validation errors' (Prefill not supported)",
@@ -182,7 +182,7 @@
     "subdomain": "integration-resilience",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A custom SSE client parses streaming Messages API responses for a tool-calling agent. Whenever Claude invokes a tool with a nested object argument, the client throws a JSON syntax error on the first `content_block_delta` event whose delta type is `input_json_delta` and aborts the turn. Logs show the handler calls `JSON.parse()` directly on each event's `partial_json` string. Which fix addresses the cause?",
+    "stem": "A custom SSE client aborts with a JSON syntax error while streaming a tool-calling turn. The handler calls `JSON.parse()` on each event's `partial_json` value from the stream below:\n\n```text\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"tool_use\",\"id\":\"toolu_01T1\",\"name\":\"get_weather\",\"input\":{}}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"location\\\": \\\"San \"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"Francisco, CA\\\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n```\n\nWhich fix addresses the cause?",
     "options": [
       {
         "id": "a",
@@ -190,11 +190,11 @@
       },
       {
         "id": "b",
-        "text": "Switch the request to non-streaming mode whenever tools are declared, and keep SSE streaming restricted to plain text responses."
+        "text": "Enable `eager_input_streaming` on the tool definition so the API emits each `input_json_delta` event as a self-contained JSON object."
       },
       {
         "id": "c",
-        "text": "Filter out `ping` and `content_block_start` events before calling `JSON.parse()`, and retry the stream when an incomplete chunk arrives."
+        "text": "Skip `content_block_start` and empty `partial_json` deltas before calling `JSON.parse()`, and retry the stream if a chunk arrives incomplete."
       },
       {
         "id": "d",
@@ -206,8 +206,8 @@
     ],
     "explanation": "In streaming tool use, `input_json_delta` events carry chunked partial JSON strings rather than self-contained JSON objects, while the final `tool_use.input` is an object. Calling `JSON.parse()` on an individual `partial_json` fragment fails whenever a JSON object spans multiple deltas. The documented pattern is to accumulate the `partial_json` string chunks for that block index and parse once `content_block_stop` arrives, use a partial-JSON parser such as Pydantic, or rely on the official SDK streaming helpers that assemble the parsed input incrementally.",
     "distractorNotes": {
-      "b": "Streaming fully supports tool use and is recommended for long generations to avoid HTTP timeouts; disabling streaming removes incremental delivery instead of fixing chunk accumulation.",
-      "c": "Filtering `ping` or `content_block_start` events does not make an individual `partial_json` fragment valid JSON, and retrying the stream repeats the same chunked delivery.",
+      "b": "`eager_input_streaming` streams parameter values more finely rather than buffering each key/value, which produces even smaller partial fragments rather than self-contained JSON objects.",
+      "c": "Skipping `content_block_start` or empty `partial_json` deltas does not make a subsequent `partial_json` fragment valid JSON, and retrying the stream repeats the same chunked delivery.",
       "d": "`message_delta` reports top-level changes such as `stop_reason` and cumulative `usage`, not tool input payloads; ignoring `input_json_delta` events drops the tool arguments."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/streaming",
@@ -223,7 +223,7 @@
     "subdomain": "messages-api-mechanics",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A nightly Message Batches job submits 10,000 customer tickets with sequential IDs, polls until `processing_status` is `ended`, and downloads the `.jsonl` results file. Downstream QA reports that summaries are attached to the wrong tickets and that the parser crashes whenever a line lacks a `message` object. The worker zips `.jsonl` lines with the input array by line number. Which change fixes both defects?",
+    "stem": "A nightly Message Batches job submits tickets `tkt-001` through `tkt-004`, polls until `processing_status` is `ended`, and zips the downloaded `.jsonl` lines with the input array by line number:\n\n```text\n{\"custom_id\":\"tkt-003\",\"result\":{\"type\":\"succeeded\",\"message\":{\"id\":\"msg_014V\",\"stop_reason\":\"end_turn\",...}}}\n{\"custom_id\":\"tkt-001\",\"result\":{\"type\":\"errored\",\"error\":{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",...}}}}\n{\"custom_id\":\"tkt-004\",\"result\":{\"type\":\"expired\"}}\n{\"custom_id\":\"tkt-002\",\"result\":{\"type\":\"succeeded\",\"message\":{\"id\":\"msg_01Fq\",\"stop_reason\":\"end_turn\",...}}}\n```\n\nDownstream QA reports swapped ticket summaries and parser crashes on missing `message` objects. Which change fixes both defects?",
     "options": [
       {
         "id": "a",
@@ -231,7 +231,7 @@
       },
       {
         "id": "b",
-        "text": "Split the job into single-request batches so each `.jsonl` file contains one result line and preserves a one-to-one positional mapping."
+        "text": "Stream `results_url` one line at a time through the SDK and pass `after_id` pagination cursors so entries arrive in submission order."
       },
       {
         "id": "c",
@@ -248,7 +248,7 @@
     "explanation": "Message Batches results can be returned in any order and are not guaranteed to match submission order, so positional zipping attaches outputs to the wrong inputs. Every batch request carries a unique `custom_id` specifically to correlate each `.jsonl` result back to its originating request. In addition, each line has one of four `result.type` outcomes (`succeeded`, `errored`, `canceled`, or `expired`), and only `succeeded` entries include a `message` object; branching on `result.type` prevents crashes and lets the worker distinguish validation errors from retryable server or expired items.",
     "distractorNotes": {
       "a": "Message IDs reflect asynchronous server completion rather than input order, and non-succeeded results have no `message` object to sort by.",
-      "b": "Submitting 10,000 single-item batches defeats bulk batching, hits Batches API HTTP request rate limits, and still leaves non-succeeded result types unhandled.",
+      "b": "Streaming results saves memory and `after_id` paginates batch listings, not individual `.jsonl` records; results still arrive in arbitrary order and still require handling non-succeeded `result.type` values.",
       "c": "The `results_url` endpoint streams results in any order rather than submission order regardless of polling logic or chunked downloads."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
@@ -268,7 +268,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Catch the base `APIError` class before specific subclasses, branch on `error.message` text, and keep the fixed-interval loop."
+        "text": "Catch the base `APIError` class before specific subclasses, inspect `error.message` for status wording, and switch to jittered backoff."
       },
       {
         "id": "b",
@@ -276,11 +276,11 @@
       },
       {
         "id": "c",
-        "text": "Disable the SDK's built-in retries and wrap 4xx and 5xx HTTP responses in a custom exponential backoff loop without inspecting error types."
+        "text": "Disable the SDK's built-in retries via `max_retries=0` and wrap 4xx and 5xx HTTP responses in a custom exponential backoff loop."
       },
       {
         "id": "d",
-        "text": "Keep the SDK's default retries active, layer the custom fixed-interval retry loop around it, and catch `APIConnectionError` for HTTP failures."
+        "text": "Keep the SDK's default retries active, layer a custom fixed-interval retry loop around it, and catch `APIConnectionError` for HTTP failures."
       }
     ],
     "correct": [
@@ -288,8 +288,8 @@
     ],
     "explanation": "Two documented practices apply. First, the official SDKs raise typed exceptions rather than returning raw payloads, and the guidance is to catch those classes from most specific to least specific instead of string-matching messages, whose wording is free to change without breaking the version contract. Second, the SDKs already retry transient failures such as connection errors, rate limits, and server errors with exponential backoff, honoring a retry-after header when one is present, and the retry count is configurable per client. A bespoke fixed-interval loop layered on top duplicates that behavior, ignores the server's own guidance about when to retry, and can amplify load during an incident. Capturing the request identifier from each response completes the picture, since support investigations depend on it.",
     "distractorNotes": {
-      "a": "Catching the base `APIError` first shadows specific subclasses, `error.message` wording is not a stable compatibility contract, and a fixed-interval loop ignores `retry-after`.",
-      "c": "Retrying all 4xx responses wastes quota on permanent validation, authentication, and permission errors, and disabling SDK retries discards built-in `retry-after` handling.",
+      "a": "Catching the base `APIError` first shadows specific subclasses, `error.message` wording is not a stable compatibility contract, and custom backoff without `retry-after` still ignores server cooldown hints.",
+      "c": "Retrying all 4xx responses wastes quota on permanent validation, authentication, and permission errors, and disabling SDK retries discards built-in `retry-after` and `x-should-retry` handling.",
       "d": "Layering a custom retry loop over the SDK's retries multiplies attempts during outages, and `APIConnectionError` covers network failures rather than typed HTTP status errors."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/api/errors",
@@ -440,11 +440,11 @@
       },
       {
         "id": "c",
-        "text": "Create a git-ignored `CLAUDE.local.md` at the repository root so repository-level local rules propagate to all collaborators."
+        "text": "Create a git-ignored `CLAUDE.local.md` at the repository root so repository-level local rules propagate to collaborators."
       },
       {
         "id": "d",
-        "text": "Add the build commands to an organization-wide managed `CLAUDE.md` policy file so they apply across every repository."
+        "text": "Add the build commands to an organization-wide managed `CLAUDE.md` policy file so they apply across company repositories."
       }
     ],
     "correct": [
@@ -674,7 +674,7 @@
     "subdomain": "application-boundary-and-surface-behavior",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An agent declares both the `web_search` server tool and a local `run_command` client tool. A turn returns `stop_reason: \"tool_use\"` with a `server_tool_use` block (having no result block yet) and a `tool_use` block for `run_command`. On the follow-up request, the app sends a placeholder `tool_result` for `web_search` and drops `web_search` from `tools`, causing a 400 `invalid_request_error`. Which change fixes the loop?",
+    "stem": "An agent declares both `web_search` and a local `run_command` tool, and receives this turn:\n\n```json\n{\n  \"stop_reason\": \"tool_use\",\n  \"content\": [\n    { \"type\": \"server_tool_use\", \"id\": \"srvtoolu_01Hx\", \"name\": \"web_search\", \"input\": { \"query\": \"CVE status\" } },\n    { \"type\": \"tool_use\", \"id\": \"toolu_01Pj\", \"name\": \"run_command\", \"input\": { \"command\": \"uname -a\" } }\n  ]\n}\n```\n\nThe app returns a placeholder `tool_result` for `web_search` and omits `web_search` from `tools`, hitting a 400 `invalid_request_error`. Which change fixes the loop?",
     "options": [
       {
         "id": "a",
@@ -727,7 +727,7 @@
       },
       {
         "id": "c",
-        "text": "Download each uploaded `.docx` back through the Files API download endpoint and forward its binary bytes inside an `image` content block."
+        "text": "Retrieve each uploaded `.docx` via `GET /v1/files/{file_id}/content` on the backend and pass its bytes inline instead of a `file_id` reference."
       },
       {
         "id": "d",
@@ -745,7 +745,7 @@
     "explanation": "Files uploaded through the Files API are scoped to the workspace, not to an end user, conversation, or session. Any key with access to a workspace can read every file in it, so multitenant apps should isolate tenants in separate workspaces with workspace-scoped keys and never accept untrusted `file_id` values from end users. For file formats, `document` blocks support PDF (`application/pdf`) and plain text (`text/plain`); unsupported binary formats such as `.docx` and `.xlsx` must be converted to plain text (or PDF) first, or uploaded via `container_upload` for the code execution tool.",
     "distractorNotes": {
       "a": "The Files API has no per-user or per-conversation isolation inside a workspace; the workspace itself is the hard isolation boundary.",
-      "c": "Uploaded files have `downloadable: false` (only outputs created by skills or code execution can be downloaded), and `image` blocks accept image MIME types rather than `.docx` bytes.",
+      "c": "Uploaded files have `downloadable: false` and return a 400 error on download (only outputs created by skills or code execution can be downloaded), and `.docx` binaries still fail in `document` blocks.",
       "d": "Labeling a `.docx` binary as `application/pdf` does not trigger server-side format conversion; `document` blocks require valid PDF or plain text inputs."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/files",
@@ -814,11 +814,11 @@
       },
       {
         "id": "c",
-        "text": "Password-protect and compress the PDF before base64 encoding so the API extracts text streams without rendering pages as images."
+        "text": "Upload the full 140-page PDF via the Files API so `file_id` references bypass the sub-1M page cap and shrink per-page token cost."
       },
       {
         "id": "d",
-        "text": "Raise `max_tokens` to the model's maximum output ceiling so the API allocates additional context capacity for large PDF documents."
+        "text": "Place a `cache_control` breakpoint on the 140-page `document` block so cached pages stop counting toward the context window."
       }
     ],
     "correct": [
@@ -827,8 +827,8 @@
     "explanation": "On the Claude API, PDF requests are limited to 100 pages per request when the context window is under 1M tokens (600 pages otherwise), and dense PDFs can fill the context window even earlier because each page is processed as an image using vision capabilities. Splitting large PDFs into sections, downsampling embedded images, and uploading repeatedly queried PDFs through the Files API to reference by `file_id` directly resolves payload size and page-limit failures.",
     "distractorNotes": {
       "b": "Switching to a URL source avoids inline base64 payload inflation, but the per-request page limit and context-window consumption still apply.",
-      "c": "PDF support requires standard unencrypted PDFs without passwords, and pages are still processed visually rather than skipping image rendering.",
-      "d": "`max_tokens` controls output generation length and does not expand input context capacity or override the per-request PDF page limit."
+      "c": "The Files API avoids resending large request payloads, but large PDFs still remain subject to the per-request page limit and per-page text/image context costs.",
+      "d": "Prompt caching reduces input token cost and latency on repeated reads, but cached PDF pages still count toward both the page limit and the context window."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/pdf-support",
     "sourceNote": "PDF support — 'Check PDF requirements' and Files API reuse",
@@ -851,7 +851,7 @@
       },
       {
         "id": "b",
-        "text": "Wrap the migration rule in HTML comments so Claude parses it as a hard directive, and run `/init` so nested `CLAUDE.md` files preload."
+        "text": "Move the migration rule into a managed `CLAUDE.md` policy file to enforce it, and run `/init` so nested `CLAUDE.md` files preload at launch."
       },
       {
         "id": "c",
@@ -859,7 +859,7 @@
       },
       {
         "id": "d",
-        "text": "Split `CLAUDE.md` into `.claude/rules/` files to make every rule deterministically enforced, which also forces all nested files to load at launch."
+        "text": "Split `CLAUDE.md` into `.claude/rules/` files to make each rule deterministically enforced, which also preloads nested directory files at launch."
       }
     ],
     "correct": [
@@ -868,7 +868,7 @@
     "explanation": "Claude Code treats `CLAUDE.md` files as context rather than enforced configuration, so instructions can be overridden or missed in long sessions; blocking an action reliably regardless of model judgment requires a `PreToolUse` hook (or a deny permission rule). For loading behavior, Claude Code loads `CLAUDE.md` files in the working directory and parent directories at launch, whereas subdirectory `CLAUDE.md` files load on demand once Claude reads, writes, or edits a file in that subdirectory.",
     "distractorNotes": {
       "a": "User-level `~/.claude/CLAUDE.md` is still advisory context rather than an enforced block, and it actually loads before the project `CLAUDE.md` rather than overriding it.",
-      "b": "Block-level HTML comments in `CLAUDE.md` are stripped before injection into context rather than treated as directives, and `/init` does not change on-demand subdirectory loading.",
+      "b": "Even a managed `CLAUDE.md` is behavioral guidance rather than a hard enforcement layer (use managed `permissions.deny` or a `PreToolUse` hook for enforcement), and `/init` does not change on-demand subdirectory loading.",
       "d": "Files in `.claude/rules/` modularize and path-scope context instructions, but they remain context rather than deterministic enforcement and path-scoped rules load on demand."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory",
@@ -888,7 +888,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Replace automated grading with a small set of five hand-reviewed examples so human reviewers inspect every prompt tweak before deployment."
+        "text": "Replace automated grading with a curated set of five hand-reviewed examples so domain experts inspect prompt tweaks before deployment."
       },
       {
         "id": "b",
@@ -896,7 +896,7 @@
       },
       {
         "id": "c",
-        "text": "Optimize the prompt solely against the newly reported failure cases until all of them pass, then deploy immediately to production."
+        "text": "Optimize the prompt solely against newly reported failure cases until those tickets pass, then ship the updated prompt to production."
       },
       {
         "id": "d",
@@ -925,7 +925,7 @@
     "subdomain": "configuration-and-sdlc-integration",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An internal plugin `deploy-kit` in `org-marketplace` declares two dependencies in `plugin.json`: `{ \"name\": \"secrets-vault\", \"version\": \"~2.1.0\" }` from its own git repo, and `{ \"name\": \"audit-logger\", \"marketplace\": \"shared-marketplace\" }`. When engineers install `deploy-kit`, `secrets-vault` fails with a missing-tag error and `audit-logger` is blocked. Which TWO changes resolve both failures while keeping `secrets-vault` pinned to `~2.1.0`? Select TWO.",
+    "stem": "An internal plugin in `org-marketplace` declares the following `.claude-plugin/plugin.json`:\n\n```json\n{\n  \"name\": \"deploy-kit\",\n  \"version\": \"3.1.0\",\n  \"dependencies\": [\n    { \"name\": \"secrets-vault\", \"version\": \"~2.1.0\" },\n    { \"name\": \"audit-logger\", \"marketplace\": \"shared-marketplace\" }\n  ]\n}\n```\n\nOn install, git-backed `secrets-vault` fails with a missing-tag error and `audit-logger` is blocked. Which TWO changes fix both while keeping `secrets-vault` constrained to `~2.1.0`? Select TWO.",
     "options": [
       {
         "id": "a",
@@ -941,7 +941,7 @@
       },
       {
         "id": "d",
-        "text": "Pass `--plugin-dir ./audit-logger` in `.claude/settings.json` so every collaborator's session bypasses cross-marketplace allowlist checks."
+        "text": "Pass `--plugin-dir ./audit-logger` in `.claude/settings.json` so collaborator sessions bypass cross-marketplace allowlist checks."
       },
       {
         "id": "e",
@@ -975,7 +975,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Run `claude -p` with `--dangerously-skip-permissions` and parse the raw `result` text field as JSON to handle declined responses safely."
+        "text": "Run `claude -p --permission-mode dontAsk` with `--output-format json` and parse the `result` text field when `structured_output` is absent."
       },
       {
         "id": "b",
@@ -995,7 +995,7 @@
     ],
     "explanation": "In non-interactive mode (`claude -p`), Claude Code skips the workspace trust dialog and loads project `.claude/settings.json` hooks and `.mcp.json` servers unless `--bare` is passed. Using `--bare` skips auto-discovery (hooks, skills, MCP servers, `CLAUDE.md`, and auto memory) and authenticates with `ANTHROPIC_API_KEY` (not OAuth or keychain), while `--allowedTools` scopes permitted tools. Combining `--output-format json` with `--json-schema` returns validated output in `structured_output`, which scripts should check for presence because Claude omits it if it declines the request.",
     "distractorNotes": {
-      "a": "`--dangerously-skip-permissions` broadens tool execution rather than disabling untrusted repo hooks or MCP servers, and parsing raw `result` text bypasses schema validation.",
+      "a": "`--permission-mode dontAsk` denies unapproved tool prompts, but without `--bare` `claude -p` still runs repo `.claude/settings.json` hooks and connects `.mcp.json` servers, and omitting `--json-schema` removes schema validation.",
       "c": "`claude -p` runs without a workspace trust dialog and loads committed `.claude/settings.json` and `.mcp.json`, not just `.claude/settings.local.json`.",
       "d": "Keeping default discovery still executes untrusted PR hooks and MCP servers, and omitting `--json-schema` removes `structured_output` altogether."
     },
@@ -1016,11 +1016,11 @@
     "options": [
       {
         "id": "a",
-        "text": "User `~/.claude/settings.json` takes highest precedence over project and managed settings, and every file replaces `permissions.allow` wholesale."
+        "text": "User `~/.claude/settings.json` takes highest precedence over project and managed settings, and the highest file replaces `permissions.allow` wholesale."
       },
       {
         "id": "b",
-        "text": "CLI `--settings` overrides `managed-settings.json` for that run, and `.claude/settings.json` overrides `.claude/settings.local.json` for all engineers."
+        "text": "CLI `--settings` overrides `managed-settings.json` for that run, and `.claude/settings.json` overrides `.claude/settings.local.json` for engineers."
       },
       {
         "id": "c",
@@ -1034,11 +1034,11 @@
     "correct": [
       "c"
     ],
-    "explanation": "Claude Code evaluates settings in strict precedence order: managed settings first (cannot be overridden), then CLI `--settings`, then project local (`.claude/settings.local.json`), then shared project (`.claude/settings.json`), and finally user (`~/.claude/settings.json`). Scalar keys such as `model` use the highest-precedence definition, whereas list keys such as `permissions.allow` merge across scopes rather than replacing lower-precedence entries.",
+    "explanation": "Claude Code evaluates settings in strict precedence order: managed settings first (cannot be overridden by `--settings` or user, project, and local files, aside from documented stricter-security exceptions), then CLI `--settings`, then project local (`.claude/settings.local.json`), then shared project (`.claude/settings.json`), and finally user (`~/.claude/settings.json`). Scalar keys such as `model` use the highest-precedence definition, whereas list keys such as `permissions.allow` merge across scopes rather than replacing lower-precedence entries.",
     "distractorNotes": {
       "a": "User `~/.claude/settings.json` has the lowest precedence of the five layers, and `permissions.allow` merges across files rather than replacing earlier lists.",
-      "b": "Managed settings sit above CLI `--settings` and cannot be overridden by command-line flags; likewise, `.claude/settings.local.json` overrides `.claude/settings.json`.",
-      "d": "Cloud sessions read only committed `.claude/settings.json` and server-managed settings (ignoring `.claude/settings.local.json`), and local files never override managed settings."
+      "b": "Managed settings sit above CLI `--settings` and cannot be overridden by `--settings`; likewise, `.claude/settings.local.json` overrides `.claude/settings.json`.",
+      "d": "Cloud sessions read only committed `.claude/settings.json` and server-managed settings (ignoring `.claude/settings.local.json`), and local files never override managed settings for keys like `model`."
     },
     "sourceUrl": "https://code.claude.com/docs/en/settings",
     "sourceNote": "Claude Code settings — settings precedence and list merging",
@@ -1057,11 +1057,11 @@
     "options": [
       {
         "id": "a",
-        "text": "Deprecated models return HTTP 400 across every API version; keep the older `anthropic-version` header pinned permanently to avoid migration work."
+        "text": "Deprecated models return HTTP 400 across API versions once retirement is announced; keep the older `anthropic-version` header pinned until migration."
       },
       {
         "id": "b",
-        "text": "The API automatically migrates retired models to their newest successor after the retirement date, so only removing `temperature` is needed."
+        "text": "Retired models automatically route to their recommended successor after retirement, so removing `temperature` for `2026-10-21` resolves both risks."
       },
       {
         "id": "c",
@@ -1148,11 +1148,11 @@
       },
       {
         "id": "b",
-        "text": "On `pause_turn`, append a new user prompt saying \"continue\"; on `max_tokens`, parse the partial `tool_use` block; on `refusal`, retry HTTP 400."
+        "text": "Append a user \"Please continue\" prompt on `pause_turn`, resend partial `tool_use` input on `max_tokens`, and retry `refusal` on the same model."
       },
       {
         "id": "c",
-        "text": "Treat `pause_turn` and `refusal` as client `tool_use` turns by returning empty `tool_result` blocks, and lower `max_tokens` to prevent truncation."
+        "text": "Return an empty `tool_result` for `pause_turn` server calls, continue `max_tokens` with a follow-up user turn, and log `refusal` as HTTP 400."
       },
       {
         "id": "d",
@@ -1164,8 +1164,8 @@
     ],
     "explanation": "All three outcomes arrive as HTTP 200 responses with distinct `stop_reason` values. On `pause_turn`, the server-side tool loop reached its iteration limit; continue by resending the prior messages plus the unchanged assistant `content` with the same `tools` and no new user message (and the `container` ID if present). On `max_tokens` where the final block is an incomplete `tool_use`, retry with a higher `max_tokens`. On `refusal`, inspect `stop_details` to see the policy category and decide whether to retry on a fallback model or revise the prompt (such as for `reasoning_extraction`).",
     "distractorNotes": {
-      "b": "Adding a new user message on `pause_turn` changes the turn instead of continuing the paused loop, partial `tool_use` blocks on `max_tokens` have incomplete JSON, and `refusal` is returned as HTTP 200 rather than 400.",
-      "c": "Neither `pause_turn` nor `refusal` expects fabricated `tool_result` blocks, and lowering `max_tokens` makes truncation worse rather than resolving it.",
+      "b": "Adding a new user message on `pause_turn` changes the turn instead of continuing the paused loop, partial `tool_use` blocks on `max_tokens` have incomplete JSON that must be retried with higher `max_tokens`, and `refusal` needs `stop_details` inspection (and a fallback model or prompt revision) rather than blind same-model retries.",
+      "c": "`pause_turn` expects the unchanged assistant content resent with no user message (not fabricated `tool_result` blocks), truncated `tool_use` blocks need a retry with higher `max_tokens`, and `refusal` arrives as HTTP 200 rather than 400.",
       "d": "Dropping prior assistant content on `pause_turn` discards the server tool's progress, and `stop_details` on `refusal` distinguishes fallback-recoverable refusals from `reasoning_extraction`."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",

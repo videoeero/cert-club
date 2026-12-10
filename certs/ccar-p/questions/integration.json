@@ -809,29 +809,29 @@
       },
       {
         "id": "b",
-        "text": "Remove the administrator via the IdP and keep existing automation, relying on user deprovisioning to invalidate the keys."
+        "text": "Create replacement keys, migrate and verify automation, then rely on IdP deprovisioning of the admin to invalidate old keys."
       },
       {
         "id": "c",
-        "text": "Downgrade the admin's role before account removal to strip existing keys' privileges while automation stays online."
+        "text": "Create replacement keys, migrate and verify automation, then downgrade the admin's role before removal to strip old key scopes."
       },
       {
         "id": "d",
-        "text": "Issue replacement keys and migrate automation, keeping old keys for rollback because creator removal blocks their use."
+        "text": "Create replacement keys, migrate and verify automation, then sign the admin out everywhere alongside removal to end old keys."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Enterprise Admin API keys are organization-scoped. Removing or downgrading the creator does not revoke them or change their original scopes, and keys created in claude.ai do not expire. The documentation directs administrators to delete the old keys and create replacements. Migrating and verifying automation before deleting the old credentials satisfies this scenario's continuity requirement.",
+    "explanation": "Enterprise Admin API keys belong to the organization, not to individual users, and keys created in claude.ai do not expire. Removing or deprovisioning the creator, downgrading their role, or signing them out everywhere leaves existing Admin API keys active with their original scopes. The documentation directs administrators to create replacement keys, switch integrations to them, and then delete the old keys; verifying automation before deletion preserves continuity.",
     "distractorNotes": {
-      "b": "IdP deprovisioning ends the person's access, not the organization-scoped keys they created.",
-      "c": "Role downgrades do not reduce the scopes of existing keys. This plan leaves the administrative credentials active.",
-      "d": "Replacement keys do not invalidate predecessors. Retaining the old keys leaves usable credentials despite creator removal."
+      "b": "Removing or deprovisioning the creator through the IdP ends only their personal access, not the organization-scoped Admin API keys they created.",
+      "c": "Downgrading the creator's role does not change existing Admin API keys; each key remains active with its original scopes.",
+      "d": "Signing a member out everywhere ends their sessions, trusted devices, and organization OAuth tokens, but API keys—including Admin API keys they created—keep working."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/manage-claude/user-management",
-    "sourceNote": "FAQ — what happens to an Admin API key when its creator leaves",
-    "sourceCheckedAt": "2026-09-25",
+    "sourceNote": "FAQ — what happens to an Admin API key when its creator leaves; Sign a member out everywhere — what the request doesn't end",
+    "sourceCheckedAt": "2026-12-10",
     "subdomain": "authentication-and-authorization-posture"
   },
   {

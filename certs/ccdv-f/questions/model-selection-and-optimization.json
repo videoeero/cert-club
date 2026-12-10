@@ -131,32 +131,32 @@
     "subdomain": "cost-diagnosis-and-optimization",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineering team enables top-level cache_control: {\"type\": \"ephemeral\"} on a support endpoint that sends a 12,000-token static policy block followed by a per-request block containing a timestamp and the user's question. Traffic arrives every few seconds, yet response usage logs show cache_creation_input_tokens around 12,200 and cache_read_input_tokens at 0 on every request. Which change fixes the zero cache-read rate?",
+    "stem": "A support endpoint sends this Messages API request every few seconds:\n\n```json\n{\n  \"model\": \"claude-sonnet-4-6\",\n  \"max_tokens\": 1024,\n  \"cache_control\": { \"type\": \"ephemeral\" },\n  \"system\": [{ \"type\": \"text\", \"text\": \"<12,000-token static policy>\" }],\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Timestamp: 2026-12-09T14:22:01Z\\nQuestion: ...\" }\n  ]\n}\n```\n\nUsage logs report `cache_creation_input_tokens: 12210` and `cache_read_input_tokens: 0` on every call. Which change fixes the zero cache-read rate?",
     "options": [
       {
         "id": "a",
-        "text": "Replace automatic caching with an explicit cache_control breakpoint on the final static policy block before the varying request block."
+        "text": "Replace top-level automatic caching with an explicit `cache_control` breakpoint on the static `system` block before the user message."
       },
       {
         "id": "b",
-        "text": "Switch the top-level cache_control TTL from the default 5-minute lifetime to the 1-hour lifetime to stop entries expiring between requests."
+        "text": "Keep top-level `cache_control` and add `\"ttl\": \"1h\"` so the 12,000-token policy entry survives longer between incoming support requests."
       },
       {
         "id": "c",
-        "text": "Add a pre-warming request with max_tokens set to 0 before each traffic burst while keeping top-level automatic caching enabled on the request."
+        "text": "Send a `max_tokens: 0` pre-warming request before each traffic burst while keeping top-level `cache_control` on the support endpoint."
       },
       {
         "id": "d",
-        "text": "Move the static policy block from the system array into the messages array so the automatic lookback window can match the unchanged prefix."
+        "text": "Move the static policy block from `system` into `messages` ahead of the user text so the automatic lookback window matches the prefix."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Cache writes occur only at a breakpoint, and automatic prefix lookback searches backward only for entries that prior requests wrote at breakpoints, not for arbitrary stable content behind a breakpoint. Top-level automatic caching places the breakpoint on the last cacheable block—here the block containing the per-request timestamp and user question—so the cumulative prefix hash changes on every request, producing a fresh cache write and zero cache reads. Moving to an explicit cache_control breakpoint on the last static policy block writes a reusable prefix entry that subsequent requests read from cache.",
+    "explanation": "Cache writes occur only at a breakpoint, and automatic prefix lookback searches backward only for entries that prior requests wrote at breakpoints, not for arbitrary stable content behind a breakpoint. Top-level automatic caching places the breakpoint on the last cacheable block—here the user message containing the per-request timestamp and question—so the cumulative prefix hash changes on every request, producing a fresh cache write and zero cache reads. Moving to an explicit cache_control breakpoint on the static system block writes a reusable prefix entry that subsequent requests read from cache.",
     "distractorNotes": {
-      "b": "Requests arrive every few seconds, well inside the 5-minute default TTL, so expiration is not causing the misses. Changing to the 1-hour TTL while the breakpoint remains on the varying block only bills the repeated cache writes at 2x base input pricing instead of 1.25x.",
-      "c": "Pre-warming with max_tokens set to 0 under top-level automatic caching places the breakpoint on the placeholder user message rather than the shared static prefix, so follow-up traffic still misses the cache. Pre-warming requires an explicit breakpoint on the last shared block.",
+      "b": "Requests arrive every few seconds, well inside the 5-minute default TTL, so expiration is not causing the misses. Setting ttl to 1h while the breakpoint remains on the varying user message only bills the repeated cache writes at 2x base input pricing instead of 1.25x.",
+      "c": "Pre-warming with max_tokens set to 0 under top-level automatic caching places the breakpoint on the varying user message rather than the shared static prefix, so follow-up traffic still misses the cache. Pre-warming requires an explicit breakpoint on the last shared block.",
       "d": "Relocating the static policy block into the messages array does not create a prior cache write at the end of the static prefix. As long as the only breakpoint sits on the varying final block, lookback finds no earlier written entry in either system or messages."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
@@ -184,21 +184,21 @@
       },
       {
         "id": "c",
-        "text": "Enable the higher-throughput output mode so faster token generation lowers the total number of billed tokens per session."
+        "text": "Switch to a smaller model tier with lower per-token input pricing to keep multi-turn session spend proportional to turn count."
       },
       {
         "id": "d",
-        "text": "Lower the model's reasoning effort level immediately, accepting reduced capability as the first step required to cut spend."
+        "text": "Lower `output_config.effort` to `medium` or `low` on every turn to curb per-turn output and reasoning token spend."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Caching is placed first among the levers that cut spend without touching quality, and the reasoning is structural: an agentic loop resends its system prompt, tool definitions, and every prior turn on each new turn, so task cost grows with roughly the square of the turn count. Caching does not stop the resending, but a matched prefix is billed at a fraction of the input rate and processes faster, and it is identified as the largest single lever by a wide margin. Because it costs nothing in quality, it should be exhausted before reaching for the levers that trade capability for cost.",
+    "explanation": "Caching is placed first among the levers that cut spend without touching quality, and the reasoning is structural: an agentic loop resends its system prompt, tool definitions, and every prior turn on each new turn, so task cost grows with roughly the square of the turn count. Caching does not stop the resending, but a matched prefix is billed at a fraction of the input rate and processes faster, and in Anthropic's measurements it is usually the largest lever overall and the largest free-win lever. Because it costs nothing in quality, it should be exhausted before reaching for the levers that trade capability for cost.",
     "distractorNotes": {
       "a": "Batching is genuinely a free win, but only for work nobody is waiting on, since it trades latency for its discount and results may take up to 24 hours. A user-facing interactive loop cannot be routed through it, and caching is identified as the larger lever regardless.",
-      "c": "The higher-throughput output mode is a latency feature offered at premium rates over standard pricing. It changes how quickly tokens are produced, not how many are billed, so adopting it increases spend rather than reducing it.",
-      "d": "Effort is a real lever, but it belongs to the group that trades intelligence for cost rather than the group that cuts spend for free. The guidance is to take the levers carrying no quality cost first, then move along the cost-to-intelligence frontier."
+      "c": "Model choice is a real cost lever, but Anthropic places it in the tradeoff group that exchanges cost for intelligence rather than cutting spend without touching quality—and without caching, resending growing history still scales quadratically with turn count.",
+      "d": "Effort is a real lever, but it belongs to the group that trades intelligence for cost rather than the group that cuts spend without affecting quality. The guidance is to take the free-win levers first, then move along the cost-to-intelligence frontier."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
     "sourceNote": "Optimizing for cost and intelligence — caching repeated context",
@@ -254,32 +254,32 @@
     "subdomain": "generation-mechanics-and-model-options",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A team moves a real-time support triage endpoint to a newer model with adaptive thinking on by default and leaves output_config.effort unset. Visible text replies stay around 120 tokens, yet p95 latency triples and usage.output_tokens jumps into the thousands on complex tickets. Which configuration change addresses the root cause without cutting off answers mid-sentence?",
+    "stem": "A real-time support triage endpoint sends this request and receives the response summary below:\n\n```json\n{\n  \"model\": \"claude-sonnet-5-5\",\n  \"max_tokens\": 8192,\n  \"messages\": [{ \"role\": \"user\", \"content\": \"Triage ticket #4821...\" }]\n}\n```\n\n```json\n{\n  \"stop_reason\": \"end_turn\",\n  \"usage\": { \"input_tokens\": 640, \"output_tokens\": 3480 }\n}\n```\n\nVisible text replies average ~120 tokens, yet p95 latency tripled on complex tickets. Which configuration change addresses the root cause without cutting off answers mid-sentence?",
     "options": [
       {
         "id": "a",
-        "text": "Set output_config.effort to medium or low and validate quality on evals to reduce the tokens spent on thinking and response generation."
+        "text": "Set `output_config.effort` to `medium` or `low` and validate quality on evals to reduce thinking and response tokens."
       },
       {
         "id": "b",
-        "text": "Lower max_tokens to 200 to cap combined thinking and text generation at a fixed ceiling on every incoming support ticket."
+        "text": "Lower `max_tokens` to 200 to cap combined thinking and text generation at a fixed ceiling on every incoming support ticket."
       },
       {
         "id": "c",
-        "text": "Set output_config.effort explicitly to the model's default level to disable adaptive thinking while preserving the current response text length."
+        "text": "Set `output_config.effort` explicitly to `high` to pin the model's default level without letting adaptive thinking expand."
       },
       {
         "id": "d",
-        "text": "Set output_config.effort to low as a strict token budget that prevents the model from spending thinking tokens on difficult tickets."
+        "text": "Set `output_config.effort` to `low` as a strict token budget that stops the model from spending thinking tokens on difficult tickets."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "When adaptive thinking is active and effort is left at a high default, the model can spend thousands of output tokens on internal reasoning even when the visible reply is short, driving up latency and output token counts. The effort parameter controls how many tokens Claude spends across the entire response—including thinking, tool calls, and text—so stepping output_config.effort down to medium or low and checking quality on evals is the documented way to trade reasoning depth for lower latency and cost.",
+    "explanation": "When adaptive thinking is on by default and effort is left at a high default (high on Claude Sonnet 5.5), the model can spend thousands of output tokens on internal reasoning even when the visible reply is ~120 tokens, driving up latency and output token counts. The effort parameter controls how many tokens Claude spends across the entire response—including thinking, tool calls, and text—so stepping output_config.effort down to medium or low and checking quality on evals is the documented way to trade reasoning depth for lower latency and cost.",
     "distractorNotes": {
       "b": "max_tokens is a hard limit on total output covering both thinking and visible text. Setting it to 200 when thinking is active risks exhausting the limit during reasoning and cutting off the reply before completion rather than tuning reasoning depth cleanly.",
-      "c": "Setting output_config.effort explicitly to the model's default level produces the exact same behavior as omitting effort altogether; it does not disable adaptive thinking or change token spending.",
+      "c": "Setting output_config.effort explicitly to the model's default level (high on Claude Sonnet 5.5) produces the exact same behavior as omitting effort altogether; it does not constrain adaptive thinking or reduce token spending.",
       "d": "Effort is a behavioral signal rather than a strict token budget. Even at low effort, Claude still thinks on sufficiently difficult problems, just less than it would at higher effort levels."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -340,7 +340,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Temperature 0 fully disables sampling, so any variation must come from an unnoticed change in the prompt text actually being sent."
+        "text": "Temperature 0 greedily selects the top token at each step, so variation means the prompt string or whitespace differed between calls."
       },
       {
         "id": "b",
@@ -348,21 +348,21 @@
       },
       {
         "id": "c",
-        "text": "Temperature 0 only fixes the first token and leaves later tokens free to vary, so capping max_tokens at 1 would restore full determinism."
+        "text": "First-party inference runs non-deterministically at temperature 0, whereas routing the same request through a cloud provider guarantees repeatability."
       },
       {
         "id": "d",
-        "text": "Determinism holds only when top_p is also pinned to 0, so adding that single sampling parameter will make repeated calls come out identical."
+        "text": "Determinism holds only when `top_p` is also pinned to 0 alongside temperature 0, so adding that sampling parameter makes repeated calls identical."
       }
     ],
     "correct": [
       "b"
     ],
-    "explanation": "Anthropic documents that even with temperature set to 0 the results are not fully deterministic and identical inputs may produce different outputs across calls, so a cache keyed on exact input cannot assume the response is reproducible byte-for-byte. Temperature 0 is not a determinism guarantee, there is no first-token-only determinism rule, and top_p does not make sampling fully deterministic.",
+    "explanation": "Anthropic documents that even with temperature set to 0 the results are not fully deterministic and identical inputs may produce different outputs across calls, both on Anthropic's first-party inference service and through third-party cloud providers. A cache keyed on exact input therefore cannot assume byte-for-byte reproducibility. Temperature 0 is not a determinism guarantee, switching to a cloud provider does not eliminate non-determinism, and top_p does not make sampling fully deterministic.",
     "distractorNotes": {
-      "a": "Plausible because temperature 0 does bias toward the most probable tokens, but it is not a determinism guarantee, so unexplained variation is expected, not necessarily a changed prompt.",
-      "c": "Plausible-sounding mechanics, but temperature does not act on only the first token, and shrinking max_tokens does not remove non-determinism.",
-      "d": "top_p is a sampling control, not a determinism switch; setting it to 0 does not make repeated calls identical."
+      "a": "Plausible because temperature 0 biases heavily toward the most probable tokens, but it is not a determinism guarantee, so variation can occur even when the prompt bytes are completely identical.",
+      "c": "Anthropic's glossary explicitly notes that non-determinism at temperature 0 applies both to Anthropic's first-party inference service and to inference through third-party cloud providers.",
+      "d": "top_p is a sampling control, not a determinism switch; setting it to 0 alongside temperature 0 does not make repeated calls identical."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/about-claude/glossary",
     "sourceNote": "Temperature (note on non-determinism at temperature 0)",
@@ -422,7 +422,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Keep high thinking effort on both endpoints, as extra thinking tokens improve extraction accuracy on simple lookups at no latency cost."
+        "text": "Keep high thinking effort on both endpoints; adaptive thinking ignores effort on simple lookups and adds minimal latency."
       },
       {
         "id": "b",
@@ -430,7 +430,7 @@
       },
       {
         "id": "c",
-        "text": "Leave thinking enabled on the extractor; thinking tokens are excluded from output billing and context window usage accounting."
+        "text": "Leave high thinking enabled on the extractor; omitted thinking blocks are not billed as output tokens or counted toward the window."
       },
       {
         "id": "d",
@@ -441,13 +441,13 @@
       "b",
       "d"
     ],
-    "explanation": "Thinking earns its cost on genuinely hard, multi-step problems, while on simple tasks it mainly adds latency and spend, so match thinking depth to difficulty. More thinking is not universally better and wastes budget on easy tasks, and thinking tokens count toward the context window as billed output tokens.",
+    "explanation": "Thinking earns its cost on genuinely hard, multi-step problems, while on simple tasks it mainly adds latency and spend, so match thinking depth to difficulty. High effort increases how readily and deeply adaptive thinking runs, adding latency and output tokens on simple lookups, and thinking tokens are billed as output tokens and count toward `max_tokens` even when thinking text is omitted from the response.",
     "distractorNotes": {
-      "a": "Extra thinking on simple, low-ambiguity extraction adds latency and token spend without a meaningful accuracy gain; thinking depth should match task difficulty.",
-      "c": "Thinking tokens are billed as output tokens and count toward the context window and rate limits, so keeping heavy thinking on simple tasks increases both spend and context consumption."
+      "a": "At higher effort levels, Claude thinks more readily and at greater length; keeping high effort on simple, low-ambiguity extraction adds latency and token spend without a meaningful accuracy gain.",
+      "c": "Thinking tokens are billed as output tokens and count toward the context window and rate limits regardless of whether thinking display is summarized or omitted."
     },
-    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
-    "sourceNote": "The context window with thinking (thinking tokens billed as output, count toward the window)",
+    "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+    "sourceNote": "Steering thinking — 'Effort levels', 'System prompt guidance', and 'Pricing'",
     "sourceCheckedAt": "2026-12-09"
   },
   {
@@ -541,29 +541,29 @@
     "subdomain": "cost-diagnosis-and-optimization",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A compliance team runs a nightly job that evaluates 4,000 customer transcripts against the same 25,000-token policy rubric and needs results by morning. They move the job to the Message Batches API with the default 5-minute prompt cache on the rubric, but batch logs show low cache-read counts as processing stretches past 30 minutes. Which change improves cost efficiency without violating batch API constraints?",
+    "stem": "A nightly compliance job submits 4,000 transcript requests to the Message Batches API using this per-request payload:\n\n```json\n{\n  \"custom_id\": \"transcript-0001\",\n  \"params\": {\n    \"model\": \"claude-sonnet-4-6\",\n    \"max_tokens\": 1024,\n    \"system\": [\n      { \"type\": \"text\", \"text\": \"<25,000-token policy rubric>\", \"cache_control\": { \"type\": \"ephemeral\" } }\n    ],\n    \"messages\": [{ \"role\": \"user\", \"content\": \"<transcript text>\" }]\n  }\n}\n```\n\nThe batch finishes in ~35 minutes, but `.jsonl` usage logs show low `cache_read_input_tokens` across later items. Which change improves cost efficiency without violating batch API constraints?",
     "options": [
       {
         "id": "a",
-        "text": "Add a max_tokens: 0 pre-warming request to the start of the batch payload to refresh the 5-minute rubric cache."
+        "text": "Prepend a `max_tokens: 0` pre-warming request inside the batch payload to keep the 5-minute rubric cache warm."
       },
       {
         "id": "b",
-        "text": "Configure stream: true on each request inside the batch payload to accelerate rubric dispatch within the 5-minute cache window."
+        "text": "Add `\"stream\": true` to each request's `params` to speed up rubric processing inside the 5-minute cache window."
       },
       {
         "id": "c",
-        "text": "Configure the shared rubric's cache_control breakpoint with the 1-hour cache duration for batches running past 5 minutes."
+        "text": "Add `\"ttl\": \"1h\"` to the rubric block's `cache_control` object for batches whose processing runs past 5 minutes."
       },
       {
         "id": "d",
-        "text": "Enable the speed parameter for fast mode on each batched request to raise throughput during the 5-minute cache window."
+        "text": "Add `\"speed\": \"fast\"` to each request's `params` to finish the 4,000 items faster inside the 5-minute cache window."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "The Message Batches API processes asynchronous workloads at 50 percent of standard API prices, with most batches completing within an hour and up to 24 hours maximum. Because batch execution frequently runs longer than the default 5-minute prompt cache lifetime, Anthropic recommends pairing batch processing with the 1-hour cache duration when batched requests share a large static context, keeping cache hit rates high throughout the batch run.",
+    "explanation": "The Message Batches API processes asynchronous workloads at 50 percent of standard API prices, with most batches completing within an hour and up to 24 hours maximum. Because batch execution frequently runs longer than the default 5-minute prompt cache lifetime, Anthropic recommends pairing batch processing with the 1-hour cache duration (`ttl: \"1h\"`) when batched requests share a large static context, keeping cache hit rates high throughout the batch run.",
     "distractorNotes": {
       "a": "Each batched request must set max_tokens to at least 1. Passing max_tokens: 0 for cache pre-warming is unsupported inside a batch and returns a validation error.",
       "b": "Streaming is unsupported in the Message Batches API because batch results are returned as a single file after processing ends; passing stream: true returns a validation error.",

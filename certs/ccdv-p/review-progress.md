@@ -11,8 +11,9 @@ Exam code: CCDV-P).
 ## Bank status: `stable`
 
 `manifest.status` is `stable`. Promoted on 2026-12-01 after coverage audit and
-explicit human confirmation. The bank holds 140 questions (140 `reviewed`, 0
-`draft`), matching 2× the 70-question exam baseline across all eight domains
+explicit human confirmation. The bank holds 140 questions (139 `reviewed`, 1
+`draft` — `D5 010` demoted on 2026-12-10 pending re-sourcing/re-authoring),
+matching 2× the 70-question exam baseline across all eight domains
 with zero delta (24 / 28 / 17 / 14 / 17 / 11 / 15 / 14). All items passed
 adversarial cold evaluation and difficulty calibration, and all bias guards pass
 cleanly. Coverage status `stable` is not a measured claim of live-exam
@@ -62,21 +63,21 @@ multi-select; CCDV-F scope assumed.
 
 ## Composition and coverage audit
 
-Measured after the 2026-12-07 conceptual rebalance (140 questions):
+Measured after the 2026-12-10 style-alignment pass (140 questions):
 
 - **Distribution**: 24 / 28 / 17 / 14 / 17 / 11 / 15 / 14 (0 delta vs 2× target).
 - **Formats & difficulty**: 111 single-select, 29 select-TWO (20.7% multi-response,
-  no leading runs; `D7 004` converted to select-TWO during rebalance). 140/140
-  `reviewed`, 0 `draft`. Stem median 44 words (max 57), option median 15 words
-  (max 22).
+  no leading runs; `D7 004` converted to select-TWO during rebalance). 139/140
+  `reviewed`, 1 `draft` (`D5 010` demoted in 2026-12-10 cold evaluation).
 - **Sourcing**: 68 distinct pages (`platform.claude.com`, `code.claude.com`,
   `www.anthropic.com`, `modelcontextprotocol.io`, OWASP, NIST; untouched `D1`
   `building-effective-agents` items keep their existing `/engineering/` path per
   `CONTRIBUTING.md` redirect policy). Explicit API/CLI/OTel symbol-item share
   reduced from 48/140 (34%) to 9/140 (6%).
 - **Bias guards (all PASS)**: Positions 26 A / 30 B / 29 C / 26 D (max 27.0%);
-  length delta mean -1.83 chars (median -2.17); longest-is-key 15/111 (13.5%);
-  0/111 uniquely solved by eliminating absolutes; 100% distractor notes.
+  length delta mean -1.70 chars (median -1.92); longest-is-key 16/111 (14.4%,
+  "always longest" 15.3%); "eliminate absolutes" 25.6% expected with 0/111
+  uniquely solved; 100% distractor notes.
 
 ### Known coverage limits and deliberate boundaries
 
@@ -252,3 +253,17 @@ without syntax/parameter trivia.
   `anthropic.com/research/contextual-retrieval` (68 distinct pages); trimmed
   four 21-word options (`D3 014` `c`, `D7 016` `a`/`d`, `D7 017` `d`) to 17–19
   words; synced `manifest.updatedAt` to `2026-12-08`.
+- **2026-12-10 — Style alignment & tail triage (`plans/claude-style-alignment-and-prevention.md` Phase 3)**:
+  Audited all 8 domains (D1, D4, D6 unchanged — already production-scenario +
+  action-shaped). Triaged all 10 `since`/`because`/`so that`/`, as` items:
+  stripped extraneous distractor/key tails on `D3 004`/`007`, `D5 010`,
+  `D7 009`, and `D8 001`/`008`/`014`/`017`, keeping `D5 006` (`c`, integral
+  action purpose) and `D7 007` (`b`, canonical claim-clause exception). Lifted
+  recall/statement items to operational scenarios with imperative options on
+  `D2 015`/`021` and `D7 010`. Independent cold evaluation (`evaluate-questions`,
+  all 11 modified items) confirmed `D3 004`, `D8 001`/`008`/`017`,
+  fixed-and-reconfirmed `D2 015`/`021`, `D3 007`, `D7 009`/`010`, `D8 014`
+  against live vendor docs, and demoted `D5 010` to `status: "draft"` as
+  `unsourced-claim` (cited `develop-tests.md` does not cover Cohen's kappa or
+  class imbalance; 0 miskeys; 139/140 `reviewed`). Confirmed `Section 7` (v1.0
+  Nov 2026) reference above.

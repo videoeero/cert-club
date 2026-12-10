@@ -14,7 +14,7 @@ November 2026) on December 9, 2026.
 `manifest.status` is `stable`. Promoted on 2026-09-14 following complete blueprint coverage and explicit human confirmation.
 With 120 questions against a 60-question live exam, the bank provides exactly 2× exam coverage
 proportionally distributed across all five domains to match blueprint weights with zero delta (32 / 22 / 24 / 24 / 18).
-All 120 questions are `reviewed`. All quality, balance, and bias guards pass cleanly.
+117 questions are `reviewed` and 3 are `draft` pending `audit-sources` re-citation after upstream docs rewrites (`agentic-025`, `claude-014`, `claude-017`). All quality, balance, and bias guards pass cleanly.
 
 ## Recon verdict: `GO`
 
@@ -52,15 +52,17 @@ Section 6 of the exam guide outlines 30 task statements across the five domains 
 
 ## Composition and coverage audit
 
-Audited against the 120-question bank (post-renovation and 2026-10-05 drift pass):
+Audited against the 120-question bank (2026-12-10 style-alignment and length-bias remediation):
 
 - **Distribution**: Proportional across all 5 domains (32 / 22 / 24 / 24 / 18, 0 delta against 2× target).
+- **Review status**: 117 `reviewed`, 3 `draft` (`agentic-025`, `claude-014`, `claude-017` demoted in cold evaluation after upstream docs rewrites; queued for `audit-sources`).
 - **Item formats**: 110 single-select, 10 multi-select (all select-2; 2 per domain).
 - **Difficulty breakdown**: 63 medium (56 single, 7 multi), 57 hard (54 single, 3 multi).
-- **Sourcing**: 24 distinct authoritative pages across 3 documentation hosts (`platform.claude.com`, `code.claude.com`, `modelcontextprotocol.io`) and the official exam guide PDF. 63 items bank-wide cite the guide.
+- **Sourcing**: 24 distinct authoritative pages across 3 documentation hosts (`platform.claude.com`, `code.claude.com`, `modelcontextprotocol.io`) and the official exam guide PDF. 62 items bank-wide cite the guide.
 - **Single-select position distribution**: 24 A / 29 B / 28 C / 29 D (max 26.4%, ceiling 50%).
-- **Option length delta**: Mean correct-option length minus distractor length is +3.36 characters (median +1.33 chars), within the ±10 character ceiling.
-- **Longest option as key share**: 41 of 110 single-select items (37.3%), comfortably below the 45% ceiling.
+- **Option length delta**: Mean correct-option length minus distractor length is -1.74 characters (median -1.33 chars), within the ±10 character ceiling.
+- **Longest option as key share**: 22 of 110 single-select items (20.0%); "always longest" 20.9% expected.
+- **Eliminate absolutes then guess**: 24.5% expected, uniquely solves 0 of 110 single-select items.
 - **Distractor notes coverage**: 100% of distractor options across all 120 questions carry complete explanations.
 - **Bias guards**: All three pass cleanly (`positionBias`, `lengthBiasMeanDelta`, `longestOptionIsKey`).
 
@@ -88,6 +90,7 @@ Section 9 of the exam guide provides 12 official sample questions establishing t
 
 - **Domain distribution**: Domain 1 (Questions 1, 7, 9), Domain 2 (Question 2), Domain 3 (Questions 4, 5, 6, 10), Domain 4 (Questions 11, 12), Domain 5 (Questions 3, 8) — structured as 4 multi-item scenarios × 3 questions each.
 - **Shape parameters**: 4-option single-select; scenario stems presenting observed system behavior or constraints; imperative remediation and architectural-action options separated on failure modes, isolation boundaries, deterministic vs probabilistic mechanisms, and architectural trade-offs.
+- **Firewall compliance**: Both former sample-analogue items (`tool-design-and-mcp-integration-002` and `-012`) were replaced on 2026-12-10 with fresh blueprint-grounded items sourced directly from live vendor docs (`define-tools.md`, `sub-agents.md`); no sample angles remain mirrored.
 
 ## Calibration principles, deliberate headroom, and trade-off architecture
 
@@ -153,4 +156,13 @@ Targeted `audit-sources` blueprint check against the live Partner Academy certif
 - **Blueprint drift: None (0%)**. Exam Guide updated from v1.0 (July 2026, `everpath-course-content`) to **v1.1 (Effective November 2026, `cc.sj-cdn.net`)**. Section 18 Document Control records *"Registration, identification, and support updates"* only. Item count (60), duration (120 min), domain weights (`27 / 18 / 20 / 20 / 15`), and all 30 task statements are unchanged.
 - **Manifest & citation updates**: Updated `manifest.examUrl` to the canonical `cc.sj-cdn.net` v1.1 PDF and re-cited all 63 guide-citing questions from the superseded `everpath-course-content` v1.0 PDF to v1.1 (`sourceCheckedAt: "2026-12-09"`).
 - **Dispositions (120)**: 63 re-cite (guide v1.0 → v1.1), 0 rewrite, 0 retire, 57 not re-read in this blueprint-focused pass (retaining `2026-10-05` `sourceCheckedAt`).
+
+### Style alignment, firewall rework & length-bias remediation (2026-12-10)
+
+Executed `plans/claude-style-alignment-and-prevention.md` Phase 2 across all five domains:
+
+- **Length-bias remediation**: Reduced `longestOptionIsKey` from 41/110 (37.3%) to **22/110 (20.0%)** and `lengthBias.meanDelta` from +3.55 to **-1.74 chars** (median -1.33); `eliminate absolutes` improved from 25.5% to **24.5%** (`0` unique solves).
+- **Calibration-firewall rework**: Replaced `tool-design-and-mcp-integration-002` (`input_examples` in `define-tools.md`) and `-012` (subagent frontmatter inline `mcpServers` in `sub-agents.md`) away from prior sample-analogue angles (`sourceCheckedAt: "2026-12-10"`).
+- **Tail triage & recall-to-scenario lift**: Stripped extraneous `since`/`because`/`so that` tails and telegraphing mechanism glosses across all five domains and lifted genuine recall stems to observed-data scenarios (`agentic-003/-011`, `claude-015/-017/-018`, `prompt-009/-012/-020`, `tool-008/-018`). Kept claim-clauses: `agentic-027` (`b`), `claude-024` (`c`, `d`), `prompt-001` (`a`), `prompt-018` (`a`, `b`, `c*`), `tool-017` (`d`).
+- **Independent cold evaluation (`evaluate-questions`, all 48 modified items)**: Fresh per-domain subagents verified every modified item (`agentic-001/-003/-004/-011/-013/-016/-017/-020/-022/-024/-025/-026/-027/-030/-032`, `claude-003/-008/-012/-014/-015/-017/-018`, `context-001/-002/-004/-005/-008/-013/-018`, `prompt-002/-009/-010/-012/-015/-016/-018/-019/-020/-024`, `tool-002/-005/-008/-009/-010/-011/-012/-017/-018`) against live vendor docs and the v1.1 guide PDF: **0 miskeys**, **33 `confirmed`**, **12 `fixed-and-reconfirmed`** (`agentic-011/-016/-017`, `claude-003/-018`, `context-008/-018`, `prompt-002/-009/-018/-019`, `tool-011`), and **3 `unsourced-claim` demoted to `status: "draft"`** (`agentic-025` and `claude-014` after `best-practices.md` dropped `§ Explore first, then plan, then code`; `claude-017` where `overview.md` does not support rejecting summary vs trace — all 3 queued for `audit-sources` re-citation, with `agentic-025` option `a` tail also flagged).
 

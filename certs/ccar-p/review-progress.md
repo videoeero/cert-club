@@ -32,7 +32,7 @@ citable vendor docs across all domains, standard single/multi-select formats.
 
 **Named constraints:**
 
-1. **Thin official samples**: Section 8 provides only 3 samples; depth also
+1. **Thin official samples**: Section 7 provides only 3 samples; depth also
    calibrates against third-party material under the calibration firewall.
 2. **Domain 6 anchoring**: Must cite Anthropic architectural/enterprise guidance
    ("Building effective agents", deployment patterns, Enterprise/ZDR), never
@@ -57,7 +57,7 @@ single-select and multi-select.
 
 ## Composition and coverage audit
 
-Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
+Measured after the 2026-12-10 style-alignment cleanup (140 questions):
 
 - **Distribution**: Exact 0 delta across all 7 domains (`25 / 18 / 29 / 24 / 23
   / 10 / 11`); all 39 v1.1 skills at ≥ 2 items.
@@ -69,8 +69,8 @@ Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
   v1.1 Dec 7 PDF).
 - **Bias guards (all PASS)**:
   - Single-select positions: 33 A / 33 B / 32 C / 26 D (n=124, max 26.6%).
-  - Option length delta: mean -3.15 chars, median -3.17 chars (n=140).
-  - Longest option is key: 19/124 (15.3%); "always longest" 16.5%.
+  - Option length delta: mean -3.10 chars, median -3.17 chars (n=140).
+  - Longest option is key: 18/124 (14.5%); "always longest" 15.7%.
   - "Eliminate absolutes then guess": 25.3% expected, uniquely solves 0/124.
   - `distractorNotes` and `subdomain` coverage: 100% (140/140).
 
@@ -122,7 +122,7 @@ Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
 
 ## Official sample question inventory
 
-Guide v1.1 (Effective Dec 7, 2026) Section 8 provides 3 illustrative 4-option
+Guide v1.1 (Effective Dec 7, 2026) Section 7 provides 3 illustrative 4-option
 single-select samples (parameters only, per the calibration firewall):
 
 - **v1.1 sample parameters**: mean stem length **84 words**, mean option length
@@ -230,4 +230,15 @@ single-select samples (parameters only, per the calibration firewall):
     `eval-019/-022`) → **140 exact** (all 39 v1.1 skills ≥ 2); verified all 62
     live URLs (`check-sources`), passed `audit-coverage`, restored
     `status: "stable"`.
+- **2026-12-10 — Style-alignment cleanup (`plans/claude-style-alignment-and-prevention.md` Phase 1)**:
+  Triaged all 9 `since`/`because` option matches across 4 items: kept all 4
+  options of `governance-safety-and-risk-management-025` as claim-clauses
+  (stem asks "and why"); rewrote `governance-safety-and-risk-management-026`
+  (`a`/`b`/`c`), `integration-026` (`d`), and `solution-design-and-architecture-024`
+  (key `b`) to remove trailing justification tails. Fresh independent cold
+  `evaluate-questions` confirmed `governance-026` and `solution-design-024`,
+  and fixed-and-reconfirmed `integration-026` (`b`/`c`/`d` distractor logic
+  repaired against live `user-management.md`, key `a` unchanged; 0 miskeys).
+  Fixed both stale `Section 8` references above to `Section 7` (confirmed
+  against live v1.1 Dec 7 PDF).
 

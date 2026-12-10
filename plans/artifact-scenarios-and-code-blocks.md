@@ -326,7 +326,7 @@ reading load.
 
 ## Phase 4: `ccdv-f` — Option-Closeness Audit & Selective Artifact Enrichment
 
-Status: PENDING — depends on Phases 1 and 3 (and recommended after Phase 0 of
+Status: COMPLETE (2026-12-10) — depends on Phases 1 and 3 (and recommended after Phase 0 of
 `plans/claude-style-alignment-and-prevention.md`).
 
 **Goal:** Bring `ccdv-f` closer to the live Dec 7 exam's real difficulty on

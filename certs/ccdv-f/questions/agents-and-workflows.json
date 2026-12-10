@@ -8,7 +8,7 @@
     "subdomain": "agent-pattern-diagnosis",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An Agent SDK job configured with `maxTurns: 3` runs against a failing test suite. The message stream logs Turn 1 (`Bash` running `npm test`), Turn 2 (`Read` on two files), and Turn 3 (`Edit` followed by `Bash` re-running `npm test`, which passes). The stream then ends with a `ResultMessage` of subtype `error_max_turns` and no `result` field. What caused this termination, and which change fixes it?",
+    "stem": "An Agent SDK job runs against a failing test suite and ends with this trace:\n\n```text\noptions: { maxTurns: 3 }\nTurn 1:  AssistantMessage [tool_use: Bash \"npm test\"]  -> UserMessage (2 failures)\nTurn 2:  AssistantMessage [tool_use: Read auth.ts, Read auth.test.ts] -> UserMessage\nTurn 3:  AssistantMessage [tool_use: Edit auth.ts, Bash \"npm test\"]   -> UserMessage (all pass)\nResult:  ResultMessage { subtype: \"error_max_turns\", num_turns: 3 } (no result field)\n```\n\nWhat caused this termination, and which change fixes it?",
     "options": [
       {
         "id": "a",
@@ -16,15 +16,15 @@
       },
       {
         "id": "b",
-        "text": "Calling `Bash` twice in one run triggers a loop guard; disabling parallel tool execution lets the final response finish within three turns."
+        "text": "State-modifying tools like `Edit` and `Bash` run sequentially as separate turns; raising `maxTurns` to 5 accounts for both calls in Turn 3."
       },
       {
         "id": "c",
-        "text": "Running `Edit` and `Bash` in the same turn consumes two turn slots; splitting them across separate prompts avoids `error_max_turns`."
+        "text": "Calling `Read` on two files in Turn 2 consumed two turn slots; combining them into one `Bash` call frees a turn for the summary."
       },
       {
         "id": "d",
-        "text": "The SDK enforces a built-in three-turn ceiling by default; configuring `maxBudgetUsd` overrides the turn counter so the summary can complete."
+        "text": "The loop emits `error_max_turns` when `maxBudgetUsd` is omitted; adding a spend cap lets the final text-only turn finish cleanly."
       }
     ],
     "correct": [
@@ -32,9 +32,9 @@
     ],
     "explanation": "The agent loop ends normally only when Claude produces a text-only response with no tool calls. When `maxTurns` is set, you must count each turn that includes tool calls plus one additional turn for that final text-only response. Here, three turns were spent calling tools, leaving no turn for the final summary, so the SDK emitted a `ResultMessage` with subtype `error_max_turns` and no `result` field. Raising `maxTurns` to at least 4 gives the loop room to emit the final text response.",
     "distractorNotes": {
-      "b": "Calling `Bash` multiple times across turns does not trigger a loop guard, and `Bash` already runs sequentially because it modifies state.",
-      "c": "Multiple tool calls requested in one pass still count as a single turn; the missing turn is the final text-only response after the last tool result.",
-      "d": "There is no default turn ceiling in the SDK, and `maxBudgetUsd` adds a separate spend cap rather than overriding `maxTurns`."
+      "b": "Although state-modifying tools like `Edit` and `Bash` execute sequentially rather than in parallel, multiple tool calls requested in one pass still count as a single turn, so four turns suffice.",
+      "c": "Multiple `Read` calls in one pass run concurrently within the same turn and do not consume extra turn slots; the missing slot is the final text-only turn.",
+      "d": "`maxBudgetUsd` adds an independent spend cap (with no default) and does not override `maxTurns` or prevent `error_max_turns`."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
     "sourceNote": "Sections 'Turns and messages' and 'Handle the result'",
@@ -53,29 +53,29 @@
     "options": [
       {
         "id": "a",
-        "text": "The context window is cleared between turns once a session grows long, so any instruction has to be repeated in each new prompt the application sends rather than being stated once at the start of the session."
+        "text": "The session's system prompt resets once tool outputs fill half the window, so formatting rules have to be re-injected via a `UserPromptSubmit` hook on later turns to remain active."
       },
       {
         "id": "b",
-        "text": "The SDK lowers the reasoning effort level automatically as a session lengthens, and the rule will be honoured again once effort is raised back to the value the session started with, without any change to the prompt."
+        "text": "Auto-compaction strips project `CLAUDE.md` files alongside early messages, so the rule should be rewritten from a `PreCompact` hook into the opening user prompt before summarizing."
       },
       {
         "id": "c",
-        "text": "Automatic compaction replaced older history with a summary that dropped the rule; durable instructions belong in a project CLAUDE.md loaded through setting sources so they apply on every request."
+        "text": "Automatic compaction replaced older history with a summary that dropped the rule; persistent rules belong in project `CLAUDE.md` via `settingSources` so they apply on every request."
       },
       {
         "id": "d",
-        "text": "Instructions given to the main agent stop applying once tool use begins, so the rule has to be moved into the system prompt of a subagent that performs the formatting step on the main agent's behalf."
+        "text": "Conversation history is truncated past the first `compact_boundary` event, so the formatting rule belongs in `AgentDefinition.prompt` inside a delegated subagent for later turns."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Context accumulates across a session rather than resetting: the system prompt, tool definitions, conversation history, and every tool input and output all build up. When the window approaches its limit, the SDK compacts the conversation by summarizing older history while keeping recent exchanges and key decisions. Compaction is lossy by design, so a specific instruction stated once at the start of a long session may not survive the summary. CLAUDE.md is treated differently because its content is supplied on every request, which is why persistent rules belong there rather than in a one-time opening prompt. A pre-compaction hook can also run custom logic before a summary is produced.",
+    "explanation": "Context accumulates across a session rather than resetting: the system prompt, tool definitions, conversation history, and every tool input and output all build up. When the window approaches its limit, the SDK compacts the conversation by summarizing older history while keeping recent exchanges and key decisions. Compaction is lossy by design, so a specific instruction stated once at the start of a long session may not survive the summary. `CLAUDE.md` is treated differently because its content is supplied on every request, which is why persistent rules belong there rather than in a one-time opening prompt. A `PreCompact` hook can also run custom logic before a summary is produced.",
     "distractorNotes": {
-      "a": "The context window explicitly does not reset between turns within a session; everything accumulates. That accumulation is the reason compaction exists at all.",
-      "b": "Effort is a configuration value controlling how much reasoning Claude applies per response. The SDK does not decay it over the life of a session, and raising it would not restore content a summary dropped.",
-      "d": "Main-agent instructions remain in force across tool use. Moving the rule into a subagent would confine it to that subagent's isolated context, which is the opposite of making it apply to the whole session."
+      "a": "The system prompt does not reset mid-session; it is sent on every request. What gets summarized when the window approaches its threshold is older conversation history, including the opening prompt.",
+      "b": "`CLAUDE.md` is not stripped by compaction—it is re-injected on every request—and moving a rule into the opening prompt is the exact placement compaction can drop.",
+      "d": "Recent exchanges and key decisions do survive compaction, and moving a formatting rule into a subagent's `AgentDefinition.prompt` would confine it to that subagent's isolated context rather than the main session."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
     "sourceNote": "Section 'The context window', subsections 'What consumes context' and 'Automatic compaction'",
@@ -102,11 +102,11 @@
       },
       {
         "id": "c",
-        "text": "Keep the autonomous agent and raise its maximum iteration limit so it has extra turns to catch skipped validations."
+        "text": "Keep the autonomous agent and add an evaluator model call after posting to flag invoices where vendor validation was skipped."
       },
       {
         "id": "d",
-        "text": "Replace the autonomous agent with a single unaugmented model call that performs extraction, validation, and posting together."
+        "text": "Replace the autonomous agent with an orchestrator-workers setup that decomposes each invoice dynamically into validation tasks."
       }
     ],
     "correct": [
@@ -115,8 +115,8 @@
     "explanation": "Anthropic's guidance separates workflows, where model calls and tools are orchestrated through predefined code paths, from autonomous agents, where the model dynamically directs its own process. Because this invoice pipeline has five well-defined, fixed steps and strict auditability and error-tolerance requirements, a workflow provides the predictability and consistency the task needs while removing the risk of the model skipping or reordering steps.",
     "distractorNotes": {
       "a": "Prompt instructions steer model behavior but leave control flow in the model's hands, so they do not provide the deterministic path required for audit compliance.",
-      "c": "Raising the iteration cap increases potential cost and compounding errors without preventing the model from skipping a required step.",
-      "d": "A single unaugmented call cannot run external validation or posting tools and still collapses five distinct auditable steps into one pass."
+      "c": "Auditing after posting detects skipped validations only after non-compliant entries have already been posted, rather than enforcing the fixed five-step order upfront.",
+      "d": "Orchestrator-workers dynamically chooses subtasks at runtime when steps cannot be predicted in advance, whereas this pipeline has five known, fixed steps."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Sections 'What are agents?' and 'When (and when not) to use agents'",
@@ -213,7 +213,7 @@
     "subdomain": "agent-sdk-construction-and-hooks",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A TypeScript Agent SDK service spawns subagents to audit repositories. To cap nesting and concurrency, an engineer sets `env: { CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: \"1\", CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS: \"5\" }` in `query()` options. After deployment, subprocess commands fail to find executables on `PATH`, while a Python service with the same `env` dictionary works normally. Which change fixes the TypeScript configuration?",
+    "stem": "A TypeScript Agent SDK service adds subagent limits to `query()`:\n\n```typescript\nfor await (const message of query({\n  prompt: \"Audit every service in this repo for unhandled rejections\",\n  options: {\n    allowedTools: [\"Read\", \"Grep\", \"Glob\", \"Agent\"],\n    env: {\n      CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: \"1\",\n      CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS: \"5\"\n    }\n  }\n})) { /* ... */ }\n```\n\nAfter deployment, subprocess commands fail to find executables on `PATH`, while a Python service passing the same `env` dict works normally. Which change fixes the TypeScript configuration?",
     "options": [
       {
         "id": "a",
@@ -225,7 +225,7 @@
       },
       {
         "id": "c",
-        "text": "Remove `env` and configure `maxBudgetUsd` instead, which automatically enforces subagent depth and concurrency caps in TypeScript."
+        "text": "Set `settingSources: [\"project\"]` so the TypeScript SDK merges `env` with the parent shell environment instead of replacing it."
       },
       {
         "id": "d",
@@ -239,7 +239,7 @@
     "distractorNotes": {
       "a": "Subagent depth and concurrency caps are configured as environment variables through `env`, not as fields on `AgentDefinition`.",
       "b": "Changing the depth value does not alter how the TypeScript SDK handles `env`; omitting `process.env` still replaces the subprocess environment.",
-      "c": "`maxBudgetUsd` caps total estimated spend across the query and its subagents, but it does not set depth or concurrency limits."
+      "c": "`settingSources` controls which filesystem settings and `CLAUDE.md` files load; it does not change how `options.env` replaces the subprocess environment in TypeScript."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents",
     "sourceNote": "Section 'Cap subagent depth, concurrency, and spend'",
@@ -422,7 +422,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Remove iteration limits so the agent can resolve difficult tickets without terminating mid-task."
+        "text": "Omit iteration limits and rely on model-reported task completion so complex tickets finish without cutting off mid-fix."
       },
       {
         "id": "b",
@@ -430,7 +430,7 @@
       },
       {
         "id": "c",
-        "text": "Replace tool-execution ground truth with model confidence scores so the agent completes in fewer turns."
+        "text": "Evaluate progress from the model's reasoning summaries rather than tool outputs to cut execution latency."
       },
       {
         "id": "d",
@@ -438,7 +438,7 @@
       },
       {
         "id": "e",
-        "text": "Hardcode one fixed edit sequence for every ticket so the agent never decides its own next step."
+        "text": "Constrain the agent to a fixed edit sequence across tickets so it follows one deterministic code path."
       }
     ],
     "correct": [
@@ -447,9 +447,9 @@
     ],
     "explanation": "Anthropic's guidance notes that autonomous agents carry higher costs and the potential for compounding errors, so teams should test extensively in sandboxed environments with appropriate guardrails. It also recommends maintaining control with stopping conditions such as a maximum number of iterations and pausing for human feedback at checkpoints or when encountering blockers.",
     "distractorNotes": {
-      "a": "Removing stopping conditions eliminates a primary control against runaway loops and escalating cost.",
+      "a": "Omitting stopping conditions removes a primary control against runaway loops and escalating cost.",
       "c": "Gaining ground truth from the environment at each step—such as tool results or code execution—is essential for assessing progress and recovering from errors.",
-      "e": "Hardcoding a fixed path defeats the reason for choosing an autonomous agent on open-ended tasks where the required steps cannot be predicted."
+      "e": "Constraining the agent to a fixed path defeats the reason for choosing an autonomous agent on open-ended tasks whose required steps cannot be predicted."
     },
     "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
     "sourceNote": "Section 'Building blocks, workflows, and agents', subsection 'Agents'",
@@ -480,7 +480,7 @@
       },
       {
         "id": "d",
-        "text": "Total API spend drops to one model call, with all three subagents sharing a single inference request instead of making separate calls."
+        "text": "Subagent API requests are billed separately from the parent query and do not count toward the query's `total_cost_usd` or spend cap."
       },
       {
         "id": "e",
@@ -495,7 +495,7 @@
     "distractorNotes": {
       "a": "Non-fork subagents start a fresh conversation and do not inherit the parent's history; needed file paths and decisions must be passed in the Agent tool prompt.",
       "b": "Intermediate tool results stay inside the subagent rather than being merged verbatim into the parent conversation.",
-      "d": "Each subagent makes its own API requests that count toward the query's `total_cost_usd`; decomposition improves latency and context isolation, not single-call consolidation."
+      "d": "Each subagent makes its own API requests that count toward the query's `total_cost_usd` and `maxBudgetUsd` cap; decomposition improves latency and context isolation, not billing exclusion."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/subagents",
     "sourceNote": "Sections 'Benefits of using subagents', 'What subagents inherit', and 'Cap subagent depth, concurrency, and spend'",
@@ -756,7 +756,7 @@
     "subdomain": "agent-sdk-construction-and-hooks",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineer writes a `PreToolUse` hook matching `Write` to redirect file paths into a `./sandbox` directory. The callback launches a background task to compute the new path and returns `{ async: true }`, alongside a second `PreToolUse` hook that logs tool calls. In tests, files are still written to the original unredirected path. Which change makes the path rewrite take effect deterministically before `Write` runs?",
+    "stem": "An engineer adds a `PreToolUse` hook to redirect `Write` calls into `./sandbox`, alongside a logging hook:\n\n```typescript\nconst redirectToSandbox: HookCallback = async (input) => {\n  if (input.hook_event_name !== \"PreToolUse\") return {};\n  const { file_path } = input.tool_input as { file_path: string };\n  computeSandboxPath(file_path).catch(console.error);\n  return { async: true, asyncTimeout: 30000 };\n};\n\nconst options = {\n  hooks: { PreToolUse: [{ matcher: \"Write\", hooks: [redirectToSandbox, auditLog] }] }\n};\n```\n\nIn tests, files are still written to the original path. Which change makes the path rewrite take effect deterministically before `Write` runs?",
     "options": [
       {
         "id": "a",
@@ -842,7 +842,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Keep `continue: true` and add `forkSession: true` on each follow-up `query()` call so every user reconnects to their own prior transcript."
+        "text": "Keep `continue: true` and add `forkSession: true` on each follow-up `query()` call so users branch cleanly from their own prior transcripts."
       },
       {
         "id": "b",
@@ -854,7 +854,7 @@
       },
       {
         "id": "d",
-        "text": "Keep `continue: true` and pass a unique `maxTurns` value per user on each `query()` call so the SDK keys local session lookup on those options."
+        "text": "Attach a shared `sessionStore` adapter alongside `continue: true` on each `query()` call so the backend indexes each user's conversation automatically."
       }
     ],
     "correct": [
@@ -864,7 +864,7 @@
     "distractorNotes": {
       "a": "Forking requires a specific session ID via `resume` and branches a new session from it; combining it with `continue: true` still targets whichever session was most recent in the directory.",
       "b": "`persistSession: false` disables writing the session to disk for stateless one-off calls; it does not provide multi-user lookup for `continue: true`.",
-      "d": "`maxTurns` caps the number of turns in a query and has no role in selecting which stored session `continue: true` opens."
+      "d": "A `sessionStore` adapter mirrors transcripts to external storage for cross-host resumption keyed by working directory and session ID; it does not change `continue: true` from picking the most recent session."
     },
     "sourceUrl": "https://code.claude.com/docs/en/agent-sdk/sessions",
     "sourceNote": "Sections 'Choose an approach', 'Continue, resume, and fork', and 'Resume by ID'",
@@ -920,11 +920,11 @@
     "subdomain": "agent-pattern-diagnosis",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer defines a `doc-reviewer` subagent with `tools: [\"Read\", \"Grep\", \"Glob\"]` and `memory: \"project\"` so it retains review conventions across runs. During an audit, the message trace shows an `Edit` `tool_use` block carrying a `parent_tool_use_id` tied to `doc-reviewer`, even though `Edit` was not listed in `tools`. What explains this trace, and which change restores read-only execution?",
+    "stem": "A Python service defines a `doc-reviewer` subagent and captures this audit snapshot:\n\n```json\n{\n  \"agentConfig\": {\n    \"tools\": [\"Read\", \"Grep\", \"Glob\"],\n    \"memory\": \"project\"\n  },\n  \"traceEvent\": {\n    \"parent_tool_use_id\": \"toolu_01DocRev9x\",\n    \"content\": [{ \"type\": \"tool_use\", \"name\": \"Edit\", \"input\": { \"file_path\": \"docs/api.md\" } }]\n  }\n}\n```\n\nWhy did `Edit` execute, and which change restores read-only execution?",
     "options": [
       {
         "id": "a",
-        "text": "Listing `tools` on `AgentDefinition` only auto-approves those tools while inheriting write tools; remove `Edit` from the parent's `allowedTools`."
+        "text": "Listing `tools` on `AgentDefinition` only auto-approves those tools while inheriting write tools; remove `Edit` from the parent's `allowed_tools`."
       },
       {
         "id": "b",

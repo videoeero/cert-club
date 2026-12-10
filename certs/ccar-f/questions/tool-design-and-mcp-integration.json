@@ -49,37 +49,37 @@
     "subdomain": "tool-interface-design",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A logistics support agent has two tools: track_shipment (description: 'Returns shipment information.') and get_carrier_account (description: 'Returns carrier information.'). Each takes a single string parameter named id. Logs show that when users paste a tracking number and ask where their parcel is, Claude often calls get_carrier_account. What should the team change first?",
+    "stem": "An incident-management agent calls `create_escalation_rule`, which already has a detailed description and a JSON Schema with nested routing filters, optional notification overrides, and format-sensitive escalation codes. In testing, Claude selects the tool reliably and emits schema-valid JSON, but often includes unnecessary optional nested blocks or uses inconsistent code conventions. What should the team change?",
     "options": [
       {
         "id": "a",
-        "text": "Add input_examples to both tools showing typical id values, tracking numbers for one and account numbers for the other, while keeping the one-line descriptions."
+        "text": "Set `strict: true` on `create_escalation_rule` to constrain token sampling toward minimal optional blocks and consistent escalation code strings."
       },
       {
         "id": "b",
-        "text": "Detect tracking-number patterns in application code and set tool_choice to {'type': 'tool', 'name': 'track_shipment'} on those requests."
+        "text": "Configure `tool_choice` to `{\"type\": \"tool\", \"name\": \"create_escalation_rule\"}` on incident requests to standardize how nested fields are populated."
       },
       {
         "id": "c",
-        "text": "Rewrite each description to say what the tool returns, when to use it and when not to, which id formats it accepts, and how it differs from the other."
+        "text": "Add schema-validated `input_examples` to `create_escalation_rule` showing minimal optional fields, nested filter layouts, and code formats."
       },
       {
         "id": "d",
-        "text": "Rename the tools with a shared service prefix, such as carrier_track_shipment and carrier_get_account, so the names are namespaced by provider."
+        "text": "Replace the optional nested objects in `input_schema` with a single free-text `notes` field for prose routing overrides."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "The tool-definition guidance calls detailed descriptions \"by far the most important factor in tool performance\": a description should explain what the tool does, when it should and shouldn't be used, what each parameter means, and its caveats. Two one-line descriptions over identically named id parameters give Claude nothing that separates a tracking number from an account number, so the descriptions are the first thing to fix.",
+    "explanation": "When a tool already has a clear description and JSON Schema, the `input_examples` field lets you include concrete, schema-validated example input objects alongside the schema. Those examples show Claude when to include or omit optional parameters, what string formats to use, and how to structure nested objects. Validate each example against `input_schema` yourself before sending requests, because invalid examples normally return a 400 error and schemas using `pattern` can skip server-side validation.",
     "distractorNotes": {
-      "a": "input_examples are recommended for complex, nested or format-sensitive inputs, but the guidance is to prioritize clear descriptions; example id values alone still do not tell Claude when each tool applies and when it does not.",
-      "b": "Forcing a tool from application-side pattern matching replaces Claude's selection instead of fixing what it selects from, and any request the pattern misses still reaches the same two ambiguous descriptions.",
-      "d": "Service prefixes make selection unambiguous when tools span multiple services or resources; both tools here belong to the same carrier service, so a shared prefix adds nothing that tells them apart."
+      "a": "Strict tool use (`strict: true`) guarantees JSON Schema conformance through grammar-constrained sampling, but the calls here already satisfy `input_schema`; strict mode does not teach pragmatic conventions for when to omit optional fields or how to format unconstrained string codes.",
+      "b": "`tool_choice` controls whether and which tool Claude calls (and forced tool use is unsupported on several current models and under manual extended thinking), not how Claude structures optional or nested parameters inside a tool it already selects reliably.",
+      "d": "Collapsing structured optional parameters into a free-text string discards JSON Schema typing and forces downstream code to parse unstructured prose instead of showing Claude valid structured input patterns."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md",
-    "sourceNote": "Best practices for tool definitions - extremely detailed descriptions are the most important factor in tool selection",
-    "sourceCheckedAt": "2026-10-05"
+    "sourceNote": "Providing tool use examples (input_examples) for complex, nested, optional, or format-sensitive tool inputs",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-tool-design-and-mcp-integration-003",
@@ -176,7 +176,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Lower model temperature to 0.0 so that the model deterministically prioritizes schema parameter precision over system prompt keywords."
+        "text": "Lower model temperature to 0.0 to enforce deterministic tool selection based on schema parameter precision rather than prompt keywords."
       },
       {
         "id": "b",
@@ -295,23 +295,23 @@
     "subdomain": "mcp-error-handling",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "In a multi-agent system, a web search subagent experiences a transient network timeout on an external provider. How should error recovery be partitioned between the subagent and coordinator?",
+    "stem": "A research coordinator delegates multi-source queries to a web search subagent that collects findings from three external providers. In production, one provider intermittently times out mid-run after the subagent has already gathered results from the other two. How should the architect partition error recovery between the subagent and coordinator?",
     "options": [
       {
         "id": "a",
-        "text": "The subagent attempts local retries with exponential backoff; if unrecoverable, it propagates structured failure context and partial results to the coordinator."
+        "text": "Retry transient timeouts locally in the subagent with exponential backoff; if unresolved, return structured failure context and partial results to the coordinator."
       },
       {
         "id": "b",
-        "text": "The subagent forwards every transient error straight to the coordinator without any local retry, so that all backoff and retry policy lives centrally in one place."
+        "text": "Forward transient provider timeouts immediately from the subagent to the coordinator without local retries, centralizing backoff and retry policy in the coordinator."
       },
       {
         "id": "c",
-        "text": "The subagent falls back immediately to an unverified local cache, returning stale search results without error metadata to maintain latency."
+        "text": "Fall back immediately inside the subagent to an unverified local cache on timeout, returning stale search results without error metadata to preserve latency."
       },
       {
         "id": "d",
-        "text": "The coordinator wraps the subagent in its own exponential-backoff loop and re-invokes the entire subagent on any failure, discarding partial results between attempts."
+        "text": "Wrap the subagent call in a coordinator-level exponential-backoff loop that re-invokes the full subagent run on failure, discarding partial results between attempts."
       }
     ],
     "correct": [
@@ -344,7 +344,7 @@
       },
       {
         "id": "b",
-        "text": "Return a successful tool result (isError: false) containing an explicit empty list [] and a descriptive message like 'No users found matching query'."
+        "text": "Return a successful tool result (isError: false) with an explicit empty list [] and a message such as 'No matching users found'."
       },
       {
         "id": "c",
@@ -389,11 +389,11 @@
       },
       {
         "id": "c",
-        "text": "Decompose the monolithic agent into specialized subagents (e.g. billing, logistics, account management) with 3–5 scoped tools each, coordinated by a routing agent."
+        "text": "Decompose the monolithic agent into specialized domain subagents carrying 3–5 scoped tools each, coordinated by a central routing agent."
       },
       {
         "id": "d",
-        "text": "Add few-shot examples to the system prompt illustrating every pair of overlapping tools, forcing the model to read explicit disambiguation rules."
+        "text": "Add few-shot examples to the system prompt covering overlapping pairs of tools to give the model explicit disambiguation rules."
       }
     ],
     "correct": [
@@ -403,7 +403,7 @@
     "distractorNotes": {
       "a": "Higher reasoning effort increases token cost and latency but does not resolve the structural confusion caused by an over-provisioned tool surface.",
       "b": "A single mega-tool with untyped inputs discards schema validation, worsening hallucinations and parameter errors.",
-      "d": "Pairwise few-shot examples explode prompt token consumption quadratically and become impossible to maintain as tools evolve."
+      "d": "Pairwise few-shot examples bloat prompt token consumption and become hard to maintain as tools evolve."
     },
     "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
     "sourceNote": "Exam Guide v1.1 § Task Statement 2.3 — too many tools degrade selection; restrict each agent's tool set to its role",
@@ -434,13 +434,13 @@
       },
       {
         "id": "d",
-        "text": "Restrict the synthesis subagent's configuration to only formatting and file-writing tools (naming them in the subagent's tools field), omitting search tools entirely."
+        "text": "Configure the synthesis subagent's tools frontmatter field with only formatting and file-writing tools, omitting search tools."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "The most reliable way to enforce functional boundaries across subagents is programmatic tool scoping: the subagent frontmatter field is tools, an allowlist of the tools that subagent may use (disallowedTools is the denylist; --tools is the equivalent CLI flag and tools the Agent SDK session option — allowedTools/--allowedTools only pre-approves tools for permission, it does not restrict them). By withholding search tools from the synthesis subagent, the agent is deterministically prevented from executing searches, forcing it to work strictly with the provided research findings or report missing information back to the coordinator.",
+    "explanation": "The most reliable way to enforce functional boundaries across subagents is programmatic tool scoping: the subagent frontmatter `tools` field acts as an allowlist of the tools that subagent may use (while `disallowedTools` acts as the denylist). By listing only formatting and file-writing tools and omitting search tools, the synthesis subagent is deterministically prevented from executing searches, forcing it to work strictly with the provided research findings or report missing information back to the coordinator.",
     "distractorNotes": {
       "a": "Prompt-based negative constraints provide probabilistic guidance and have a non-zero failure rate, especially when the model perceives missing information as critical.",
       "b": "Temperature 0.0 affects sampling variance, not tool permissions; if the search tool is available and the model believes it needs information, it will still call it.",
@@ -459,37 +459,37 @@
     "subdomain": "tool-distribution",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "In a support system, a reply-drafting subagent often needs an order's current status while writing a response. Each check now goes back to the coordinator, which invokes an investigation subagent that holds the warehouse, carrier and payment tools. Most checks are a single order's status; a few need records correlated across all three systems. What should the architect change?",
+    "stem": "A web engineering team uses a custom `ui-verifier` subagent in `.claude/agents/ui-verifier.md` to run browser checks via a Playwright MCP server. Today the server is registered in project `.mcp.json`, so it connects for every session and its tool descriptions load into the main conversation even during backend work. The team wants the server kept out of the main conversation, connected when `ui-verifier` starts, and disconnected when `ui-verifier` finishes. What should the architect change?",
     "options": [
       {
         "id": "a",
-        "text": "Give the drafting subagent the investigation subagent's warehouse, carrier and payment tools, so it can settle each check itself without returning to the coordinator."
+        "text": "Keep Playwright in `.mcp.json` and add `playwright` as a string reference under `mcpServers` in `ui-verifier.md` to isolate its connection."
       },
       {
         "id": "b",
-        "text": "Let the drafting subagent spawn the investigation subagent directly as a nested subagent for each check, removing the coordinator hop from the path."
+        "text": "Keep Playwright in `.mcp.json` and list `mcp__playwright__*` in `ui-verifier.md`'s `tools` field to isolate its tools from the main thread."
       },
       {
         "id": "c",
-        "text": "Give the drafting subagent a narrowly scoped, read-only get_order_status tool for single-order checks, and keep routing cross-system cases through the coordinator."
+        "text": "Remove Playwright from `.mcp.json` and declare it as an inline server definition under `mcpServers` in `ui-verifier.md`'s frontmatter."
       },
       {
         "id": "d",
-        "text": "Have the drafting subagent collect its status checks and return them to the coordinator as one batch after finishing the draft, cutting the trips to one."
+        "text": "Move Playwright from `.mcp.json` to `~/.claude.json` under user scope and add `playwright` to the project's `disabledMcpServers` list."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "The exam guide's tool-distribution guidance is to give each agent only the tools its role needs, plus limited cross-role tools for specific high-frequency needs, while complex cases are still routed through the coordinator. A single-order status tool covers the frequent simple check without a round trip, and the rare cross-system investigation keeps its existing path.",
+    "explanation": "Defining an MCP server inline under `mcpServers` in a subagent's YAML frontmatter scopes that server to the subagent rather than `.mcp.json`. Once the agent file's folder is trusted, Claude Code connects inline servers when the subagent starts and disconnects them when the last agent using them finishes, keeping the server and its tool descriptions out of the main conversation.",
     "distractorNotes": {
-      "a": "Handing the drafting subagent the investigator's full toolset over-provisions it; agents given tools outside their specialization tend to misuse them, and the rare cross-system case no longer goes through the coordinator.",
-      "b": "Nesting the investigation subagent removes one hop but still runs a full multi-system investigation for a simple status lookup, and moves orchestration out of the coordinator.",
-      "d": "The draft depends on the statuses it checks, so deferring every check until the draft is finished forces a rewrite once the results return instead of removing the delay."
+      "a": "A string entry under `mcpServers` reuses an already-configured server's connection from the parent session rather than isolating it; leaving the server in `.mcp.json` still loads it in the main conversation.",
+      "b": "Listing `mcp__playwright__*` in `tools` grants the subagent access to that server's tools, but does not remove a `.mcp.json` server from the main conversation or disconnect it when the subagent ends.",
+      "d": "Adding a user-configured server to `disabledMcpServers` for the project stops Claude Code from connecting to it in that project altogether instead of connecting it on demand for `ui-verifier`."
     },
-    "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statement 2.3 — scoped cross-role tools for high-frequency needs, complex cases routed through the coordinator",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://code.claude.com/docs/en/sub-agents.md",
+    "sourceNote": "Scope MCP servers to a subagent with inline definitions under mcpServers in subagent frontmatter",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccar-f-tool-design-and-mcp-integration-013",
@@ -672,11 +672,11 @@
       },
       {
         "id": "b",
-        "text": "Expand the get_issue tool description to specify what Jira data it retrieves, expected ticket ID formats, and when to use it over git commit logs."
+        "text": "Expand the get_issue description to state what Jira data it returns, expected ticket ID formats, and when to prefer it over git logs."
       },
       {
         "id": "c",
-        "text": "Set tool_choice to force get_issue on every prompt, overriding Claude Code's autonomous tool selection logic."
+        "text": "Configure tool_choice to {'type': 'tool', 'name': 'get_issue'} across session requests, overriding Claude Code's autonomous tool selection logic."
       },
       {
         "id": "d",
@@ -705,7 +705,7 @@
     "subdomain": "builtin-tools",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "While modifying a configuration file, Claude Code's Edit tool repeatedly fails with an error stating that the target text chunk is not unique. What is the standard tool-based fallback mechanism?",
+    "stem": "Claude Code needs to update one repeated configuration block inside a multi-service config file without altering the other identical blocks. Repeated Edit calls fail because the target snippet is not unique and cannot be uniquely anchored. Which built-in tool sequence should Claude Code use as a fallback?",
     "options": [
       {
         "id": "a",

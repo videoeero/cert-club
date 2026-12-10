@@ -62,15 +62,15 @@
       },
       {
         "id": "b",
-        "text": "Setting the agent's permission mode to strict automatically generates a hook that blocks all actions not explicitly requested by the user."
+        "text": "Placing the compliance check in the `canUseTool` callback intercepts every tool call, including tools auto-approved by allow rules or permission modes."
       },
       {
         "id": "c",
-        "text": "Hooks are designed solely for non-blocking telemetry; security policies must be implemented through standard deny rules instead."
+        "text": "Listing only approved tools in `allowed_tools` prevents unlisted tools from running even when the session uses `bypassPermissions` mode."
       },
       {
         "id": "d",
-        "text": "If a tool is explicitly listed in the agent's allow rules, it bypasses pre-tool-use hooks to ensure optimal performance."
+        "text": "Tools matched by an explicit allow rule or `allowed_tools` entry skip pre-tool-use hooks and execute immediately without hook inspection."
       },
       {
         "id": "e",
@@ -87,8 +87,8 @@
     ],
     "explanation": "In the Agent SDK, pre-tool-use hooks provide a mechanism to intercept and evaluate tool calls before they run. They act as an unconditional first line of defense, making them the ideal location for mandatory compliance checks or guardrails. Because hooks are evaluated before standard permission rules and modes, a denial from a hook takes precedence and blocks execution, even if the agent is configured with permissive rules or a permissive mode.",
     "distractorNotes": {
-      "b": "Permission modes dictate how the agent handles approvals for unmatched tools, but they do not automatically generate custom security hooks.",
-      "c": "While hooks are useful for logging, they are also a primary mechanism for enforcing mandatory security policies and guardrails that cannot be bypassed.",
+      "b": "The `canUseTool` callback runs at the end of the evaluation flow, so tool calls already approved by allow rules, `acceptEdits`, or `bypassPermissions` skip `canUseTool` silently.",
+      "c": "`allowed_tools` pre-approves the tools listed in it rather than blocking unlisted tools; in `bypassPermissions` mode, unlisted tools are still approved unless blocked by a hook or deny rule.",
       "d": "Hooks evaluate every tool call before allow rules are consulted. An explicitly allowed tool can still be blocked by a hook.",
       "e": "Pre-tool-use hooks have the authority to block tool execution entirely by returning a denial; they are not limited to just modifying parameters."
     },
@@ -105,7 +105,7 @@
     "subdomain": "prompt-injection-and-jailbreak-defense",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A support agent fetches external web pages through a tool and runs a lightweight classifier with structured outputs (`injection_suspected: boolean`) on each raw response before returning it. Production traces show that pages containing aggressive adversarial payloads caused the classifier call to return `stop_reason: \"refusal\"` with no JSON body. Because the application only blocked responses where `injection_suspected` was `true`, it forwarded those raw pages into the main conversation. Which change addresses this gap?",
+    "stem": "A support agent screens fetched web pages with a structured-output classifier (`injection_suspected: boolean`) and blocks pages only when `injection_suspected` is `true`. On adversarial pages, the classifier returns this HTTP 200 response and the raw page still reaches the main conversation:\n\n```json\n{\n  \"id\": \"msg_01AbCdEfGhIjKlMnOpQrStUv\",\n  \"type\": \"message\",\n  \"role\": \"assistant\",\n  \"model\": \"claude-haiku-5-5\",\n  \"content\": [],\n  \"stop_reason\": \"refusal\",\n  \"usage\": {\n    \"input_tokens\": 384,\n    \"output_tokens\": 0\n  }\n}\n```\n\nWhich change addresses this gap?",
     "options": [
       {
         "id": "a",
@@ -113,7 +113,7 @@
       },
       {
         "id": "b",
-        "text": "Retry the screening request with a higher temperature until the classifier emits a valid JSON object matching the boolean schema."
+        "text": "Remove the structured-output schema and retry the classifier at temperature 0 so the screening model can return a plain JSON verdict."
       },
       {
         "id": "c",
@@ -129,7 +129,7 @@
     ],
     "explanation": "When screening raw tool outputs with a lightweight classifier model, Anthropic's guidance notes that the classifier's own safety classifiers can decline the screening request with `stop_reason: \"refusal\"`, leaving no structured verdict to parse. Applications must fail closed by treating a refusal stop reason the same way as `injection_suspected: true`: return an error or a stripped summary in the `tool_result` block rather than the raw content, and consider surfacing the attempt to the user.",
     "distractorNotes": {
-      "b": "A refusal stop reason comes from the screening model's safety classifiers declining the input, not from a formatting glitch that higher temperature resolves; retrying leaves the fail-open gap intact.",
+      "b": "A refusal stop reason comes from the screening model's safety classifiers declining the input, not from structured-output schema constraints or sampling randomness; retrying without the schema leaves the fail-open gap intact.",
       "c": "Anthropic advises against placing your own operating instructions inside a `tool_result` block, because Claude treats tool-result content as untrusted data and may ignore or flag instructions placed there.",
       "d": "Third-party content should be delivered inside `tool_result` blocks, never in system prompts or plain user text blocks; moving a raw page into user text weakens the structural trust boundary."
     },
@@ -192,7 +192,7 @@
     "subdomain": "deterministic-guardrails-and-least-privilege",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A repository's Claude Code settings include a `deny` rule for `Bash(aws *)` alongside an `allow` rule for `Bash(aws s3 ls)`. During a deployment troubleshooting session, Claude proposes running `aws s3 ls` to verify an artifact bucket. What happens when Claude Code evaluates those rules?",
+    "stem": "A repository configures Claude Code in `.claude/settings.json` as follows:\n\n```json\n{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(aws s3 ls)\",\n      \"Bash(npm test)\"\n    ],\n    \"deny\": [\n      \"Bash(aws *)\"\n    ]\n  }\n}\n```\n\nDuring deployment troubleshooting, Claude proposes running `aws s3 ls` to check an artifact bucket. What happens when Claude Code evaluates these rules?",
     "options": [
       {
         "id": "a",
@@ -204,21 +204,21 @@
       },
       {
         "id": "c",
-        "text": "The command is blocked; permission rules evaluate in deny, then ask, then allow order, and the first match wins regardless of specificity."
+        "text": "The command is blocked; rules evaluate in deny, ask, then allow order, and the first match wins regardless of specificity."
       },
       {
         "id": "d",
-        "text": "The outcome depends on which settings file defined each rule, with the more locally scoped file overriding the shared repository file."
+        "text": "The command runs automatically; the `allow` array is listed before `deny` in the JSON file, so its matching entry is applied first."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Permission rules are evaluated in a fixed order: deny, then ask, then allow. The first match in that order determines the result, and rule specificity does not change the order. A broad deny rule therefore cannot carry allowlist exceptions; to permit one command from a family you have to narrow the deny rule itself rather than add a more specific allow. The same precedence governs ask against allow, so a matching ask rule still prompts even when a narrower allow rule also matches the call. Deny rules apply in every permission mode, which is what makes them a dependable control rather than a default that a mode can relax.",
+    "explanation": "Permission rules are evaluated in a fixed order: deny, then ask, then allow. The first match in that order determines the result, and rule specificity does not change the order. A broad deny rule therefore cannot carry allowlist exceptions; to permit one command from a family you have to narrow the deny rule itself rather than add a more specific allow. The same precedence governs ask against allow, so a matching ask rule still prompts even when a narrower allow rule also matches the call.",
     "distractorNotes": {
       "a": "Specificity is a familiar intuition from firewall and IAM systems, but it is explicitly not how these rules are ordered. The documentation uses this exact pairing of a broad deny with a narrower allow as the example where the deny still wins.",
       "b": "Prompting is what an ask rule produces, not a fallback for resolving conflicts. A matched deny rule blocks the call outright and offers no approval option.",
-      "d": "Settings precedence governs which rules are in effect and how they merge across scopes. Once the rules are resolved, the deny-ask-allow ordering decides the outcome, not the file a rule came from."
+      "d": "JSON key order in the settings file has no effect on evaluation precedence. Claude Code evaluates deny rules before ask rules and allow rules regardless of how the arrays appear in the file."
     },
     "sourceUrl": "https://code.claude.com/docs/en/permissions",
     "sourceNote": "Permissions — 'Manage permissions' (evaluation order: deny, ask, allow)",
@@ -283,7 +283,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Pass the credential to the agent in an environment variable inside its container, so that the value is never written to disk and exists only for the lifetime of that single container run"
+        "text": "Pass the third-party API credential into the agent container as an ephemeral runtime environment variable instead of mounting a secret file on disk"
       },
       {
         "id": "b",
@@ -345,7 +345,7 @@
       },
       {
         "id": "e",
-        "text": "Route all user requests to a larger frontier model without input screening, relying on model scale alone to resist policy-bypass attempts."
+        "text": "Upgrade the assistant to a flagship frontier model and drop pre-screening so built-in model alignment handles adversarial prompts directly."
       },
       {
         "id": "f",
@@ -361,7 +361,7 @@
     "distractorNotes": {
       "a": "`tool_result` blocks are for separating third-party data returned by tools in indirect prompt injection scenarios, not for wrapping direct user turns in a chat interface.",
       "c": "Anthropic's prompt-engineering guidance recommends stating ethical and legal boundaries and exact refusal wording in the system prompt rather than omitting them.",
-      "e": "Larger models are not immune to crafted jailbreaks; Anthropic recommends layering input screening, hardened refusal prompts, and repeat-offender controls rather than relying on model scale alone."
+      "e": "While Claude models are inherently resilient, Anthropic recommends layering lightweight input screening, hardened refusal prompts, and repeat-offender controls rather than relying on model capability in place of application guardrails."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
     "sourceNote": "Jailbreaks and direct prompt injection — harmlessness screens, respond to repeat offenders, prompt engineering",
@@ -471,7 +471,7 @@
       },
       {
         "id": "b",
-        "text": "Repeat the same instructions several times before and after the article so their intent outweighs the embedded text."
+        "text": "Emphasize the summarization rules with uppercase warnings and restate them at the end of the plain-text prompt to reinforce priority."
       },
       {
         "id": "c",
@@ -479,7 +479,7 @@
       },
       {
         "id": "d",
-        "text": "Strip imperative sentences out of the article before inserting it into the prompt, so no directive survives to be followed."
+        "text": "Filter out imperative sentences from the article before inserting it into the prompt to strip embedded directives before generation."
       }
     ],
     "correct": [
@@ -488,8 +488,8 @@
     "explanation": "Using structured tags to separate trusted instructions from untrusted content makes each part's role explicit and helps the model avoid conflating data with directives. Reordering plain text or repeating instructions still leaves instructions and untrusted data undifferentiated, and stripping imperative sentences is brittle and can corrupt legitimate article content.",
     "distractorNotes": {
       "a": "Reordering plain text relies on recency alone without drawing a structural boundary between instructions and variable input; Anthropic recommends XML tags to make each section's role unambiguous.",
-      "b": "Plausible because emphasis can help, but repetition without a structural boundary still mixes instructions and data.",
-      "d": "Filtering imperatives is brittle: an injection need not be phrased as an imperative, no filter enumerates every phrasing, and removing sentences damages the article the summary is meant to cover."
+      "b": "Adding emphasis or restating instructions in plain text still leaves instructions and untrusted data undifferentiated without a structural boundary.",
+      "d": "Filtering imperatives is brittle: an injection need not be phrased as an imperative, a filter misses rephrased directives, and removing sentences damages the article the summary is meant to cover."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#structure-prompts-with-xml-tags",
     "sourceNote": "Structure prompts with XML tags",

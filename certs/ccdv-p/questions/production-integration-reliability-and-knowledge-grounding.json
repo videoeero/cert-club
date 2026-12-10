@@ -457,36 +457,36 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A platform team needs to expose an internal ticketing system to agents on remote workstations and CI runners. They evaluate Model Context Protocol (MCP) standard transports for corporate network deployment. Which transport should they select?",
+    "stem": "A platform team plans to host an internal ticketing system as a Model Context Protocol (MCP) server for agents on remote workstations and CI runners. The deployment must use a standard MCP transport over the corporate network. How should they expose the server?",
     "options": [
       {
         "id": "a",
-        "text": "Streamable HTTP, for an independent server handling concurrent client HTTP POST calls."
+        "text": "Expose a Streamable HTTP endpoint accepting HTTP POST messages with JSON or SSE replies."
       },
       {
         "id": "b",
-        "text": "stdio, using standard stream redirection over SSH tunnels for multi-client network servers."
+        "text": "Run a stdio server using standard stream redirection over SSH tunnels for network calls."
       },
       {
         "id": "c",
-        "text": "WebSocket, using bidirectional socket streams as the default MCP binding for remote tools."
+        "text": "Expose a WebSocket server using bidirectional streams as the default remote MCP binding."
       },
       {
         "id": "d",
-        "text": "gRPC, using binary protocol buffers to stream MCP tool definitions across cluster nodes."
+        "text": "Expose a gRPC server using binary protocol buffers to stream tool definitions to clients."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "In the Model Context Protocol specification, Streamable HTTP is the standard network transport where the server operates as an independent service capable of handling multiple concurrent client connections over HTTP POST endpoints. The stdio transport is designed exclusively for client-launched local subprocesses communicating over standard input and output streams.",
+    "explanation": "The MCP specification defines two standard transports: stdio and Streamable HTTP. Streamable HTTP is the standard network transport, where each message is an HTTP POST to a single MCP endpoint and replies arrive as a JSON object or a request-scoped SSE stream. The stdio transport binds to the standard streams of a client-launched subprocess, while WebSocket and gRPC are not standard MCP bindings.",
     "distractorNotes": {
-      "b": "The stdio transport is intended for local subprocess execution where the client launches the process; it is not the standard binding for remote network deployments.",
-      "c": "WebSocket is not a standard MCP specification transport binding; remote communication is standardized on Streamable HTTP.",
-      "d": "gRPC is not an official MCP specification transport; MCP uses JSON-RPC 2.0 message framing over stdio or Streamable HTTP."
+      "b": "The stdio transport communicates over the standard streams of a client-launched local subprocess; it is not the standard binding for remote network deployments.",
+      "c": "WebSocket is not a standard MCP transport binding; remote network communication uses Streamable HTTP (though custom transports may preserve JSON-RPC over other channels).",
+      "d": "gRPC is not a standard MCP transport, and even custom MCP transports must preserve UTF-8 JSON-RPC message encoding rather than switching to binary protocol buffers."
     },
     "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports",
-    "sourceNote": "MCP Transports: Streamable HTTP enables independent multi-client servers via HTTP POST, while stdio binds to local subprocess streams",
+    "sourceNote": "Standard transports: Streamable HTTP uses HTTP POST to a single MCP endpoint with JSON/SSE replies; stdio uses subprocess streams",
     "sourceCheckedAt": "2026-11-18"
   },
   {
@@ -697,38 +697,38 @@
     "domain": "production-integration-reliability-and-knowledge-grounding",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An enterprise security architect establishes security and governance boundaries for custom MCP servers before approving their deployment into production agent environments. Which TWO architectural controls must be enforced by MCP servers and clients to ensure secure tool execution and data integrity? (Select TWO.)",
+    "stem": "A team is preparing a custom MCP server that exposes internal billing and account-update tools to production agents. Before launch, they must add MCP security controls to protect tool execution and data integrity. Which TWO controls should the team implement? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "MCP servers must encrypt all JSON-RPC message payloads using client-generated public keys to prevent local inspection of tool parameters."
+        "text": "Encrypt JSON-RPC message payloads on the MCP server with client public keys to prevent local parameter inspection."
       },
       {
         "id": "b",
-        "text": "MCP servers must independently validate all tool inputs against declared schemas, enforce access controls, and rate limit tool invocations."
+        "text": "Validate all tool inputs against declared schemas on the MCP server, enforce access controls, and rate limit calls."
       },
       {
         "id": "c",
-        "text": "MCP clients should run all tools inside privileged root containers on the host machine to prevent permission errors during automated execution."
+        "text": "Rely on hiding restricted billing tools during per-connection discovery instead of enforcing per-call authorization."
       },
       {
         "id": "d",
-        "text": "MCP servers must enforce read-only execution at the transport layer by blocking any tool whose schema contains optional modifier fields."
+        "text": "Enforce read-only execution at the MCP transport layer by blocking tools whose schemas have optional modifier fields."
       },
       {
         "id": "e",
-        "text": "MCP clients should prompt for user confirmation or guardrail approval on sensitive operations and present tool inputs before dispatching calls."
+        "text": "Prompt for user confirmation in the MCP client on sensitive operations and display tool inputs before invocation."
       }
     ],
     "correct": [
       "b",
       "e"
     ],
-    "explanation": "According to the MCP security guidelines, MCP servers must validate all tool inputs against their declared inputSchema, implement proper access controls, rate limit tool calls, and sanitize outputs. On the client side, applications should maintain a human-in-the-loop or policy guardrail by prompting for user confirmation on sensitive operations and displaying tool inputs to prevent unintended actions or data exfiltration.",
+    "explanation": "According to the MCP Tools security considerations, servers must validate all tool inputs, implement proper access controls, rate limit tool invocations, and sanitize tool outputs. On the client side, applications should keep a human in the loop by prompting for user confirmation on sensitive operations and showing tool inputs to the user before calling the server to prevent malicious or accidental data exfiltration.",
     "distractorNotes": {
-      "a": "Application-layer payload encryption does not validate tool parameters or enforce access controls; servers must validate arguments against declared JSON schemas.",
-      "c": "Executing tools in privileged root containers violates the principle of least privilege and increases risk; clients must obtain user or policy confirmation on sensitive actions.",
-      "d": "Blocking tools with optional fields at the transport layer prevents valid mutations; safety is governed by server-side input schema validation and client approval."
+      "a": "Application-layer payload encryption with client keys does not satisfy MCP server security requirements to validate tool inputs, enforce access controls, and rate limit calls.",
+      "c": "MCP specifies that tools/list must not vary per connection; hiding tools during discovery does not replace server-side access controls on every tool invocation.",
+      "d": "Blocking tools with optional schema fields at the transport layer is not an MCP control and prevents legitimate mutations; safety relies on server-side input validation, access controls, and client confirmation."
     },
     "sourceUrl": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
     "sourceNote": "MCP Tools / Security: Servers must validate inputs and enforce access controls; clients should prompt for sensitive operations",

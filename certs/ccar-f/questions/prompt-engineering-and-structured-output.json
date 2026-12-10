@@ -53,7 +53,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Add 'Be extremely conservative and report only issues with absolute certainty' to the system prompt text."
+        "text": "Replace the current prompt with 'Be extremely conservative and report only comment issues verified with 95% or higher certainty.'"
       },
       {
         "id": "b",
@@ -61,17 +61,17 @@
       },
       {
         "id": "c",
-        "text": "Define explicit criteria: only flag comments when claimed behavior directly contradicts actual code behavior; ignore stylistic preferences or missing docs."
+        "text": "Define explicit criteria: flag only comments whose claimed behavior contradicts actual code, ignoring stylistic preferences or missing docs."
       },
       {
         "id": "d",
-        "text": "Add a second Claude pass that re-scores each flagged comment's confidence and drops any below a fixed threshold."
+        "text": "Add a second Claude pass that re-scores each flagged comment's accuracy confidence from 0 to 100 and drops any below a fixed threshold."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Vague instructions like 'be conservative' or 'only report high-confidence issues' fail because models lack concrete decision boundaries. Explicit criteria specifying what constitutes a reportable violation (e.g. documentation that contradicts executable logic) versus what must be ignored (style choices, unstated assumptions) dramatically increases precision and eliminates false positives.",
+    "explanation": "Vague instructions like 'be conservative' or 'only report high-confidence findings' fail because models lack concrete decision boundaries. Explicit criteria specifying what constitutes a reportable violation (e.g. documentation that contradicts executable logic) versus what must be ignored (style choices, unstated assumptions) improve precision and reduce false positives.",
     "distractorNotes": {
       "a": "Vague directives like 'be conservative' fail to define concrete decision boundaries for ambiguous cases.",
       "b": "Negative constraints tell the model what to avoid but fail to define positive decision criteria for what constitutes a reportable violation; explicit contradiction criteria establish reliable decision boundaries.",
@@ -336,7 +336,7 @@
     "subdomain": "structured-outputs",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An application requires extracted data to strictly adhere to a JSON schema. When asking Claude for JSON via standard text prompts, occasional syntax errors (missing commas, unescaped quotes) crash downstream parsers. What feature guarantees schema-compliant JSON?",
+    "stem": "An application requires extracted data to strictly adhere to a JSON schema. When asking Claude for JSON via standard text prompts, occasional syntax errors (missing commas, unescaped quotes) crash downstream parsers. Which approach guarantees schema-compliant JSON?",
     "options": [
       {
         "id": "a",
@@ -344,7 +344,7 @@
       },
       {
         "id": "b",
-        "text": "Structured outputs / strict tool use (strict: true), which enforce schema compliance and valid JSON via constrained decoding."
+        "text": "Enable structured outputs or strict tool use (strict: true) to enforce schema compliance and valid JSON via constrained decoding."
       },
       {
         "id": "c",
@@ -358,9 +358,9 @@
     "correct": [
       "b"
     ],
-    "explanation": "Structured outputs and strict tool use (`strict: true`) leverage constrained decoding at the model inference layer. This guarantees schema-compliant output — always-valid JSON with guaranteed field types and required fields — eliminating `JSON.parse()` syntax errors on schema-conforming responses. The documented exception is safety refusals, where the refusal message takes precedence over schema constraints and may not match the schema.",
+    "explanation": "Structured outputs and strict tool use (`strict: true`) leverage constrained decoding at the model inference layer. This guarantees schema-compliant output — always-valid JSON with guaranteed field types and required fields — eliminating `JSON.parse()` syntax errors on schema-conforming responses. Documented exceptions where output might not match the schema include safety refusals (`stop_reason: \"refusal\"`), `max_tokens` truncation (`stop_reason: \"max_tokens\"`), and string `enum`/`const` capitalization differences.",
     "distractorNotes": {
-      "a": "Self-validation and XML tags improve prompt clarity but remain probabilistic; only constrained decoding (strict: true) guarantees always-valid, schema-compliant JSON.",
+      "a": "Self-validation and XML tags improve prompt clarity but remain probabilistic; only constrained decoding via structured outputs or strict tool use (`strict: true`) guarantees schema-compliant JSON.",
       "c": "XML tags provide structural organization but do not enforce JSON schema compliance or syntax validity.",
       "d": "Prefilling an opening brace starts JSON formatting but does not constrain subsequent tokens to follow schema rules or prevent syntax errors."
     },
@@ -389,7 +389,7 @@
       },
       {
         "id": "c",
-        "text": "Implement programmatic validation in the application layer or an automated retry turn, since JSON schemas enforce syntax and types rather than semantic arithmetic."
+        "text": "Implement programmatic validation in the application layer or trigger an automated retry turn on mismatch."
       },
       {
         "id": "d",
@@ -459,7 +459,7 @@
     "subdomain": "structured-outputs",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An architect designs an extraction schema for categorizing legal contract dispute clauses. The schema defines an enum with standard categories ('arbitration', 'litigation', 'mediation'). What pattern accommodates unexpected dispute mechanisms without causing schema validation errors?",
+    "stem": "An extraction pipeline categorizes legal contract dispute clauses using an enum ('arbitration', 'litigation', 'mediation') that feeds downstream analytics. During testing, several contracts specify unlisted dispute mechanisms such as expert determination. How should the schema be updated to capture unexpected mechanisms without causing schema validation errors while preserving strict categorization for known types?",
     "options": [
       {
         "id": "a",
@@ -598,7 +598,7 @@
       },
       {
         "id": "d",
-        "text": "The document omits the vendor tax registration identifier because the merchant operates as an unregistered entity."
+        "text": "The source document from an unregistered merchant omits the required vendor tax registration identifier."
       }
     ],
     "correct": [
@@ -631,15 +631,15 @@
       },
       {
         "id": "b",
-        "text": "Use the tags to dynamically re-route flagged pull requests to human security specialists based on author tenure."
+        "text": "Use the pattern tags to route flagged pull requests to senior security specialists for manual triage based on author tenure and commit volume."
       },
       {
         "id": "c",
-        "text": "Automatically suppress any finding whose pattern tag has appeared more than ten times across the repository in a single week."
+        "text": "Automatically suppress findings whose pattern tag has triggered more than ten inline comments across the repository within a single week."
       },
       {
         "id": "d",
-        "text": "Include all past pattern tags in the review system prompt to guarantee deterministic severity classification."
+        "text": "Inject a log of past pattern tags and historical finding counts into the review system prompt to calibrate severity classification across runs."
       }
     ],
     "correct": [
@@ -647,7 +647,7 @@
     ],
     "explanation": "Structured pattern identifiers allow engineering teams to track developer interaction metrics (e.g., dismissals, thumbs-down, approvals) per rule category. By aggregating rejection rates across specific tags, teams can objectively identify which prompt rules generate false positives and tune their criteria or deprecate noisy categories without weakening effective security checks.",
     "distractorNotes": {
-      "b": "Routing reviews based on author tenure bypasses the prompt optimization goal and fails to address the underlying noisy review criteria.",
+      "b": "Routing reviews based on author tenure and commit volume bypasses the prompt optimization goal and fails to address the underlying noisy review criteria.",
       "c": "Arbitrary frequency-based suppression blinds the pipeline to high-frequency real bugs without evaluating whether findings were accurate.",
       "d": "Injecting exhaustive historical tags into prompts consumes context without improving classification consistency."
     },
@@ -717,7 +717,7 @@
       },
       {
         "id": "c",
-        "text": "Reject the proposal, because Message Batches is an asynchronous processing pipeline with turnaround times up to 24 hours, making it incompatible with real-time conversations."
+        "text": "Reject the proposal, because Message Batches is an asynchronous processing pipeline with turnaround times up to 24 hours."
       },
       {
         "id": "d",
@@ -727,14 +727,14 @@
     "correct": [
       "c"
     ],
-    "explanation": "The Message Batches API provides a 50% discount in exchange for asynchronous processing within a 24-hour turnaround window. It is designed for non-urgent bulk workloads (e.g., nightly evaluations, bulk data extraction, offline audits), making it architecturally incompatible with interactive, low-latency conversational agents where users expect immediate responses.",
+    "explanation": "The Message Batches API provides a 50% discount in exchange for asynchronous processing with a window of up to 24 hours (after which unfinished batches expire). It is designed for non-urgent bulk workloads (e.g., nightly evaluations, bulk data extraction, offline audits), making it architecturally incompatible with interactive, low-latency conversational agents where users expect immediate responses.",
     "distractorNotes": {
-      "a": "Message Batches is asynchronous with no latency guarantees below hours, completely unsuitable for live chat.",
-      "b": "The 50% discount applies across all standard prompt sizes; the limitation is the asynchronous 24-hour SLA.",
-      "d": "Aggressive polling cannot turn an asynchronous 24-hour SLA pipeline into a real-time conversational service."
+      "a": "Message Batches processes requests asynchronously with no guaranteed latency or FIFO ordering (order is not guaranteed), making it unsuitable for live chat.",
+      "b": "The 50% discount applies to all usage regardless of prompt size; the operational blocker is the asynchronous up to 24-hour processing window.",
+      "d": "Aggressive polling cannot turn an asynchronous batch pipeline with up to a 24-hour processing window into a real-time conversational service."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing.md",
-    "sourceNote": "Workload fit and conversational tool-use limitations of the Message Batches API",
+    "sourceNote": "Workload fit, 50% batch pricing, and asynchronous up to 24-hour processing window of the Message Batches API",
     "sourceCheckedAt": "2026-10-05"
   },
   {
@@ -746,7 +746,7 @@
     "subdomain": "multi-pass-review",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A software team generates code using Claude and attempts to review it in the same conversation turn by asking: 'Now critique your previous implementation for security vulnerabilities.' The review consistently misses subtle flaws that human reviewers easily spot. What architectural change best improves vulnerability detection?",
+    "stem": "A software team generates code using Claude and attempts to review it in the same conversation by asking: 'Now critique your previous implementation for security vulnerabilities.' The review consistently misses subtle flaws that human reviewers easily spot. What architectural change best improves vulnerability detection?",
     "options": [
       {
         "id": "a",
@@ -762,7 +762,7 @@
       },
       {
         "id": "d",
-        "text": "Dispatch the code review to a separate, fresh model instance with a dedicated reviewer prompt, eliminating generative confirmation bias."
+        "text": "Dispatch the code review to a separate, fresh model instance configured with a dedicated adversarial reviewer prompt."
       }
     ],
     "correct": [
@@ -787,7 +787,7 @@
     "subdomain": "multi-pass-review",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An automated PR review pipeline evaluates large pull requests. What multi-pass architecture achieves high review quality without attention dilution?",
+    "stem": "A team is designing an automated PR review pipeline for pull requests that modify 30 to 50 files across multiple services. Audits of past PRs show two recurring defect types: subtle logic bugs inside individual files and broken interface contracts across services. How should the team structure the review pipeline to detect both defect types reliably?",
     "options": [
       {
         "id": "a",
@@ -965,7 +965,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Wrap all optional properties inside anyOf union definitions so that the constrained decoding grammar compiler can defer parameter validation until inference time."
+        "text": "Wrap optional properties inside anyOf union definitions and replace separate scalar fields with JSON Schema type arrays across the multi-tool extraction schemas."
       },
       {
         "id": "b",

@@ -8,19 +8,19 @@
     "subdomain": "tool-design-and-response-shaping",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An internal assistant exposes a lookup_account tool whose entire description reads \"Gets account data.\" alongside a run_account_report tool with a similarly terse description. In evaluation traces, Claude frequently calls run_account_report for single-account lookups, or invokes lookup_account with invalid filter parameters. According to Anthropic's tool design guidance, which change has the largest effect on tool selection performance?",
+    "stem": "An internal assistant registers these two tools in the Messages API. Evaluation traces show Claude calling `run_account_report` for single-account lookups and passing invalid `filter` values to `lookup_account`:\n\n```json\n[\n  {\n    \"name\": \"lookup_account\",\n    \"description\": \"Gets account data.\",\n    \"input_schema\": { \"type\": \"object\", \"properties\": { \"filter\": { \"type\": \"string\" } } }\n  },\n  {\n    \"name\": \"run_account_report\",\n    \"description\": \"Gets account report.\",\n    \"input_schema\": { \"type\": \"object\", \"properties\": { \"filter\": { \"type\": \"string\" } } }\n  }\n]\n```\n\nAccording to Anthropic's tool design guidance, which change has the largest effect on tool selection performance?",
     "options": [
       {
         "id": "a",
-        "text": "Break lookup_account apart into a family of single-purpose tools so that each one covers one action and its name alone distinguishes it from the reporting tool."
+        "text": "Split lookup_account into a family of single-purpose tools with narrower action names to distinguish individual lookups from run_account_report."
       },
       {
         "id": "b",
-        "text": "Rewrite the description into several sentences stating what the tool does, when it should and should not be used, what each parameter controls, and what the tool does not return."
+        "text": "Rewrite the descriptions into several sentences stating what each tool does, when it should and should not be used, what each parameter controls, and what it omits."
       },
       {
         "id": "c",
-        "text": "Keep the short tool description to save schema tokens and add a dedicated routing section to the shared system prompt explaining when to prefer lookup_account over run_account_report."
+        "text": "Keep the short tool descriptions to save schema tokens and add a dedicated routing section to the shared system prompt explaining when to prefer lookup_account over run_account_report."
       },
       {
         "id": "d",
@@ -53,15 +53,15 @@
     "options": [
       {
         "id": "a",
-        "text": "Omit the tool_result block for toolu_01Pricing and resend the conversation history with the same tools array so Claude detects the unanswered call and reissues get_quote."
+        "text": "Send a user message starting with a text block explaining the HTTP 504 timeout, followed by a tool_result block for toolu_01Pricing with is_error set to true."
       },
       {
         "id": "b",
-        "text": "Skip the tool_result block for toolu_01Pricing and send a user text block explaining that the pricing service returned HTTP 504 and stating what Claude should do next."
+        "text": "Send a follow-up message with role set to tool carrying a tool_result block for toolu_01Pricing, is_error set to true, and retry guidance for the HTTP 504 timeout."
       },
       {
         "id": "c",
-        "text": "Return a tool_result block for that call with is_error set to true and content stating what failed and what Claude should do next, such as how long to wait before retrying."
+        "text": "Return a user message containing a tool_result block for toolu_01Pricing with is_error set to true and content stating what failed and what Claude should do next."
       },
       {
         "id": "d",
@@ -71,10 +71,10 @@
     "correct": [
       "c"
     ],
-    "explanation": "Failures are reported through the same result channel as successes: a tool_result block with is_error set to true. Claude then incorporates the failure into its reply, and the guidance is to write instructive error text rather than a bare failure token, because that message is the only context Claude has for deciding whether to retry, choose a different approach, or explain the limitation to the user. The same pattern also covers invalid tool calls.",
+    "explanation": "Failures are reported through the same result channel as successes: a tool_result block in a user message with is_error set to true. Claude then incorporates the failure into its reply, and the guidance is to write instructive error text rather than a bare failure token, because that message is the only context Claude has for deciding whether to retry, choose a different approach, or explain the limitation to the user. The same pattern also covers invalid tool calls.",
     "distractorNotes": {
-      "a": "Omitting the tool_result block leaves toolu_01Pricing unanswered, which violates the requirement that every tool_use block be followed immediately by a matching tool_result block and causes a 400 request error.",
-      "b": "A user text block cannot substitute for a missing tool_result block. Text may accompany results in the same user message, but only after every tool_result block.",
+      "a": "In a user message carrying tool results, tool_result blocks must come first in the content array; placing a text block before tool_result causes a 400 request error.",
+      "b": "Unlike APIs that use a separate tool or function role, the Claude Messages API integrates tool_result blocks into user messages rather than accepting role set to tool.",
       "d": "Removing get_quote from the tools array and sending plain text still leaves toolu_01Pricing unanswered and also prevents a legitimate retry once the pricing service recovers."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
@@ -98,7 +98,7 @@
       },
       {
         "id": "b",
-        "text": "A control that limits the available toolset to a single tool, combined with a system prompt that explicitly suppresses all plain text generation."
+        "text": "A control that narrows the toolset to a single tool definition, combined with a system prompt that explicitly forbids plain text replies."
       },
       {
         "id": "c",
@@ -106,17 +106,17 @@
       },
       {
         "id": "d",
-        "text": "A control that restricts the model's maximum output token limit, combined with an explicit instruction to perform exactly one action."
+        "text": "A control that disables parallel tool execution under default automatic tool choice, combined with a prompt instruction requesting a tool call."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "To achieve a strict 'exactly one tool call' guarantee, the application must combine two independent architectural constraints. First, a tool choice control must force the model to invoke a tool rather than answering freely in prose. Second, a parallel execution control must restrict the model from emitting multiple tool calls concurrently. Only the combination of these two constraints ensures exactly one tool call per turn.",
+    "explanation": "To achieve a strict 'exactly one tool call' guarantee, the application must combine two independent architectural constraints. First, a tool choice control must force the model to invoke a tool rather than answering freely in prose. Second, a parallel execution control must restrict the model from emitting multiple tool calls concurrently. Only the combination of these two constraints ensures exactly one tool call per turn. In the Messages API, this pairs a forced tool_choice (type any or tool) with disable_parallel_tool_use: true; note that forced tool_choice types are only supported on models that allow forced tool use.",
     "distractorNotes": {
       "b": "Providing only a single tool does not prevent the model from calling that same tool multiple times in parallel, nor does it guarantee the model won't reply in plain text if tool use isn't structurally forced.",
       "c": "Schema validation and JSON prefilling help ensure the output is well-formed, but they do not structurally compel the model to make exactly one tool call instead of zero or multiple.",
-      "d": "Output length restrictions cannot reliably govern logical behavior; the model might generate a partial tool call, multiple very short tool calls, or a short plain text response."
+      "d": "Disabling parallel tool use under default automatic tool choice guarantees at most one tool call per turn; Claude can still answer in plain text without calling a tool even when prompted to use one."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
     "sourceNote": "Parallel tool use — 'Exactly one tool call', read with 'Define tools' on the four tool_choice options",
@@ -131,7 +131,7 @@
     "subdomain": "tool-design-and-response-shaping",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A flight-booking agent defines a book_flight tool whose input_schema marks flight_id and passengers (type integer) as required. Production logs show Claude occasionally emitting {\"passengers\": \"2\"} as a string or omitting flight_id, breaking the client parser. A colleague proposes setting strict: true on the tool definition. Select TWO statements that are accurate about strict tool use.",
+    "stem": "After production logs show Claude emitting `{\"passengers\": \"2\"}` or omitting `flight_id`, a team updates its Messages API tool definition:\n\n```json\n{\n  \"name\": \"book_flight\",\n  \"strict\": true,\n  \"input_schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"flight_id\": { \"type\": \"string\" },\n      \"departure_date\": { \"type\": \"string\", \"format\": \"date\" },\n      \"passengers\": { \"type\": \"integer\" }\n    },\n    \"required\": [\"flight_id\", \"departure_date\", \"passengers\"],\n    \"additionalProperties\": false\n  }\n}\n```\n\nSelect TWO statements that accurately describe what this change guarantees.",
     "options": [
       {
         "id": "a",
@@ -165,7 +165,7 @@
       "e": "Strict mode is not among the properties available on a Model Context Protocol toolset entry. Restricting or shaping which of a server's tools are exposed is done through that toolset's own configuration instead."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
-    "sourceNote": "Strict tool use — 'Guarantees' and tool definition properties",
+    "sourceNote": "Strict tool use — 'Why strict tool use matters for agents', 'Guarantees', and 'How it works'",
     "sourceCheckedAt": "2026-12-09"
   },
   {
@@ -185,15 +185,15 @@
       },
       {
         "id": "b",
-        "text": "The host maintains a single client that multiplexes traffic to every server it uses, so adding a second server reuses the existing connection rather than opening another one."
+        "text": "The host maintains a single client that multiplexes traffic across multiple servers, so adding a second server reuses the existing connection rather than opening another one."
       },
       {
         "id": "c",
-        "text": "Servers initiate the connection to the host and register the capabilities they offer, which is why one hosted server can reach many hosts at once without any per-host configuration on the client side."
+        "text": "Servers initiate the connection to the host and register the capabilities they offer, which is why one hosted server can reach many hosts at once without per-host configuration on the client side."
       },
       {
         "id": "d",
-        "text": "The stdio transport can serve clients across the network as well as on the same machine, so the choice of transport is independent of where the server process actually runs."
+        "text": "The host creates one shared client for local processes reached over the stdio transport and opens a separate dedicated client for each hosted server reached over streamable HTTP."
       }
     ],
     "correct": [
@@ -203,7 +203,7 @@
     "distractorNotes": {
       "b": "Each client maintains its own dedicated connection to a single server. Connecting to an additional server causes the host to instantiate an additional client rather than reuse an existing one.",
       "c": "The direction is reversed. The host, through its clients, establishes connections to servers; servers do not reach out to register themselves with hosts.",
-      "d": "The stdio transport is for direct process communication on the same machine and carries no network overhead precisely because there is no network hop. Reaching a server across the network requires the HTTP-based transport."
+      "d": "The one-client-per-server rule applies to both local stdio servers and remote Streamable HTTP servers; the host instantiates a dedicated client for each connected server regardless of transport."
     },
     "sourceUrl": "https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture",
     "sourceNote": "Architecture overview — 'Participants' and 'Transport layer'",
@@ -222,7 +222,7 @@
     "options": [
       {
         "id": "a",
-        "text": "The documents are resources, but resources are model-controlled in the same way tools are, so the model pulls them in whenever it judges them relevant and the host makes no selection."
+        "text": "The documents are resources, which the model controls alongside tools, fetching them whenever relevant while prompts stay user-controlled."
       },
       {
         "id": "b",
@@ -230,11 +230,11 @@
       },
       {
         "id": "c",
-        "text": "Expose all three as tools; tools are the only discoverable server primitive, while resources and prompts are documentation conventions."
+        "text": "The documents are resources, which the user selects from a menu; the actions are tools, which the model controls; the templates are prompts, which the application controls."
       },
       {
         "id": "d",
-        "text": "Expose the templates as tools that return template text; MCP prompts are server-invoked hooks rather than user-selected menu items."
+        "text": "The documents are resources, which the application controls; the actions are tools, which the user invokes explicitly; the templates are prompts, which the model selects."
       }
     ],
     "correct": [
@@ -243,8 +243,8 @@
     "explanation": "The three server building blocks differ mainly in who decides when they are used. Tools are model-controlled: the model decides to invoke them based on the request, and they are the way actions get taken. Resources are application-controlled: they are passive, read-only data identified by URI, and the host decides which to retrieve and how to feed them to the model, whether that means passing them wholesale or selecting portions. Prompts are user-controlled: they are reusable templates a person picks to start a piece of work. Matching each requirement to the block with the right control point is the core design decision when building a server.",
     "distractorNotes": {
       "a": "This misreads the control point for resources. They are passive data sources that the application retrieves and decides how to use, which is what distinguishes them from tools. An application may well enlist AI assistance when choosing which resources to include, but retrieval and control still sit with the application rather than with a model-initiated call.",
-      "c": "Resources and prompts are first-class server features with their own discovery and retrieval operations, not documentation. Collapsing everything into tools discards the control distinctions and turns host-curated context and user-selected templates into model-initiated calls.",
-      "d": "Prompts exist precisely so that templates can be surfaced for a person to choose, which matches the requirement described. Wrapping them as tools hands the decision to the model instead of the user."
+      "c": "This swaps the control points for resources and prompts. Resources are application-controlled context sources retrieved by the host, whereas prompts are user-controlled templates explicitly picked by a person from a menu or command palette.",
+      "d": "This swaps the control points for tools and prompts. Tools are model-controlled functions the LLM decides to invoke based on context, whereas prompts are user-controlled templates requiring explicit user invocation rather than automatic model selection."
     },
     "sourceUrl": "https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts",
     "sourceNote": "MCP servers — 'Core Server Features' and capabilities",
@@ -263,15 +263,15 @@
     "options": [
       {
         "id": "a",
-        "text": "An Anthropic server tool running on Anthropic's infrastructure that returns the team's schema guide and checklist when Claude detects a database question."
+        "text": "A project-level Claude Code hook on tool-use events that injects the 150-line schema guide and checklist when Claude runs tools."
       },
       {
         "id": "b",
-        "text": "A separate MCP server maintained by the team that exposes a read-only tool returning the schema guide whenever Claude queries the database."
+        "text": "A separate MCP server maintained by the team that exposes a documentation tool returning the schema guide whenever Claude queries the database."
       },
       {
         "id": "c",
-        "text": "A custom client tool in a Messages API wrapper that reads the repository checklist and returns it in a tool_result block."
+        "text": "A project-level Claude Code subagent committed to the repository that holds the schema guide in its own prompt and runs in an isolated context window."
       },
       {
         "id": "d",
@@ -283,9 +283,9 @@
     ],
     "explanation": "Claude Code's extension guidance pairs MCP with Skills: MCP provides the external connection and tools for the database, while a Skill packages reusable knowledge, reference docs, and invocable workflows such as a schema guide and query checklist. Project-level Skills live in the repository for team maintenance, load only their descriptions at session start to keep context cost low, and load their full content on demand when Claude matches the task description or a user invokes the slash command.",
     "distractorNotes": {
-      "a": "Anthropic server tools are fixed Anthropic-operated capabilities such as web search or code execution; they do not host or inject team-maintained repository checklists.",
+      "a": "Hooks run deterministically on lifecycle events such as tool execution or session boundaries rather than loading reference instructions when a task matches a description or a developer invokes a slash command.",
       "b": "The team already has an MCP server for live database connectivity. Standing up a second server just to return static instructions adds service overhead for a problem Skills solve directly in the repository.",
-      "c": "Custom client tools belong to bespoke Messages API applications where your own code executes tool_use calls, not to Claude Code sessions that discover repository workflows by description or slash command."
+      "c": "Subagents isolate delegated work in a separate context window and return summaries rather than loading reusable reference guidance and slash-command workflows into the active session on demand."
     },
     "sourceUrl": "https://code.claude.com/docs/en/features-overview",
     "sourceNote": "Extend Claude Code — 'Match features to your goal', 'MCP vs Skill', and 'Context cost by feature'",
@@ -300,47 +300,43 @@
     "subdomain": "capability-mechanism-selection",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An engineering team maintains both a shared Claude Code setup and a custom Messages API service. They are deciding whether to implement four planned capabilities—shared ticketing access, a repo-specific release checklist, a single-app billing action, and internal ERP queries—using built-in tools, custom tools, Skills, or MCP servers. Select THREE statements that correctly pair a use case with an approach.",
+    "stem": "A platform team is standardizing Claude Code across several repositories and needs three distinct capabilities: querying an internal ticketing API, running a repo-specific release checklist on demand, and packaging those shared extensions for reuse across repositories. Select THREE statements that correctly pair a use case with a Claude Code extension.",
     "options": [
       {
         "id": "a",
-        "text": "Anthropic's built-in server tools can be configured to call a private internal REST service directly without writing custom tool handlers."
+        "text": "A CLAUDE.md file with @path imports packages skills, hooks, and MCP servers into a distributable bundle shared across repositories."
       },
       {
         "id": "b",
-        "text": "An MCP server fits when a capability must be shared across several applications and maintained independently of any one of them."
+        "text": "An MCP server fits when Claude Code needs purpose-built tools to connect to an external service with server-handled authentication."
       },
       {
         "id": "c",
-        "text": "An MCP server is required before a Claude Code Skill can instruct Claude to run CLI commands or call existing tools."
+        "text": "An MCP server is required before a Skill can instruct Claude Code to run built-in file tools or follow a multi-step release workflow."
       },
       {
         "id": "d",
-        "text": "A Skill fits when a repeated multi-step procedure should be packaged as reusable instructions that load only when they are relevant."
+        "text": "A Skill fits when a repeatable multi-step procedure should be packaged as reusable instructions that load on demand when invoked or relevant."
       },
       {
         "id": "e",
-        "text": "A Skill should be used to host live authenticated database connections and execute parameterized SQL queries directly on each request."
+        "text": "A Skill fits when an authenticated external service connection must be provided directly to Claude Code rather than documenting how to use it."
       },
       {
         "id": "f",
-        "text": "A custom tool fits when the application itself must execute a specific action against your own system that no built-in tool covers."
+        "text": "A plugin fits when skills, hooks, subagents, and MCP servers need to be bundled as one installable unit shared across multiple repositories."
       }
     ],
-    "correct": [
-      "b",
-      "d",
-      "f"
-    ],
-    "explanation": "The recommended customization approaches match specific use cases: MCP for a capability shared and independently maintained across apps, a Skill for a reusable multi-step procedure that loads on demand, and a custom tool for an app-specific action against your own system with no built-in equivalent. Built-in tools do not reach arbitrary internal APIs, MCP is not mandatory for every integration, and live per-request database querying is handled by tools or MCP servers rather than Skills.",
+    "correct": ["b", "d", "f"],
+    "explanation": "Extend Claude Code matches each capability to a distinct extension: MCP gives Claude purpose-built tools for external services with server-handled connection and authentication, Skills package reusable workflows and instructions whose full content loads on demand when invoked or relevant, and Plugins bundle skills, hooks, subagents, and MCP servers into a single installable unit for reuse across repositories. CLAUDE.md with @path imports loads persistent project instructions rather than packaging extensions into an installable unit, Skills do not require MCP to use existing tools, and MCP rather than Skills provides external service connections.",
     "distractorNotes": {
-      "a": "Anthropic's built-in server tools run fixed Anthropic-operated capabilities and cannot be pointed at arbitrary private internal REST services without custom client tools or an MCP server.",
-      "c": "Skills can instruct Claude to use built-in CLI tools or already-connected tools without requiring an MCP server; MCP is chosen for shared external connectivity and ownership.",
-      "e": "Skills package instructions and reference procedures that load on demand; they do not host live authenticated database connections, which belong to a custom tool or an MCP server."
+      "a": "Because CLAUDE.md supports @path imports, readers may assume it packages extensions across repositories; however, CLAUDE.md only loads persistent project instructions, whereas plugins bundle skills, hooks, subagents, and MCP servers into one installable unit.",
+      "c": "Skills are markdown workflows and instructions that work independently of MCP; MCP is added when Claude needs external tools or data access.",
+      "e": "Under 'MCP vs Skill', MCP provides the tools and authenticated connection to an external service, while a Skill teaches Claude how to use those tools effectively."
     },
-    "sourceUrl": "https://code.claude.com/docs/en/skills",
-    "sourceNote": "Extend Claude with skills; compare with MCP servers and plugins for selecting the appropriate approach",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://code.claude.com/docs/en/features-overview",
+    "sourceNote": "Extend Claude Code — 'Match features to your goal', 'CLAUDE.md vs Skill', and 'MCP vs Skill'",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccdv-f-tools-and-mcps-015",
@@ -351,11 +347,11 @@
     "subdomain": "capability-mechanism-selection",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A single Messages API underwriting service already holds an applicant's policy JSON in memory and needs Claude to invoke one deterministic proprietary risk-scoring calculation on those fields. No external system is queried, and no other application will consume the scoring logic. Considering built-in tools, custom tools, Skills, and MCP servers, which approach best matches Anthropic's guidance?",
+    "stem": "A Messages API underwriting service already holds an applicant's policy JSON in memory and needs Claude to invoke one deterministic proprietary risk-scoring calculation on those fields. No external system is queried, and no other application will consume the scoring logic. Which tool approach best matches Anthropic's documentation?",
     "options": [
       {
         "id": "a",
-        "text": "Implement the scoring calculation as a custom client tool defined in the application's tools array and executed locally on tool_use."
+        "text": "Implement the calculation as a user-defined client tool in the request's tools array and run it locally when Claude emits tool_use."
       },
       {
         "id": "b",
@@ -363,25 +359,23 @@
       },
       {
         "id": "c",
-        "text": "Package the proprietary risk-scoring formula as a Claude Code Skill so the model loads the calculation steps on demand during evaluation."
+        "text": "Use an Anthropic-schema client tool such as bash or text_editor so the proprietary scoring contract uses a trained-in schema."
       },
       {
         "id": "d",
-        "text": "Declare an Anthropic built-in tool schema so Anthropic's platform handles the proprietary scoring calculation without maintaining custom tool definitions."
+        "text": "Use a server-executed tool configured with the proprietary formula so Anthropic's servers run the scoring step without a local tool loop."
       }
     ],
-    "correct": [
-      "a"
-    ],
-    "explanation": "Guidance advises choosing the simplest approach that fits and adding complexity only when needed. A local, single-app action with no external system and no reuse is precisely what a custom tool is for. An MCP server adds shared infrastructure where no reuse is expected, Skills are for procedures rather than single computations, and built-in tools do not cover arbitrary application-specific logic.",
+    "correct": ["a"],
+    "explanation": "How tool use works designates user-defined client-executed tools for custom business logic and proprietary application operations: you provide the schema in the request's tools array, Claude emits a tool_use block, and your application runs the operation locally and returns a tool_result block. Anthropic-schema client tools cover a fixed set of standard dev operations (memory, bash, text_editor, computer, browser), and server-executed tools run Anthropic-hosted capabilities (web_search, web_fetch, code_execution, tool_search) rather than custom in-memory formulas.",
     "distractorNotes": {
-      "b": "MCP earns its operational overhead when a capability is shared across applications and independently maintained. Standing up a Streamable HTTP server for one local, single-app function is unnecessary complexity.",
-      "c": "Skills package reusable procedural instructions for Claude Code sessions rather than executing deterministic in-memory application functions in a Messages API service.",
-      "d": "Anthropic built-in tools cover a fixed set of general capabilities and do not encapsulate proprietary underwriting logic defined by your application."
+      "b": "Standing up a separate MCP server adds unnecessary network and operational complexity for a single-application, in-memory function that no other client will share.",
+      "c": "Anthropic-schema client tools provide trained-in schemas for standard operations (memory, bash, text_editor, computer, browser) rather than custom domain-specific business logic.",
+      "d": "Server-executed tools (web_search, web_fetch, code_execution, tool_search) run on Anthropic's infrastructure and do not replace a local custom client tool for proprietary in-memory application logic."
     },
-    "sourceUrl": "https://www.anthropic.com/research/building-effective-agents",
-    "sourceNote": "When (and when not) to use agents — find the simplest solution and add complexity only when needed",
-    "sourceCheckedAt": "2026-12-09"
+    "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+    "sourceNote": "How tool use works — 'Where tools run' and 'Choosing between approaches'",
+    "sourceCheckedAt": "2026-12-10"
   },
   {
     "id": "ccdv-f-tools-and-mcps-017",
@@ -408,7 +402,7 @@
       },
       {
         "id": "d",
-        "text": "Namespace tool names by service or resource so that tool selection stays unambiguous as the library grows larger."
+        "text": "Namespace tool names by service or resource prefix to prevent cross-service selection ambiguity as the library grows."
       },
       {
         "id": "e",
@@ -455,7 +449,7 @@
       },
       {
         "id": "c",
-        "text": "Trim tool descriptions to concise one-line summaries and omit parameter descriptions so the catalog uses fewer input tokens."
+        "text": "Keep the brief five-word tool descriptions to save schema tokens and put PR ordering and review-versus-comment rules in the system prompt."
       },
       {
         "id": "d",
@@ -471,9 +465,9 @@
       "b",
       "d"
     ],
-    "explanation": "Detailed descriptions are the single biggest factor in tool performance, consolidating related actions into fewer capable tools reduces selection ambiguity, and namespaced names keep selection clear as the surface grows. Skimping on descriptions to save tokens or keeping flat single-action tools with tool_choice: any fails to address the selection and timing confusion.",
+    "explanation": "Detailed descriptions are the single biggest factor in tool performance, consolidating related actions into fewer capable tools reduces selection ambiguity, and namespaced names keep selection clear as the surface grows. Keeping brief descriptions while moving rules to the system prompt, or retaining flat single-action tools with tool_choice: any, fails to address the selection and timing confusion.",
     "distractorNotes": {
-      "c": "Plausible because token thrift is a real concern, but starving tools of detailed descriptions directly causes the wrong-tool selection and mistimed calls the scenario describes.",
+      "c": "Plausible because saving schema tokens is a real concern, but Anthropic's guidance identifies detailed tool descriptions as the single biggest lever on tool performance; relocating rules to the system prompt leaves the tool definitions under-specified.",
       "e": "Setting tool_choice to any forces a tool call on every turn without resolving which tool to pick, and keeping dozens of flat single-action tools preserves the selection ambiguity."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
@@ -493,7 +487,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Switch the hosted server to the stdio transport and read a shared service credential from each remote client's local environment variables."
+        "text": "Serve the endpoint over Streamable HTTP with bearer tokens in the URI query string and static authorization server URLs."
       },
       {
         "id": "b",
@@ -513,7 +507,7 @@
     ],
     "explanation": "Under the MCP Authorization specification, HTTP-based transports use OAuth 2.1, with the protected MCP server acting as an OAuth 2.1 resource server. Servers must implement OAuth 2.0 Protected Resource Metadata (RFC 9728) — referenced from the WWW-Authenticate header on 401 responses — so clients can discover the authorization server. Clients must also implement RFC 8707 Resource Indicators and include the canonical server URI in the resource parameter on authorization and token requests to bind tokens to the target MCP server.",
     "distractorNotes": {
-      "a": "The stdio transport is for local client-launched subprocesses rather than shared remote network services, and a single shared service credential does not authorize per-user delegated access.",
+      "a": "The MCP Authorization specification prohibits passing access tokens in the URI query string (requiring the Authorization Bearer header) and mandates OAuth 2.0 Protected Resource Metadata (RFC 9728) for authorization server discovery.",
       "b": "Omitting the resource parameter violates the specification's requirement to use RFC 8707 Resource Indicators, which explicitly identify the target MCP server so tokens are scoped rather than reused broadly.",
       "d": "Implementations using stdio should not follow the HTTP OAuth specification and instead retrieve credentials from the environment; additionally, Dynamic Client Registration is deprecated in favor of Client ID Metadata Documents."
     },
@@ -530,11 +524,11 @@
     "subdomain": "mcp-server-development-and-integration",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A developer runs a local Streamable HTTP MCP server bound to 0.0.0.0:8080 so a local AI host can call repository tools during development. A security review flags that the server accepts browser requests from arbitrary origins, returning 200 OK without checking request headers, leaving it exposed to DNS rebinding from remote websites. Which set of changes matches the MCP Streamable HTTP security requirements?",
+    "stem": "A developer runs a local Streamable HTTP MCP server for repository tools during development. A security review probes it from an external webpage and records this trace:\n\n```text\nServer listen: 0.0.0.0:8080\n\nPOST /mcp HTTP/1.1\nHost: localhost:8080\nOrigin: https://untrusted.example\nContent-Type: application/json\nAccept: application/json, text/event-stream\nMCP-Protocol-Version: 2026-07-28\nMcp-Method: tools/call\nMcp-Name: read_repo\n\nHTTP/1.1 200 OK\n```\n\nWhich set of changes aligns the server with the MCP Streamable HTTP security requirements?",
     "options": [
       {
         "id": "a",
-        "text": "Keep the server bound to 0.0.0.0 and return HTTP 400 Bad Request when the Accept header omits text/event-stream on incoming POST requests."
+        "text": "Bind to 127.0.0.1 and return HTTP 400 Bad Request if Accept omits text/event-stream, skipping Origin checks and auth."
       },
       {
         "id": "b",
@@ -542,7 +536,7 @@
       },
       {
         "id": "c",
-        "text": "Disable SSE response streaming on the MCP endpoint so every POST returns application/json, preventing remote pages from reading server replies."
+        "text": "Disable SSE response streaming on the MCP endpoint so POST requests return application/json, preventing remote pages from reading server replies."
       },
       {
         "id": "d",
@@ -554,7 +548,7 @@
     ],
     "explanation": "The Streamable HTTP transport specification defines three security controls to prevent DNS rebinding and unauthorized access: servers must validate the Origin header on all incoming connections and respond with HTTP 403 Forbidden when an Origin header is present and invalid; local servers should bind only to localhost (127.0.0.1) rather than all interfaces (0.0.0.0); and servers should implement proper authentication for all connections.",
     "distractorNotes": {
-      "a": "Binding to 0.0.0.0 leaves the local server exposed on all network interfaces, and checking the Accept header does not prevent a remote webpage from executing DNS rebinding requests.",
+      "a": "Binding to 127.0.0.1 alone does not stop a local browser from issuing DNS rebinding requests, and the probe already sends a valid Accept header; the spec also requires validating Origin (returning 403 Forbidden on invalid origins) and authentication.",
       "b": "MCP-Protocol-Version is checked for protocol version negotiation and returns 400 Bad Request on mismatch or unsupported versions, whereas 404 Not Found indicates an unimplemented RPC method; neither substitutes for Origin validation.",
       "c": "Returning application/json instead of SSE changes response framing only; without Origin validation, localhost binding, and authentication, a malicious site can still invoke tools via DNS rebinding."
     },

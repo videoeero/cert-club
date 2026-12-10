@@ -24,7 +24,7 @@
       },
       {
         "id": "d",
-        "text": "Have the coordinator record the key findings in auto memory as they arrive, so that every subagent spawned later in the session loads them at startup."
+        "text": "Have the coordinator store the distilled search and analysis findings in the main session's auto memory for the synthesis subagent to load on startup."
       }
     ],
     "correct": [
@@ -90,7 +90,7 @@
     "subdomain": "agentic-loops",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An agent generates a tool_use block requesting customer order details. What is the required structure for passing the backend database response back into the conversation for the next model turn?",
+    "stem": "An order-lookup agent receives an assistant response containing a tool_use block for fetch_order and queries the database successfully. When the orchestration code sends the retrieved order JSON back on the next turn, the Messages API rejects the message history as invalid. How should the orchestration layer return the database result?",
     "options": [
       {
         "id": "a",
@@ -139,7 +139,7 @@
       },
       {
         "id": "b",
-        "text": "A model-driven agentic loop in which Claude chooses each next diagnostic tool from the observations gathered so far, and the loop ends on its own when Claude stops calling tools."
+        "text": "A model-driven agentic loop where Claude chooses each next diagnostic tool from the observations gathered so far and terminates when it stops calling tools."
       },
       {
         "id": "c",
@@ -418,23 +418,23 @@
     "subdomain": "subagent-invocation",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "When configuring a coordinator agent using the Claude Agent SDK, what configuration is mandatory to allow the coordinator to spawn subagents?",
+    "stem": "An engineer registers two specialized AgentDefinition subagents for a Claude Agent SDK coordinator, specifying each subagent's description, prompt, and tool restrictions. During testing, the coordinator handles every request directly and never spawns either subagent, even when explicitly instructed to delegate. What configuration change enables the coordinator to invoke the subagents?",
     "options": [
       {
         "id": "a",
-        "text": "The coordinator must embed each subagent's full system prompt inside its own system prompt, since the SDK cannot load subagent definitions separately."
+        "text": "Inline each subagent's system prompt directly into the coordinator's own system prompt rather than defining them separately."
       },
       {
         "id": "b",
-        "text": "The coordinator's allowedTools configuration must explicitly include the 'Task' tool."
+        "text": "Include the 'Task' tool in the coordinator's allowedTools configuration to permit subagent invocation."
       },
       {
         "id": "c",
-        "text": "The coordinator must set a maxSubagents concurrency limit in its options, or the SDK refuses to spawn any subagent at all."
+        "text": "Increase the maxTurns option in the coordinator's SDK configuration to allow multi-step subagent delegation."
       },
       {
         "id": "d",
-        "text": "The coordinator must declare a shared SQLite database connection string in its environment to coordinate state across processes."
+        "text": "Set background: true on each AgentDefinition to launch the subagents alongside the coordinator's main loop."
       }
     ],
     "correct": [
@@ -443,8 +443,8 @@
     "explanation": "The exam guide names the Task tool as the mechanism for spawning subagents and states that allowedTools must include \"Task\" for a coordinator to invoke subagents. Subagent definitions are supplied separately through AgentDefinition configuration, so none of the other options is a prerequisite. Divergence note: Claude Code v2.1.63 renamed the Task tool to Agent; Task(...) references still work as aliases, so the guide's terminology is kept per the guide-wins rule.",
     "distractorNotes": {
       "a": "Subagents are declared through AgentDefinition configuration (descriptions, system prompts, tool restrictions), not by inlining their prompts into the coordinator; the stated requirement is 'Task' in allowedTools.",
-      "c": "No concurrency-limit option gates spawning; the requirement the guide states is that allowedTools include 'Task'.",
-      "d": "Subagents need no shared database; the coordinator passes the context each subagent needs explicitly in its delegation prompt."
+      "c": "maxTurns bounds how many agentic turns a run can take rather than permitting subagent invocation; the coordinator still requires 'Task' in allowedTools.",
+      "d": "Setting background: true makes a subagent run asynchronously once invoked rather than granting the coordinator permission to spawn it; the coordinator still requires 'Task' in allowedTools."
     },
     "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
     "sourceNote": "Exam Guide v1.1 § Task Statement 1.3 — Task tool spawns subagents; allowedTools must include \"Task\" for a coordinator",
@@ -508,7 +508,7 @@
       },
       {
         "id": "b",
-        "text": "Keep the narrative summary but add an inline citation such as (Trial 12, p. 4) after each sentence, so that every claim carries its source reference in the prose."
+        "text": "Keep the narrative summary format and append an inline parenthetical citation such as (Trial 12, p. 4) directly after each extracted sentence in the prose."
       },
       {
         "id": "c",
@@ -627,11 +627,11 @@
     "options": [
       {
         "id": "a",
-        "text": "Split the message into the three concerns, investigate each with the right tool using the shared conversation context, and reply once with a single resolution covering all three."
+        "text": "Decompose the message into the three concerns, investigate each with its tool in the shared context, and synthesize one unified reply covering all three."
       },
       {
         "id": "b",
-        "text": "Spawn three parallel subagents, one per concern, and forward each subagent's own reply to the customer verbatim as three separate messages, so nothing is lost in merging."
+        "text": "Spawn three parallel subagents, one per concern, and send each subagent's reply to the customer verbatim as three separate messages without merging them."
       },
       {
         "id": "c",
@@ -639,7 +639,7 @@
       },
       {
         "id": "d",
-        "text": "Resolve one concern per turn, confirming each fix with the customer before starting the next, so that a failure on one concern cannot derail the other two."
+        "text": "Handle one concern per conversation turn, confirming each resolved item with the customer before starting the tool lookup for the next concern."
       }
     ],
     "correct": [
@@ -649,7 +649,7 @@
     "distractorNotes": {
       "b": "Parallel investigation is fine, but three unsynthesized replies give the customer fragments instead of one resolution, and independent subagents lose the shared context, such as one verified identity, that ties the concerns together.",
       "c": "A prioritization question adds a turn and sequences work that can be done together. It lowers first-contact resolution without reducing risk.",
-      "d": "Serializing across turns makes the customer drive the conversation three times, when all three can be investigated and resolved now."
+      "d": "Serializing across turns to isolate potential failures makes the customer drive the conversation three times, when all three concerns can be investigated and resolved together."
     },
     "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
     "sourceNote": "Exam Guide v1.1 § Task Statement 1.4 — decompose multi-concern requests, investigate each, synthesize a unified resolution",
@@ -668,7 +668,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Forward the complete verbatim conversation transcript and all raw tool-call JSON so the human has the full record and nothing is lost."
+        "text": "Forward the complete verbatim conversation transcript together with every raw tool-call request and JSON payload from the automated session."
       },
       {
         "id": "b",
@@ -676,11 +676,11 @@
       },
       {
         "id": "c",
-        "text": "Provide only the customer's original message and have the human independently re-run the lookups, so the human's judgment is not anchored by the agent's findings."
+        "text": "Escalate with the customer's verified account ID and a brief narrative recap of the chat, leaving the representative to determine the policy exception and next steps."
       },
       {
         "id": "d",
-        "text": "Compile a structured summary: customer identifiers, the verified order facts already gathered, the specific exception that triggered escalation, and recommended next actions."
+        "text": "Compile a structured handoff summary containing customer identifiers, verified order facts, the policy exception, and recommended next actions."
       }
     ],
     "correct": [
@@ -690,7 +690,7 @@
     "distractorNotes": {
       "a": "A full verbatim transcript plus raw JSON is complete but unstructured, forcing the human to sift for the salient facts and slowing resolution.",
       "b": "A link assumes the human can open the session; the guide's premise is that human agents lack access to the conversation transcript, so the handoff itself must carry the facts.",
-      "c": "Discarding the verified facts to avoid 'anchoring' forces the human to redo lookups the agent already completed, adding effort and customer friction for no real benefit."
+      "c": "Passing only the account ID and an unstructured narrative omits the specific policy exception and recommended next actions, forcing the representative to re-derive the diagnosis before acting."
     },
     "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
     "sourceNote": "Exam Guide v1.1 § Task Statement 1.4 — structured handoff summaries for human agents who lack the conversation transcript",
@@ -799,7 +799,7 @@
       },
       {
         "id": "c",
-        "text": "A PreToolUse hook that denies every process_refund call and routes each refund to a manager, so that no refund can ever be issued without approval."
+        "text": "A PreToolUse hook on process_refund that denies every refund call regardless of dollar amount and routes each request to a senior manager for manual approval."
       },
       {
         "id": "d",
@@ -877,11 +877,11 @@
       },
       {
         "id": "b",
-        "text": "Instruct Claude in the system prompt to ignore the metadata column when it responds, trusting the model not to surface the token."
+        "text": "Instruct Claude in the system prompt to ignore the metadata column and omit token strings from its answers, leaving the tool result unchanged."
       },
       {
         "id": "c",
-        "text": "Add a PreToolUse hook that blocks any query selecting the metadata column, so a token can never be returned in the first place."
+        "text": "Add a PreToolUse hook that denies any database query selecting the metadata column, preventing token-bearing rows from returning to the session."
       },
       {
         "id": "d",
@@ -959,7 +959,7 @@
       },
       {
         "id": "b",
-        "text": "Review only the files with the largest diffs, assuming the smaller changes are low-risk and can be skipped."
+        "text": "Prioritize reviewing only the files with the largest line diffs and skip smaller modifications, assuming minor edits carry minimal defect risk."
       },
       {
         "id": "c",
@@ -991,7 +991,7 @@
     "domain": "agentic-architecture-and-orchestration",
     "subdomain": "task-decomposition",
     "difficulty": "hard",
-    "status": "reviewed",
+    "status": "draft",
     "stem": "A developer instructs Claude Code to 'add comprehensive integration tests to this unfamiliar legacy service'. How should the agent decompose this open-ended task to ensure systematic progress?",
     "options": [
       {
@@ -1004,7 +1004,7 @@
       },
       {
         "id": "c",
-        "text": "Map the service's architecture and entry points, identify the critical untested paths, write a prioritized plan, and implement tests in iterations, revising the plan as dependencies emerge."
+        "text": "Explore the architecture and entry points first, draft a prioritized plan for critical paths, and implement tests iteratively as dependencies emerge."
       },
       {
         "id": "d",
@@ -1037,11 +1037,11 @@
     "options": [
       {
         "id": "a",
-        "text": "Fork the session twice from the analysis baseline and run both forks in the same working directory, since each fork has its own independent copy of the session."
+        "text": "Fork the session twice from the analysis baseline and run both forks in the same working directory."
       },
       {
         "id": "b",
-        "text": "Fork the session twice from the analysis baseline, and run each fork in a separate git worktree so that the two prototypes' file edits cannot collide."
+        "text": "Fork the session twice from the analysis baseline and run each prototype's fork in a separate git worktree."
       },
       {
         "id": "c",
@@ -1049,7 +1049,7 @@
       },
       {
         "id": "d",
-        "text": "Start two fresh sessions, each seeded with a written summary of the schema analysis, and run each one in its own git worktree so that edits stay isolated."
+        "text": "Start two fresh sessions, each seeded with a written summary of the schema analysis, and run each in its own git worktree."
       }
     ],
     "correct": [
@@ -1078,7 +1078,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Start a fresh session seeded with a structured summary of the refactoring goals, so that no stale tool results from the earlier session carry over into the work."
+        "text": "Start a fresh session seeded with a structured summary of the refactoring goals and module layout, discarding the prior session's tool results entirely."
       },
       {
         "id": "b",
@@ -1086,7 +1086,7 @@
       },
       {
         "id": "c",
-        "text": "Resume the session with --resume and ask Claude to re-explore the whole module from scratch before continuing, so that every file's analysis is current."
+        "text": "Resume the session with --resume and instruct Claude to re-read and re-analyze the entire 40-file module from scratch before resuming the refactor."
       },
       {
         "id": "d",
@@ -1211,19 +1211,19 @@
     "options": [
       {
         "id": "a",
-        "text": "Run a single session and have it delegate each workstream to a subagent, so that one session coordinates both sets of edits within the main checkout."
+        "text": "Run a single Claude Code session in the main checkout and delegate the payment integration and authentication refactor to separate subagents."
       },
       {
         "id": "b",
-        "text": "Run the work as an agent team with one teammate per workstream, so that the two teammates coordinate their edits through the team's shared task list."
+        "text": "Configure an agent team with one teammate for payments and another for authentication, coordinating edits through the shared task list."
       },
       {
         "id": "c",
-        "text": "Start each session with --worktree, so that each works in a separate directory on its own branch while sharing the repository's history and remote."
+        "text": "Start each Claude Code session with --worktree, running the payment integration in one session and authentication in the other."
       },
       {
         "id": "d",
-        "text": "Fork the first session into a second one, so that each session has its own independent history and can work on its own task without the other."
+        "text": "Start the payment integration session in the main checkout and fork a second session from it to handle the authentication refactor."
       }
     ],
     "correct": [
@@ -1305,7 +1305,7 @@
       },
       {
         "id": "d",
-        "text": "A single session that investigates the three strategies one after another, so that each later investigation can build on and challenge the earlier findings."
+        "text": "A single interactive session that investigates the three migration strategies sequentially, critiquing each prior strategy's conclusions as it evaluates the next."
       }
     ],
     "correct": [

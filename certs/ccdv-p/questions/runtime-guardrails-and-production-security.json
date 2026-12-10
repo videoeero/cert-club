@@ -336,11 +336,11 @@
     "options": [
       {
         "id": "a",
-        "text": "Apply cryptographic obfuscation across prompt tokens so the model decodes sensitive rules dynamically."
+        "text": "Retain the full proprietary standards in the prompt and depend on periodic offline audits to catch leaks."
       },
       {
         "id": "b",
-        "text": "Add extensive anti-disclosure rules to the system prompt, as thorough leak-proofing improves task precision."
+        "text": "Expand the system prompt with extensive anti-disclosure rules and refusal templates for probing queries."
       },
       {
         "id": "c",
@@ -348,16 +348,16 @@
       },
       {
         "id": "d",
-        "text": "Move proprietary standards into a fine-tuning dataset, since model weights prevent training-text extraction."
+        "text": "Remove proprietary standards from the system prompt and embed them into custom model weights via fine-tuning."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Anthropic's prompt leak mitigation guidance highlights that attempting to leak-proof system prompts with convoluted negative constraints increases prompt complexity and often degrades the model's performance on core tasks. Recommended defenses focus on omitting unnecessary proprietary details, separating context from queries, and employing output post-processing (such as keyword filters or prompted classifier screens) rather than over-engineering defensive instructions.",
+    "explanation": "Anthropic's prompt leak mitigation guidance warns that attempting to leak-proof system prompts with complex constraints increases overall task complexity and can degrade model performance on core tasks. Recommended defenses focus on omitting unnecessary proprietary details, separating context from user queries, and applying output post-processing (such as regex or keyword filters or a prompted LLM screen) rather than overcomplicating defensive instructions.",
     "distractorNotes": {
-      "a": "Token-level cryptographic obfuscation cannot be parsed by language models during inference and disrupts attention mechanisms.",
-      "b": "Anthropic documentation explicitly notes that extensive leak-proofing instructions add cognitive complexity that can degrade task performance and model adherence.",
+      "a": "Periodic audits are recommended alongside minimizing prompt exposure and output screening, not as a replacement for them; keeping unnecessary proprietary details in the prompt increases exposure and reduces adherence to non-disclosure instructions.",
+      "b": "Anthropic documentation warns that complex leak-proofing instructions increase overall task complexity and can degrade model performance on other parts of the task.",
       "d": "Fine-tuning does not guarantee confidentiality, as model weights remain susceptible to training data extraction and inversion attacks."
     },
     "sourceUrl": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak",
@@ -372,36 +372,36 @@
     "domain": "runtime-guardrails-and-production-security",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A security architecture team reviews Claude Code's built-in defenses against web-based prompt injections and malicious outbound data exfiltration. Which TWO built-in safeguards directly mitigate these external network and untrusted content threats? (Select TWO.)",
+    "stem": "Engineers run Claude Code on proprietary repositories while consulting external documentation and running build scripts. A security review flags indirect prompt injection from untrusted web content and unauthorized outbound shell traffic. Which TWO controls use built-in Claude Code safeguards to mitigate these risks? (Select TWO.)",
     "options": [
       {
         "id": "a",
-        "text": "Automatic encryption of outbound network sockets using ephemeral TLS certificates managed by the local shell"
+        "text": "Add command deny rules for curl and wget to enforce outbound network restrictions across build scripts."
       },
       {
         "id": "b",
-        "text": "WebFetch summarizing retrieved web pages through an isolated model call rather than returning raw page HTML directly to the agent"
+        "text": "Retrieve external docs with WebFetch, passing a separate model's page summary instead of raw page content."
       },
       {
         "id": "c",
-        "text": "Mandatory human-in-the-loop confirmation before the agent reads local source code files located within the repository workspace"
+        "text": "Rely on default confirmation prompts before the agent reads local source files inside the repository workspace."
       },
       {
         "id": "d",
-        "text": "Network sandboxing directing outbound connections through a local proxy that restricts requests to explicitly allowed domains"
+        "text": "Enable the sandboxed Bash tool to enforce filesystem and network isolation independent of command text."
       }
     ],
     "correct": [
       "b",
       "d"
     ],
-    "explanation": "Claude Code incorporates several built-in protections against network-based threats and indirect prompt injection. WebFetch conducts a separate model call over fetched web content, providing Claude with a clean summary instead of raw page HTML that could contain hidden prompt injections. Furthermore, the sandboxed environment enforces network isolation by routing shell outbound traffic through a local proxy that blocks requests unless the destination domain appears in the allowed domains list.",
+    "explanation": "Claude Code's built-in protections address both risks directly. For most WebFetch requests, a separate model call reads the page and returns its answer to Claude instead of raw page content, reducing indirect prompt injection exposure. Enabling the sandboxed Bash tool enforces filesystem and network isolation for shell commands without depending on matching command text.",
     "distractorNotes": {
-      "a": "Claude Code does not provide custom TLS socket re-encryption; network controls rely on proxy-level domain filtering.",
-      "c": "Claude Code permits reading files within the working directory without prompting; permission prompts apply when accessing paths outside the workspace boundary."
+      "a": "Bash deny rules match the command as written, so blocking curl or wget does not stop outbound network calls made inside build scripts; command-independent network enforcement requires Bash sandboxing.",
+      "c": "In Manual mode, Claude Code starts with read-only permissions inside the working directory without prompting; file-tool prompts apply when accessing paths outside the workspace folder and its subfolders."
     },
     "sourceUrl": "https://code.claude.com/docs/en/security",
-    "sourceNote": "Security safeguards include network isolation, fail-closed matching, and WebFetch summaries",
+    "sourceNote": "Built-in protections and prompt injection safeguards: sandboxed Bash network isolation, WebFetch summaries, and deny-rule limits",
     "sourceCheckedAt": "2026-11-18"
   },
   {

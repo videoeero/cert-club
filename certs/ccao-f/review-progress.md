@@ -55,7 +55,7 @@ Section 5 defines 21 unweighted skill areas across the 6 domains, so
 
 ## Composition and coverage audit
 
-Measured across all 140 questions:
+Measured across all 140 questions (2026-12-10 workplace-action alignment):
 
 - **Distribution**: 21 / 28 / 21 / 25 / 21 / 24 (0 delta vs 2× target); 140/140 `reviewed`.
 - **Formats & difficulty**: 108 single-select (1 easy, 91 medium, 16 hard), 32
@@ -66,8 +66,9 @@ Measured across all 140 questions:
   `-017`, `-018`) cite only the guide for organizational-policy reasoning; first
   candidates to re-cite if a fitting product page appears.
 - **Bias guards (all PASS)**: Positions 24 A / 30 B / 25 C / 29 D (max 27.8%);
-  length delta mean -1.38 chars (median -0.33); longest-is-key 17/108 (15.7%);
-  0/108 absolute-qualifier giveaways; 100% distractor notes.
+  length delta mean -1.25 chars (median -0.33); longest-is-key 15/108 (13.9%,
+  "always longest" 16.5%); "eliminate absolutes" 25.0% expected with 0/108
+  uniquely solved; 100% distractor notes.
 
 ### Known coverage limits
 
@@ -155,3 +156,20 @@ the v1.0 samples; domain mapping and shape parameters only, per `AGENTS.md`
   *Standing note*: minor stem-to-key echoes flagged for future hardening in
   `configuration-...-022`–`025`, `output-...-029`, `task-...-022`, `-024`,
   `workflow-...-026`, `-031`.
+- **2026-12-10 — Workplace-action alignment & tail triage (`plans/claude-style-alignment-and-prevention.md` Phase 4)**:
+  Triaged all 20 `since`/`because`/`so that` option items across all 6 domains:
+  kept `output-...-030` (`edit-access`: integral action-purpose `"so that"` +
+  time-sense `"since Monday"`) and `responsible-...-002` distractor claim-clauses
+  (`workplace-benefit`, `financial-subject`) while trimming `responsible-...-002`'s
+  keyed-option justification tail (`general-education`); stripped extraneous
+  distractor tails on `capability-001`, `configuration-008/-009`,
+  `output-006/-010/-016/-018`, `responsible-005`, and `task-021`. Converted
+  statement/noun-phrase options to imperative non-developer practitioner actions
+  (0 API/SDK/CLI jargon) across 26 items: `capability-002/-006/-009/-014/-022`,
+  `configuration-022/-023/-025`, `output-003/-024/-028/-029`,
+  `responsible-001/-009/-012/-015/-016/-019`, `task-010`, and
+  `workflow-003/-013/-020/-024/-026/-027/-031`. Fresh independent cold
+  evaluation (`evaluate-questions`, all 36 modified items) confirmed 31 intact
+  and fixed-and-reconfirmed 5 (`capability-009`, `responsible-005`,
+  `workflow-026/-027/-031`, 0 miskeys); bank remains 140/140 `reviewed` with
+  `manifest.status: "draft"`.

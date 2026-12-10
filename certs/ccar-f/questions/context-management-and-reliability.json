@@ -20,7 +20,7 @@
       },
       {
         "id": "c",
-        "text": "Enable prompt caching on the full 40-field database responses so that the unneeded line item fields do not consume active attention capacity."
+        "text": "Enable prompt caching with breakpoints on the full 40-field database responses across turns while retaining the complete records in history."
       },
       {
         "id": "d",
@@ -57,7 +57,7 @@
       },
       {
         "id": "b",
-        "text": "Progressive text summarization naturally preserves narrative flow while dropping or approximating discrete transactional entities like numbers, dates, and IDs."
+        "text": "Progressive summarization preserves narrative flow while condensing exact numeric values, dates, and identifiers into vague summaries."
       },
       {
         "id": "c",
@@ -65,7 +65,7 @@
       },
       {
         "id": "d",
-        "text": "Multi-pass summarization triggers compounding token cost inflation that forces the model to truncate responses early."
+        "text": "Multi-pass summarization causes compounding token cost inflation across turns, forcing output limits to truncate later replies early."
       }
     ],
     "correct": [
@@ -143,7 +143,7 @@
       },
       {
         "id": "c",
-        "text": "Move all 150 pages into the system prompt instead of the user turn, since system-prompt content is immune to positional attention bias."
+        "text": "Move the unedited 150-page briefing into the system prompt, where content receives uniform attention regardless of position."
       },
       {
         "id": "d",
@@ -176,7 +176,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Configure upstream subagents to return structured data (key factual claims, citation metadata, relevance scores) rather than raw verbose traces."
+        "text": "Configure upstream subagents to return structured data with key claims and citations rather than raw scrapes and reasoning traces."
       },
       {
         "id": "b",
@@ -184,7 +184,7 @@
       },
       {
         "id": "c",
-        "text": "Enable prompt caching on the coordinator so that accumulating raw HTML dumps and reasoning traces avoid exhausting the context budget."
+        "text": "Enable prompt caching on the coordinator's message history as it collects the incoming raw HTML scrapes and chain-of-thought traces."
       },
       {
         "id": "d",
@@ -307,11 +307,11 @@
       },
       {
         "id": "c",
-        "text": "Assume that anything not explicitly forbidden by written policy is automatically authorized for autonomous approval."
+        "text": "Extend the documented own-site price-match rules by analogy to the third-party listing and approve the adjustment if the price verifies."
       },
       {
         "id": "d",
-        "text": "Escalate the case to human review because the request falls into an unaddressed policy gap where the agent lacks decision authority."
+        "text": "Escalate the case to a human supervisor for a policy decision rather than approving or denying the request autonomously."
       }
     ],
     "correct": [
@@ -321,7 +321,7 @@
     "distractorNotes": {
       "a": "Applying unverified courtesy concessions to match unauthorized third-party marketplaces exceeds agent policy authority and incurs financial risk when policy is silent.",
       "b": "Automatically denying on silence is the mirror error of automatically approving — the policy gap is genuinely unresolved and needs human judgment, not a default 'no' from the agent.",
-      "c": "Assuming silence implies full authorization creates severe financial and legal exposure."
+      "c": "Extrapolating own-site adjustment rules by analogy invents policy coverage for third-party marketplaces that the company never authorized; silence on competitor or marketplace price matching is a policy gap requiring human escalation."
     },
     "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
     "sourceNote": "Exam Guide v1.1 § Task Statement 5.2 — escalate when policy is ambiguous or silent on the customer's request (competitor price matching)",
@@ -504,7 +504,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Each agent exports structured state manifests (completed files, AST summaries, pending queue) to disk so the coordinator can resume from checkpoints."
+        "text": "Export each agent's structured state manifest (completed files, AST summaries, pending queue) to disk for the coordinator to load on resume."
       },
       {
         "id": "b",
@@ -715,23 +715,23 @@
     "subdomain": "error-propagation",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A customer service agent uses a lookup_policy(customer_id) tool to verify active warranty coverage before approving product replacements. During an outage of the policy database, the tool query times out. The backend catches the timeout exception and returns an empty list [] with isError: false. Consequently, the agent asserts to the customer that they have no warranty coverage and denies the replacement. How should the tool integration be refactored to prevent this false denial while maintaining resilient error handling?",
+    "stem": "A customer service agent uses a `lookup_policy(customer_id)` tool to verify active warranty coverage before approving product replacements. During an outage of the policy database, the tool query times out. The backend catches the timeout exception and returns an empty list `[]` with `isError: false`. Consequently, the agent asserts to the customer that they have no warranty coverage and denies the replacement. How should the tool integration be refactored to prevent this false denial while maintaining resilient error handling?",
     "options": [
       {
         "id": "a",
-        "text": "Allow the timeout exception to crash the tool execution process, terminating the user session so the customer is forced to reconnect later."
+        "text": "Let the unhandled timeout exception abort the agent workflow immediately to fail closed rather than risking an incorrect warranty decision."
       },
       {
         "id": "b",
-        "text": "Return an empty list [] alongside a system prompt note instructing Claude to guess whether empty results indicate an outage or an uninsured customer."
+        "text": "Return an empty list `[]` with `isError: false`, and prompt the agent to automatically retry the lookup whenever a policy query returns empty."
       },
       {
         "id": "c",
-        "text": "Return a generic text string such as 'search unavailable' with isError: false, relying on prompt reasoning to deduce that an outage occurred."
+        "text": "Return a generic text string such as 'search unavailable' with `isError: false`, relying on prompt reasoning to deduce that an outage occurred."
       },
       {
         "id": "d",
-        "text": "Return a tool result with isError: true and diagnostic context indicating a database timeout, so the agent recognizes an access failure rather than zero coverage."
+        "text": "Return a tool result with `isError: true` containing structured diagnostic details of the database timeout and retry guidance for the agent."
       }
     ],
     "correct": [
@@ -739,12 +739,12 @@
     ],
     "explanation": "In agentic tool execution, there is a critical distinction between an access failure (such as an API timeout, rate limit, or network disconnection) and a valid empty result (a successfully executed query that confirmed zero records exist). When an access failure is caught and returned as an empty result payload ([]) without setting isError: true, the model misinterprets infrastructure unreachability as semantic proof of non-existence, leading it to assert false business claims (such as claiming a customer has no warranty). The integration must return isError: true along with instructive error details and retry context, allowing the agent or coordinator to initiate retries or inform the customer of a service disruption.",
     "distractorNotes": {
-      "a": "Allowing the exception to terminate the entire conversation aborts the session unnecessarily, discarding existing context when transient timeouts can be retried or handled gracefully.",
-      "b": "Instructing the model to infer whether an empty list represents an outage relies on guesswork; the model cannot determine transport-layer status unless the tool integration explicitly signals the error.",
-      "c": "Returning a generic error string without setting isError: true hides the failure from the API tool-call protocol, preventing automated error handling and forcing the model to guess whether the lookup succeeded."
+      "a": "Failing closed by terminating the entire workflow on a single transient timeout discards session context unnecessarily; the tool should report a structured error so the agent can retry or inform the customer of a temporary outage.",
+      "b": "Prompting retries on empty lists still conflates access failures with valid empty results: genuinely uninsured customers trigger redundant retries, and a persistent outage still leaves the agent unable to distinguish a timeout from missing coverage.",
+      "c": "Returning a generic status string with isError: false both bypasses protocol-level error signaling and omits structured diagnostic context (such as failure type and retry guidance) that the agent needs for reliable recovery."
     },
     "sourceUrl": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
-    "sourceNote": "Exam Guide v1.1 § Task Statement 5.3 — distinguishing access failures from valid empty results; generic statuses hide recovery context",
+    "sourceNote": "Exam Guide v1.1 § Task Statements 5.3 & 2.2 — isError and structured error context distinguish access failures from valid empty results",
     "sourceCheckedAt": "2026-12-09"
   }
 ]

@@ -135,7 +135,7 @@
       },
       {
         "id": "b",
-        "text": "Zero Data Retention blocks Full-content API trace export entirely because exported spans persist in Anthropic trace storage."
+        "text": "Zero Data Retention blocks Full-content Messages API trace export and limits exported destination spans to request metadata."
       },
       {
         "id": "c",
@@ -156,7 +156,7 @@
     ],
     "explanation": "Organizations with HIPAA, FERPA, or K-12 data-handling restrictions export metadata only from Anthropic API trace destinations regardless of configured content mode, while client-side SDK spans emitted from customer infrastructure remain unaffected. Under zero data retention on the Messages API, Full content remains usable because the API holds exported payloads only in memory until delivery to the customer's destination. Managed Agents is ineligible for ZDR, and its retention is unchanged by OpenTelemetry.",
     "distractorNotes": {
-      "b": "Messages API requests under zero data retention can still use Full content because Anthropic holds the exported content only in memory until delivery to the destination.",
+      "b": "Messages API requests under zero data retention are not limited to metadata and can still use Full content, because Anthropic holds exported content in memory only until delivery to the destination.",
       "c": "Claude Managed Agents is ineligible for zero data retention; enabling OpenTelemetry export does not change its transcript retention.",
       "e": "When request spans exceed configured content limits under Full content, the API drops the system prompt and earliest messages first rather than preserving them."
     },
@@ -220,15 +220,15 @@
       },
       {
         "id": "b",
-        "text": "Alert on every refusal event regardless of fallback status, because any safety classification always blocks the user response."
+        "text": "Alert on refusal log events across primary and fallback model attempts without filtering by server fallback status."
       },
       {
         "id": "c",
-        "text": "Alert on refusal log events where server fallback did not already retry and resolve the turn on another model."
+        "text": "Alert on refusal log events where server fallback did not already retry that refusal on another model."
       },
       {
         "id": "d",
-        "text": "Alert on tool execution error spans, because safety classifiers evaluate and terminate responses inside tool runners."
+        "text": "Alert on tool execution error spans tagged with safety policy terminations emitted inside the agent tool runner."
       }
     ],
     "correct": [

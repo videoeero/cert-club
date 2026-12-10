@@ -47,23 +47,25 @@ scenario single-select and multi-select.
 
 ## Composition and coverage audit
 
-Measured after the 2026-12-10 sample-style alignment polish (140 questions):
+Measured after the 2026-12-10 option-closeness audit and selective artifact
+enrichment (140 questions):
 
 - **Distribution**: Exact 0 delta across all 8 domains; all 24 v1.1 skills at
   ≥ 3 items.
 - **Item formats**: 103 single-select, 37 multi-select (27 select-TWO, 10
-  select-THREE). No multi-select key is a leading run of options.
+  select-THREE). No multi-select key is a leading run of options. 25 of 140
+  items (17.9%) include compact fenced code/JSON/trace artifacts replacing prose.
 - **Difficulty breakdown**: 0 `easy`, 98 `medium` (80 single / 18 multi), 42
   `hard` (23 single / 19 multi). 140/140 `reviewed`.
-- **Sourcing**: 61 distinct authoritative pages across `platform.claude.com`,
+- **Sourcing**: 63 distinct authoritative pages across `platform.claude.com`,
   `code.claude.com`, `anthropic.com/research`, and `modelcontextprotocol.io`
   (all HTTP 200; `manifest.examUrl` points to the canonical `cc.sj-cdn.net`
   v1.1 Dec 7 PDF).
 - **Bias guards (all PASS)**:
   - Single-select positions: 24 A / 28 B / 27 C / 24 D (n=103, max 27.2%).
-  - Option length delta: mean -2.60 chars, median -1.50 chars (n=140).
-  - Longest option is key: 14/103 (13.6%); "always longest" 14.4%.
-  - "Eliminate absolutes then guess": 25.0% expected (at 25% random
+  - Option length delta: mean -3.07 chars, median -1.33 chars (n=140).
+  - Longest option is key: 9/103 (8.7%); "always longest" 9.7%.
+  - "Eliminate absolutes then guess": 22.7% expected (below 25% random
     baseline), uniquely solves 0/103.
   - `distractorNotes` and `subdomain` coverage: 100% (140/140).
 
@@ -98,6 +100,15 @@ single-select sample items** (parameters only, per the calibration firewall):
 
 ## Calibration
 
+- **Aggregate experiential signal (2026-12-10)**: Aggregate candidate feedback
+  following the Dec 7, 2026 v1.1 update (70 items, 120 minutes, ~103 s/item)
+  reported tighter pacing and reading fatigue past ~Q25, code/JSON snippets
+  that slow visual parsing under time pressure alongside all-or-nothing
+  multi-select items, and senior engineers who passed shorter/easier practice
+  mocks still failing the live exam. Used strictly as an aggregate calibration
+  signal under `AGENTS.md` § The calibration firewall; a promotional Reddit
+  commenter's specific exam topic list (`aimockcerts.com`) was deliberately
+  excluded and never consulted for item selection or authoring.
 - **Deliberate headroom axes**:
   1. *Distractor subtlety*: e.g. `claude-code-003` (`bypassPermissions` deny
      binding), `security-and-safety-005` (deny → ask → allow first-match
@@ -158,4 +169,27 @@ single-select sample items** (parameters only, per the calibration firewall):
   `model-012`/`-015`, `prompt-005`/`-019`/`-021`, `security-005`/`-007`) to
   evidence-driven/action-oriented stems and options without changing tested
   facts or keys, and fixed the Section 7 reference above.
+- **2026-12-10 — Option-closeness audit & selective artifact enrichment (`plans/artifact-scenarios-and-code-blocks.md` Phase 4)**:
+  Audited all 8 domains one domain at a time (76 items modified total, 0 miskeys):
+  - *Selective fenced artifacts (25/140 = 17.9%, under 20% soft ceiling)*:
+    `agents-001/-009/-030/-034`, `applications-002/-005/-008/-059/-065`,
+    `claude-code-003/-013`, `eval-003/-018`, `model-007/-014/-030`,
+    `prompt-027/-028/-029/-030`, `security-003/-005`, `tools-002/-007/-020`.
+    All 25 replace prose with compact 4–14 line blocks verified field-by-field
+    against live vendor `.md` docs under Anchor 2 conceptual discrimination.
+  - *Option-closeness & tail hardening (additional prose items)*:
+    `agents-003/-004/-020/-022/-032`,
+    `applications-003/-014/-047/-060/-062/-063/-064/-066/-067/-068/-070`,
+    `claude-code-005/-007/-008/-009/-010/-012`,
+    `eval-009/-010/-012/-014/-015/-016/-017/-019/-020`,
+    `model-012/-016/-018`, `prompt-016/-020/-026`,
+    `security-002/-009/-014/-017`,
+    `tools-004/-006/-008/-011/-012/-014/-015/-017/-018/-019`.
+  - *Independent cold evaluation (`evaluate-questions`, 76 items)*: Fresh
+    per-domain subagents verified all 76 modified items against live docs (0
+    miskeys): 59 `confirmed`, 15 `fixed-and-reconfirmed`, and 2 provenance
+    findings (`tools-014`, `tools-015`) re-scoped onto `features-overview` and
+    `how-tool-use-works` and cold-confirmed back to `reviewed` (140/140
+    `reviewed`). Advisory `npm run check-claims -- ccdv-f` adjudicated clean
+    (all 22 identifier notes are scenario names or cross-page distractor refs).
 

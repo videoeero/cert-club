@@ -219,7 +219,7 @@ it (`AGENTS.md` § Agent workflows).
 
 ## Phase 1: `ccar-p` — Quick Cleanup & Record Parity
 
-Status: PENDING
+Status: COMPLETE (2026-12-10)
 
 **Goal:** Close the minor residual gaps in the cleanest v1.1 bank (`ccar-p`)
 while preserving its constraint/trade-off and governance framing. This phase is
@@ -257,7 +257,7 @@ small enough to edit directly; no `harden-domain-questions` pass.
 
 ## Phase 2: `ccar-f` — Length-Bias Remediation, Firewall Rework, Recall Lift & Tail Triage
 
-Status: PENDING
+Status: COMPLETE (2026-12-10)
 
 **Goal:** Eliminate the `37.3%` longest-option tell, rework the two
 sample-analogue items (`tool-...-002`, `tool-...-012`) away from the sample
@@ -328,7 +328,7 @@ every rewritten item and every keyed-option edit.
 
 ## Phase 3: `ccdv-p` — Recall-to-Scenario Lift & Tail Triage
 
-Status: PENDING
+Status: COMPLETE (2026-12-10)
 
 **Goal:** Bring `ccdv-p`'s remaining recall-style items closer to the shape of
 its Professional-level Section 7 samples, and triage the residual
@@ -380,7 +380,7 @@ session/subagent) over every rewritten item and every keyed-option edit.
 
 ## Phase 4: `ccao-f` — Workplace-Action Alignment (Pre-`stable` Polish)
 
-Status: PENDING
+Status: COMPLETE (2026-12-10)
 
 **Goal:** Align `ccao-f` (`draft` bank) with its non-developer `claude.ai`
 practitioner sample shape — triage the 20 `since`/`because` and 7 `so that`

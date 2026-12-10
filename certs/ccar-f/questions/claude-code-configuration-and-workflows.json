@@ -94,7 +94,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Use the `@path/to/import` syntax (for example `@./packages/billing/CLAUDE.md`) inside the project markdown configuration."
+        "text": "Use the @path/to/import syntax (for example @./packages/billing/CLAUDE.md) inside the project markdown configuration."
       },
       {
         "id": "b",
@@ -102,21 +102,21 @@
       },
       {
         "id": "c",
-        "text": "Add each package's CLAUDE.md path to a 'memory' array in the repository's package.json so Claude Code loads them at startup."
+        "text": "Store each squad's package standards as topic files in auto memory under ~/.claude/projects/ so Claude Code loads them at launch."
       },
       {
         "id": "d",
-        "text": "Launch Claude Code with --add-dir packages/billing so that package's CLAUDE.md is pulled into the root session alongside the root file."
+        "text": "Launch Claude Code with --add-dir packages/billing to load the billing package's CLAUDE.md into the root session alongside the root file."
       }
     ],
     "correct": [
       "a"
     ],
-    "explanation": "Claude Code supports modular memory through the `@path/to/import` syntax in CLAUDE.md files: `@` followed by a path inlines that file. This enables referencing external markdown files across packages or documentation trees, keeping the root memory clean and maintainable while pulling in domain-specific standards. Imports resolve recursively to a maximum depth of four hops, and import parsing skips Markdown code spans and fenced code blocks.",
+    "explanation": "Claude Code supports modular memory through the `@path/to/import` syntax in CLAUDE.md files: `@` followed by a path inlines that file. This enables referencing additional markdown files across packages or documentation trees, keeping the root memory clean and maintainable while pulling in domain-specific standards. Imports resolve recursively to a maximum depth of four hops, and import parsing skips Markdown code spans and fenced code blocks.",
     "distractorNotes": {
-      "b": "Standard Markdown links [label](path) are rendered as regular link text and do not inline file contents into the context window; an `@path` import line is required.",
-      "c": "package.json is not part of Claude Code memory resolution; specialized files are pulled in with an `@path` import line inside the markdown, not a package.json array.",
-      "d": "--add-dir grants access to additional directories, but by default CLAUDE.md files from those directories are not loaded (that needs CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD); an `@path` import line in the root CLAUDE.md is the import mechanism."
+      "b": "Standard Markdown links [label](path) are rendered as regular link text and do not inline file contents into the context window; an `@path` import is required.",
+      "c": "Auto memory under ~/.claude/projects/<project>/memory/ is machine-local rather than shared through git, and its topic files are read on demand rather than loaded at startup.",
+      "d": "--add-dir grants access to additional directories, but by default CLAUDE.md files from those directories are not loaded (that needs CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD); an `@path` import in the root CLAUDE.md is the import mechanism."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory.md",
     "sourceNote": "Import additional files — `@path/to/import` syntax for modular, maintainable CLAUDE.md configurations",
@@ -303,11 +303,11 @@
       },
       {
         "id": "b",
-        "text": "Configure allowed-tools with only read and search tools (Read, Grep, Glob), restricting the skill to those tools and withholding Write and Edit while it runs."
+        "text": "Configure allowed-tools with only read and search tools (Read, Grep, Glob) to restrict tool access during execution."
       },
       {
         "id": "c",
-        "text": "Add a hook that runs after each Edit or Write and reverts the changes the skill makes to source files."
+        "text": "Add a PostToolUse hook that runs after each Edit or Write and reverts the changes the skill makes to source files."
       },
       {
         "id": "d",
@@ -467,7 +467,7 @@
       },
       {
         "id": "b",
-        "text": "Define a single rule file in .claude/rules/ with frontmatter paths matching '**/*.test.ts', so conventions load automatically only when test files are touched."
+        "text": "Define a single rule file in .claude/rules/ with YAML frontmatter paths matching '**/*.test.ts' to scope rules only to test files."
       },
       {
         "id": "c",
@@ -540,7 +540,7 @@
     "domain": "claude-code-configuration-and-workflows",
     "subdomain": "plan-mode-workflows",
     "difficulty": "medium",
-    "status": "reviewed",
+    "status": "draft",
     "stem": "A developer needs to fix a continuous integration test failure caused by an unhandled null value in src/utils/date.ts. The test report provides the exact line number, stack trace, and failing input. Which interaction mode in Claude Code is most efficient to resolve the issue while conserving context and latency?",
     "options": [
       {
@@ -549,7 +549,7 @@
       },
       {
         "id": "b",
-        "text": "Launch a custom Explore subagent with context: fork to isolate file searching and dependency mapping."
+        "text": "Delegate to the built-in Explore subagent to search src/utils/ and map date callers before patching."
       },
       {
         "id": "c",
@@ -557,7 +557,7 @@
       },
       {
         "id": "d",
-        "text": "Use direct execution mode, providing the file path and stack trace so Claude Code directly inspects the line and applies the targeted fix."
+        "text": "Use direct execution mode, supplying the file path and stack trace to inspect the failing line and patch it."
       }
     ],
     "correct": [
@@ -582,7 +582,7 @@
     "subdomain": "plan-mode-workflows",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "During a large refactoring task in Claude Code, extensive exploration of legacy source trees threatens to fill the context window with file contents. How does Claude Code's Explore subagent protect session context?",
+    "stem": "During a legacy monorepo refactoring, an engineer delegates codebase discovery across unfamiliar source trees to Claude Code's Explore subagent. After the subagent returns its results, the main session's context usage has grown far less than the volume of source code in those directories. How does the Explore subagent protect the main session's context?",
     "options": [
       {
         "id": "a",
@@ -663,8 +663,8 @@
     "domain": "claude-code-configuration-and-workflows",
     "subdomain": "iterative-refinement",
     "difficulty": "medium",
-    "status": "reviewed",
-    "stem": "When iterating with Claude Code to resolve a complex test suite failure, which approach enables the fastest and most accurate convergence on the fix?",
+    "status": "draft",
+    "stem": "After an engineer refactors an order-pricing module, the integration test suite fails with three assertion errors and a multi-frame stack trace in the terminal. The engineer wants Claude Code to converge on the root cause and fix it as quickly and accurately as possible. Which workflow should the engineer follow?",
     "options": [
       {
         "id": "a",
@@ -672,11 +672,11 @@
       },
       {
         "id": "b",
-        "text": "Enter plan mode to perform an architectural review of the entire test framework before inspecting the failure."
+        "text": "Enter plan mode to redesign the refactored order-pricing module before inspecting the failing test output."
       },
       {
         "id": "c",
-        "text": "Feed the actual test failure output and stack traces to Claude Code so it can diagnose root causes from errors."
+        "text": "Provide the actual integration test failure output and multi-frame stack trace directly to Claude Code."
       },
       {
         "id": "d",
@@ -689,7 +689,7 @@
     "explanation": "Iterating on a failure converges fastest when Claude Code is given the concrete diagnostic rather than a paraphrase: for bugs, paste the error message or failure output, and Claude Code traces the issue through the codebase, identifies the root cause, and implements a fix. The exact error output localizes the failing code path, so corrections target the real cause instead of an abstract description of the symptom.",
     "distractorNotes": {
       "a": "Starting over and re-describing requirements in natural language discards the precise diagnostic symptoms needed to isolate the bug.",
-      "b": "Entering plan mode to review the entire test framework adds conversational latency and broad exploration overhead when a concrete stack trace already isolates the bug.",
+      "b": "Entering plan mode to redesign the module adds planning and exploration overhead when a concrete stack trace already isolates the failing code path.",
       "d": "Paraphrasing discards the exact error messages, file paths and line numbers Claude needs to locate the root cause; the concrete failure output is the most useful diagnostic signal to share."
     },
     "sourceUrl": "https://code.claude.com/docs/en/overview.md",
@@ -705,36 +705,36 @@
     "subdomain": "iterative-refinement",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An engineer needs Claude Code to design a high-throughput caching layer for an unfamiliar domain. Which prompt pattern helps uncover architectural failure modes and design trade-offs before writing code?",
+    "stem": "An engineer needs to build a caching layer for a service the team recently inherited, starting from a short feature request with open architectural questions. Before generating implementation code, the engineer wants Claude Code to help uncover hidden edge cases and design trade-offs. Which prompting approach should the engineer use?",
     "options": [
       {
         "id": "a",
-        "text": "The persona pattern: instruct Claude to adopt the persona of a senior cache engineer and immediately generate the implementation."
+        "text": "Instruct Claude to adopt the persona of a senior cache engineer and generate a complete caching implementation right away."
       },
       {
         "id": "b",
-        "text": "The few-shot pattern: supply code snippets from an existing Redis service and ask Claude to adapt them directly without asking questions."
+        "text": "Supply code snippets from an existing Redis service as few-shot examples and ask Claude to adapt them directly to the new service."
       },
       {
         "id": "c",
-        "text": "Direct implementation prompt: ask Claude to produce a complete caching module from default assumptions, resolving edge cases later in testing."
+        "text": "Start with a direct implementation prompt using default caching assumptions and resolve uncovered edge cases during integration testing."
       },
       {
         "id": "d",
-        "text": "The interview pattern: ask Claude to interview the engineer with clarifying questions about invalidation, consistency, and traffic patterns."
+        "text": "Start with a minimal prompt and ask Claude to interview the engineer on invalidation, consistency, and traffic patterns before coding."
       }
     ],
     "correct": [
       "d"
     ],
-    "explanation": "For larger features, the guidance is to have Claude interview you first: start with a minimal prompt and ask Claude to interview you using the `AskUserQuestion` tool. Claude asks about things you might not have considered yet, including technical implementation, edge cases, concerns and tradeoffs, and then writes a spec. In an unfamiliar caching domain, that surfaces invalidation, consistency and failure-mode questions before any code is written.",
+    "explanation": "When requirements are not yet fully pinned down, best practices recommend starting with a brief prompt and asking Claude to interview you first. Claude asks follow-up questions about the parts you have not decided until the answers add up to a spec. In an unfamiliar caching domain, that surfaces invalidation, consistency, and traffic-pattern trade-offs before any code is written.",
     "distractorNotes": {
       "a": "A persona shapes tone and focus, but generating the implementation immediately skips questioning the engineer about unstated constraints such as invalidation rules or traffic patterns.",
       "b": "Adapting existing snippets without asking questions carries over another service's assumptions and does not surface the trade-offs of an unfamiliar domain.",
       "c": "Generating code from default assumptions skips requirement discovery and pushes design problems into testing, where they are more expensive to fix."
     },
     "sourceUrl": "https://code.claude.com/docs/en/best-practices.md",
-    "sourceNote": "Let Claude interview you - have Claude interview you with AskUserQuestion to surface edge cases and tradeoffs before implementing",
+    "sourceNote": "Brainstorm with Claude first — ask Claude to interview you to pin down open questions and produce a spec before coding",
     "sourceCheckedAt": "2026-10-05"
   },
   {

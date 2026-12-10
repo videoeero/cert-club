@@ -49,7 +49,7 @@
     "subdomain": "claude-code-operation",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "A team runs Claude Code unattended inside an isolated CI container with `--dangerously-skip-permissions`, putting the session into `bypassPermissions` mode. The repository's `.claude/settings.json` defines both `allow` rules for build scripts and `deny` rules for credential reads. Which statement accurately describes which rules still have force?",
+    "stem": "A CI job launches Claude Code inside an isolated container with `claude -p \"Run release checks\" --dangerously-skip-permissions` against a repository with this `.claude/settings.json`:\n\n```json\n{\n  \"permissions\": {\n    \"allow\": [\"Bash(npm run build)\", \"Bash(npm test)\"],\n    \"deny\": [\"Read(./.env)\", \"Read(./secrets/**)\"]\n  }\n}\n```\n\nWhich statement accurately describes how these permission rules behave during the run?",
     "options": [
       {
         "id": "a",
@@ -57,11 +57,11 @@
       },
       {
         "id": "b",
-        "text": "Allow rules keep pre-approving the tools they name, but deny rules are relaxed so the session can run without stopping."
+        "text": "Project `deny` rules in `.claude/settings.json` are skipped in `bypassPermissions`, leaving only managed-policy rules enforced."
       },
       {
         "id": "c",
-        "text": "Deny rules apply only until the first prompt would have been shown, after which the mode suppresses them for the rest of the session."
+        "text": "Both `allow` and `deny` rules remain active, with `deny` blocking credential reads and `allow` limiting Bash to listed scripts."
       },
       {
         "id": "d",
@@ -71,11 +71,11 @@
     "correct": [
       "d"
     ],
-    "explanation": "Permission modes set the baseline for what runs without asking, and permission rules layer on top of that baseline rather than being replaced by it. Deny rules are the part that survives everywhere: they block in every mode, bypassPermissions included, which is what makes a deny rule a dependable control rather than a convenience default. Allow rules are the mirror image and have no effect in bypassPermissions, because nothing there needs pre-approving. A short list of actions is auto-approved by no mode at all, including tools matched by an explicit ask rule, tools that require user interaction such as AskUserQuestion, and rm or rmdir removals targeting a critical path; in a -p run those few calls are denied rather than prompted. None of this makes the mode safe on its own, which is why it is documented as requiring a container, VM, or sandbox runtime.",
+    "explanation": "Passing `--dangerously-skip-permissions` puts the session into `bypassPermissions` mode. Permission modes set the baseline for what runs without asking, and permission rules layer on top of that baseline rather than being replaced by it. Deny rules are the part that survives everywhere: they block in every mode, `bypassPermissions` included, which is what makes a deny rule a dependable control rather than a convenience default. Allow rules are the mirror image and have no effect in `bypassPermissions`, because nothing there needs pre-approving. A short list of actions is auto-approved by no mode at all, including tools matched by an explicit ask rule, tools that require user interaction such as `AskUserQuestion`, and `rm` or `rmdir` removals targeting a critical path; in a `-p` run those few calls are denied rather than prompted. None of this makes the mode safe on its own, which is why it is documented as requiring a container, VM, or sandbox runtime.",
     "distractorNotes": {
-      "a": "The mode skips the permission prompts, not the rule set. Deny rules are explicitly carved out as applying in every mode, and a handful of actions are auto-approved by no mode whatsoever.",
-      "b": "This inverts both halves. Allow rules are the ones rendered inert, since there is nothing left to pre-approve, and deny rules are the ones that keep applying.",
-      "c": "There is no first-prompt threshold. Deny rules are evaluated on every matching call for the whole session regardless of mode."
+      "a": "The mode skips routine permission prompts, not the rule set. Deny rules are explicitly carved out as applying in every mode, and a handful of actions are auto-approved by no mode whatsoever.",
+      "b": "Deny rules block in every mode regardless of whether they come from project or managed settings; `bypassPermissions` does not exempt repository-level deny rules.",
+      "c": "Allow rules pre-approve calls that would otherwise prompt rather than restricting unmatched tools to an allowlist, so in `bypassPermissions` allow rules have no effect."
     },
     "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
     "sourceNote": "Permission modes — 'Available modes' and non-auto-approved actions",
@@ -110,21 +110,21 @@
       },
       {
         "id": "e",
-        "text": "It starts an embedded HTTP webhook server that listens for repository events and triggers pipeline runs on its own."
+        "text": "It natively posts PR review comments and check-run statuses to GitHub without needing downstream workflow steps."
       }
     ],
     "correct": [
       "a",
       "c"
     ],
-    "explanation": "Claude Code can operate in a 'headless' mode (`claude -p`) designed for automated environments like CI/CD pipelines. In this mode, it executes autonomously without requiring human interaction or interactive approvals (such as workspace trust dialogs). To facilitate integration, it can output structured, machine-readable formats like JSON (`--output-format json`), allowing downstream pipeline steps to easily parse and utilize the response.",
+    "explanation": "Claude Code can operate in non-interactive (headless) mode (`claude -p`) designed for automated environments like CI/CD pipelines. In this mode, it executes autonomously without requiring human interaction or interactive approvals (such as workspace trust dialogs). To facilitate integration, it can output structured, machine-readable formats like JSON (`--output-format json`), allowing downstream pipeline steps to easily parse and utilize the response.",
     "distractorNotes": {
       "b": "Each `claude -p` invocation starts a fresh session unless you explicitly pass `--continue` or `--resume` against persisted session state, rather than carrying conversation history across separate CI runs automatically.",
       "d": "Headless `claude -p` does not auto-approve tools that require permission by default; in manual mode, calls requiring approval are denied unless pre-approved (for example with `--allowedTools`) or permitted by configuration.",
-      "e": "Headless mode is a CLI invocation (`claude -p`) driven by the CI runner or script rather than an embedded webhook server that listens for repository events."
+      "e": "Headless `claude -p` is a non-interactive CLI invocation that writes its response to stdout and exits with a status code; posting PR comments or check statuses must be handled by the surrounding CI workflow or tools."
     },
     "sourceUrl": "https://code.claude.com/docs/en/headless",
-    "sourceNote": "Headless — bare mode and '--output-format' structured options",
+    "sourceNote": "Run Claude Code programmatically — 'Basic usage' and 'Get structured output' ('--output-format')",
     "sourceCheckedAt": "2026-12-09"
   },
   {
@@ -193,7 +193,7 @@
       },
       {
         "id": "d",
-        "text": "Set `permissions.defaultMode` to `acceptEdits` in the repository's `.claude/settings.json`, and review changes afterward with `git diff`."
+        "text": "Set `permissions.defaultMode` to `auto` in the repository's `.claude/settings.json`, relying on the classifier to block unapproved edits."
       }
     ],
     "correct": [
@@ -203,7 +203,7 @@
     "distractorNotes": {
       "b": "Manual mode (`default`, aliased as `manual`) prompts before individual file edits and commands rather than separating read-only planning from implementation with a plan-approval step.",
       "c": "`dontAsk` mode denies any tool call that would otherwise prompt rather than running a structured planning workflow that transitions into editing once a plan is approved.",
-      "d": "`acceptEdits` mode auto-approves file edits and common filesystem commands in the working directory, which allows source modifications before any plan is reviewed."
+      "d": "`auto` is ignored when set as `permissions.defaultMode` in project `.claude/settings.json`, and even when active it auto-approves local file edits in the working directory rather than holding edits for plan approval."
     },
     "sourceUrl": "https://code.claude.com/docs/en/permission-modes",
     "sourceNote": "Permission modes — 'Analyze before you edit with plan mode' and 'Set plan mode as the default'",
@@ -234,17 +234,17 @@
       },
       {
         "id": "d",
-        "text": "Run the second session in `--permission-mode plan` in the same directory so its file edits stay isolated."
+        "text": "Run a subagent in the same checkout directory, relying on its isolated context window to separate concurrent edits."
       }
     ],
     "correct": [
       "c"
     ],
-    "explanation": "Git worktrees (for example via `claude --worktree <name>`) give each session its own isolated checkout and branch, letting parallel work proceed without colliding edits. Resuming with `--continue` or switching branches inside one shared working copy still shares the same files on disk, and plan mode blocks edits rather than isolating concurrent modifications.",
+    "explanation": "Git worktrees (for example via `claude --worktree <name>`) give each session its own isolated checkout and branch, letting parallel work proceed without colliding edits. Resuming with `--continue` or switching branches inside one shared working copy still shares the same files on disk, and a subagent's isolated context window separates conversation state rather than the files in a shared checkout.",
     "distractorNotes": {
       "a": "`claude --continue` resumes the most recent conversation in the current directory rather than creating an isolated working tree, so both terminals still share the same checkout.",
       "b": "A single working copy can only have one active branch checked out at a time; switching branches in one terminal mutates the files and git index seen by the other session.",
-      "d": "Plan mode restricts Claude to read-only exploration until a plan is approved rather than giving the second session an isolated checkout where it can apply edits concurrently."
+      "d": "A subagent runs in its own isolated context window for conversation history, not a separate filesystem checkout, so concurrent edits in the same working copy still collide."
     },
     "sourceUrl": "https://code.claude.com/docs/en/common-workflows",
     "sourceNote": "Run parallel sessions with worktrees so concurrent edits don't collide",
@@ -275,7 +275,7 @@
       },
       {
         "id": "d",
-        "text": "Files load most-specific first, so a narrow rule always overrides a broader one by strict rule."
+        "text": "Nested `CLAUDE.md` files load most-specific first and strictly override broader root instructions."
       }
     ],
     "correct": [
@@ -285,7 +285,7 @@
     "explanation": "Memory files — including `CLAUDE.md`, `CLAUDE.local.md`, and auto memory — are treated as context that guides Claude rather than enforced configuration, and blocking an action regardless of what the model decides is a job for a hook such as `PreToolUse`. Moving a rule to another memory file does not make it enforced, and load order runs broadest-first (concatenated into context) with no strict override guarantee.",
     "distractorNotes": {
       "a": "Claude Code treats `CLAUDE.md`, `CLAUDE.local.md`, and auto memory alike as context rather than enforced configuration; none of those memory locations hard-blocks an action.",
-      "d": "Files load from broadest to most specific, and since they are context rather than strict precedence, a narrow rule is not guaranteed to override a broad one."
+      "d": "`CLAUDE.md` files load broadest-first (from the highest directory down to the working directory, with subdirectory files loading on demand) and are concatenated into context rather than strictly overriding one another."
     },
     "sourceUrl": "https://code.claude.com/docs/en/memory",
     "sourceNote": "Memory — 'CLAUDE.md vs auto memory' (context vs enforcement)",
@@ -308,7 +308,7 @@
       },
       {
         "id": "b",
-        "text": "A `SessionStart` hook in `.claude/settings.json` that prints the release checklist into context whenever Claude Code launches."
+        "text": "A standalone `.claude/rules/release-checklist.md` file without `paths` frontmatter to keep the root CLAUDE.md shorter."
       },
       {
         "id": "c",
@@ -322,10 +322,10 @@
     "correct": [
       "d"
     ],
-    "explanation": "A Skill (`SKILL.md`) is specifically designed for a repeated procedure or checklist: its body loads only when relevant (or invoked via `/<skill-name>`), so long reference material costs almost nothing until needed. `@` imports in `CLAUDE.md` still load at session start alongside `CLAUDE.md`, a `SessionStart` hook injects the checklist into every session, and an MCP server adds unnecessary external-integration infrastructure for static local instructions.",
+    "explanation": "A Skill (`SKILL.md`) is specifically designed for a repeated procedure or checklist: its body loads only when relevant (or invoked via `/<skill-name>`), so long reference material costs almost nothing until needed. `@` imports in `CLAUDE.md` still load at session start alongside `CLAUDE.md`, an unscoped `.claude/rules/` file without `paths` frontmatter also loads at launch in every session, and an MCP server adds unnecessary external-integration infrastructure for static local instructions.",
     "distractorNotes": {
       "a": "`@` imports in `CLAUDE.md` are expanded and loaded into context together with `CLAUDE.md` at session start, so they organize the file on disk without reducing context cost on non-release sessions.",
-      "b": "A `SessionStart` hook runs at the launch of every session, injecting the checklist into everyday bug-fix conversations instead of loading it only on demand when releasing.",
+      "b": "A `.claude/rules/` file without `paths` frontmatter loads at launch with the same priority as `.claude/CLAUDE.md`, so moving the checklist there shortens the root file on disk without avoiding session-start context cost.",
       "c": "MCP servers connect Claude to external systems and live data; standing up an MCP server solely to return a static local checklist adds unnecessary server infrastructure when a Skill is designed for reusable on-demand procedures."
     },
     "sourceUrl": "https://code.claude.com/docs/en/skills",
@@ -390,7 +390,7 @@
       },
       {
         "id": "b",
-        "text": "Convert the directory-specific guidelines into user-invocable Skills under `.claude/skills/` triggered with a `/<name>` slash command."
+        "text": "Split the Go and React sections into separate markdown files and reference them from the root `CLAUDE.md` using `@path` file imports."
       },
       {
         "id": "c",
@@ -406,7 +406,7 @@
     ],
     "explanation": "Keeping `CLAUDE.md` focused (under roughly 200 lines) and moving directory- or language-specific guidelines into `.claude/rules/` files with `paths` frontmatter ensures those instructions load automatically only when Claude works with matching files, avoiding context bloat during unrelated tasks without requiring manual invocation.",
     "distractorNotes": {
-      "b": "User-invocable Skills are suited for on-demand reference material or repeatable workflows triggered with `/<name>`, rather than path-scoped coding guidelines that load automatically when matching files are opened.",
+      "b": "`@path` imports organize a large `CLAUDE.md` across files on disk, but imported files still expand and load into context at session start alongside the root `CLAUDE.md`, so context bloat persists during unrelated tasks.",
       "c": "Subagents isolate heavy or parallel work in separate context windows and return summaries, rather than injecting path-scoped style guidelines into the main editing session.",
       "d": "Hooks run deterministic scripts or actions on lifecycle events such as after an edit; they enforce checks rather than supplying path-scoped coding guidance while Claude is editing."
     },
@@ -423,7 +423,7 @@
     "subdomain": "claude-code-customization-and-extension",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A platform team authored a Claude Code plugin with `.claude-plugin/plugin.json`, shared skills, and hooks in a private internal git repository. They want engineers across twelve repositories to install the plugin by name, restrict access to people who can clone the repo, and pull future releases with `claude plugin update`. Currently engineers pass `--plugin-dir` against local clones and miss updates. What packaging change should the team make?",
+    "stem": "A platform team maintains shared skills and hooks in a private git repository with this `.claude-plugin/plugin.json`, which engineers currently load from local clones via `--plugin-dir`:\n\n```json\n{\n  \"name\": \"platform-checks\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Shared release skills and policy hooks\"\n}\n```\n\nTo let engineers across twelve repositories install it by name, limit access to repository collaborators, and pull updates with `claude plugin update`, what packaging change should the team make?",
     "options": [
       {
         "id": "a",
