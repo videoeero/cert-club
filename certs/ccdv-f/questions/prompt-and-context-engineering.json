@@ -90,7 +90,7 @@
     "subdomain": "context-management-for-long-running-sessions",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "An agent is hitting its context limit sooner than its developer expected, and the developer is auditing what actually consumes the window. Which THREE statements about context window accounting are correct? (Select THREE.)",
+    "stem": "A production agent begins failing with HTTP 400 context-window errors even though the visible user-and-assistant transcript looks well under the model's advertised limit. The developer is auditing what actually consumes the window. Which THREE statements about context window accounting are correct? (Select THREE.)",
     "options": [
       {
         "id": "a",
@@ -110,7 +110,7 @@
       },
       {
         "id": "e",
-        "text": "Of the token fields reported in usage, only the plain input token count applies to the window, because the cache-related counts are billing metrics that sit outside it."
+        "text": "Of the token fields reported in usage, only the plain input token count applies to the window; cache fields are billing-only metrics."
       },
       {
         "id": "f",
@@ -245,7 +245,7 @@
       },
       {
         "id": "c",
-        "text": "Running compaction on a detailed system prompt eliminates the need for external note-taking, because a high-fidelity summary retains the constraints needed for later steps."
+        "text": "Running compaction on a detailed system prompt eliminates the need for external note-taking by preserving every constraint for later steps."
       },
       {
         "id": "d",
@@ -253,7 +253,7 @@
       },
       {
         "id": "e",
-        "text": "Tuning a compaction prompt should prioritize brevity first and then expand recall later, because discarding extra history up front prevents early context rot without risk."
+        "text": "Tuning a compaction prompt should prioritize brevity first and expand recall later, discarding extra history up front without risk."
       }
     ],
     "correct": [
@@ -344,7 +344,7 @@
       },
       {
         "id": "f",
-        "text": "Match the style of the prompt to the desired output, since the formatting used in the prompt influences the response's formatting."
+        "text": "Match the formatting style of the prompt itself to the desired output so the prompt's layout reinforces the target format."
       }
     ],
     "correct": [
@@ -379,7 +379,7 @@
       },
       {
         "id": "b",
-        "text": "Keep the retry loop but strip the reply of any text outside the outermost braces first, since the parse failures are formatting noise."
+        "text": "Keep the retry loop and strip any text outside the outermost JSON braces before parsing to remove surrounding formatting noise."
       },
       {
         "id": "c",
@@ -412,23 +412,23 @@
     "subdomain": "structured-output-and-defensive-parsing",
     "difficulty": "medium",
     "status": "reviewed",
-    "stem": "A summarisation endpoint occasionally stores summaries that end mid-sentence. The integration reads the first text block of every successful response and writes it straight to the database. No errors are logged. What is the underlying defect?",
+    "stem": "A batch summarisation endpoint calls the non-streaming Messages API on long articles, reads the first text block from every HTTP 200 response, and writes it straight to the database. No errors are logged, yet users report summaries that end mid-sentence. Which change most directly fixes the defect?",
     "options": [
       {
         "id": "a",
-        "text": "The client never inspects why generation stopped, so a response cut short by the output limit is stored as though it were complete."
+        "text": "Inspect `stop_reason` on each response and handle `max_tokens` truncation instead of storing cut-off summaries as complete."
       },
       {
         "id": "b",
-        "text": "The client is reading the first text block rather than concatenating every block, so any summary split across blocks is stored truncated."
+        "text": "Concatenate all text blocks in the response array rather than reading only the first block before persisting the summary."
       },
       {
         "id": "c",
-        "text": "The database column is too narrow for the longer summaries, so the value is silently cut to length as it is written rather than rejected."
+        "text": "Widen the database summary column to an unbounded text type so longer responses are not clipped silently during writes."
       },
       {
         "id": "d",
-        "text": "The requests are being served without streaming, so any summary longer than a single response chunk is delivered incomplete to the client."
+        "text": "Switch the endpoint to streaming mode so summaries exceeding a single response chunk are assembled completely before storage."
       }
     ],
     "correct": [
@@ -457,11 +457,11 @@
     "options": [
       {
         "id": "a",
-        "text": "Treat a schema-valid response as verified, since constrained generation has already established that the content is correct."
+        "text": "Treat every schema-valid response as verified; constrained generation guarantees both structural conformance and factual accuracy."
       },
       {
         "id": "b",
-        "text": "Validate the meaning of the output against business rules, because a guarantee about shape says nothing about whether the values are right."
+        "text": "Validate the extracted values against business rules; a guarantee about JSON shape does not verify semantic correctness."
       },
       {
         "id": "c",
@@ -499,23 +499,23 @@
     "subdomain": "context-management-for-long-running-sessions",
     "difficulty": "hard",
     "status": "reviewed",
-    "stem": "An API-driven agent recalls details from its transcript less and less reliably as a session runs on, even though the transcript remains comfortably inside the model's context window. What does the guidance identify as the underlying issue and the appropriate response?",
+    "stem": "Evaluation traces for an API-driven agent show recall of early instructions and constraints degrading steadily past forty turns, even though total token usage remains around 60% of the model's context window. Which change most directly addresses this degradation?",
     "options": [
       {
         "id": "a",
-        "text": "Accuracy and recall degrade as the token count grows, so context must be actively curated rather than simply allowed to accumulate."
+        "text": "Actively curate, compact, or prune stale context across turns instead of letting the full transcript accumulate unchecked."
       },
       {
         "id": "b",
-        "text": "The API applies the window on a first-in, first-out basis, so the earliest turns were silently evicted and now need to be re-sent."
+        "text": "Re-send the opening system and user turns periodically to restore early messages that the API evicted first-in, first-out."
       },
       {
         "id": "c",
-        "text": "Recall degrades only when tool definitions are present in the request, so pruning the unused tools from the toolset restores it."
+        "text": "Strip unused tool definitions from the request payload, removing the primary driver of mid-window recall degradation."
       },
       {
         "id": "d",
-        "text": "The model's training cutoff limits how well it can recall material supplied in context, and no context management technique mitigates it."
+        "text": "Switch to a model with a newer knowledge cutoff to raise the recall ceiling on in-context session transcripts."
       }
     ],
     "correct": [
@@ -548,7 +548,7 @@
       },
       {
         "id": "b",
-        "text": "Even for simple formatting tasks, few-shot examples should replace written directives because Claude infers rules more reliably from examples alone."
+        "text": "Even for simple formatting tasks, replace written directives with few-shot examples so Claude infers rules from examples alone."
       },
       {
         "id": "c",
@@ -630,7 +630,7 @@
       },
       {
         "id": "b",
-        "text": "Build a vector-database RAG pipeline immediately because any corpus over 20,000 tokens is too large to send directly in a prompt."
+        "text": "Build a vector-database RAG pipeline immediately; any corpus above 20,000 tokens is too large to send directly in a prompt."
       },
       {
         "id": "c",
@@ -807,7 +807,7 @@
       },
       {
         "id": "d",
-        "text": "Replace structured outputs with free-text extraction and regex parsing for schemas using numbers or enums, because constrained decoding cannot handle them."
+        "text": "Replace structured outputs with free-text extraction and regex parsing for schemas containing numeric fields or enums."
       }
     ],
     "correct": [
@@ -836,11 +836,11 @@
     "options": [
       {
         "id": "a",
-        "text": "Start a fresh session with an empty message history every ten tool calls, because tool clearing forces the client to rewrite its local transcript."
+        "text": "Start a fresh session with an empty message history every ten tool calls to avoid client-side transcript rewrites from tool clearing."
       },
       {
         "id": "b",
-        "text": "Delete older tool_result blocks directly from the client's messages array before each request, because client-side edits preserve earlier thinking blocks."
+        "text": "Delete older tool_result blocks directly from the client's messages array before each request to preserve earlier thinking blocks."
       },
       {
         "id": "c",
@@ -848,7 +848,7 @@
       },
       {
         "id": "d",
-        "text": "Trigger server-side compaction after every tool call instead of tool clearing, because compaction preserves cached prompt prefixes when history shrinks."
+        "text": "Trigger server-side compaction after every tool call instead of tool clearing to keep cached prompt prefixes intact as history shrinks."
       },
       {
         "id": "e",

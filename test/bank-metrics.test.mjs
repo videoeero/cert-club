@@ -634,7 +634,7 @@ test("reproduces ccdv-f's hand-computed adversarial baselines", async () => {
   const metrics = buildBankMetrics(manifestData, questions);
 
   // review-progress.md § "Composition and coverage audit": the absolutes
-  // strategy scores an expected 24.4% against a 25% baseline, and uniquely
+  // strategy scores an expected 25.0% against a 25% baseline, and uniquely
   // identifies the key in 0 of 103 single-select items.
   //
   // Pinned here so the test and the hand-written review record cannot drift
@@ -642,13 +642,15 @@ test("reproduces ccdv-f's hand-computed adversarial baselines", async () => {
   // actually wrong before touching either.
   const absolutes = metrics.baselines.eliminateAbsoluteQualifiers;
   assert.equal(absolutes.sampleSize, 103);
-  assert.ok(Math.abs(absolutes.expectedScore - 0.244) < 0.005);
+  assert.ok(Math.abs(absolutes.expectedScore - 0.25) < 0.005);
   assert.equal(absolutes.uniqueIdentifyCount, 0);
 
-  // Same file records the longest-option tell at 10.7% after Phase 6 trims
-  // (10.5% after Phase 5, 16.2% after Phase 3, 20.6% after Phase 2, 22% post-pruning).
+  // Same file records the longest-option tell at 13.6% and mean length delta
+  // at -2.60 chars after sample-style polish (10.7% after Phase 6 trims, 10.5%
+  // after Phase 5, 16.2% after Phase 3, 20.6% after Phase 2, 22% post-pruning).
+  assert.ok(Math.abs(metrics.lengthBias.meanDelta - -2.6) < 0.05);
   assert.equal(metrics.longestOptionIsKey.sampleSize, 103);
-  assert.ok(Math.abs(metrics.longestOptionIsKey.share - 0.107) < 0.005);
+  assert.ok(Math.abs(metrics.longestOptionIsKey.share - 0.136) < 0.005);
 });
 
 test("buildRepositoryMetrics reports every bank when no slug is given", async () => {

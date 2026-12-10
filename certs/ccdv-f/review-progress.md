@@ -47,7 +47,7 @@ scenario single-select and multi-select.
 
 ## Composition and coverage audit
 
-Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
+Measured after the 2026-12-10 sample-style alignment polish (140 questions):
 
 - **Distribution**: Exact 0 delta across all 8 domains; all 24 v1.1 skills at
   ≥ 3 items.
@@ -61,9 +61,9 @@ Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
   v1.1 Dec 7 PDF).
 - **Bias guards (all PASS)**:
   - Single-select positions: 24 A / 28 B / 27 C / 24 D (n=103, max 27.2%).
-  - Option length delta: mean -3.26 chars, median -2.33 chars (n=140).
-  - Longest option is key: 11/103 (10.7%); "always longest" 11.0%.
-  - "Eliminate absolutes then guess": 24.4% expected (below 25% random
+  - Option length delta: mean -2.60 chars, median -1.50 chars (n=140).
+  - Longest option is key: 14/103 (13.6%); "always longest" 14.4%.
+  - "Eliminate absolutes then guess": 25.0% expected (at 25% random
     baseline), uniquely solves 0/103.
   - `distractorNotes` and `subdomain` coverage: 100% (140/140).
 
@@ -82,7 +82,7 @@ Measured after Phase 6 reconciliation (2026-12-09, 140 questions):
 
 ## Official sample question inventory
 
-Guide v1.1 (Effective Dec 7, 2026) Section 8 carries **three official 4-option
+Guide v1.1 (Effective Dec 7, 2026) Section 7 carries **three official 4-option
 single-select sample items** (parameters only, per the calibration firewall):
 
 - **v1.1 sample parameters**: mean stem length **66 words** (range 61–76), mean
@@ -152,4 +152,10 @@ single-select sample items** (parameters only, per the calibration firewall):
   - *Phase 6*: Trimmed 4 surplus/duplicate items (`model-008/-034/-035`,
     `security-006`) → **140 exact**; verified all 61 live URLs (`check-sources`),
     passed `audit-coverage`, restored `status: "stable"`.
+- **2026-12-10 — Sample-style alignment polish**: Removed all 54 residual
+  `"since"`/`"because"` justification tails across 33 items, upgraded short/
+  declarative items (`agents-028`, `applications-035`/`-047`, `claude-code-003`,
+  `model-012`/`-015`, `prompt-005`/`-019`/`-021`, `security-005`/`-007`) to
+  evidence-driven/action-oriented stems and options without changing tested
+  facts or keys, and fixed the Section 7 reference above.
 
