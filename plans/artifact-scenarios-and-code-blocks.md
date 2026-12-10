@@ -1,14 +1,7 @@
 # Plan: Exam-Realism Calibration — Artifacts, Stamina Controls & Option Closeness
 
-Status: PENDING (2026-12-10). Follow-up to
-`plans/claude-style-alignment-and-prevention.md`. Phase 1 adds accessible
-fenced code block and inline code rendering to the quiz app (`src/`) with zero
-new dependencies and no schema changes; Phase 2 adds a tighter pacing timer
-mode and full-mock stamina guidance (`src/`); Phase 3 documents artifact
-authoring rules; Phase 4 audits `ccdv-f` option closeness and adds selective
-artifacts where reading one is part of the decision; Phase 5 conditionally
-reviews `ccdv-p`, `ccar-f`, and `ccar-p` gated strictly on each bank's own
-official exam guide.
+Status: COMPLETE (2026-12-10). Follow-up to
+`plans/claude-style-alignment-and-prevention.md`; Phases 1–5 complete.
 
 Implement with `implement-phase` conventions. Complete phases in order, and mark
 a phase `COMPLETE` only once its acceptance criteria pass. Phases touching
@@ -413,9 +406,8 @@ for any item: keep prose).
 
 ## Phase 5: Conditional Artifact Review for `ccdv-p`, `ccar-f`, and `ccar-p`
 
-Status: PENDING — depends on Phase 4 and on completing Phases 1–3 of
-`plans/claude-style-alignment-and-prevention.md` (so style and artifact edits
-do not collide).
+Status: COMPLETE (2026-12-10) — guide gate disposition: **NO-GO (no change)** for
+all three banks (`ccdv-p`, `ccar-f`, `ccar-p`); `ccao-f` excluded as planned.
 
 **Goal:** Evaluate whether `ccdv-p`, `ccar-f`, or `ccar-p` warrant selective
 fenced artifacts, **gated strictly on each bank's own official exam guide**

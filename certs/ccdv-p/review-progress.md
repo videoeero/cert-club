@@ -267,3 +267,12 @@ without syntax/parameter trivia.
   `unsourced-claim` (cited `develop-tests.md` does not cover Cohen's kappa or
   class imbalance; 0 miskeys; 139/140 `reviewed`). Confirmed `Section 7` (v1.0
   Nov 2026) reference above.
+- **2026-12-10 — Conditional artifact review (`plans/artifact-scenarios-and-code-blocks.md` Phase 5)**:
+  **Disposition: NO-GO (no change).** Audited the official CCDV-P Exam Guide v1.0
+  (Nov 2026) item-format specification (`"Scenario-based multiple-choice and
+  multiple-response items"`) and Section 7 sample parameters (`0` JSON/code
+  blocks across sample pages; stems present operational metrics and trace
+  observations in plain prose). Also consistent with the 2026-12-07 aggregate
+  exam-passer signal and conceptual rebalance (moving away from low-level
+  syntax/symbol trivia toward architect-adjacent engineering decisions). Left
+  all 140 questions untouched with zero fenced code/JSON blocks.

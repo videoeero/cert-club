@@ -1,9 +1,7 @@
 # Plan: Claude Bank Style Alignment & Authoring-Defect Prevention
 
-Status: PENDING (2026-12-10). `ccdv-f` completed in commit `62ab86c`. Phase 0
-tunes the rule documents and skills so these defects stop being introduced;
-Phases 1–4 cover `ccar-p`, `ccar-f`, `ccdv-p`, and `ccao-f`; Phase 5 tightens
-the longest-option guard once `ccar-f` no longer needs the loose one.
+Status: COMPLETE (2026-12-10). `ccdv-f` completed in commit `62ab86c`; Phases 0–5
+complete.
 
 Implement with `implement-phase` conventions. Complete phases in order, and mark
 a phase `COMPLETE` only once its acceptance criteria pass. Run
@@ -435,7 +433,7 @@ stays `"draft"`.
 
 ## Phase 5: Tighten the Longest-Option Guard
 
-Status: PENDING — depends on Phase 2 (`ccar-f` at ≤ `25%`).
+Status: COMPLETE (2026-12-10) — depends on Phase 2 (`ccar-f` at ≤ `25%`).
 
 **Goal:** Make the bank-level guard catch a length tell like `ccar-f`'s
 without introducing high false-positive churn on unbiased banks. With four

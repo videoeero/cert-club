@@ -222,7 +222,7 @@ A minimal single-select example:
 - No single answer position may hold more than 50% of single-select answers.
 - Mean correct-option length may not exceed mean distractor length by more
   than 10 characters in either direction.
-- The correct option may be the single longest option in at most 45% of
+- The correct option may be the single longest option in at most 33% of
   single-select questions.
 
 Write stems as situations, not definition prompts. "What is X?" discriminates

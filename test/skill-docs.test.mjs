@@ -45,7 +45,7 @@ const MAX_LINES = 110;
 /**
  * Deliberately narrow. These match a bare percentage or character count used
  * as a limit — the shape the guard thresholds actually take in
- * `CONTRIBUTING.md` ("more than 10 characters", "at most 45% of") — and
+ * `CONTRIBUTING.md` ("more than 10 characters", "at most 33% of") — and
  * nothing else. A broad "any digit" scan would fire on stage numbers, list
  * ordinals and `schemaVersion`, and would be turned off rather than obeyed.
  */

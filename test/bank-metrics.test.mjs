@@ -263,7 +263,7 @@ test("mean and median option length delta over key-minus-distractor length", () 
 
 test("longest-option-is-key share matches questionBankSchema's own guard", () => {
   // 24 questions, 20 of which have the key as the strict longest option:
-  // 20/24 = 83.3%, well above LENGTH_BIAS_MAX_LONGEST_SHARE (45%), so the
+  // 20/24 = 83.3%, well above LENGTH_BIAS_MAX_LONGEST_SHARE (33%), so the
   // guard must reject it and our number must agree with the guard's own count.
   const questions = bankOfSize(24, (index) => {
     const keyIsLongest = index < 20;
@@ -298,6 +298,66 @@ test("longest-option-is-key share matches questionBankSchema's own guard", () =>
   assert.equal(
     metrics.guards.longestOptionIsKey.minSample,
     LENGTH_BIAS_MIN_SAMPLE,
+  );
+});
+
+test("longest-option-is-key guard enforces the 33% boundary cleanly", () => {
+  const positions = ["a", "b", "c", "d"];
+  const makeBank = (size, longestCount) =>
+    bankOfSize(size, (index) => {
+      const keyId = positions[index % positions.length];
+      const keyIsLongest = index < longestCount;
+      // Keep mean key-minus-distractor length delta near 0 so only the
+      // longest-option share guard can trip.
+      const options = positions.map((id) => {
+        if (id === keyId) {
+          return {
+            id,
+            text: (keyIsLongest ? "K" : "k").repeat(keyIsLongest ? 31 : 29),
+          };
+        }
+        return { id, text: `${id}${"d".repeat(29)}` };
+      });
+      return question({
+        id: `test-cert-domain-one-${String(index).padStart(3, "0")}`,
+        correct: [keyId],
+        options,
+      });
+    });
+
+  // 7/24 (29.2%) is below 33% and must pass.
+  const pass24 = makeBank(24, 7);
+  assert.equal(questionBankSchema.safeParse(pass24).success, true);
+  assert.equal(
+    buildBankMetrics(singleDomainManifest, pass24).guards.longestOptionIsKey
+      .status,
+    "PASS",
+  );
+
+  // 8/24 (33.3%) exceeds 33% and must fail with a non-contradictory percentage.
+  const fail24 = makeBank(24, 8);
+  const rejection = questionBankSchema.safeParse(fail24);
+  assert.equal(rejection.success, false);
+  const message = rejection.error.issues
+    .map((issue) => issue.message)
+    .join("\n");
+  assert.match(
+    message,
+    /the key is the longest option in 8 of 24 \(33\.3%\), which exceeds the 33% ceiling/,
+  );
+  assert.equal(
+    buildBankMetrics(singleDomainManifest, fail24).guards.longestOptionIsKey
+      .status,
+    "FAIL",
+  );
+
+  // 33/100 (exact 33.0% ceiling) must pass (strictly greater-than check).
+  const exactBoundary100 = makeBank(100, 33);
+  assert.equal(questionBankSchema.safeParse(exactBoundary100).success, true);
+  assert.equal(
+    buildBankMetrics(singleDomainManifest, exactBoundary100).guards
+      .longestOptionIsKey.status,
+    "PASS",
   );
 });
 

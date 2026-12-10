@@ -386,7 +386,7 @@ export const POSITION_BIAS_MAX_SHARE = 0.5;
 
 export const LENGTH_BIAS_MIN_SAMPLE = 20;
 export const LENGTH_BIAS_MAX_MEAN_DELTA = 10;
-export const LENGTH_BIAS_MAX_LONGEST_SHARE = 0.45;
+export const LENGTH_BIAS_MAX_LONGEST_SHARE = 0.33;
 
 function mean(values) {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -500,7 +500,7 @@ export const questionBankSchema = z
         context.addIssue({
           code: "custom",
           path: [],
-          message: `single-select answers are biased toward the longest option: the key is the longest option in ${longest} of ${scoredSingles.length} (${Math.round(share * 100)}%), which exceeds the ${Math.round(LENGTH_BIAS_MAX_LONGEST_SHARE * 100)}% ceiling`,
+          message: `single-select answers are biased toward the longest option: the key is the longest option in ${longest} of ${scoredSingles.length} (${(share * 100).toFixed(1)}%), which exceeds the ${Math.round(LENGTH_BIAS_MAX_LONGEST_SHARE * 100)}% ceiling`,
         });
       }
     }

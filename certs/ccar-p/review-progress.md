@@ -241,4 +241,11 @@ single-select samples (parameters only, per the calibration firewall):
   repaired against live `user-management.md`, key `a` unchanged; 0 miskeys).
   Fixed both stale `Section 8` references above to `Section 7` (confirmed
   against live v1.1 Dec 7 PDF).
+- **2026-12-10 — Conditional artifact review (`plans/artifact-scenarios-and-code-blocks.md` Phase 5)**:
+  **Disposition: NO-GO (no change).** Audited the official CCAR-P Exam Guide v1.1
+  (Dec 7, 2026) item-format specification (`"Scenario-based multiple-choice
+  items"`) and Section 7 sample parameters (`0` JSON/code blocks across sample
+  pages; stems describe multi-constraint architectures and operational metrics in
+  plain prose). Left all 140 questions untouched with zero fenced code/JSON
+  blocks.
 

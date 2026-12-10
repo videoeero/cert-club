@@ -131,7 +131,7 @@ breaking them fails CI rather than review.
   into inaccuracy; fidelity to the cited doc outranks cosmetic balance.
   *Enforced bank-wide: mean key length may not exceed mean distractor length by
   more than 10 characters in either direction, and the key may be the single
-  longest option in at most 45% of single-select items.*
+  longest option in at most 33% of single-select items.*
 - **Do not let the key be the only option without an absolute qualifier**
   (`always`, `never`, `only`, `must`, `every`, `cannot`, `all`, `any`, `no`).
   Distractors carry these far more often than keys do, for a good reason — a
