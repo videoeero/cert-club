@@ -149,6 +149,28 @@ breaking them fails CI rather than review.
   `a`+`b`+`c`), which is guessable from position alone. *Enforced.*
 - **Write the stem as a situation, not a definition prompt.** "A team observes
   X and wants Y — what explains it?" discriminates better than "What is X?"
+- **Structured artifacts in stems.** Stems support fenced blocks (such as
+  `` ```json ``, `` ```python ``, `` ```typescript ``, `` ```bash ``,
+  `` ```text `` — any language tag is accepted and shown as a label only; place
+  opening and closing fences on their own lines, as unclosed or inline fences
+  render as plain text) and inline `` `code` `` spans. Four rules keep them
+  useful:
+  - *Only where reading the artifact is the decision.* Include a code, JSON,
+    config, or output snippet only when inspecting it is genuinely part of the
+    practitioner's judgement — never to hit a quota.
+  - *Replace prose, do not stack on top of it.* Keep artifacts compact
+    (~4–14 lines) with a brief context lead and direct closing question so the
+    snippet carries the evidence instead of duplicating a long prose stem, and
+    do not narrate the defect away in the lead sentence.
+  - *Keep discrimination conceptual* ([`certs/ADDING-A-CERT.md`](certs/ADDING-A-CERT.md)
+    § How deep should a question go?, Anchor 2). Turn on the behavioral,
+    architectural, or security consequence visible in the artifact — never
+    syntax or typo recall.
+  - *Verify every field against the live `sourceUrl`.* `check-claims` skips
+    `stem` (and only fetches `.md`-serving hosts at all), so every documented
+    field name, enum value, config key, and behavior in an artifact must be
+    verified directly against the cited page during authoring and confirmed in
+    an independent cold `evaluate-questions` pass.
 - **Do not reference option letters or positions in explanations.**
   Explanations and distractor notes must explain the concepts and facts
   directly without referencing "Option A", "Choice B", "(c)", or ordinals
@@ -187,9 +209,10 @@ Three limits on that licence:
   modifiers ("mission-critical global payment processing workflow"), and only
   the scenario detail the key or a distractor actually turns on. Recorded stem
   and option lengths in a bank's review file describe the samples and are never
-  a floor or target; this limit wins. Apply the single-claim and key-length
-  rules in § Writing good questions above so neither justification tails nor
-  wording padding inflate options.
+  a floor or target; this limit wins. Apply the single-claim, key-length, and
+  structured-artifact rules in § Writing good questions above so neither
+  justification tails, wording padding, nor prose-duplicating snippets inflate
+  reading load.
 
 **Calibration inputs**, in priority order — all subject to the three limits
 above and to the firewall in [`AGENTS.md`](./AGENTS.md) § The calibration firewall:

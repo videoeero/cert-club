@@ -285,7 +285,7 @@ full exam-length timed mocks.
 
 ## Phase 3: Document Artifact Authoring Rules
 
-Status: PENDING — depends on Phase 1.
+Status: COMPLETE (2026-12-10) — depends on Phase 1.
 
 **Goal:** Record clear, durable rules for code/JSON/structured artifacts in the
 authoritative repo docs so future authors and skills produce compact,
