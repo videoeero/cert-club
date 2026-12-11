@@ -379,7 +379,7 @@ export function QuizQuestion({
         onToggleHint={onToggleHint}
       />
       <RichStem
-        key={question.id}
+        key={`stem-${question.id}`}
         layout={stemLayout}
         headingAs="h2"
         headingId={questionHeadingId}
@@ -409,7 +409,7 @@ export function QuizQuestion({
       )}
       {isRevealed && !isCorrect && (
         <ExplainWithClaude
-          key={question.id}
+          key={`explain-${question.id}`}
           prompt={buildExplainPrompt(
             certName,
             question,
