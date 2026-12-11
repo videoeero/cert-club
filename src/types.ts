@@ -168,4 +168,5 @@ export interface PausedSession {
   revealedQuestionIds: string[];
   hintRevealedQuestionIds: string[];
   optionOrders?: Record<string, string[]>;
+  overtimeAccepted?: boolean;
 }

@@ -491,3 +491,45 @@ test("defensively copies optionOrders in attempts and paused sessions", () => {
   const retrievedSession = getPausedSession("test-cert", storage);
   assert.deepEqual(retrievedSession?.optionOrders, { q1: ["b", "a"] });
 });
+
+test("persists overtimeAccepted on paused sessions and validates type", () => {
+  const storage = new MemoryStorage();
+  const overtimeSession = {
+    ...samplePausedSession("test-cert"),
+    overtimeAccepted: true,
+  };
+  savePausedSession("test-cert", overtimeSession, storage);
+  assert.equal(getPausedSession("test-cert", storage)?.overtimeAccepted, true);
+
+  const declinedOvertimeSession = {
+    ...samplePausedSession("test-cert"),
+    overtimeAccepted: false,
+  };
+  savePausedSession("test-cert", declinedOvertimeSession, storage);
+  assert.equal(getPausedSession("test-cert", storage)?.overtimeAccepted, false);
+
+  const legacySession = samplePausedSession("test-cert");
+  savePausedSession("test-cert", legacySession, storage);
+  assert.equal(
+    getPausedSession("test-cert", storage)?.overtimeAccepted,
+    undefined,
+  );
+
+  const invalidOvertimeSession = {
+    ...samplePausedSession("test-cert"),
+    overtimeAccepted: "yes",
+  };
+  assert.throws(
+    () => savePausedSession("test-cert", invalidOvertimeSession, storage),
+    StorageError,
+  );
+
+  storage.setItem(
+    STORAGE_KEYS.pausedSessions,
+    JSON.stringify({
+      version: 1,
+      data: { "test-cert": invalidOvertimeSession },
+    }),
+  );
+  assert.equal(getPausedSession("test-cert", storage), null);
+});

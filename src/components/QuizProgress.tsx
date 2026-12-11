@@ -1,5 +1,9 @@
 import styles from "./QuizProgress.module.css";
-import { formatRemainingTime } from "../lib/time";
+import {
+  formatRemainingTime,
+  getElapsedSeconds,
+  getSessionTimerState,
+} from "../lib/time";
 
 export interface QuizProgressProps {
   currentIndex: number;
@@ -7,6 +11,7 @@ export interface QuizProgressProps {
   examDurationMinutes?: number;
   startedAt: string;
   currentTime: number;
+  overtimeAccepted?: boolean;
 }
 
 export function QuizProgress({
@@ -15,46 +20,69 @@ export function QuizProgress({
   examDurationMinutes,
   startedAt,
   currentTime,
+  overtimeAccepted = false,
 }: QuizProgressProps) {
   const progress = ((currentIndex + 1) / totalQuestions) * 100;
-  const totalDurationSeconds = (examDurationMinutes ?? 0) * 60;
-  const elapsedSeconds = Math.max(
-    0,
-    Math.floor((currentTime - new Date(startedAt).getTime()) / 1000),
-  );
-  const remainingSeconds = Math.max(0, totalDurationSeconds - elapsedSeconds);
-  const isTimeExpired = totalDurationSeconds > 0 && remainingSeconds === 0;
-  const isTimeLow =
-    totalDurationSeconds > 0 && remainingSeconds > 0 && remainingSeconds <= 300;
+  const elapsedSeconds = getElapsedSeconds(startedAt, currentTime);
+  const timerState = getSessionTimerState(elapsedSeconds, examDurationMinutes);
+
+  const timerToneClass = timerState.isTimeExpired
+    ? styles.isExpired
+    : timerState.isTimeLow
+      ? styles.isWarning
+      : "";
+
+  const timerAriaLabel =
+    timerState.mode === "untimed"
+      ? `Time used: ${formatRemainingTime(timerState.elapsedSeconds)}`
+      : timerState.mode === "countdown"
+        ? `Time remaining: ${formatRemainingTime(timerState.remainingSeconds)}`
+        : overtimeAccepted
+          ? `Overtime: +${formatRemainingTime(timerState.overtimeSeconds)}`
+          : "Time expired";
 
   return (
     <div
       className={styles.progressBlock}
       aria-label={`Question ${currentIndex + 1} of ${totalQuestions}`}
     >
-      <div className={styles.progressLabel} aria-live="polite">
-        <span>
+      <div className={styles.progressLabel}>
+        <span aria-live="polite">
           Question <strong>{currentIndex + 1}</strong> of {totalQuestions}
         </span>
-        {examDurationMinutes ? (
-          <span
-            className={`${styles.timerBadge} ${isTimeExpired ? styles.isExpired : isTimeLow ? styles.isWarning : ""}`}
-            role="timer"
-            aria-label={`Time remaining: ${formatRemainingTime(remainingSeconds)}`}
-          >
-            <span aria-hidden="true">⏱</span>
-            <span>
-              {isTimeExpired ? (
-                <strong>Time expired (00:00)</strong>
-              ) : (
-                <>
-                  Time left:{" "}
-                  <strong>{formatRemainingTime(remainingSeconds)}</strong>
-                </>
-              )}
-            </span>
+        <span
+          className={`${styles.timerBadge} ${timerToneClass}`}
+          role="timer"
+          aria-label={timerAriaLabel}
+        >
+          <span aria-hidden="true">⏱</span>
+          <span>
+            {timerState.mode === "untimed" ? (
+              <>
+                Time used:{" "}
+                <strong>
+                  {formatRemainingTime(timerState.elapsedSeconds)}
+                </strong>
+              </>
+            ) : timerState.mode === "countdown" ? (
+              <>
+                Time left:{" "}
+                <strong>
+                  {formatRemainingTime(timerState.remainingSeconds)}
+                </strong>
+              </>
+            ) : overtimeAccepted ? (
+              <>
+                Overtime:{" "}
+                <strong>
+                  +{formatRemainingTime(timerState.overtimeSeconds)}
+                </strong>
+              </>
+            ) : (
+              <strong>Time expired (00:00)</strong>
+            )}
           </span>
-        ) : null}
+        </span>
         <span>{Math.round(progress)}%</span>
       </div>
       <div

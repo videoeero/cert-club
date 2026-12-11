@@ -23,7 +23,13 @@ import {
   getAttempt,
   getAttempts,
 } from "../lib/storage";
-import { effectiveTimeLimitMinutes, formatUsedTime } from "../lib/time";
+import {
+  effectiveTimeLimitMinutes,
+  formatDurationSeconds,
+  formatUsedTime,
+  getElapsedSeconds,
+  getSessionTimerState,
+} from "../lib/time";
 import type { Question, RetakeMode, RetakeNavigationState } from "../types";
 import styles from "./ResultsPage.module.css";
 
@@ -246,6 +252,15 @@ export function ResultsPage() {
     manifest.examDurationMinutes,
     attempt.config.timeLimitMode,
   );
+  const completedMs = new Date(attempt.completedAt).getTime();
+  const attemptTimerState = getSessionTimerState(
+    getElapsedSeconds(attempt.startedAt, completedMs),
+    effectiveLimitMinutes,
+  );
+  const overtimeSuffix =
+    attemptTimerState.isTimeExpired && attemptTimerState.overtimeSeconds > 0
+      ? ` (+${formatDurationSeconds(attemptTimerState.overtimeSeconds)} overtime)`
+      : "";
 
   function handleRetake(mode: RetakeMode): void {
     const navigationState: RetakeNavigationState = {
@@ -302,8 +317,8 @@ export function ResultsPage() {
                 ? "No time limit"
                 : effectiveLimitMinutes !== undefined
                   ? attempt.config.timeLimitMode === "tight"
-                    ? `of ${effectiveLimitMinutes} min tight limit`
-                    : `of ${effectiveLimitMinutes} min limit`
+                    ? `of ${effectiveLimitMinutes} min tight limit${overtimeSuffix}`
+                    : `of ${effectiveLimitMinutes} min limit${overtimeSuffix}`
                   : "Total elapsed time"}
             </dd>
           </div>

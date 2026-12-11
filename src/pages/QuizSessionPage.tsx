@@ -37,6 +37,10 @@ import {
   effectiveTimeLimitMinutes,
   formatCalendarDate,
   formatRemainingTime,
+  getElapsedSeconds,
+  getRebasedStartedAt,
+  getSessionTimerState,
+  getTimeoutCompletedAt,
 } from "../lib/time";
 import type {
   PausedSession,
@@ -65,12 +69,14 @@ export function QuizSessionPage() {
   const retakeKeyHandledRef = useRef<string | null>(null);
   const autoResumeHandledRef = useRef<string | null>(null);
   const isCompletingRef = useRef(false);
+  const timeUpDialogRef = useRef<HTMLDialogElement>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [currentTime, setCurrentTime] = useState(() => Date.now());
   const [questionIndex, setQuestionIndex] = useState(0);
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(
     null,
   );
+  const [overtimeAccepted, setOvertimeAccepted] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [strikethroughs, setStrikethroughs] = useState<
     Record<string, string[]>
@@ -92,6 +98,9 @@ export function QuizSessionPage() {
   const [storageError, setStorageError] = useState<string | null>(null);
   const [retakeError, setRetakeError] = useState<string | null>(null);
   const [finishError, setFinishError] = useState<string | null>(null);
+  const [timeoutFinishError, setTimeoutFinishError] = useState<string | null>(
+    null,
+  );
 
   const resource = useAsyncResource(
     () =>
@@ -106,6 +115,7 @@ export function QuizSessionPage() {
     autoResumeHandledRef.current = null;
     setQuestionIndex(0);
     setActiveSession(null);
+    setOvertimeAccepted(false);
     setIsPaused(false);
     setSavedPausedSession(null);
     setAnswers({});
@@ -113,6 +123,7 @@ export function QuizSessionPage() {
     setRevealedQuestionIds(new Set());
     setHintRevealedQuestionIds(new Set());
     setFinishError(null);
+    setTimeoutFinishError(null);
     setStorageError(null);
     setRetakeError(null);
     setResumeError(null);
@@ -137,15 +148,40 @@ export function QuizSessionPage() {
         activeSession.config.timeLimitMode,
       )
     : undefined;
+  const activeElapsedSeconds = activeSession
+    ? getElapsedSeconds(activeSession.startedAt, currentTime)
+    : 0;
+  const activeTimerState = getSessionTimerState(
+    activeElapsedSeconds,
+    activeTimeLimitMinutes,
+  );
+  const isTimeUpPromptOpen = Boolean(
+    activeSession &&
+    !isPaused &&
+    activeTimerState.isTimeExpired &&
+    !overtimeAccepted,
+  );
 
   useEffect(() => {
-    if (!activeSession || isPaused || !activeTimeLimitMinutes) {
+    if (!activeSession || isPaused || isTimeUpPromptOpen) {
       return;
     }
     setCurrentTime(Date.now());
     const interval = setInterval(() => setCurrentTime(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [activeSession, isPaused, activeTimeLimitMinutes]);
+  }, [activeSession, isPaused, isTimeUpPromptOpen]);
+
+  useEffect(() => {
+    const dialog = timeUpDialogRef.current;
+    if (!dialog) return;
+    if (isTimeUpPromptOpen) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [isTimeUpPromptOpen]);
 
   useEffect(() => {
     if (!certContent || !certSlug) return;
@@ -182,6 +218,7 @@ export function QuizSessionPage() {
       }
       setSavedPausedSession(null);
       setIsPaused(false);
+      setOvertimeAccepted(false);
       setActiveSession({
         questions: session.questions,
         config: session.config,
@@ -193,6 +230,7 @@ export function QuizSessionPage() {
       setHintRevealedQuestionIds(new Set());
       setQuestionIndex(0);
       setFinishError(null);
+      setTimeoutFinishError(null);
       setRetakeError(null);
       setResumeError(null);
       void navigate(".", { replace: true, state: null });
@@ -247,9 +285,11 @@ export function QuizSessionPage() {
         (qid) => matchedIds.has(qid),
       );
 
-      const adjustedStartedAt = new Date(
-        Date.now() - sessionToResume.elapsedSeconds * 1000,
-      ).toISOString();
+      const now = Date.now();
+      const adjustedStartedAt = getRebasedStartedAt(
+        sessionToResume.elapsedSeconds,
+        now,
+      );
       isCompletingRef.current = false;
       setActiveSession({
         questions: matchedQuestions,
@@ -263,8 +303,10 @@ export function QuizSessionPage() {
       setQuestionIndex(
         Math.min(sessionToResume.questionIndex, matchedQuestions.length - 1),
       );
+      setOvertimeAccepted(Boolean(sessionToResume.overtimeAccepted));
       setIsPaused(false);
-      setCurrentTime(Date.now());
+      setCurrentTime(now);
+      setTimeoutFinishError(null);
       setResumeError(null);
       setSavedPausedSession(null);
     },
@@ -301,12 +343,11 @@ export function QuizSessionPage() {
 
   const getActiveSessionSnapshot = useCallback((): PausedSession | null => {
     if (!activeSession || !certSlug) return null;
-    const elapsedSeconds = Math.max(
-      0,
-      Math.floor(
-        (Date.now() - new Date(activeSession.startedAt).getTime()) / 1000,
-      ),
-    );
+    const rawElapsed = getElapsedSeconds(activeSession.startedAt, Date.now());
+    const elapsedSeconds =
+      !overtimeAccepted && activeTimerState.limitSeconds > 0
+        ? Math.min(rawElapsed, activeTimerState.limitSeconds)
+        : rawElapsed;
     const optionOrders = Object.fromEntries(
       activeSession.questions.map((q) => [
         q.id,
@@ -326,15 +367,18 @@ export function QuizSessionPage() {
       revealedQuestionIds: [...revealedQuestionIds],
       hintRevealedQuestionIds: [...hintRevealedQuestionIds],
       optionOrders,
+      ...(overtimeAccepted ? { overtimeAccepted: true } : {}),
     };
   }, [
     activeSession,
     certSlug,
+    activeTimerState.limitSeconds,
     questionIndex,
     answers,
     strikethroughs,
     revealedQuestionIds,
     hintRevealedQuestionIds,
+    overtimeAccepted,
   ]);
 
   // Auto-save active exam state periodically and on progress updates
@@ -358,7 +402,9 @@ export function QuizSessionPage() {
     persistSnapshot();
 
     // Auto-save periodically every 5 seconds to keep elapsed time current
-    const interval = setInterval(persistSnapshot, 5000);
+    const interval = isTimeUpPromptOpen
+      ? null
+      : setInterval(persistSnapshot, 5000);
 
     // Save when tab / browser is closing or navigating away
     const handleUnload = () => {
@@ -370,13 +416,21 @@ export function QuizSessionPage() {
     }
 
     return () => {
-      clearInterval(interval);
+      if (interval !== null) {
+        clearInterval(interval);
+      }
       if (typeof window !== "undefined") {
         window.removeEventListener("pagehide", handleUnload);
         window.removeEventListener("beforeunload", handleUnload);
       }
     };
-  }, [activeSession, isPaused, certSlug, getActiveSessionSnapshot]);
+  }, [
+    activeSession,
+    isPaused,
+    isTimeUpPromptOpen,
+    certSlug,
+    getActiveSessionSnapshot,
+  ]);
 
   if (resource.status !== "ready") {
     return (
@@ -418,35 +472,46 @@ export function QuizSessionPage() {
     qs: Question[],
     ans: Record<string, string[]>,
     startedAt: string,
+    completedAt: string = new Date().toISOString(),
   ): void {
+    if (isCompletingRef.current) return;
+    isCompletingRef.current = true;
     const results = calculateQuizResults(qs, ans, manifest.domains);
     const id = createAttemptId();
     const optionOrders = Object.fromEntries(
       qs.map((q) => [q.id, q.options.map((opt) => opt.id)]),
     );
-    saveAttempt({
-      id,
-      cert: manifest.cert,
-      startedAt,
-      completedAt: new Date().toISOString(),
-      config: cfg,
-      questionIds: qs.map((q) => q.id),
-      answers: ans,
-      totalQuestions: results.totalQuestions,
-      answeredQuestions: results.answeredQuestions,
-      correctAnswers: results.correctAnswers,
-      scorePercentage: results.scorePercentage,
-      domainBreakdown: results.domainBreakdown,
-      optionOrders,
-    });
-    isCompletingRef.current = true;
+    try {
+      saveAttempt({
+        id,
+        cert: manifest.cert,
+        startedAt,
+        completedAt,
+        config: cfg,
+        questionIds: qs.map((q) => q.id),
+        answers: ans,
+        totalQuestions: results.totalQuestions,
+        answeredQuestions: results.answeredQuestions,
+        correctAnswers: results.correctAnswers,
+        scorePercentage: results.scorePercentage,
+        domainBreakdown: results.domainBreakdown,
+        optionOrders,
+      });
+    } catch (error) {
+      isCompletingRef.current = false;
+      throw error;
+    }
     const missed: string[] = [];
     const correct: string[] = [];
     for (const r of results.questionResults) {
       (r.isCorrect ? correct : missed).push(r.questionId);
     }
-    recordMissedQuestionIds(manifest.cert, missed);
-    clearMissedQuestionIds(manifest.cert, correct);
+    try {
+      recordMissedQuestionIds(manifest.cert, missed);
+      clearMissedQuestionIds(manifest.cert, correct);
+    } catch {
+      // Non-blocking — attempt is already saved
+    }
     try {
       clearPausedSession(manifest.cert);
     } catch {
@@ -472,21 +537,15 @@ export function QuizSessionPage() {
 
   function handleResumeActive(): void {
     if (!activeSession) return;
+    const now = Date.now();
     const elapsedSeconds =
       savedPausedSession?.elapsedSeconds ??
-      Math.max(
-        0,
-        Math.floor(
-          (Date.now() - new Date(activeSession.startedAt).getTime()) / 1000,
-        ),
-      );
-    const adjustedStartedAt = new Date(
-      Date.now() - elapsedSeconds * 1000,
-    ).toISOString();
+      getElapsedSeconds(activeSession.startedAt, now);
+    const adjustedStartedAt = getRebasedStartedAt(elapsedSeconds, now);
     setActiveSession((prev) =>
       prev ? { ...prev, startedAt: adjustedStartedAt } : null,
     );
-    setCurrentTime(Date.now());
+    setCurrentTime(now);
     setIsPaused(false);
   }
 
@@ -496,11 +555,55 @@ export function QuizSessionPage() {
       clearPausedSession(certSlug);
       setSavedPausedSession(null);
       setActiveSession(null);
+      setOvertimeAccepted(false);
       setIsPaused(false);
+      setTimeoutFinishError(null);
       setStorageError(null);
       setResumeError(null);
     } catch (error) {
       setStorageError(errorMessage(error));
+    }
+  }
+
+  function handleContinueOvertime(): void {
+    if (!activeSession || activeTimerState.limitSeconds <= 0) return;
+    const now = Date.now();
+    const adjustedStartedAt = getRebasedStartedAt(
+      activeTimerState.limitSeconds,
+      now,
+    );
+    setActiveSession((prev) =>
+      prev ? { ...prev, startedAt: adjustedStartedAt } : null,
+    );
+    setOvertimeAccepted(true);
+    setCurrentTime(now);
+    setTimeoutFinishError(null);
+  }
+
+  function handleEndExamOnTimeout(): void {
+    if (isCompletingRef.current) return;
+    if (!activeSession || !certSlug) {
+      setTimeoutFinishError(
+        "A certification slug is required to save this session.",
+      );
+      return;
+    }
+    const completedAt = getTimeoutCompletedAt(
+      activeSession.startedAt,
+      activeTimerState.limitSeconds,
+      Date.now(),
+    );
+    try {
+      completeAttempt(
+        activeSession.config,
+        activeSession.questions,
+        answers,
+        activeSession.startedAt,
+        completedAt,
+      );
+    } catch (error) {
+      isCompletingRef.current = false;
+      setTimeoutFinishError(errorMessage(error));
     }
   }
 
@@ -618,6 +721,7 @@ export function QuizSessionPage() {
               setSavedPausedSession(null);
             }
             isCompletingRef.current = false;
+            setOvertimeAccepted(false);
             setActiveSession({
               questions: qs,
               config,
@@ -630,6 +734,7 @@ export function QuizSessionPage() {
             setHintRevealedQuestionIds(new Set());
             setQuestionIndex(0);
             setFinishError(null);
+            setTimeoutFinishError(null);
             setRetakeError(null);
             setResumeError(null);
           }}
@@ -646,12 +751,10 @@ export function QuizSessionPage() {
       (selected) => selected.length > 0,
     ).length;
     const elapsedSeconds = savedPausedSession?.elapsedSeconds ?? 0;
-    const sessionTimeLimitMinutes = effectiveTimeLimitMinutes(
-      manifest.examDurationMinutes,
-      activeSession.config.timeLimitMode,
+    const pausedTimerState = getSessionTimerState(
+      elapsedSeconds,
+      activeTimeLimitMinutes,
     );
-    const totalExamSeconds = (sessionTimeLimitMinutes ?? 0) * 60;
-    const remainingSeconds = Math.max(0, totalExamSeconds - elapsedSeconds);
 
     return (
       <section className="page-section">
@@ -693,14 +796,24 @@ export function QuizSessionPage() {
               <dt>Active time</dt>
               <dd>{formatRemainingTime(elapsedSeconds)}</dd>
             </div>
-            {sessionTimeLimitMinutes ? (
+            {activeTimeLimitMinutes ? (
               <div className={styles.pausedMetaItem}>
                 <dt>
-                  {activeSession.config.timeLimitMode === "tight"
-                    ? "Time remaining (tight)"
-                    : "Time remaining"}
+                  {pausedTimerState.isTimeExpired
+                    ? overtimeAccepted
+                      ? "Overtime"
+                      : "Time expired"
+                    : activeSession.config.timeLimitMode === "tight"
+                      ? "Time remaining (tight)"
+                      : "Time remaining"}
                 </dt>
-                <dd>{formatRemainingTime(remainingSeconds)}</dd>
+                <dd>
+                  {pausedTimerState.isTimeExpired
+                    ? overtimeAccepted
+                      ? `+${formatRemainingTime(pausedTimerState.overtimeSeconds)}`
+                      : "00:00"
+                    : formatRemainingTime(pausedTimerState.remainingSeconds)}
+                </dd>
               </div>
             ) : null}
           </dl>
@@ -816,6 +929,10 @@ export function QuizSessionPage() {
     }
   }
 
+  const answeredCount = Object.values(answers).filter(
+    (selected) => selected.length > 0,
+  ).length;
+
   return (
     <section className="page-section">
       <div className="page-heading">
@@ -831,12 +948,10 @@ export function QuizSessionPage() {
       <QuizProgress
         currentIndex={questionIndex}
         totalQuestions={sessionQuestions.length}
-        examDurationMinutes={effectiveTimeLimitMinutes(
-          manifest.examDurationMinutes,
-          config.timeLimitMode,
-        )}
+        examDurationMinutes={activeTimeLimitMinutes}
         startedAt={startedAt}
         currentTime={currentTime}
+        overtimeAccepted={overtimeAccepted}
       />
 
       <QuizQuestion
@@ -908,6 +1023,60 @@ export function QuizSessionPage() {
         onFinish={handleFinish}
         onPause={handlePause}
       />
+
+      {activeTimeLimitMinutes !== undefined && (
+        <dialog
+          ref={timeUpDialogRef}
+          className={styles.timeUpDialog}
+          aria-labelledby="time-up-dialog-title"
+          aria-describedby="time-up-dialog-description"
+          onCancel={(event) => event.preventDefault()}
+          onClose={() => {
+            if (isTimeUpPromptOpen) {
+              handleContinueOvertime();
+            }
+          }}
+        >
+          <div className={styles.pausedHeader}>
+            <span className={styles.timeUpChip}>Time is up</span>
+          </div>
+          <h2 id="time-up-dialog-title" className={styles.timeUpTitle}>
+            Your time limit has expired
+          </h2>
+          <p id="time-up-dialog-description" className={styles.pausedDetails}>
+            Your {activeTimeLimitMinutes}-minute{" "}
+            {config.timeLimitMode === "tight" ? "tight " : ""}time limit is up.
+            You have answered {answeredCount} of {sessionQuestions.length}{" "}
+            question{sessionQuestions.length === 1 ? "" : "s"}. Would you like
+            to end the exam and view your results, or continue in overtime?
+          </p>
+          {timeoutFinishError && (
+            <p
+              className={`${styles.formError} ${styles.timeUpError}`}
+              role="alert"
+            >
+              {timeoutFinishError}
+            </p>
+          )}
+          <div className={styles.pausedActions}>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={handleEndExamOnTimeout}
+            >
+              End exam
+              <span aria-hidden="true">→</span>
+            </button>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={handleContinueOvertime}
+            >
+              Continue overtime
+            </button>
+          </div>
+        </dialog>
+      )}
     </section>
   );
 }

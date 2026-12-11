@@ -152,7 +152,10 @@ function isPausedSession(value: unknown): value is PausedSession {
     isStringArrayMap(value.strikethroughs) &&
     isStringArray(value.revealedQuestionIds) &&
     isStringArray(value.hintRevealedQuestionIds) &&
-    (value.optionOrders === undefined || isStringArrayMap(value.optionOrders))
+    (value.optionOrders === undefined ||
+      isStringArrayMap(value.optionOrders)) &&
+    (value.overtimeAccepted === undefined ||
+      typeof value.overtimeAccepted === "boolean")
   );
 }
 
